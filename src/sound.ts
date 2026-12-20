@@ -1,0 +1,106 @@
+import type {Phrase} from './reactions'
+import {babble,sampleRate} from './babble'
+import type { Phase } from "../shared"
+
+let ctx:AudioContext|undefined, master:GainNode|undefined
+let volume=Number(localStorage.getItem('volume')??.4)
+let loop: ReturnType<typeof setInterval> | undefined
+export function unlock(){
+ if (!window.AudioContext) return
+ if(!ctx){
+   ctx=new AudioContext()
+   master=ctx.createGain()
+   master.gain.value=volume*.26
+   master.connect(ctx.destination)
+ }
+ if(ctx.state==='suspended') void ctx.resume().catch(()=>{})
+}
+export function level(v?:number){
+ if(v!==undefined){
+  volume=v; localStorage.setItem('volume',String(v))
+  if(master) master.gain.value=volume*.26
+ }
+ return volume
+}
+function note(midi:number,start=0,len=.11,amp=.32,type:OscillatorType='square'){
+ if(!ctx || !master || !volume || ctx.state==='closed') return
+ const at=ctx.currentTime+start, gain=ctx.createGain(), o=ctx.createOscillator()
+ o.type=type
+ o.frequency.value=440*2**((midi-69)/12)
+ gain.gain.setValueAtTime(.0001,at)
+ gain.gain.linearRampToValueAtTime(amp,at+.009)
+ gain.gain.exponentialRampToValueAtTime(.0001,at+len+.06)
+ o.connect(gain);gain.connect(master);o.start(at);o.stop(at+len+.08)
+}
+export function playReaction({notes,wave,step,turn}:Phrase){
+ notes.forEach((midi,i)=>{
+  if(!midi)return
+  const type=turn!==undefined&&i>=turn?'sine':wave
+  const amp=type==='square'?.21:type==='sawtooth'?.29:.46
+  const last=i===notes.length-1
+  note(midi,i*step,last?.21:step*1.35,amp,type)
+  if(last)note(midi-12,i*step,.23,.32,'triangle')
+ })
+}
+export function cue(event:string){
+ const tunes:Record<string,number[]>={join:[72,76,79],ready:[76,84],create:[60,64,67,72,76],intro:[60,72,71,67,74],answer:[67,79],standings:[65,69,72,77,81],podium:[60,64,67,72,0,76,77,79,0,79,84,88],tick:[84],lock:[72],click:[69]}
+ tunes[event]?.forEach((m,i)=>{if(m) note(m,i*.095,event==='podium'?.44:.15,event==='lock'?.13:.31)})
+}
+export function music(phase:Phase|'off'){
+ clearInterval(loop)
+ if(!['lobby','podium','intro','answer'].includes(phase))return
+ const bass=[48,43,45,41],line=[12,19,24,16,19,24,26,19,12,24,19,16,24,19,16,19]
+ let step=0
+ loop=setInterval(()=>{
+  const root=bass[(step>>4)%4],minor=root===45
+  if(step%4===0)note(root-12,0,.32,.6,'triangle')
+  if(step%4===2)note(root-5,0,.15,.23,'triangle')
+  if(phase!=='answer'){
+   const n=line[step%16]
+   note(root+n-(minor&&n===16?1:0),0,.14,step%4?.065:.105)
+  }else if(step%2===0)note(root+12,0,.08,.08,'triangle')
+  step++
+ },phase==='answer'?160:142)
+}
+
+let stopVoice:(()=>void)|undefined
+export function silence(){
+ stopVoice?.()
+}
+export function speak(text:string,seconds=3,delay=0){
+ silence()
+ if(!ctx||!master||!volume||ctx.state==='closed'||!text.trim())return
+ const audio=ctx
+ const {samples,mouth}=babble(text,seconds)
+ const clip=audio.createBuffer(1,samples.length,sampleRate)
+ clip.getChannelData(0).set(samples)
+ const source=audio.createBufferSource(), gain=audio.createGain()
+ source.buffer=clip
+ source.connect(gain)
+ gain.gain.value=.93
+ gain.connect(master)
+ const start=audio.currentTime+delay
+ const sprite=document.querySelector<HTMLElement>('.display .gabriel')
+ let frame=0,index=0
+ function animate(){
+  if(!sprite)return
+  const elapsed=audio.currentTime-start
+  while(index<mouth.length&&elapsed>=mouth[index].end)index++
+  sprite.classList.toggle('voiced',index<mouth.length&&elapsed>=mouth[index].start)
+  if(index<mouth.length)frame=requestAnimationFrame(animate)
+ }
+ function cleanup(){
+  cancelAnimationFrame(frame)
+  sprite?.classList.remove('voiced')
+  stopVoice=undefined
+  source.onended=null
+ }
+ stopVoice=()=>{
+  cleanup()
+  gain.gain.setTargetAtTime(0,audio.currentTime,.005)
+  source.stop(audio.currentTime+.03)
+ }
+ source.onended=cleanup
+ source.start(start)
+ animate()
+}

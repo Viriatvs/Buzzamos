@@ -1,0 +1,51 @@
+{
+  "name": "buzzamos",
+  "version": "0.4.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "start": "tsx server/index.ts",
+    "play": "npm run build && npm start",
+    "check": "tsc --noEmit",
+    "validate": "tsx scripts/validate-questions.ts",
+    "test:server": "tsx --test server/engine.test.ts server/socket.test.ts server/modes.test.ts",
+    "test:e2e": "playwright test",
+    "test": "npm run check && npm run validate && npm run test:server && npm run build && npm run test:e2e"
+  },
+  "dependencies": {
+    "@fontsource/outfit": "5.2.6",
+    "@fontsource/press-start-2p": "5.2.6",
+    "@prisma/client": "6.19.0",
+    "ajv": "8.17.1",
+    "express": "5.1.0",
+    "lucide-react": "0.468.0",
+    "qrcode.react": "4.2.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "redis": "5.10.0",
+    "sharp": "0.34.5",
+    "socket.io": "4.8.1",
+    "socket.io-client": "4.8.1",
+    "tsx": "4.20.6",
+    "zod": "3.25.76"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56.1",
+    "@types/express": "5.0.5",
+    "@types/node": "22.19.1",
+    "@types/react": "18.3.27",
+    "@types/react-dom": "18.3.7",
+    "@vitejs/plugin-react": "4.7.0",
+    "prisma": "6.19.0",
+    "typescript": "5.9.3",
+    "vite": "6.4.1",
+    "tailwindcss": "3.4.17",
+    "postcss": "8.5.6",
+    "autoprefixer": "10.4.22"
+  }
+}

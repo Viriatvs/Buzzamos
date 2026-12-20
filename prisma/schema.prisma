@@ -1,0 +1,31 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+
+// A checkpoint is the transaction boundary for one active match. Each
+// presentation, accepted answer, score delta and elimination lives inside it.
+model RoomSnapshot {
+  code      String @id
+  state     Json
+  updatedAt DateTime @updatedAt
+}
+
+model MatchResult {
+  id       String @id
+  host     String
+  summary  Json
+  log      Json
+  endedAt  DateTime
+
+  @@index([host, endedAt])
+}
+
+model Question {
+  id      String @id
+  payload Json
+}

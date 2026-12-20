@@ -1,0 +1,196 @@
+import {outcome} from './Commentator'
+import {pictureMode,modes,reel} from '../shared'
+import './modes.css'
+import './pictures.css'
+import {useEffect,useMemo,useState} from 'react'
+import {X,Check,Clock3,Home,RotateCcw,Trophy,WifiOff} from 'lucide-react'
+import type {Contestant,HostState} from '../shared'
+import type {GameProps} from './Display'
+import {Gabriel,Cabinet} from './Art'
+import {modeName} from './Lobby'
+import {cue} from './sound'
+function teamResults(s:HostState,pt:boolean){
+ const teams=Array.from({length:s.settings.teams},(_,n)=>({name:(pt?'Equipa ':'Team ')+(n+1),score:s.players.filter(p=>p.team===n+1).reduce((a,p)=>a+p.score,0)}))
+ return teams.sort((a,b)=>b.score-a.score).map((t,i,ts)=>({...t,rank:ts.findIndex(v=>v.score===t.score)+1}))
+}
+function Teams({s,pt}:Pick<GameProps,'s'|'pt'>){
+ if(!s.settings.teams)return null
+ return <div className="teams">{teamResults(s,pt).map(t=><span key={t.name}>{t.name} <b>{t.score}</b></span>)}</div>
+}
+function instructions(s:HostState,pt:boolean){
+ return s.mode==='final'?(pt?'Cada 100 pontos valem 1 segundo. Acerta para parar o relógio. Se errares, perdes mais 3 segundos. Ganha quem resistir até ao fim!':'Every 100 points buys 1 second. Get it right to stop your clock. A wrong answer costs 3 extra seconds. Last player standing wins!'):
+ modes[s.mode][pt?3:2]
+}
+
+export function gabrielLine(s:HostState,pt:boolean){
+ switch(s.phase){
+  case 'intro':return modeName(s.mode,pt)+'. '+instructions(s,pt)
+  case 'lobby':return pt?'Lê o código QR!':'Scan to join!'
+  case 'bet':return pt?'Escolhe a tua aposta!':'Choose your stake!'
+  case 'target':return (s.actor||'')+(s.mode==='friend'?(pt?' escolhe um amigo!':' pick a friend!'):(pt?' escolhe um rival!':' pick a rival!'))
+  case 'vote':return pt?'Discutam e votem no impostor!':'Discuss and vote for the impostor!'
+  case 'preview':case 'answer':return s.question?.text||''
+  case 'reveal':return [s.note,s.question?.explanation].filter(Boolean).join('. ')
+  case 'standings':return modeName(s.mode,pt)+(pt?' Classificação!':' Standings!')
+  case 'podium':return (s.players.find(p=>p.rank===1)?.name||'')+(pt?' Vitória!':' wins!')
+  case 'exhausted':return pt?'Esgotaram-se as perguntas!':'Out of fresh questions!'
+  default:return ''
+ }
+}
+function Intro({s,pt,send}:GameProps){
+ const final=s.mode==='final'
+ const text=instructions(s,pt)
+ return <main className={'explain '+(s.players.length>8?'crowd':'')}>
+  <div className="explainer"><Gabriel pose="talk"/><label>GABRIEL</label></div>
+  <div className="panel instructions">
+   <div className="eye">{final?(pt?'GRANDE FINAL':'GRAND FINAL'):(pt?'RONDA ':'ROUND ')+s.round+' / '+s.settings.rounds.length}</div>
+   <h1>{modeName(s.mode,pt)}</h1>
+   <p>{text}</p>
+   <div className="confirm">{pt?'Carrega em OK no telemóvel':'Press OK on your phone'} · {s.players.filter(p=>p.ok&&!p.out).length}/{s.players.filter(p=>!p.out).length}</div>
+   <div className="checks">{s.players.map(p=><div key={p.id} className={p.ok?'done':''}><img alt={p.name} title={p.name} src={p.avatar}/>{!p.connected?<WifiOff/>:p.ok?<Check/>:null}<small>{p.name}</small>{final&&<b>{p.out?(pt?'FIM':'OUT'):(p.bank/1000).toFixed(1)+'s'}</b>}</div>)}</div>
+   {s.canSkip&&<button className="option" onClick={()=>send({type:'skip',phaseId:s.phaseId})}>{pt?'Continuar sem os jogadores desligados':'Continue without disconnected players'}</button>}
+  </div>
+ </main>
+}
+function ScoreStrip({s,pt,elapsed}:{s:HostState;pt:boolean;elapsed:number}){
+ const final=s.mode==='final'
+ return <div className={'strip '+(s.players.length>8?'large':'')}>
+  {!final&&<Teams s={s} pt={pt}/>}
+  <div className="contestants">
+  {s.players.map(p=>{
+   const time=Math.max(0,p.bank-(p.running?elapsed:0))
+   const reveal=s.phase==='reveal'
+   const result=outcome(s,p),right=result==='hit'
+   return <div key={p.id} className={'person '+(p.out?'out':right?'hit':p.locked&&!reveal?'locked':result==='miss'?'miss':'')}>
+    <img alt="" src={p.avatar}/>
+    <div><span>{p.team&&!final?'T'+p.team+' ':''}{p.name}</span>
+    <b>{p.shields!==undefined?'♦'+p.shields+' ':p.streak?'×'+Math.min(2,.75+p.streak*.25)+' ':''}{final?(p.out?(pt?'FIM':'OUT'):(time/1000).toFixed(1)+'s'):p.score.toLocaleString(s.settings.lang)}</b></div>
+    {!p.connected?<WifiOff/>:right||p.locked&&!reveal?<Check/>:result==='miss'?<X/>:null}
+    {reveal&&!!p.delta&&!final&&<strong className={p.delta<0?'loss':''}>{p.delta>0?'+':''}{p.delta}</strong>}
+    {reveal&&final&&!right&&p.choice!==null&&<strong className="loss">−3s</strong>}
+    {p.locked&&final&&!p.running&&!p.out&&s.phase==='answer'&&<small>❄</small>}
+    {final&&!p.out&&<i style={{width:Math.min(100,time/Math.max(1,p.score*10)*100)+'%'}}/>}
+   </div>
+  })}
+  </div>
+ </div>
+}
+function Playfield({s,pt}:GameProps){
+ const start=useMemo(()=>performance.now(),[s])
+ const [,refresh]=useState(0)
+ const bet=s.phase==='bet',target=s.phase==='target',vote=s.phase==='vote'
+ const open=s.phase==='answer'||bet||target||vote, reveal=s.phase==='reveal', final=s.mode==='final'
+ const elapsed=open&&!s.paused?Math.max(0,performance.now()-start):0
+ const left=Math.max(0,(s.deadline||s.serverNow)-s.serverNow-elapsed)
+ const duration=vote?14000:bet||target?8000:1000*(final?12:s.settings.rounds[s.round-1].seconds)
+ const seconds=Math.ceil(left/1000)
+ useEffect(()=>{
+  if(!open||s.paused)return
+  const t=setInterval(()=>refresh(i=>i+1),80)
+  return ()=>clearInterval(t)
+ },[open,s.paused])
+ useEffect(()=>{if(open&&seconds>0&&seconds<=3)cue('tick')},[seconds,open])
+ const q=s.question??{text:bet?(pt?'Escolhe a tua aposta':'Choose your stake'):s.actor+' · '+(s.mode==='friend'?(pt?'Escolhe um amigo':'Pick a friend'):(pt?'Escolhe um rival':'Choose a rival')),options:bet?(s.mode==='double'?(pt?['Seguro','Arriscar']:['Safe','Risk']):['0%','10%','25%','50%']):[],correct:undefined,explanation:''}
+ const buzz=reel(s.mode)&&open
+ const status=vote?(pt?'Discutam e votem no impostor':'Discuss and vote for the impostor'):target?(pt?'Escolhe no telemóvel':'Choose on your phone'):bet?(pt?'Aposta com as cores':'Bet with the color buttons'):buzz?(pt?'Prime o vermelho para responder':'Tap RED to buzz'):s.prize?s.prize+' pts':s.actor?(s.mode==='bomb'?'💣 ':'★ ')+s.actor:''
+ const highlight=(i:number)=>q.correct===i||s.winners?.includes(i)
+ const image=s.picture
+ const snap=s.mode==='visual'
+ if(pictureMode(s.mode))return <main className="board photoBoard">
+  <div className="gameTitle">{modeName(s.mode,pt)} <span>{s.number} / {s.settings.rounds[s.round-1].count}</span></div>
+  <section className="photoStage" key={s.round+'-'+s.number}>
+    <div className="panel viewer">
+     <div className="screenGlass">
+      {image?<img className="pictureClue" key={snap?image.step:0} src={image.src} alt={image.alt} />:<span className="unknown">?</span>}
+      <i/><i/><i/><i/>
+     </div>
+     <div className="filmMeter">{Array.from({length:snap?4:8},(_,i)=><span key={i} className={image&&image.step>=i?'lit':''}/>)}</div>
+    </div>
+    <div className="photoSide">
+     <div className="panel qbox">
+      <div className={'rail '+(open&&seconds<=3?'danger':'')}><div style={{width:(open?left/duration*100:reveal?0:100)+'%'}}/></div>
+      <h1 className="prompt">{q.text}</h1>
+      <div className="digits">{open?seconds:reveal?<Check/>:'?'}</div>
+     </div>
+     {snap?<div className="snapCard panel">
+       {reveal?<><strong>{image?.alt}</strong><b>{q.explanation}</b></>:<>
+        <div className="punch"><span>▲</span></div>
+        <b>{pt?'Prime o vermelho quando vires a imagem pedida.':'Tap red when you see the target.'}</b>
+        <small>{pt?'Uma tentativa · −250 se errares':'One try · −250 for a wrong buzz'}</small>
+       </>}
+     </div>:<div className={'answers '+(reveal?'solved':'')}>
+       {q.options.map((o,i)=><div key={i} data-index={i} className={'choice c'+i+(highlight(i)?' correct':'')}>
+         <span>{'ABCD'[i]} <i>{'▲◆●■'[i]}</i></span><b>{o}</b>{highlight(i)&&<Check/>}
+       </div>)}
+       {!q.options.length&&<div className="before eye">{pt?'PREPARA-TE…':'GET READY…'}</div>}
+     </div>}
+     <div className="caption">{reveal&&!snap?q.explanation:open?(s.players.filter(p=>p.locked).length+' / '+s.players.length+(pt?' responderam':' answered')):reveal?(pt?'Resposta certa':'Correct picture'):(pt?'Olha para o ecrã':'Watch the screen')}</div>
+    </div>
+    <small className="artCredit">Twemoji · Twitter &amp; contributors · CC BY 4.0</small>
+  </section>
+  <ScoreStrip {...{s,pt,elapsed}}/>
+ </main>
+ return <main className={'board '+(final?'timebank':'')}>
+  <div className="gameTitle">{modeName(s.mode,pt)} <span>{pt?'P':'Q'} {s.number}{!final&&' / '+s.settings.rounds[s.round-1].count}</span></div>
+  <section className="questionBody" key={s.round+'-'+s.number}>
+   <div className="panel qbox">
+    <div className={'rail '+(seconds<=3?'danger':'')}><div style={{width:open?left/duration*100+'%':reveal?0:'100%'}}/></div>
+    <h1 className={'prompt '+(q.text.length>74?'long':'')}>{q.text}</h1>
+    <div className="digits">{open?<><Clock3/>{seconds}</>:reveal?<Check/>:'?'}</div>
+   </div>
+   <div className={'answers '+(reveal?'solved':'')}>
+    {q.options.map((o,i)=>buzz&&!o?null:<div key={i} data-index={i} className={'choice c'+(buzz?0:i)+(buzz?' reel':'')+(!o?' hiddenTile':'')+(highlight(i)?' correct':'')}>
+      {buzz?<span>▲</span>:<span>{'ABCD'[i]} <i>{'▲◆●■'[i]}</i></span>}<b>{o}</b>{s.votes&&<span>{s.votes[i]}</span>}{highlight(i)&&<Check/>}
+    </div>)}
+    {!q.options.length&&<div className="before eye">{target?(pt?'ESCOLHE UM AVATAR':'PICK AN AVATAR'):status||(pt?'PREPARA-TE…':'GET READY…')}</div>}
+   </div>
+   <div className="reason">{reveal?<>{s.note&&<b>{s.note} · </b>}{q.correct!==undefined&&q.correct>=0&&<span>{'ABCD'[q.correct]}</span>}{q.explanation}</>:open?<small>{status} {(!s.actor||vote)&&<>{s.players.filter(p=>p.locked&&!p.out).length} / {s.players.filter(p=>!p.out).length} {pt?'responderam':'answered'}</>}</small>:null}</div>
+  </section>
+  <ScoreStrip {...{s,pt,elapsed}}/>
+ </main>
+}
+function Ranking({s,pt}:GameProps){
+ const sorted=[...s.players].sort((a,b)=>a.rank-b.rank)
+ return <main className="panel ranks">
+  {sorted.length<=4&&<div className="leader"><Cabinet face={sorted[0].avatar}/></div>}
+  <div className="eye">{pt?'RONDA':'ROUND'} {s.round} · {modeName(s.mode,pt)}</div>
+  <h1>{pt?'Classificação':'Standings'}</h1>
+  {s.mode==='hit'&&<b>{s.note}</b>}<Teams s={s} pt={pt}/>
+  <div className={'rankList '+(sorted.length>5?'double':'')} style={{gridTemplateRows:'repeat('+Math.ceil(sorted.length/(sorted.length>5?2:1))+', 1fr)'}}>
+  {sorted.map((p,i)=><div key={p.id} style={{animationDelay:i*.055+'s'}}><b>#{p.rank}</b><img alt="" src={p.avatar}/><span>{p.name}{!!p.team&&' · T'+p.team}</span><b>{p.score.toLocaleString(s.settings.lang)}</b></div>)}
+  </div>
+ </main>
+}
+function Podium({s,pt,send}:GameProps){
+ const [team,setTeam]=useState(false)
+ const people=[...s.players].sort((a,b)=>a.rank-b.rank)
+ const winners=team?teamResults(s,pt):people
+ return <main className="results">
+   <div className="eye">{team?(pt?'PÓDIO DAS EQUIPAS':'TEAM PODIUM'):(pt?'RESULTADO FINAL':'FINAL RESULTS')}</div>
+   <h1>{winners[1]?.rank===1?(pt?'Empate!':'It’s a tie!'):pt?'Vitória de '+winners[0].name+'!':winners[0].name+' wins!'}</h1>
+   <div className="podiumRow">
+    {winners.slice(0,3).map((p,i)=><div key={p.name} className={'place place'+i}>
+     {i===0&&<Trophy/>}
+     {!team&&<img alt="" src={(p as Contestant).avatar}/>}
+     <strong>{p.name}</strong><span>{p.score.toLocaleString(s.settings.lang)} pts</span>
+     <div>#{p.rank}</div>
+    </div>)}
+   </div>
+   <div className="resultActions">
+    {!!s.settings.teams&&<button className="arc" onClick={()=>setTeam(!team)}><Trophy/>{team?(pt?'Individual':'Individuals'):(pt?'Equipas':'Team podium')}</button>}
+    <button className="arc gold" onClick={()=>send({type:'replay',phaseId:s.phaseId})}><RotateCcw/>{pt?'Jogar outra vez':'Play again'}</button>
+   </div>
+   <Gabriel pose="win"/>
+ </main>
+}
+export function Show(props:GameProps&{home:()=>void}){
+ const {s,pt,send,home}=props
+ if(s.phase==='intro')return <Intro {...props}/>
+ if(s.question||s.phase==="bet"||s.phase==="target")return <Playfield {...props}/>
+ if(s.phase==='standings')return <Ranking {...props}/>
+ if(s.phase==='podium')return <Podium {...props} s={s.results?{...s,players:s.results}:s}/>
+ const exhausted=s.phase==='exhausted'
+ return <main className="panel ranks"><h1>{exhausted?(pt?'Esgotaram-se as perguntas':'Out of fresh questions'):(pt?'Sala fechada':'Room closed')}</h1>
+ {exhausted?<><p>{pt?'Jogo interrompido. Abre uma sala nova para repor as perguntas.':'Game interrupted. Create a new room for a fresh set of questions.'}</p><button className="arc" onClick={()=>send({type:'replay',phaseId:s.phaseId})}>Lobby</button></>:null}
+ <button className="arc gold" onClick={home}><Home/>{pt?'Início':'Home'}</button></main>
+}

@@ -1,0 +1,389 @@
+.phone {
+  --ph-gold: #ffe752;
+  --ph-jet: #110b2a;
+  --ph-cyan: #62f8ff;
+  --ph-pale: #d3cbff;
+  --ph-pixel: "Press Start 2P", monospace;
+  --ph-cut: polygon(0 10px, 5px 10px, 5px 5px, 10px 5px, 10px 0,
+    calc(100% - 10px) 0, calc(100% - 10px) 5px, calc(100% - 5px) 5px,
+    calc(100% - 5px) 10px, 100% 10px, 100% calc(100% - 10px),
+    calc(100% - 5px) calc(100% - 10px), calc(100% - 5px) calc(100% - 5px),
+    calc(100% - 10px) calc(100% - 5px), calc(100% - 10px) 100%, 10px 100%,
+    10px calc(100% - 5px), 5px calc(100% - 5px), 5px calc(100% - 10px), 0 calc(100% - 10px));
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: #fff;
+  background:
+    radial-gradient(ellipse at 2% 76%, #9028e374, transparent 53%),
+    radial-gradient(ellipse at 96% 48%, #245fff43, transparent 61%),
+    linear-gradient(#10092f 0%, #211254 70%, #371650 100%);
+  font-family: Outfit, system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.25;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+.phone::before, .phone::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+.phone::before {
+  background:
+    radial-gradient(1.7px at 17px 80px,#fff 80%,transparent) 0 0/89px 197px,
+    radial-gradient(1px at 60px 30px,#a78bfa 80%,transparent) 0 0/70px 67px,
+    radial-gradient(2px at 128px 102px,#adfcff 80%,transparent) 0 0/146px 113px;
+  opacity: .7;
+}
+.phone::after {
+  inset: 73% -100% -100%;
+  background: linear-gradient(90deg, #ab60ff91 1px, transparent 2px) center top / 58px 25px,
+              linear-gradient(#bd5cff99 1px, #2c105c 2px) center top / 58px 25px;
+  transform-origin: center top;
+  transform: perspective(350px) rotateX(66deg);
+  border-top: 3px solid #ee9cff;
+  box-shadow: 0 -12px 50px #e132ff88, 0 -2px 6px #ec60ff;
+}
+.phone img { image-rendering: pixelated; display: block; }
+.phone h1, .phone p, .phone fieldset, .phone legend { padding: 0; margin: 0; border: 0; }
+.phone button, .phone input {
+  font: inherit;
+  color: inherit;
+  letter-spacing: normal;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: none;
+  text-transform: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.phone button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  gap: .55em;
+  font-weight: 700;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: filter .12s, transform .08s;
+}
+.phone button:disabled { cursor: default; opacity: .53; }
+.phone button:active:not(:disabled) { transform: translateY(3px); filter: brightness(1.15); }
+.phone button:focus-visible { outline: 3px solid white; outline-offset: -4px; }
+.phone .ph-wrap {
+  position: relative;
+  margin-inline: auto;
+  max-width: 470px;
+  width: 100%;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+           max(22px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+.phone .ph-top, .phone .ph-player, .phone .ph-signal, .phone .ph-id {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.phone .ph-top { min-height: 44px; justify-content: space-between; }
+.phone .ph-back { background: #281958; border: 2px solid #6154ad; width: 42px; height: 42px; border-radius: 9px; }
+.phone .ph-brand {
+  width: min(45vw, 188px);
+  min-width: 0;
+}
+.phone .ph-brand .wordmark { display: block; width: 100%; height: auto; }
+.phone .ph-signal { color: #74ffbd; gap: 5px; font-size: 14px; font-weight: 600; }
+.phone .ph-offline { color: #ff9aaf; }
+.phone .ph-player { min-width: 0; font-size: 20px; font-weight: 700; }
+.phone .ph-player img { width: 42px; border: 2px solid #d5cdff; border-radius: 7px; }
+.phone .ph-player span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.phone .ph-card {
+  position: relative;
+  margin-block: auto;
+  padding: clamp(18px, 5.6vw, 28px);
+  display: grid;
+  gap: 18px;
+  background: linear-gradient(145deg, #a586ff, #694aff 64%, #cb55ff);
+  clip-path: var(--ph-cut);
+  animation: ph-entry .23s ease;
+}
+.phone .ph-card::before {
+  content:"";
+  position: absolute;
+  inset: 3px 3px 5px;
+  z-index: -1;
+  background: linear-gradient(150deg, #3e267e, #24194f 55%, #1f164b);
+  clip-path: var(--ph-cut);
+}
+.phone .ph-form { display: grid; gap: 20px; min-width: 0; }
+.phone .ph-heading { text-align: center; min-width: 0; }
+.phone .ph-heading h1 {
+  font-size: clamp(26px, 8.6vw, 38px);
+  color: white;
+  font-weight: 800;
+  letter-spacing: -.025em;
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+}
+.phone .ph-heading p { color: var(--ph-pale); font-size: 17px; margin-top: 8px; line-height: 1.35; }
+.phone .ph-id {
+  color: var(--ph-cyan);
+  justify-content: center;
+  justify-self: center;
+  padding: 8px 14px;
+  background: #110b2a88;
+  border-radius: 7px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+}
+.phone .ph-id b { color: #fff; font: 14px/1 var(--ph-pixel); letter-spacing: .06em; }
+.phone .ph-form label, .phone .ph-form legend {
+  color: #e7e2ff;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.phone input {
+  background: #110b2acc;
+  color: white;
+  box-shadow: inset 0 4px #0f0828;
+  border: 2px solid #796bb3;
+  border-radius: 9px;
+  margin-top: 9px;
+  font-size: 21px;
+  width: 100%;
+  min-width: 0;
+  height: 56px;
+  padding: 0 13px;
+}
+.phone input:focus { border-color: var(--ph-cyan); outline: none; }
+.phone input::placeholder { color: #a398c8; }
+.phone .ph-code { font: clamp(21px, 6.5vw, 29px) var(--ph-pixel); letter-spacing: .22em; height: 70px; text-align: center; }
+.phone .ph-main, .phone .ph-alt {
+  width: 100%;
+  line-height: 1.2;
+  min-height: 62px;
+  padding: 12px 8px 17px;
+  background: var(--ph-gold);
+  color: var(--ph-jet);
+  font-size: 21px;
+  font-weight: 800;
+  clip-path: var(--ph-cut);
+  box-shadow: inset 0 -7px #df7734, inset 0 4px #fff398;
+}
+.phone .ph-main:disabled {
+  color: var(--ph-pale);
+  background: #584491;
+  box-shadow: inset 0 -7px #3e3070, inset 0 4px #7868ba;
+  opacity: .89;
+}
+.phone .ph-main:focus-visible { outline-color: #12102a; }
+.phone .ph-alt {
+  font-weight: 600;
+  font-size: 17px;
+  min-height: 48px;
+  padding: 10px;
+  border: 2px solid #8e7ae6;
+  color: #fff;
+  box-shadow: inset 0 -3px #423182;
+  border-radius: 8px;
+  background: #6146ab65;
+  clip-path: none;
+}
+.phone .ph-banner { display: grid; place-items: center; position: relative; }
+.phone .ph-banner .cabinet { width: min(100px, 16vh); height: auto; animation: ph-bob 2s steps(4) infinite; }
+.phone .ph-banner::before, .phone .ph-banner::after {
+  position: absolute;
+  content: "";
+  width: 5px;
+  height: 5px;
+  top: 26%;
+  left: 18%;
+  color: var(--ph-gold);
+  background: currentColor;
+  box-shadow: 0 -6px currentColor, 0 6px currentColor, -6px 0 currentColor, 6px 0 currentColor, -16px 31px #f56ae8;
+  animation: ph-spark 1.8s steps(2) infinite;
+}
+.phone .ph-banner::after { top: 60%; left: 80%; color: var(--ph-cyan); transform: rotate(180deg); animation-delay: -.72s; }
+.phone .ph-mascot {
+  display: block;
+  width: min(100px, 16vh);
+  border: 4px solid white;
+  border-radius: 10px;
+  box-shadow: 0 5px #9971ed, 0 8px #110b2a;
+  animation: ph-bob 2s steps(4) infinite;
+}
+.phone .ph-lit { border-color: #78ffb4; box-shadow: 0 4px #27b4a1, 0 0 25px #78ffb473; }
+.phone .ph-form fieldset { min-width: 0; }
+.phone .ph-faces { margin-block: 10px 13px; display: flex; gap: clamp(5px, 2.8vw, 10px); }
+.phone .ph-faces button {
+  flex: 1;
+  aspect-ratio: 1;
+  min-width: 0;
+  background: #f4eaff;
+  border: 3px solid #806ab6;
+  border-radius: 8px;
+  position: relative;
+  box-shadow: 0 3px #0d0723;
+}
+.phone .ph-faces img { width: 100%; border-radius: 5px; }
+.phone .ph-faces [aria-pressed=true] {
+  border-color: var(--ph-gold);
+  box-shadow: 0 3px #df7734, 0 0 15px #f6aa2155;
+}
+.phone .ph-faces [aria-pressed=true]::after {
+  content: "";
+  width: 20px;
+  height: 20px;
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  border-radius: 50%;
+  border: 2px solid #38236d;
+  background: var(--ph-gold) url("data:image/svg+xml,%3Csvg viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4 10l4 4 8-8' fill='none' stroke='%23110b2a' stroke-width='3'/%3E%3C/svg%3E") center/contain;
+}
+.phone .ph-error { color: #ffb4ca; text-align: center; font-weight: 600; }
+.phone .ph-editor { display: grid; gap: 18px; }
+.phone .ph-paint { display: flex; align-items: stretch; justify-content: space-between; gap: 6px; }
+.phone .ph-paper {
+  align-self: center;
+  overflow: hidden;
+  width: min(100%, 34vh);
+  border-radius: 8px;
+  box-shadow: 0 4px #170f38;
+  background: #f4eaff;
+}
+.phone .ph-paper canvas { display: block; width: 100%; aspect-ratio: 1; image-rendering: pixelated; cursor: crosshair; touch-action: none; }
+.phone .ph-brushes { display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+.phone .ph-brushes button {
+  background: #120b30;
+  border: 2px solid #725cb6;
+  border-radius: 7px;
+  height: 42px;
+  width: 42px;
+}
+.phone .ph-brushes button span { background: white; }
+.phone .ph-brushes [aria-pressed=true] { border-color: var(--ph-cyan); background: #4331a6; }
+.phone .ph-palette { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.phone .ph-palette button { height: 42px; border-radius: 8px; box-shadow: inset 0 -4px #0002; }
+.phone .ph-palette [aria-pressed=true] { box-shadow: 0 0 0 2px #1f164b, 0 0 0 4px white; }
+.phone .ph-teams { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+.phone .ph-teams button { background: #110b2a80; border: 2px solid #8874db; border-radius: 9px; min-height: 64px; flex-direction: column; gap: 4px; }
+.phone .ph-teams [aria-pressed=true] { border-color: var(--ph-cyan); color: var(--ph-cyan); background: #2565bd55; }
+.phone .ph-teams small { font-size: 14px; font-weight: 500; display: flex; gap: 5px; align-items: center; }
+.phone .ph-message { justify-items: center; }
+.phone .ph-message > svg { width: 56px; height: 56px; color: var(--ph-gold); filter: drop-shadow(0 4px #892cb2); animation: ph-bob 2s steps(4) infinite; }
+.phone .ph-ok { min-height: min(30vh, 185px); font: 34px var(--ph-pixel); }
+.phone .ph-inplay { max-width: 670px; height: 100%; gap: clamp(8px, 2vh, 16px); }
+.phone .ph-remote { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: clamp(8px, 2vh, 16px); }
+.phone .ph-state {
+  min-height: 52px;
+  padding: 7px 10px;
+  background: #15083c;
+  box-shadow: inset 0 3px #0a0326;
+  color: var(--ph-pale);
+  border: 2px solid #7961bd;
+  border-radius: 10px;
+  display: flex;
+  justify-content: center;
+  text-align: center;
+  align-items: center;
+  font-size: clamp(18px, 5vw, 22px);
+  font-weight: 700;
+  gap: 12px;
+}
+.phone .ph-state svg { flex: none; }
+.phone .ph-live { color: var(--ph-gold); border-color: var(--ph-gold); animation: ph-pulse .26s ease; }
+.phone .ph-locked { color: var(--ph-cyan); border-color: var(--ph-cyan); }
+.phone .ph-grid {
+  flex: 1;
+  display: grid;
+  gap: clamp(10px, 3.5vw, 18px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  min-height: 0;
+}
+.phone .ph-key {
+  position: relative;
+  background: linear-gradient(130deg, #ffffff1a, transparent 55%), var(--key-ink);
+  color: var(--key-icon);
+  clip-path: var(--ph-cut);
+  box-shadow: inset 0 -12px var(--key-side), inset 0 5px #ffffff5e, inset 0 0 0 4px #fff2;
+  letter-spacing: normal;
+  touch-action: none;
+  padding: 0 0 8px;
+}
+.phone .ph-key-0 { --key-ink: #ff385b; --key-side: #b31a55; --key-icon: #690c32; }
+.phone .ph-key-1 { --key-ink: #409cff; --key-side: #364ad3; --key-icon: #0e2e77; }
+.phone .ph-key-2 { --key-ink: #3be395; --key-side: #0a916f; --key-icon: #075545; }
+.phone .ph-key-3 { --key-ink: #ffe153; --key-side: #f28a36; --key-icon: #754018; }
+.phone .ph-key span {
+  position: absolute;
+  top: clamp(13px, 3vh, 24px);
+  left: clamp(12px, 4vw, 24px);
+  font: clamp(18px, 6vw, 28px) var(--ph-pixel);
+}
+.phone .ph-key svg:first-of-type {
+  width: min(47%, 13vh);
+  max-height: 54%;
+  aspect-ratio: 1;
+  filter: drop-shadow(0 3px 0 #fff4);
+}
+.phone .ph-key svg:nth-of-type(2) { position: absolute; bottom: 20px; right: 12px; }
+.phone .ph-key:disabled { opacity: 1; filter: saturate(.65) brightness(.55); }
+.phone .ph-key.ph-chosen {
+  opacity: 1;
+  filter: none;
+  box-shadow: inset 0 -8px var(--key-side), inset 0 0 0 6px #fff;
+  transform: translateY(2px);
+}
+.phone .ph-spinner { animation: ph-spin 1s linear infinite; }
+@keyframes ph-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes ph-spark { 50% { opacity: .35; } }
+@keyframes ph-entry { from { transform: translateY(7px); opacity: .45; } }
+@keyframes ph-spin { to { transform: rotate(360deg); } }
+@keyframes ph-pulse { 50% { box-shadow: 0 0 16px #ffc45977; } }
+@media (max-width: 345px) {
+  .phone .ph-wrap { padding-inline: 10px; }
+  .phone .ph-top { gap: 5px; }
+  .phone .ph-signal { font-size: 12px; }
+  .phone .ph-back { width: 36px; }
+  .phone .ph-card { padding-inline: 14px; }
+}
+@media (max-height: 640px) {
+  .phone .ph-form, .phone .ph-card, .phone .ph-editor { gap: 12px; }
+  .phone .ph-heading h1 { font-size: 26px; }
+  .phone .ph-wrap { padding-block: 8px 14px; }
+  .phone .ph-mascot { width: 64px; }
+  .phone .ph-main { min-height: 54px; }
+}
+@media (orientation: landscape) and (max-height: 640px) {
+  .phone .ph-inplay { max-width: 1024px; gap: 6px; }
+  .phone .ph-inplay .ph-top { min-height: 37px; }
+  .phone .ph-player { max-width: 30%; font-size: 17px; }
+  .phone .ph-player img { width: 34px; }
+  .phone .ph-state { position: absolute; height: 37px; min-height: 0; top: 8px; left: 34%; right: 25%; white-space: nowrap; font-size: 16px; }
+  .phone .ph-state svg { display: none; }
+  .phone .ph-grid { gap: 12px; }
+  .phone .ph-key svg:first-of-type { width: 20vh; }
+  .phone .ph-key span { top: 50%; transform: translateY(-55%); font-size: 21px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .phone *, .phone *::before, .phone *::after { animation: none !important; transition: none !important; }
+}
+

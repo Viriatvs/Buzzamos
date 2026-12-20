@@ -1,0 +1,60 @@
+.lib{min-height:100vh;color:#f9f6ff;background:linear-gradient(#13083665,#140834 420px),url(/sky.png) center top/100% auto no-repeat,#140834;--mint:#69fbea;--line:#574285;--box:#291553;font:500 16px Outfit,sans-serif}
+.libwrap{width:min(1120px,93%);margin:auto;padding:22px 0 56px}
+.lib :is(button,input,select){border:1px solid var(--line);border-radius:10px;background:#1a0d39;padding:11px 14px;min-width:0}
+.lib button,.lib a,.lib nav,.lib header,.lib footer,.libtabs,.libfilters,.libfilters label,.librow,.libpair,.lib article div{display:flex;align-items:center;gap:9px}
+.lib a{color:white;text-decoration:none;font-weight:700}
+.lib button{background:var(--box);font-weight:700;justify-content:center}
+.lib button:disabled{opacity:.55}
+.lib button:hover:enabled,.lib a:hover,.lib button[aria-pressed=true]{border-color:var(--mint);color:var(--mint)}
+.lib :focus-visible{outline:3px solid #ffdc52;outline-offset:2px}
+.lib nav,.lib header{justify-content:space-between}
+.lib header{margin:38px 0 28px;flex-wrap:wrap}
+.lib h1{font-size:clamp(31px,5vw,54px);line-height:1.04;margin:12px 0;letter-spacing:-.04em;text-shadow:0 4px #190537}
+.lib header small,.lib article small{font:11px 'Press Start 2P';color:var(--mint);line-height:1.65}
+.lib .libgold,.lib .libgold:hover:enabled{color:#2b134c;background:#ffde45;border:2px solid #fff2a1;box-shadow:0 5px #bf601f,0 8px #120729;padding:13px 22px;font-size:18px}
+.lib .libgold:hover:enabled{filter:brightness(1.09)}
+.libtabs{gap:4px;border-bottom:1px solid var(--line)}
+.libtabs button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:#d9cef8}
+.libtabs b{background:#ffffff16;border-radius:6px;padding:2px 6px;font-size:13px}
+.libfilters{margin:20px auto;flex-wrap:wrap}
+.libfilters label{flex:1;min-width:225px;position:relative}
+.libfilters svg{flex-shrink:0}
+.libfilters label svg{position:absolute;left:13px;color:#c1afe8}
+.libfilters input{width:100%;padding-left:42px}
+.lib input::placeholder{color:#b4a1db}
+.libgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:13px}
+.libgrid button{justify-content:space-between;text-align:left;min-height:120px;padding:18px;background:linear-gradient(130deg,#322063,#251449);box-shadow:0 3px #0e0522;overflow-wrap:anywhere}
+.libgrid button:hover:enabled{transform:translateY(-2px);color:white}
+.libgrid svg{flex-shrink:0;color:#ac95d8}
+.libgrid small{color:var(--mint);display:block;margin-bottom:8px;letter-spacing:.045em;text-transform:uppercase;font-size:12px}
+.libgrid strong{font-size:18px}
+.libgrid img,.libupload img{width:76px;height:76px;object-fit:contain}
+.libgrid.picture span{flex:1}
+.libgrid.picture button{gap:16px}
+.lib footer{margin-top:24px;justify-content:center}
+.lib dialog{width:min(550px,96vw);max-height:92dvh;background:#251249;color:white;border:2px solid #886acc;border-radius:18px;padding:25px;box-shadow:0 18px 70px #080121}
+.lib dialog::backdrop{background:#0e0529cf}
+.lib .libclose{position:absolute;right:13px;top:13px;padding:6px}
+.lib h2{margin:0 40px 18px 0;overflow-wrap:anywhere}
+.lib fieldset{margin:0;border:0;padding:0 0 12px;min-width:0;display:grid;gap:12px}
+.lib form label:not(.librow){display:grid;gap:5px;color:#e2d5ff;font-size:14px;min-width:0}
+.lib form :is(input,select){width:100%;color:white;font-size:16px;padding:9px 11px}
+.libpair>*{flex:1}
+.librow input:is([type=radio],[type=checkbox]){width:21px;height:21px;flex:none;accent-color:var(--mint);cursor:pointer}
+.libupload{border:2px dashed #8467be;border-radius:10px;padding:12px;justify-items:center}
+.lib p{color:#cdbfe8;overflow-wrap:anywhere}
+.lib form p{margin:0;font-size:14px}
+.lib [role=status]{color:var(--mint)}
+.lib [role=alert]{color:#ffabb8}
+.lib article img{display:block;margin:16px auto}
+.lib article h2{margin-top:16px}
+.lib article div{background:#180c34;border-radius:8px;margin:6px 0;padding:12px;overflow-wrap:anywhere}
+.lib article .right{color:var(--mint);background:#103443}
+@media(max-width:620px){.lib header{margin:20px 0}.libtabs button{padding:10px 6px;font-size:14px;gap:5px}.libtabs svg{display:none}.libfilters>*{flex:1}.libfilters label{min-width:100%}.lib dialog{padding:17px}.libgrid button{min-height:88px}.lib form input[type=file]{font-size:12px}}
+@media(min-width:621px) and (max-height:800px){
+ .lib dialog{padding:18px 22px;max-height:96vh}
+ .lib form h2{margin-bottom:6px}
+ .lib fieldset{gap:8px}
+ .lib form :is(input,select){padding:7px 10px}
+ .lib form .libgold{padding:10px}
+}

@@ -1,0 +1,687 @@
+import {pictureMode} from '../shared'
+import {pictureQuestion,pictureFrame} from './pictures'
+import {ballot} from './ballots'
+import {matches} from './content'
+import {reel,social,type Regular} from '../shared'
+import {randomInt, randomUUID } from "node:crypto"
+import { defaults, type Cmd, type Contestant, type HostState, type Lang, type Mode, type Phase, type PhoneState, type Player, type Settings } from "../shared"
+import { plan, prepare, type Bank } from "./content"
+import { rules, reject, tr, shuffle, type Rules } from "./config"
+
+interface Member extends Player {
+  shields?:number;stake?:number;previous?:number;streak?:number;roundHits?:number;roundMs?:number;target?:string;order?:number
+  auth:string
+  disconnectedAt:number|null
+  score:number
+  correct:number
+  responseMs:number
+  delta:number
+  bank:number
+  outAt:number|null
+  seedOrder:number
+  pick:{choice:number; elapsed:number}|null
+}
+interface Entry {
+  player:string
+  choice:number|null
+  elapsed:number
+  correct:boolean
+  points:number
+  balance:number
+  bank:number
+  eliminated:number|null
+}
+interface EventRecord {
+  round:number
+  number:number
+  mode:Mode
+  question:(ReturnType<typeof prepare>&{images?:string[]})
+  resolvedAt:number
+  details?:Special
+  answers:Entry[]
+}
+interface Special {actor?:string;note?:string;spy?:string;minority?:string;friend?:string;fuse?:number;expired?:boolean;elapsed?:number;votes?:number[];winners?:number[]}
+export interface Room {
+  results?:Contestant[]
+  special:Special
+  code:string
+  host:string
+  hostGoneAt:number|null
+  gameId:string
+  startedAt:number
+  finishedAt:number|null
+  settings:Settings
+  tuning:Rules
+  players:Member[]
+  phase:Phase
+  phaseId:string
+  round:number
+  number:number
+  timer:number|null
+  began:number
+  paused:boolean
+  at:number
+  used:string[]
+  deck:string[]
+  current:(ReturnType<typeof prepare>&{images?:string[]})|null
+  log:EventRecord[]
+}
+
+export function createRoom(code:string, host:string, lang:Lang, at:number):Room {
+  return {
+    special:{},code, host, hostGoneAt:null, gameId:"", startedAt:0, finishedAt:null, settings:defaults(lang),
+    tuning: {...rules}, players:[], phase:"lobby", phaseId:randomUUID(),
+    round:1, number:0, timer:null, began:at, paused:false, at,
+    used:[], deck:[], current:null, log:[],
+  }
+}
+
+export const inPlay = (room:Room) => !["lobby","podium","ended","exhausted"].includes(room.phase)
+export const mode = (room:Room):Mode => room.settings.rounds[room.round-1]?.mode ?? "final"
+export const teamCounts = (room:Room) =>
+  Array.from({length:room.settings.teams},(_,i)=>room.players.filter(p=>p.team===i+1).length)
+
+export function findByName(room:Room, name:string) {
+  return room.players.find(p=>p.name.toLowerCase()===name.toLowerCase())
+}
+function ensureTeam(r:Room, team:number, member?:Member) {
+  if (team<0 || team>r.settings.teams || (team!==0 && member?.team!==team && teamCounts(r)[team-1]>=4))
+    reject(r.settings.lang,"Choose a team with a free spot.","Escolhe uma equipa com uma vaga.")
+}
+
+function resetScores(p:Member) {
+  Object.assign(p,{score:0, correct:0, responseMs:0, bank:0, delta:0, outAt:null, seedOrder:0,
+    pick:null, ready:false, ok:false, locked:false, out:false})
+}
+export function addPlayer(r:Room, name:string, avatar:string, team:number, auth:string) {
+  const {lang,teams} = r.settings
+  if (r.phase!=="lobby") reject(lang,"Game already started.","O jogo já começou.")
+  if (findByName(r,name)) reject(lang,"That name is taken.","Esse nome já está a ser usado.")
+  if (r.players.length >= (teams ? teams*4 : 8)) reject(lang,"Room full.","A sala está cheia.")
+  ensureTeam(r,team)
+  const p:Member = {
+    id:randomUUID(), name, avatar, team, auth, connected:true, disconnectedAt:null,
+    score:0, correct:0, responseMs:0, bank:0, delta:0, outAt:null, seedOrder:0,
+    pick:null, ready:false, ok:false, locked:false, out:false,
+  }
+  r.players.push(p)
+  return p
+}
+
+export function configure(r:Room, settings:Settings) {
+  const {teams,lang} = settings
+  if (r.phase!=="lobby") reject(lang,"Settings locked.","Configuração bloqueada.")
+  if (r.players.length > (teams ? teams*4 : 8))
+    reject(lang,"Too many players in the room.","Demasiados jogadores na sala.")
+  if (teams && r.players.some(p=>p.team>teams))
+    reject(lang,"Move players out of the removed teams first.","Primeiro, muda os jogadores das equipas a remover.")
+  if (JSON.stringify(r.settings)!==JSON.stringify(settings)) {
+    r.settings = settings
+    r.players.forEach(p=>{p.ready=false; if (!teams) p.team=0})
+  }
+}
+
+function blocker(r:Room, inventory:ReturnType<typeof plan>) {
+  const {lang, teams} = r.settings
+  if (!inventory.enough) return tr(lang,"Not enough distinct questions. Shorten the rounds or broaden filters.","Faltam perguntas diferentes. Reduz as rondas ou alarga os filtros.")
+  if (r.players.length<2) return tr(lang,"Waiting for at least 2 players","À espera de pelo menos 2 jogadores")
+  if(r.players.length<3&&r.settings.rounds.some(x=>x.mode==='impostor'))return tr(lang,'The Impostor needs 3 players','O Impostor requer 3 jogadores')
+  if (teams && r.players.some(p=>!p.team)) return tr(lang,"Everyone must choose a team","Todos têm de escolher uma equipa")
+  if (teamCounts(r).includes(0)) return tr(lang,"Every team needs a player","Cada equipa precisa de um jogador")
+  if (r.players.some(p=>!p.connected)) return tr(lang,"Waiting for players to reconnect","À espera que os jogadores voltem a ligar-se")
+  if (r.players.some(p=>!p.ready)) return tr(lang,"Waiting for everyone to be ready","À espera que todos estejam prontos")
+  return ""
+}
+
+function enter(r:Room, phase:Phase, ms?:number) {
+  r.phase = phase
+  r.phaseId = randomUUID()
+  r.began = r.at
+  r.timer = ms===undefined ? null : r.at+ms
+}
+function finish(r:Room) {
+  enter(r,"podium")
+  r.finishedAt = r.at
+}
+function eliminate(r:Room,p:Member) {
+  p.out=true
+  p.outAt=r.at
+  p.bank=0
+}
+const activeRound=(r:Room)=>r.settings.rounds[r.round-1]
+const alive=(r:Room)=>r.players.filter(p=>!p.out)
+const running=(r:Room,p:Member)=>r.phase==="answer"&&mode(r)==="final"&&!p.out&&p.pick?.choice!==r.current?.correct
+function duration(r:Room) {
+ return mode(r)==='final'?r.tuning.finalQuestionMs:r.tuning.regularMs||activeRound(r).seconds*1000
+}
+export function speedPoints(elapsed:number, durationMs:number, tuning=rules) {
+ const fraction=Math.max(0,Math.min(1,1-elapsed/durationMs))
+ return Math.round(tuning.speedMin+(tuning.speedMax-tuning.speedMin)*fraction)
+}
+const say=(r:Room,en:string,pt:string)=>tr(r.settings.lang,en,pt)
+function intro(r:Room){
+ while(mode(r)==='impostor'&&r.players.length<3){
+  r.deck.splice(0,activeRound(r).count)
+  r.round++
+ }
+ enter(r,'intro')
+ r.current=null
+ r.number=0
+ r.special={}
+ for(const p of r.players){
+  Object.assign(p,{out:false,ok:false,locked:false,pick:null,delta:0,streak:0,stake:0,previous:0,roundHits:0,roundMs:0,shields:r.tuning.shields})
+  if(mode(r)==='final'){
+   p.bank=Math.round(p.score*r.tuning.msPerPoint)
+   if(!p.bank)eliminate(r,p)
+  }
+ }
+ if(alive(r).length<=1)finish(r)
+}
+function targets(r:Room,p:Member){
+ const m=mode(r)
+ if(p.out || p.locked || !(r.phase==='vote'||r.phase==='target'&&p.id===r.special.actor))return []
+ return alive(r).filter(x=>x!==p&&(m==='friend'||m==='impostor'||!x.team||x.team!==p.team))
+}
+function tile(r:Room){
+ return Math.min(3,Math.floor((r.at-r.began)*4/duration(r)))
+}
+function prize(r:Room){
+ return 1000-200*Math.min(4,Math.floor((r.at-r.began)*5/duration(r)))
+}
+function mask(r:Room,p:Member){
+ if(p.out||p.locked||r.paused)return []
+ const m=mode(r)
+ if(r.phase==='bet')return m==='double'?[0,1]:[0,1,2,3]
+ if(r.phase!=='answer'||((m==='bomb'||m==='friend')&&p.id!==r.special.actor))return []
+ if(reel(m))return [0]
+ return m==='leap'?[0,1,2,3].slice(0,tile(r)+1):[0,1,2,3]
+}
+function clearLocks(r:Room){for(const p of r.players){p.locked=false;p.target=undefined}}
+function preview(r:Room,bank:Bank,extra=false){
+ const m=mode(r), spec=r.special
+ if(!extra){
+  r.number++
+  r.special={}
+  if(m==='bomb'){
+   const eligible=alive(r).filter(p=>p.connected)
+   r.special.actor=shuffle(eligible.length?eligible:alive(r))[0].id
+   r.special.fuse=r.at+randomInt(r.tuning.fuseMin,r.tuning.fuseMax+1)
+  }
+ }else{
+  r.special={actor:spec.actor,fuse:spec.fuse}
+ }
+ const future=r.settings.rounds.slice(r.round).reduce((n,x)=>n+x.count,0)
+ const index=extra?r.deck.findIndex((id,i)=>i>=future&&matches(bank.get(id)!,activeRound(r))):0
+ const id=r.deck[index], q=bank.get(id)
+ if(!id||r.used.includes(id)||(!q&&!social(m)&&!pictureMode(m))){
+  r.current=null
+  r.special={}
+  enter(r,'exhausted')
+  return
+ }
+ r.current=pictureMode(m)?pictureQuestion(id,r.settings.lang,m==='visual',bank):q?prepare(q,r.settings.lang):ballot(id,r.settings.lang,m==='impostor')
+ r.deck.splice(index,1)
+ r.used.push(id)
+ clearLocks(r)
+ for(const p of r.players){p.pick=null;p.delta=0;p.stake=0}
+ if(m==='impostor'){
+  const online=alive(r).filter(p=>p.connected)
+  r.special.spy=shuffle(online.length?online:alive(r))[0].id
+  r.special.minority=randomInt(2)?'A':'B'
+ }
+ if(m==='friend'){
+  r.special.actor=r.players[(r.number-1)%r.players.length].id
+  enter(r,'target',r.tuning.targetMs)
+ }else if(m==='stakes'||m==='double')enter(r,'bet',r.tuning.targetMs)
+ else enter(r,'preview',r.tuning.previewMs)
+}
+function award(p:Member,value:number){
+ const actual=Math.max(-p.score,value)
+ p.delta+=actual
+ p.score+=actual
+}
+function settle(r:Room){
+ const m=mode(r),q=r.current!, spec=r.special
+ r.log.push({round:r.round,number:r.number,mode:m,question:q,resolvedAt:r.at,
+  details:{...spec,fuse:undefined},answers:r.players.map(p=>({
+    player:p.id,choice:p.pick?.choice??null,elapsed:p.pick?.elapsed??spec.elapsed??0,
+    correct:p.pick?.choice===q.correct,points:p.delta,balance:p.score,bank:p.bank,eliminated:p.outAt,stake:p.stake,target:p.target
+  }))})
+ enter(r,'reveal',m==='bomb'&&!spec.expired?Math.min(1800,r.tuning.revealMs):r.tuning.revealMs)
+}
+function select(r:Room){
+ const a=r.players.find(p=>p.id===r.special.actor)!
+ const chosen=r.players.find(p=>p.id===a.target)
+ const options=targets(r,a)
+ const b=chosen??shuffle(options.filter(p=>p.connected))[0]??shuffle(options)[0]
+ if(!b){settle(r);return}
+ a.target=b.id
+ const m=mode(r)
+ const auto=chosen?'':say(r,'Auto · ','Automático · ')
+ if(m==='friend'){
+  r.special.friend=a.id
+  r.special.actor=b.id
+  r.special.note=auto+a.name+' → '+b.name
+  clearLocks(r)
+  enter(r,'preview',r.tuning.previewMs)
+  return
+ }
+ if(m==='hit'){
+  b.shields!--
+  if(!b.shields)b.out=true
+  r.special.note=auto+a.name+' → '+b.name+' −1 🛡'
+ }else{
+  const n=Math.min(r.tuning.bonus,b.score)
+  award(a,n);award(b,-n)
+  r.special.note=auto+b.name+' → '+a.name+' · '+n+' pts'
+ }
+ settle(r)
+}
+function expire(r:Room){
+ const p=r.players.find(x=>x.id===r.special.actor)!
+ const inReveal=r.phase==='reveal'
+ award(p,-r.tuning.bonus)
+ r.special.expired=true
+ delete r.special.fuse
+ r.special.note=say(r,'Boom! ','Bum! ')+p.name+' −'+r.tuning.bonus
+ if(inReveal)r.log.pop()
+ settle(r)
+}
+function voteResult(r:Room){
+ const counts=r.players.map(p=>r.players.filter(x=>x.target===p.id).length)
+ const spy=r.players.find(p=>p.id===r.special.spy)!
+ const top=Math.max(...counts)
+ const caught=top>0&&counts.indexOf(top)===counts.lastIndexOf(top)&&r.players[counts.indexOf(top)]===spy
+ for(const p of r.players)if(p.target===spy.id)award(p,r.tuning.bonus)
+ if(!caught&&spy.pick)award(spy,r.tuning.regularPoints)
+ r.current!.explanation=spy.name+' ('+r.special.minority+') '+(caught?say(r,'was caught!','foi apanhado!'):say(r,'escaped!','escapou!'))
+ r.special.note=say(r,'Impostor · ','Impostor · ')+spy.name
+ settle(r)
+}
+function resolve(r:Room){
+ const m=mode(r),q=r.current!,sp=r.special,t=r.tuning
+ sp.elapsed=r.at-r.began
+ if(social(m)){
+  const counts=q.options.map((_,i)=>r.players.filter(p=>p.pick?.choice===i).length)
+  sp.votes=counts
+  if(m==='impostor'){
+   clearLocks(r)
+   enter(r,'vote',t.voteMs)
+   return
+  }
+  const max=Math.max(...counts)
+  sp.winners=counts.flatMap((n,i)=>n&&n===max?[i]:[])
+  for(const p of r.players)if(p.pick&&sp.winners.includes(p.pick.choice))award(p,t.bonus)
+  q.explanation=max?say(r,'Most popular choices earn 500 points.','As opções mais votadas valem 500 pontos.'):say(r,'No votes.','Sem votos.')
+ }else if(m!=='final'){
+  const correct=alive(r).filter(p=>p.pick?.choice===q.correct).sort((a,b)=>a.pick!.elapsed-b.pick!.elapsed||a.order!-b.order!)
+  for(const p of alive(r)){
+   const hit=correct.includes(p)
+   const elapsed=p.pick?.elapsed??duration(r)
+   const speed=speedPoints(reel(m)?elapsed-q.correct*duration(r)/4:elapsed,reel(m)?duration(r)/4:duration(r),t)
+   if(hit){p.correct++;p.responseMs+=elapsed;p.roundHits!++;p.roundMs!+=elapsed}
+   if(m==='streak')p.streak=hit?(p.streak||0)+1:0
+   const calc:Record<Regular,()=>number>={
+    point:()=>t.regularPoints,speed:()=>speed,leap:()=>speed,hit:()=>speed,
+    pixel:()=>speed,zoom:()=>speed,visual:()=>speed,snap:()=>speed,steal:()=>p===correct[0]?0:speed,
+    stakes:()=>t.regularPoints+p.stake!,double:()=>t.regularPoints+p.stake!,
+    countdown:()=>1000-200*Math.floor(5*elapsed/duration(r)),
+    streak:()=>Math.round(speed*Math.min(2,.75+p.streak!*.25)),
+    bomb:()=>t.bonus,friend:()=>t.bonus,majority:()=>0,impostor:()=>0
+   }
+   award(p,hit?calc[m]():(m==='snap'||m==='visual')&&p.pick?-t.miss:-(p.stake||0))
+   p.previous=Math.max(0,p.delta)
+  }
+  if(m==='friend'&&correct.length){
+   const friend=r.players.find(p=>p.id===sp.friend)!
+   if(friend?.connected)award(friend,t.bonus)
+  }
+  if(m==='bomb'&&correct.length){
+   const holder=correct[0]
+   const others=r.players.filter(p=>p!==holder&&(!p.team||holder.team!==p.team))
+   const next=shuffle(others.filter(x=>x.connected))[0]??shuffle(others)[0]
+   if(next){
+    sp.actor=next.id
+    sp.note=holder.name+' → '+next.name
+   }else{
+    delete sp.fuse
+    sp.expired=true
+   }
+  }
+  if((m==='hit'||m==='steal')&&correct.length){
+   sp.actor=correct[0].id
+   clearLocks(r)
+   enter(r,'target',t.targetMs)
+   if(targets(r,correct[0]).length)return
+  }
+ }
+ settle(r)
+}
+function checkAnswered(r:Room){
+ if(alive(r).length<=1||!alive(r).some(p=>mask(r,p).length))resolve(r)
+}
+function transition(r:Room,bank:Bank){
+ switch(r.phase){
+  case 'bet':clearLocks(r);enter(r,'preview',r.tuning.previewMs);return
+  case 'vote':voteResult(r);return
+  case 'target':select(r);return
+  case 'preview':enter(r,'answer',duration(r));return
+  case 'answer':resolve(r);return
+  case 'reveal':{
+   const m=mode(r)
+   if(m==='final'){
+    if(alive(r).length<=1)finish(r)
+    else preview(r,bank)
+    return
+   }
+   if(m==='bomb'&&!r.special.expired){preview(r,bank,true);return}
+   const last=m==='hit'&&new Set(alive(r).map(p=>p.team||p.id)).size<=1
+   if(last||r.number>=activeRound(r).count){
+    if(m==='hit'){
+     const stats=new Map<string,{name:string;lives:number;hits:number;ms:number}>()
+     for(const p of r.players){
+      const id=String(p.team||p.id)
+      const x=stats.get(id)??{name:p.team?say(r,'Team ','Equipa ')+p.team:p.name,lives:0,hits:0,ms:0}
+      x.lives+=p.shields!;x.hits+=p.roundHits!;x.ms+=p.roundMs!
+      stats.set(id,x)
+     }
+     const sorted=[...stats.values()].sort((a,b)=>b.lives-a.lives||b.hits-a.hits||a.ms-b.ms)
+     const first=sorted[0]
+     r.special.note='🛡 '+sorted.filter(x=>x.lives===first.lives&&x.hits===first.hits&&x.ms===first.ms).map(x=>x.name).join(' · ')
+    }
+    enter(r,'standings',r.tuning.standingsMs)
+   }else preview(r,bank)
+   return
+  }
+  case 'standings':r.round++;intro(r)
+ }
+}
+function disconnectedDeadline(r:Room) {
+  if (r.phase!=="intro") return Infinity
+  const absent=alive(r).filter(p=>!p.connected && !p.ok)
+  if (!absent.length) return Infinity
+  return Math.max(r.began,...absent.map(p=>p.disconnectedAt??r.at))+r.tuning.disconnectedGraceMs
+}
+function canSkip(r:Room) {
+  return !r.paused && disconnectedDeadline(r)<=r.at && alive(r).every(p=>p.ok || !p.connected)
+}
+function displayDeadline(r:Room) {
+  return r.hostGoneAt===null || !inPlay(r) ? Infinity : r.hostGoneAt+r.tuning.screenGraceMs
+}
+function due(r:Room) {
+  const steps=mode(r)==='pixel'||mode(r)==='zoom'?8:mode(r)==='countdown'?5:reel(mode(r))||mode(r)==='leap'?4:1
+  const edge=r.phase==='answer'&&steps>1?r.began+Math.ceil((Math.floor((r.at-r.began)*steps/duration(r))+1)*duration(r)/steps):Infinity
+  return Math.min(r.special?.fuse??Infinity,edge,r.timer??Infinity,displayDeadline(r),...r.players.filter(p=>running(r,p)).map(p=>r.at+p.bank))
+}
+
+export function nextWake(r:Room) {
+  if (r.paused || !inPlay(r)) return Infinity
+  const barrier = disconnectedDeadline(r)
+  return Math.min(due(r),barrier>r.at ? barrier : Infinity)
+}
+
+// Expiries precede inputs at exactly the same instant, including when a timer
+// callback arrives late. Every running clock advances from the same anchor.
+export function advance(r:Room, now:number, bank:Bank) {
+  r.special??={}
+  if (r.paused) return
+  while (r.at<now || due(r)<=r.at) {
+    const stop=Math.max(r.at, Math.min(now,due(r)))
+    const ticking=r.players.filter(p=>running(r,p))
+    const elapsed=stop-r.at
+    r.at=stop
+    let eliminated=false
+    for (const p of ticking) {
+      p.bank-=elapsed
+      if (p.bank<=0) {
+        eliminate(r,p)
+        eliminated=true
+      }
+    }
+    if (eliminated) checkAnswered(r)
+    if(r.special?.fuse && r.special.fuse<=stop)expire(r)
+    else if (r.timer!==null && r.timer<=stop) transition(r,bank)
+    if (displayDeadline(r)<=r.at) {
+      r.paused=true
+      return
+    }
+  }
+}
+
+export function resume(r:Room, now:number) {
+  const shift=Math.max(0,now-r.at)
+  r.at+=shift
+  r.began+=shift
+  if(r.special?.fuse)r.special.fuse+=shift
+  if (r.timer!==null) r.timer+=shift
+  for (const p of r.players) if (p.disconnectedAt!==null) p.disconnectedAt+=shift
+  r.paused=false
+}
+function stale(r:Room):never {
+  reject(r.settings.lang,"That action is no longer available.","Essa ação já não está disponível.")
+}
+// A host may remove an offline controller without restarting the current round.
+function removePlayer(r:Room,id:string,bank:Bank,offlineOnly=false){
+ const player=r.players.find(p=>p.id===id)
+ if(!player||r.phase==='ended'||(player.connected&&(offlineOnly||r.phase!=='lobby')))stale(r)
+ if(r.phase==='podium')r.results??=standings(r)
+ r.players=r.players.filter(p=>p!==player)
+ if(!inPlay(r))return
+
+ const m=mode(r),sp=r.special
+ if(r.players.length<2||(m==='final'&&alive(r).length<=1)){
+  r.special={}
+  r.paused=false
+  finish(r)
+  return
+ }
+ if(r.phase==='standings')return
+ if(m==='impostor'&&r.players.length<3){
+  // Drop only the unused slots belonging to this round.
+  r.deck.splice(0,activeRound(r).count-r.number)
+  r.special={note:say(r,'Round skipped · needs three players','Ronda ignorada · requer três jogadores')}
+  enter(r,'standings',r.tuning.standingsMs)
+  return
+ }
+ if(r.phase==='intro'){
+  if(alive(r).every(p=>p.ok))preview(r,bank)
+  return
+ }
+ if(m==='bomb'&&sp.actor===id){
+  const next=alive(r).find(p=>p.connected)??alive(r)[0]
+  sp.actor=next.id
+  sp.note=say(r,'Bomb passed to ','Bomba passada a ')+next.name
+ }
+ if(r.phase==='reveal')return
+ if(m==='impostor'&&sp.spy===id){
+  r.current!.explanation=say(r,'Impostor left · no points','O impostor saiu · sem pontos')
+  settle(r)
+  return
+ }
+ if(m==='friend'&&sp.actor===id){
+  const candidates=alive(r).filter(p=>p.id!==sp.friend)
+  const next=candidates.find(p=>p.connected)??candidates[0]
+  sp.actor=next.id
+  sp.note=next.name
+ }
+ if(r.phase==='target'){
+  const actor=r.players.find(p=>p.id===sp.actor)
+  if(!actor||!targets(r,actor).length)settle(r)
+ }else if(r.phase==='vote'||r.phase==='bet'){
+  if(r.phase==='vote')for(const p of r.players){
+   if(p.target===id){p.target=undefined;p.locked=false}
+  }
+  if(alive(r).every(p=>p.locked))transition(r,bank)
+ }else if(r.phase==='answer'){
+  // The host can remove a player while paused. Check locks, not the disabled phone inputs.
+  const waiting=alive(r).some(p=>!p.locked&&(!(m==='friend'||m==='bomb')||p.id===sp.actor))
+  if(!waiting||(m==='hit'&&alive(r).length<=1))resolve(r)
+ }
+}
+export function command(r:Room, playerId:string|null, cmd:Cmd, bank:Bank, now:number) {
+  if ("phaseId" in cmd && cmd.phaseId!==r.phaseId) stale(r)
+  if (r.paused && !["resume","end","kick"].includes(cmd.type)) stale(r)
+  const lang=r.settings.lang
+  if (playerId!==null) {
+    const p=r.players.find(member=>member.id===playerId)
+    if (!p?.connected) stale(r)
+    switch (cmd.type) {
+      case "team":
+        if (r.phase!=="lobby") stale(r)
+        ensureTeam(r,cmd.team,p)
+        p.team=cmd.team
+        p.ready=false
+        return
+      case "ready":
+        if (r.phase!=="lobby") stale(r)
+        if (r.settings.teams && !p.team && cmd.ready)
+          reject(lang,"Please choose a team first.","Escolhe primeiro uma equipa.")
+        p.ready=cmd.ready
+        return
+      case "ok":
+        if (r.phase!=="intro" || p.out) stale(r)
+        p.ok=true
+        if (alive(r).every(member=>member.ok)) preview(r,bank)
+        return
+      case 'select':
+        if(!targets(r,p).some(x=>x.id===cmd.id))stale(r)
+        p.target=cmd.id
+        p.locked=true
+        if(r.phase==='target') select(r)
+        else if(alive(r).every(x=>x.locked))voteResult(r)
+        return
+      case "answer":
+        if(!mask(r,p).includes(cmd.choice))stale(r)
+        if(r.phase==='bet'){
+          p.stake=mode(r)==='double'?(cmd.choice?Math.min(p.previous||0,p.score):0):Math.floor(p.score*[0,.1,.25,.5][cmd.choice])
+          p.locked=true
+          if(alive(r).every(x=>x.locked))transition(r,bank)
+          return
+        }
+        p.order=alive(r).filter(x=>x.locked).length
+        p.pick={choice:reel(mode(r))?tile(r):cmd.choice,elapsed:r.at-r.began}
+        p.locked=true
+        if (mode(r)==="final" && cmd.choice!==r.current?.correct) {
+          p.bank-=r.tuning.penaltyMs
+          if (p.bank<=0) eliminate(r,p)
+        }
+        checkAnswered(r)
+        return
+      default: stale(r)
+    }
+  }
+  switch (cmd.type) {
+    case "kick":
+      removePlayer(r,cmd.id,bank,cmd.offlineOnly)
+      return
+    case "settings": configure(r,cmd.settings); return
+    case "pause":
+      if (!inPlay(r)) stale(r)
+      r.paused=true
+      return
+    case "resume":
+      if (!r.paused) stale(r)
+      resume(r,now)
+      return
+    case "end":
+      if (r.phase==="ended") stale(r)
+      r.paused=false
+      r.special={}
+      enter(r,"ended")
+      return
+    case "skip":
+      if (!canSkip(r)) stale(r)
+      preview(r,bank)
+      return
+    case "start": {
+      if (r.phase!=="lobby") stale(r)
+      const schedule=plan(bank,r.settings,r.used,true)
+      const reason=blocker(r,schedule)
+      if (reason) reject(lang,reason,reason)
+      r.deck=schedule.deck
+      r.gameId=randomUUID()
+      r.startedAt=r.at
+      shuffle(r.players).forEach((p,index)=>{resetScores(p);p.seedOrder=index})
+      intro(r)
+      return
+    }
+    case "replay":
+      if (r.phase!=="podium" && r.phase!=="exhausted") stale(r)
+      delete r.results
+      r.players.forEach(resetScores)
+      r.gameId=""
+      r.special={}
+      r.log=[]
+      r.deck=[]
+      r.round=1
+      r.number=0
+      r.startedAt=0
+      r.finishedAt=null
+      r.current=null
+      r.tuning={...rules}
+      enter(r,"lobby")
+      return
+    default: stale(r)
+  }
+}
+
+const regularRanking = (a:Member,b:Member) =>
+  b.score-a.score || b.correct-a.correct || a.responseMs-b.responseMs
+const finalRanking = (a:Member,b:Member) =>
+  (b.outAt??Infinity)-(a.outAt??Infinity) || regularRanking(a,b) || a.seedOrder-b.seedOrder
+function asPlayer(p:Member):Player {
+  const {id,name,avatar,team,connected,ready,ok,locked,out}=p
+  return {id,name,avatar,team,connected,ready,ok,locked,out}
+}
+function common(r:Room,now:number) {
+  const {code,settings,phase,phaseId,paused,round,number}=r
+  return {code,settings,phase,phaseId,paused,mode:mode(r),round,number,
+    serverNow: r.paused ? now : r.at, deadline: r.paused ? null : r.timer}
+}
+export function asPhone(r:Room,id:string,now:number):PhoneState {
+  const p=r.players.find(p=>p.id===id)!
+  const letter=mode(r)==='impostor'&&['preview','answer'].includes(r.phase)?
+    (id===r.special.spy?r.special.minority:r.special.minority==='A'?'B':'A'):undefined
+  return {...common(r,now),me:asPlayer(p),teamCounts:teamCounts(r),mask:mask(r,p),letter,
+    targets:targets(r,p).map(({id,name,avatar})=>({id,name,avatar}))}
+}
+export function standings(r:Room):Contestant[] {
+  const ranking = r.phase==="podium" ? finalRanking : regularRanking
+  return r.players.map(p=>({
+    ...asPlayer(p),shields:mode(r)==='hit'?p.shields:undefined,streak:mode(r)==='streak'?p.streak:undefined,score:p.score,delta:p.delta,bank:p.bank,
+    running:!r.paused && running(r,p),
+    rank:1+r.players.filter(other=>ranking(other,p)<0).length,
+    choice:r.phase==="reveal" ? p.pick?.choice??null : null,
+  }))
+}
+export function asHost(r:Room,bank:Bank,joinUrl:string,now:number):HostState {
+  const inventory=r.phase==="lobby" ? plan(bank,r.settings,r.used) : null
+  const reason=inventory ? blocker(r,inventory) : ""
+  const state:HostState = {
+    ...common(r,now),players:standings(r),results:r.results,joinUrl,reason,canStart:!!inventory&&!reason,canSkip:canSkip(r),
+    available:inventory?.available??[],remaining:inventory?.remaining??r.deck.length
+  }
+  const m=mode(r)
+  const special=r.special||{}
+  state.actor=r.players.find(p=>p.id===special.actor)?.name
+  state.note=special.note
+  state.votes=special.votes
+  state.winners=special.winners
+  if(r.phase==='answer'){
+   if(reel(m)||m==='leap')state.tile=tile(r)
+   if(m==='countdown')state.prize=prize(r)
+  }
+  if (r.current && ["preview","answer","reveal","vote"].includes(r.phase)) {
+    const {text,options,correct,explanation}=r.current
+    if(pictureMode(m)&&r.phase!=='preview'){
+      const step=m==='visual'?tile(r):Math.min(7,Math.floor((r.at-r.began)*8/duration(r)))
+      state.picture=pictureFrame(r.current,m,step,r.phase==='reveal',r.settings.lang,bank)
+    }
+    const shown=state.tile
+    const prompt=m==='leap'&&r.phase!=='reveal'?text.slice(0,Math.ceil(text.length*((shown??-1)+2)/5))+(shown===3?'':'…'):text
+    state.question={text:prompt,options:r.phase==="preview" || m==='visual' ? [] : options.map((o,i)=>shown===undefined||(reel(m)?i===shown:i<=shown)?o:''),
+      ...(r.phase==="reveal" ? {correct,explanation} : {})}
+  }
+  return state
+}
+

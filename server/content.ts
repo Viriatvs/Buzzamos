@@ -1,0 +1,126 @@
+import {imagePool} from './pictures'
+import {pictureMode,social} from '../shared'
+import {socialIds} from './ballots'
+import { readFileSync } from "node:fs"
+import { z } from "zod"
+import { nerdTopics, type Lang, type Round, type Settings } from "../shared"
+import { shuffle } from "./config"
+
+const choice = z.object({ id:z.string().min(1), text:z.string().trim().min(1) })
+const translation = z.object({
+  prompt:z.string().trim().min(1),
+  options:z.array(choice).length(4),
+  explanation:z.string().trim().min(1),
+})
+const question = z.object({
+  id:z.string().min(1),
+  category:z.string().min(1),
+  tags:z.array(z.string()).default([]),
+  type:z.literal("multiple_choice"),
+  difficulty:z.enum(["easy","medium","hard"]),
+  translations:z.object({ "en":translation, "pt-PT":translation }),
+  correctOptionId:z.string().min(1)
+}).passthrough()
+export type Question = z.infer<typeof question>
+export type Bank = Map<string,Question>
+
+export function readBank(path="data/questions/questions.json"):Bank {
+  const records = z.array(question).min(1).parse(JSON.parse(readFileSync(path, "utf8")))
+  const bank:Bank = new Map()
+  for (const q of records) {
+    if (bank.has(q.id)) throw new Error("Duplicate question ID "+q.id)
+    for (const translation of Object.values(q.translations)) {
+      const ids = new Set(translation.options.map(o=>o.id))
+      const names = new Set(translation.options.map(o=>o.text.toLocaleLowerCase()))
+      if (ids.size!==4 || !ids.has(q.correctOptionId) || names.size!==4) {
+        throw new Error("Invalid choice set in "+q.id)
+      }
+    }
+    bank.set(q.id,q)
+  }
+  return bank
+}
+
+export function matches(q:Question, round:Round) {
+  return (round.category === "all" || (round.category==="custom" && q.id.startsWith("user-")) || q.category === round.category)
+      && (!round.topic || q.tags.includes(round.topic))
+      && (round.difficulty === "all" || q.difficulty === round.difficulty)
+}
+
+// Draw from each available topic once before returning to a topic. Keep every
+// eligible ID in the list so a more specific round can still reclaim a slot.
+function mixTopics(questions: Question[]) {
+  const groups = new Map<string,string[]>()
+  for (const q of questions) {
+    const topic = nerdTopics.find(tag=>q.tags.includes(tag)) ?? "other"
+    if (!groups.has(topic)) groups.set(topic,[])
+    groups.get(topic)!.push(q.id)
+  }
+  const result:string[]=[]
+  while (result.length<questions.length) {
+    for (const group of shuffle([...groups.values()])) {
+      if (group.length) result.push(group.pop()!)
+    }
+  }
+  return result
+}
+
+// Each constrained slot needs a different ID. Augmenting paths let a more
+// constrained round reclaim a question that an earlier mixed round can spare.
+export function plan(bank:Bank, settings:Settings, used:string[], randomize=false) {
+  const excluded = new Set(used)
+  const remaining = Array.from(bank.values()).filter(q=>!excluded.has(q.id))
+  const polls=socialIds.filter(id=>!excluded.has(id))
+  const mixed = new Map<string,string[]>()
+  const pools = settings.rounds.map(round => {
+    if(pictureMode(round.mode)){
+      const ids=imagePool(round,excluded,bank)
+      return randomize?shuffle(ids):ids
+    }
+    if(social(round.mode)) return randomize?shuffle(polls):polls
+    const matchesRound = remaining.filter(q=>matches(q,round))
+    if (randomize && round.category==="nerd" && !round.topic) {
+      if (!mixed.has(round.difficulty)) mixed.set(round.difficulty,mixTopics(shuffle(matchesRound)))
+      return mixed.get(round.difficulty)!
+    }
+    const ids = matchesRound.map(q=>q.id)
+    return randomize ? shuffle(ids) : ids
+  })
+  const slots = settings.rounds.flatMap((r,i)=>Array.from({length:r.count},()=>pools[i]))
+  const allocation = new Map<string,number>()
+  const reserve = (slot:number, visited:Set<string>):boolean => {
+    for (const id of slots[slot]) {
+      if (!allocation.has(id)) {
+        allocation.set(id,slot)
+        return true
+      }
+    }
+    for (const id of slots[slot]) {
+      if (visited.has(id)) continue
+      visited.add(id)
+      const owner = allocation.get(id)
+      if (owner===undefined || reserve(owner,visited)) {
+        allocation.set(id,slot)
+        return true
+      }
+    }
+    return false
+  }
+  const enough = settings.rounds.reduce((n,r)=>n+(social(r.mode)||pictureMode(r.mode)?0:r.count),0) < remaining.length && slots.every((_,i)=>reserve(i,new Set()))
+  const ordered = [...allocation].sort((a,b)=>a[1]-b[1]).map(([id])=>id)
+  const finalPool = remaining.filter(q=>!allocation.has(q.id)).map(q=>q.id)
+  return {
+    enough, available:pools.map(p=>p.length), remaining:remaining.length,
+    deck: enough ? ordered.concat(randomize ? shuffle(finalPool) : finalPool) : []
+  }
+}
+
+export function prepare(q:Question, lang:Lang) {
+  const translated = q.translations[lang]
+  const options = shuffle(translated.options)
+  return {
+    id:q.id, text:translated.prompt, options:options.map(o=>o.text),
+    correct:options.findIndex(o=>o.id===q.correctOptionId), explanation:translated.explanation,
+  }
+}
+

@@ -1,0 +1,188 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { defaults, type Cmd } from "../shared"
+import { plan, readBank } from "./content"
+import { addPlayer, advance, asHost, asPhone, command, configure, createRoom, mode, nextWake, speedPoints, standings, type Room } from "./engine"
+import { RuleError } from "./config"
+
+const bank=readBank()
+const lobby=(count=2,teams=0)=>{
+  const r=createRoom("X234YZ","host","en",10_000)
+  r.tuning={...r.tuning,regularMs:0,msPerPoint:10,finalQuestionMs:12000}
+  configure(r,{...defaults("en"),teams,rounds:defaults("en").rounds.map(row=>({...row,count:1}))})
+  for (let i=0;i<count;i++) addPlayer(r,"Player "+i,"image",teams ? (i%teams)+1 : 0,"token"+i).ready=true
+  return r
+}
+const act=(r:Room,cmd:Cmd,player?:number)=>command(r,player===undefined ? null : r.players[player].id,cmd,bank,r.at)
+const host=(r:Room)=>asHost(r,bank,"url",r.at)
+const wake=(r:Room)=>{const when=nextWake(r); assert.ok(Number.isFinite(when)); advance(r,when,bank)}
+function open(r:Room) {
+  assert.equal(r.phase,"intro")
+  for (const [i,p] of r.players.entries()) if (!p.out) act(r,{type:"ok",phaseId:r.phaseId},i)
+  assert.equal(r.phase,"preview")
+  wake(r)
+  assert.equal(r.phase,"answer")
+}
+function choose(r:Room,i:number,good=true) {
+  act(r,{type:"answer",phaseId:r.phaseId,choice:(r.current!.correct+(good?0:1))%4},i)
+}
+function final(clocks:number[]) {
+  const r=lobby(clocks.length)
+  r.settings.rounds.length=1
+  act(r,{type:"start",phaseId:r.phaseId})
+  open(r)
+  wake(r)
+  r.players.forEach((p,i)=>{p.score=clocks[i]*100})
+  wake(r)
+  wake(r)
+  return r
+}
+
+test("Overlapping narrow and broad filters use unique IDs and preserve final stock",()=>{
+  const settings=defaults("en")
+  settings.rounds[1].category="geography"
+  settings.rounds[1].difficulty="hard"
+  const hard=[...bank.values()].filter(q=>q.category==="geography" && q.difficulty==="hard")
+  settings.rounds[1].count=hard.length
+  const p=plan(bank,settings,[])
+  assert.equal(p.enough,true)
+  assert.equal(new Set(p.deck).size,bank.size)
+  assert.deepEqual(p.deck.slice(5,5+hard.length).sort(),hard.map(q=>q.id).sort())
+  assert.equal(plan(bank,settings,[hard[0].id]).enough,false)
+  settings.rounds[0]={...settings.rounds[1],count:1}
+  assert.equal(plan(bank,settings,[]).enough,false)
+})
+test("Lobby validation, capacity, team constraints, authorization and reset",()=>{
+  const r=lobby(8)
+  assert.equal(host(r).canStart,true)
+  assert.throws(()=>addPlayer(r,"one too many","",0,"other"),RuleError)
+  assert.throws(()=>act(r,{type:"start",phaseId:r.phaseId},0),RuleError)
+  configure(r,{...r.settings,teams:4})
+  assert.equal(host(r).canStart,false)
+  assert.ok(r.players.every(p=>!p.ready))
+  assert.throws(()=>act(r,{type:"ready",ready:true},0),RuleError)
+  const teams=lobby(16,4)
+  assert.equal(host(teams).canStart,true)
+  assert.throws(()=>act(teams,{type:"team",team:1},2),RuleError)
+  assert.throws(()=>addPlayer(teams,"overflow","",0,"other"),RuleError)
+  act(teams,{type:"kick",id:teams.players[0].id})
+  act(teams,{type:"team",team:1},1)
+  assert.equal(teams.players[1].ready,false)
+})
+test("Full match with secret answers, stale inputs, fixed and speed points, final and replay",()=>{
+  const r=lobby()
+  act(r,{type:"start",phaseId:r.phaseId})
+  open(r)
+  const phaseId=r.phaseId
+  assert.equal(host(r).question?.correct,undefined)
+  const phone=asPhone(r,r.players[0].id,r.at)
+  assert.ok(!("question" in phone) && !("score" in phone.me) && !("auth" in phone.me))
+  choose(r,0)
+  assert.equal(host(r).players[0].choice,null)
+  assert.throws(()=>choose(r,0),RuleError)
+  advance(r,r.at+4_000,bank)
+  choose(r,1)
+  assert.equal(host(r).question?.correct,r.current!.correct)
+  assert.deepEqual(r.players.map(p=>p.score),[1000,1000])
+  wake(r); wake(r); open(r)
+  assert.equal(mode(r),"speed")
+  assert.throws(()=>act(r,{type:"answer",phaseId,choice:0},0),RuleError)
+  advance(r,r.at+3000,bank)
+  choose(r,0)
+  advance(r,r.at+6000,bank)
+  choose(r,1)
+  assert.deepEqual(r.players.map(p=>p.score),[1800,1400])
+  wake(r); wake(r); open(r)
+  assert.equal(mode(r),"final")
+  choose(r,0)
+  choose(r,1,false)
+  assert.deepEqual(r.players.map(p=>p.bank),[18000,11000])
+  wake(r); wake(r)
+  choose(r,0)
+  wake(r)
+  assert.equal(r.phase,"reveal")
+  wake(r)
+  assert.equal(r.phase,"podium")
+  assert.deepEqual(standings(r).map(p=>p.rank),[1,2])
+  assert.deepEqual(r.players.map(p=>p.score),[1800,1400])
+  assert.equal(r.log.length,4)
+  const prior=[...r.used]
+  act(r,{type:"replay",phaseId:r.phaseId})
+  r.players.forEach(p=>{p.ready=true})
+  act(r,{type:"start",phaseId:r.phaseId})
+  assert.ok(r.deck.every(id=>!prior.includes(id)))
+})
+test("Time Bank pauses, wrong answer locks and simultaneous expiries",()=>{
+  const r=final([12,9,6])
+  open(r)
+  advance(r,r.at+2000,bank)
+  choose(r,0)
+  advance(r,r.at+1000,bank)
+  choose(r,1,false)
+  advance(r,r.at+1000,bank)
+  act(r,{type:"pause",phaseId:r.phaseId})
+  const resumeAt=r.at+80_000
+  advance(r,resumeAt,bank)
+  assert.equal(nextWake(r),Infinity)
+  assert.throws(()=>choose(r,2),RuleError)
+  assert.deepEqual(r.players.map(p=>p.bank),[10000,2000,2000])
+  command(r,null,{type:"resume",phaseId:r.phaseId},bank,resumeAt)
+  wake(r)
+  assert.equal(r.players[1].outAt,r.players[2].outAt)
+  assert.deepEqual(r.players.map(p=>p.bank),[10000,0,0])
+  wake(r)
+  assert.deepEqual(standings(r).map(p=>p.rank),[1,2,3])
+})
+test("Zero banks, sole eligible player, ties and inventory exhaustion",()=>{
+  const empty=final([0,0,0])
+  assert.equal(empty.phase,"podium")
+  assert.equal(new Set(standings(empty).map(p=>p.rank)).size,3)
+  assert.deepEqual(standings(empty),standings(structuredClone(empty)))
+  const sole=final([0,1,0])
+  assert.equal(sole.phase,"podium")
+  assert.equal(standings(sole)[1].rank,1)
+  const tie=final([1,1])
+  open(tie); wake(tie); wake(tie)
+  assert.equal(tie.phase,"podium")
+  assert.equal(standings(tie).filter(p=>p.rank===1).length,1)
+  const scarce=final([5,5])
+  open(scarce)
+  scarce.deck=[]
+  choose(scarce,0); choose(scarce,1)
+  wake(scarce)
+  assert.equal(scarce.phase,"exhausted")
+  assert.equal(nextWake(scarce),Infinity)
+  assert.deepEqual(scarce.players.map(p=>p.bank),[5000,5000])
+})
+test("The exact deadline closes input first, and a late timer never doubles points",()=>{
+  assert.equal(speedPoints(0,12000),1000)
+  assert.equal(speedPoints(6000,12000),600)
+  assert.equal(speedPoints(11999,12000),200)
+  const r=lobby()
+  act(r,{type:"start",phaseId:r.phaseId})
+  open(r)
+  advance(r,r.timer!-1,bank)
+  choose(r,0)
+  advance(r,r.timer!,bank)
+  assert.throws(()=>choose(r,1),RuleError)
+  assert.deepEqual(r.players.map(p=>p.score),[1000,0])
+  advance(r,r.at+99_000,bank)
+  assert.equal(r.phase,"intro")
+  assert.equal(r.log.length,1)
+})
+test("Controller loss permits host skip after grace, screen loss auto-pauses",()=>{
+  const r=lobby()
+  act(r,{type:"start",phaseId:r.phaseId})
+  r.players[0].connected=false
+  r.players[0].disconnectedAt=r.at
+  act(r,{type:"ok",phaseId:r.phaseId},1)
+  assert.equal(host(r).canSkip,false)
+  wake(r)
+  assert.equal(host(r).canSkip,true)
+  act(r,{type:"skip",phaseId:r.phaseId})
+  wake(r)
+  r.hostGoneAt=r.at
+  wake(r)
+  assert.equal(r.paused,true)
+})
+

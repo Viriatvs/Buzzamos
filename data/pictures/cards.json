@@ -1,0 +1,962 @@
+[
+  {
+    "id": "pic-lion",
+    "category": "animals",
+    "difficulty": "easy",
+    "icon": "lion",
+    "en": "Lion",
+    "pt-PT": "Leão"
+  },
+  {
+    "id": "pic-tiger-face",
+    "category": "animals",
+    "difficulty": "easy",
+    "icon": "tiger-face",
+    "en": "Tiger",
+    "pt-PT": "Tigre"
+  },
+  {
+    "id": "pic-elephant",
+    "category": "animals",
+    "difficulty": "easy",
+    "icon": "elephant",
+    "en": "Elephant",
+    "pt-PT": "Elefante"
+  },
+  {
+    "id": "pic-penguin",
+    "category": "animals",
+    "difficulty": "easy",
+    "icon": "penguin",
+    "en": "Penguin",
+    "pt-PT": "Pinguim"
+  },
+  {
+    "id": "pic-panda",
+    "category": "animals",
+    "difficulty": "easy",
+    "icon": "panda",
+    "en": "Panda",
+    "pt-PT": "Panda"
+  },
+  {
+    "id": "pic-monkey-face",
+    "category": "animals",
+    "difficulty": "easy",
+    "icon": "monkey-face",
+    "en": "Monkey",
+    "pt-PT": "Macaco"
+  },
+  {
+    "id": "pic-frog",
+    "category": "animals",
+    "difficulty": "easy",
+    "icon": "frog",
+    "en": "Frog",
+    "pt-PT": "Rã"
+  },
+  {
+    "id": "pic-giraffe",
+    "category": "animals",
+    "difficulty": "easy",
+    "icon": "giraffe",
+    "en": "Giraffe",
+    "pt-PT": "Girafa"
+  },
+  {
+    "id": "pic-dolphin",
+    "category": "animals",
+    "difficulty": "medium",
+    "icon": "dolphin",
+    "en": "Dolphin",
+    "pt-PT": "Golfinho"
+  },
+  {
+    "id": "pic-octopus",
+    "category": "animals",
+    "difficulty": "medium",
+    "icon": "octopus",
+    "en": "Octopus",
+    "pt-PT": "Polvo"
+  },
+  {
+    "id": "pic-flamingo",
+    "category": "animals",
+    "difficulty": "medium",
+    "icon": "flamingo",
+    "en": "Flamingo",
+    "pt-PT": "Flamingo"
+  },
+  {
+    "id": "pic-hedgehog",
+    "category": "animals",
+    "difficulty": "medium",
+    "icon": "hedgehog",
+    "en": "Hedgehog",
+    "pt-PT": "Ouriço-cacheiro"
+  },
+  {
+    "id": "pic-sloth",
+    "category": "animals",
+    "difficulty": "medium",
+    "icon": "sloth",
+    "en": "Sloth",
+    "pt-PT": "Preguiça"
+  },
+  {
+    "id": "pic-raccoon",
+    "category": "animals",
+    "difficulty": "medium",
+    "icon": "raccoon",
+    "en": "Raccoon",
+    "pt-PT": "Guaxinim"
+  },
+  {
+    "id": "pic-otter",
+    "category": "animals",
+    "difficulty": "medium",
+    "icon": "otter",
+    "en": "Otter",
+    "pt-PT": "Lontra"
+  },
+  {
+    "id": "pic-badger",
+    "category": "animals",
+    "difficulty": "hard",
+    "icon": "badger",
+    "en": "Badger",
+    "pt-PT": "Texugo"
+  },
+  {
+    "id": "pic-beaver",
+    "category": "animals",
+    "difficulty": "hard",
+    "icon": "beaver",
+    "en": "Beaver",
+    "pt-PT": "Castor"
+  },
+  {
+    "id": "pic-bison",
+    "category": "animals",
+    "difficulty": "hard",
+    "icon": "bison",
+    "en": "Bison",
+    "pt-PT": "Bisonte"
+  },
+  {
+    "id": "pic-dodo",
+    "category": "animals",
+    "difficulty": "hard",
+    "icon": "dodo",
+    "en": "Dodo",
+    "pt-PT": "Dodó"
+  },
+  {
+    "id": "pic-seal",
+    "category": "animals",
+    "difficulty": "hard",
+    "icon": "seal",
+    "en": "Seal",
+    "pt-PT": "Foca"
+  },
+  {
+    "id": "pic-pizza",
+    "category": "food",
+    "difficulty": "easy",
+    "icon": "pizza",
+    "en": "Pizza",
+    "pt-PT": "Pizza"
+  },
+  {
+    "id": "pic-hamburger",
+    "category": "food",
+    "difficulty": "easy",
+    "icon": "hamburger",
+    "en": "Hamburger",
+    "pt-PT": "Hambúrguer"
+  },
+  {
+    "id": "pic-watermelon",
+    "category": "food",
+    "difficulty": "easy",
+    "icon": "watermelon",
+    "en": "Watermelon",
+    "pt-PT": "Melancia"
+  },
+  {
+    "id": "pic-pineapple",
+    "category": "food",
+    "difficulty": "easy",
+    "icon": "pineapple",
+    "en": "Pineapple",
+    "pt-PT": "Ananás"
+  },
+  {
+    "id": "pic-strawberry",
+    "category": "food",
+    "difficulty": "easy",
+    "icon": "strawberry",
+    "en": "Strawberry",
+    "pt-PT": "Morango"
+  },
+  {
+    "id": "pic-carrot",
+    "category": "food",
+    "difficulty": "easy",
+    "icon": "carrot",
+    "en": "Carrot",
+    "pt-PT": "Cenoura"
+  },
+  {
+    "id": "pic-popcorn",
+    "category": "food",
+    "difficulty": "easy",
+    "icon": "popcorn",
+    "en": "Popcorn",
+    "pt-PT": "Pipocas"
+  },
+  {
+    "id": "pic-doughnut",
+    "category": "food",
+    "difficulty": "easy",
+    "icon": "doughnut",
+    "en": "Doughnut",
+    "pt-PT": "Dónute"
+  },
+  {
+    "id": "pic-croissant",
+    "category": "food",
+    "difficulty": "medium",
+    "icon": "croissant",
+    "en": "Croissant",
+    "pt-PT": "Croissant"
+  },
+  {
+    "id": "pic-pretzel",
+    "category": "food",
+    "difficulty": "medium",
+    "icon": "pretzel",
+    "en": "Pretzel",
+    "pt-PT": "Pretzel"
+  },
+  {
+    "id": "pic-sushi",
+    "category": "food",
+    "difficulty": "medium",
+    "icon": "sushi",
+    "en": "Sushi",
+    "pt-PT": "Sushi"
+  },
+  {
+    "id": "pic-kiwi-fruit",
+    "category": "food",
+    "difficulty": "medium",
+    "icon": "kiwi-fruit",
+    "en": "Kiwi",
+    "pt-PT": "Kiwi"
+  },
+  {
+    "id": "pic-broccoli",
+    "category": "food",
+    "difficulty": "medium",
+    "icon": "broccoli",
+    "en": "Broccoli",
+    "pt-PT": "Brócolos"
+  },
+  {
+    "id": "pic-eggplant",
+    "category": "food",
+    "difficulty": "medium",
+    "icon": "eggplant",
+    "en": "Aubergine",
+    "pt-PT": "Beringela"
+  },
+  {
+    "id": "pic-dumpling",
+    "category": "food",
+    "difficulty": "medium",
+    "icon": "dumpling",
+    "en": "Dumpling",
+    "pt-PT": "Ravioli asiático"
+  },
+  {
+    "id": "pic-falafel",
+    "category": "food",
+    "difficulty": "hard",
+    "icon": "falafel",
+    "en": "Falafel",
+    "pt-PT": "Falafel"
+  },
+  {
+    "id": "pic-tamale",
+    "category": "food",
+    "difficulty": "hard",
+    "icon": "tamale",
+    "en": "Tamale",
+    "pt-PT": "Tamal"
+  },
+  {
+    "id": "pic-chestnut",
+    "category": "food",
+    "difficulty": "hard",
+    "icon": "chestnut",
+    "en": "Chestnut",
+    "pt-PT": "Castanha"
+  },
+  {
+    "id": "pic-bagel",
+    "category": "food",
+    "difficulty": "hard",
+    "icon": "bagel",
+    "en": "Bagel",
+    "pt-PT": "Bagel"
+  },
+  {
+    "id": "pic-olive",
+    "category": "food",
+    "difficulty": "hard",
+    "icon": "olive",
+    "en": "Olive",
+    "pt-PT": "Azeitona"
+  },
+  {
+    "id": "pic-flag-portugal",
+    "category": "flags",
+    "difficulty": "easy",
+    "icon": "flag-portugal",
+    "en": "Portugal",
+    "pt-PT": "Portugal"
+  },
+  {
+    "id": "pic-flag-brazil",
+    "category": "flags",
+    "difficulty": "easy",
+    "icon": "flag-brazil",
+    "en": "Brazil",
+    "pt-PT": "Brasil"
+  },
+  {
+    "id": "pic-flag-japan",
+    "category": "flags",
+    "difficulty": "easy",
+    "icon": "flag-japan",
+    "en": "Japan",
+    "pt-PT": "Japão"
+  },
+  {
+    "id": "pic-flag-canada",
+    "category": "flags",
+    "difficulty": "easy",
+    "icon": "flag-canada",
+    "en": "Canada",
+    "pt-PT": "Canadá"
+  },
+  {
+    "id": "pic-flag-united-kingdom",
+    "category": "flags",
+    "difficulty": "easy",
+    "icon": "flag-united-kingdom",
+    "en": "United Kingdom",
+    "pt-PT": "Reino Unido"
+  },
+  {
+    "id": "pic-flag-united-states",
+    "category": "flags",
+    "difficulty": "easy",
+    "icon": "flag-united-states",
+    "en": "United States",
+    "pt-PT": "Estados Unidos"
+  },
+  {
+    "id": "pic-flag-france",
+    "category": "flags",
+    "difficulty": "easy",
+    "icon": "flag-france",
+    "en": "France",
+    "pt-PT": "França"
+  },
+  {
+    "id": "pic-flag-spain",
+    "category": "flags",
+    "difficulty": "easy",
+    "icon": "flag-spain",
+    "en": "Spain",
+    "pt-PT": "Espanha"
+  },
+  {
+    "id": "pic-flag-italy",
+    "category": "flags",
+    "difficulty": "medium",
+    "icon": "flag-italy",
+    "en": "Italy",
+    "pt-PT": "Itália"
+  },
+  {
+    "id": "pic-flag-germany",
+    "category": "flags",
+    "difficulty": "medium",
+    "icon": "flag-germany",
+    "en": "Germany",
+    "pt-PT": "Alemanha"
+  },
+  {
+    "id": "pic-flag-sweden",
+    "category": "flags",
+    "difficulty": "medium",
+    "icon": "flag-sweden",
+    "en": "Sweden",
+    "pt-PT": "Suécia"
+  },
+  {
+    "id": "pic-flag-greece",
+    "category": "flags",
+    "difficulty": "medium",
+    "icon": "flag-greece",
+    "en": "Greece",
+    "pt-PT": "Grécia"
+  },
+  {
+    "id": "pic-flag-mexico",
+    "category": "flags",
+    "difficulty": "medium",
+    "icon": "flag-mexico",
+    "en": "Mexico",
+    "pt-PT": "México"
+  },
+  {
+    "id": "pic-flag-argentina",
+    "category": "flags",
+    "difficulty": "medium",
+    "icon": "flag-argentina",
+    "en": "Argentina",
+    "pt-PT": "Argentina"
+  },
+  {
+    "id": "pic-flag-south-africa",
+    "category": "flags",
+    "difficulty": "medium",
+    "icon": "flag-south-africa",
+    "en": "South Africa",
+    "pt-PT": "África do Sul"
+  },
+  {
+    "id": "pic-flag-uruguay",
+    "category": "flags",
+    "difficulty": "hard",
+    "icon": "flag-uruguay",
+    "en": "Uruguay",
+    "pt-PT": "Uruguai"
+  },
+  {
+    "id": "pic-flag-iceland",
+    "category": "flags",
+    "difficulty": "hard",
+    "icon": "flag-iceland",
+    "en": "Iceland",
+    "pt-PT": "Islândia"
+  },
+  {
+    "id": "pic-flag-slovenia",
+    "category": "flags",
+    "difficulty": "hard",
+    "icon": "flag-slovenia",
+    "en": "Slovenia",
+    "pt-PT": "Eslovénia"
+  },
+  {
+    "id": "pic-flag-croatia",
+    "category": "flags",
+    "difficulty": "hard",
+    "icon": "flag-croatia",
+    "en": "Croatia",
+    "pt-PT": "Croácia"
+  },
+  {
+    "id": "pic-flag-estonia",
+    "category": "flags",
+    "difficulty": "hard",
+    "icon": "flag-estonia",
+    "en": "Estonia",
+    "pt-PT": "Estónia"
+  },
+  {
+    "id": "pic-rocket",
+    "category": "travel",
+    "difficulty": "easy",
+    "icon": "rocket",
+    "en": "Rocket",
+    "pt-PT": "Foguetão"
+  },
+  {
+    "id": "pic-bicycle",
+    "category": "travel",
+    "difficulty": "easy",
+    "icon": "bicycle",
+    "en": "Bicycle",
+    "pt-PT": "Bicicleta"
+  },
+  {
+    "id": "pic-airplane",
+    "category": "travel",
+    "difficulty": "easy",
+    "icon": "airplane",
+    "en": "Aeroplane",
+    "pt-PT": "Avião"
+  },
+  {
+    "id": "pic-helicopter",
+    "category": "travel",
+    "difficulty": "easy",
+    "icon": "helicopter",
+    "en": "Helicopter",
+    "pt-PT": "Helicóptero"
+  },
+  {
+    "id": "pic-sailboat",
+    "category": "travel",
+    "difficulty": "easy",
+    "icon": "sailboat",
+    "en": "Sailboat",
+    "pt-PT": "Veleiro"
+  },
+  {
+    "id": "pic-ambulance",
+    "category": "travel",
+    "difficulty": "easy",
+    "icon": "ambulance",
+    "en": "Ambulance",
+    "pt-PT": "Ambulância"
+  },
+  {
+    "id": "pic-taxi",
+    "category": "travel",
+    "difficulty": "easy",
+    "icon": "taxi",
+    "en": "Taxi",
+    "pt-PT": "Táxi"
+  },
+  {
+    "id": "pic-bus",
+    "category": "travel",
+    "difficulty": "easy",
+    "icon": "bus",
+    "en": "Bus",
+    "pt-PT": "Autocarro"
+  },
+  {
+    "id": "pic-motorcycle",
+    "category": "travel",
+    "difficulty": "medium",
+    "icon": "motorcycle",
+    "en": "Motorcycle",
+    "pt-PT": "Mota"
+  },
+  {
+    "id": "pic-tractor",
+    "category": "travel",
+    "difficulty": "medium",
+    "icon": "tractor",
+    "en": "Tractor",
+    "pt-PT": "Trator"
+  },
+  {
+    "id": "pic-canoe",
+    "category": "travel",
+    "difficulty": "medium",
+    "icon": "canoe",
+    "en": "Canoe",
+    "pt-PT": "Canoa"
+  },
+  {
+    "id": "pic-fire-engine",
+    "category": "travel",
+    "difficulty": "medium",
+    "icon": "fire-engine",
+    "en": "Fire engine",
+    "pt-PT": "Carro de bombeiros"
+  },
+  {
+    "id": "pic-locomotive",
+    "category": "travel",
+    "difficulty": "medium",
+    "icon": "locomotive",
+    "en": "Steam locomotive",
+    "pt-PT": "Locomotiva a vapor"
+  },
+  {
+    "id": "pic-skateboard",
+    "category": "travel",
+    "difficulty": "medium",
+    "icon": "skateboard",
+    "en": "Skateboard",
+    "pt-PT": "Skate"
+  },
+  {
+    "id": "pic-racing-car",
+    "category": "travel",
+    "difficulty": "medium",
+    "icon": "racing-car",
+    "en": "Racing car",
+    "pt-PT": "Carro de corrida"
+  },
+  {
+    "id": "pic-aerial-tramway",
+    "category": "travel",
+    "difficulty": "hard",
+    "icon": "aerial-tramway",
+    "en": "Cable car",
+    "pt-PT": "Teleférico"
+  },
+  {
+    "id": "pic-auto-rickshaw",
+    "category": "travel",
+    "difficulty": "hard",
+    "icon": "auto-rickshaw",
+    "en": "Tuk-tuk",
+    "pt-PT": "Tuk-tuk"
+  },
+  {
+    "id": "pic-tram",
+    "category": "travel",
+    "difficulty": "hard",
+    "icon": "tram",
+    "en": "Tram",
+    "pt-PT": "Elétrico"
+  },
+  {
+    "id": "pic-monorail",
+    "category": "travel",
+    "difficulty": "hard",
+    "icon": "monorail",
+    "en": "Monorail",
+    "pt-PT": "Monocarril"
+  },
+  {
+    "id": "pic-pickup-truck",
+    "category": "travel",
+    "difficulty": "hard",
+    "icon": "pickup-truck",
+    "en": "Pickup truck",
+    "pt-PT": "Carrinha de caixa aberta"
+  },
+  {
+    "id": "pic-soccer-ball",
+    "category": "sports",
+    "difficulty": "easy",
+    "icon": "soccer-ball",
+    "en": "Football",
+    "pt-PT": "Futebol"
+  },
+  {
+    "id": "pic-basketball",
+    "category": "sports",
+    "difficulty": "easy",
+    "icon": "basketball",
+    "en": "Basketball",
+    "pt-PT": "Basquetebol"
+  },
+  {
+    "id": "pic-tennis",
+    "category": "sports",
+    "difficulty": "easy",
+    "icon": "tennis",
+    "en": "Tennis",
+    "pt-PT": "Ténis"
+  },
+  {
+    "id": "pic-baseball",
+    "category": "sports",
+    "difficulty": "easy",
+    "icon": "baseball",
+    "en": "Baseball",
+    "pt-PT": "Basebol"
+  },
+  {
+    "id": "pic-boxing-glove",
+    "category": "sports",
+    "difficulty": "easy",
+    "icon": "boxing-glove",
+    "en": "Boxing",
+    "pt-PT": "Boxe"
+  },
+  {
+    "id": "pic-bowling",
+    "category": "sports",
+    "difficulty": "easy",
+    "icon": "bowling",
+    "en": "Bowling",
+    "pt-PT": "Bowling"
+  },
+  {
+    "id": "pic-volleyball",
+    "category": "sports",
+    "difficulty": "easy",
+    "icon": "volleyball",
+    "en": "Volleyball",
+    "pt-PT": "Voleibol"
+  },
+  {
+    "id": "pic-flag-in-hole",
+    "category": "sports",
+    "difficulty": "easy",
+    "icon": "flag-in-hole",
+    "en": "Golf",
+    "pt-PT": "Golfe"
+  },
+  {
+    "id": "pic-rugby-football",
+    "category": "sports",
+    "difficulty": "medium",
+    "icon": "rugby-football",
+    "en": "Rugby",
+    "pt-PT": "Râguebi"
+  },
+  {
+    "id": "pic-ping-pong",
+    "category": "sports",
+    "difficulty": "medium",
+    "icon": "ping-pong",
+    "en": "Table tennis",
+    "pt-PT": "Ténis de mesa"
+  },
+  {
+    "id": "pic-badminton",
+    "category": "sports",
+    "difficulty": "medium",
+    "icon": "badminton",
+    "en": "Badminton",
+    "pt-PT": "Badmínton"
+  },
+  {
+    "id": "pic-ice-hockey",
+    "category": "sports",
+    "difficulty": "medium",
+    "icon": "ice-hockey",
+    "en": "Ice hockey",
+    "pt-PT": "Hóquei no gelo"
+  },
+  {
+    "id": "pic-fishing-pole",
+    "category": "sports",
+    "difficulty": "medium",
+    "icon": "fishing-pole",
+    "en": "Fishing",
+    "pt-PT": "Pesca"
+  },
+  {
+    "id": "pic-ice-skate",
+    "category": "sports",
+    "difficulty": "medium",
+    "icon": "ice-skate",
+    "en": "Ice skating",
+    "pt-PT": "Patinagem no gelo"
+  },
+  {
+    "id": "pic-skis",
+    "category": "sports",
+    "difficulty": "medium",
+    "icon": "skis",
+    "en": "Skiing",
+    "pt-PT": "Esqui"
+  },
+  {
+    "id": "pic-cricket-game",
+    "category": "sports",
+    "difficulty": "hard",
+    "icon": "cricket-game",
+    "en": "Cricket",
+    "pt-PT": "Críquete"
+  },
+  {
+    "id": "pic-curling-stone",
+    "category": "sports",
+    "difficulty": "hard",
+    "icon": "curling-stone",
+    "en": "Curling",
+    "pt-PT": "Curling"
+  },
+  {
+    "id": "pic-lacrosse",
+    "category": "sports",
+    "difficulty": "hard",
+    "icon": "lacrosse",
+    "en": "Lacrosse",
+    "pt-PT": "Lacrosse"
+  },
+  {
+    "id": "pic-field-hockey",
+    "category": "sports",
+    "difficulty": "hard",
+    "icon": "field-hockey",
+    "en": "Field hockey",
+    "pt-PT": "Hóquei em campo"
+  },
+  {
+    "id": "pic-flying-disc",
+    "category": "sports",
+    "difficulty": "hard",
+    "icon": "flying-disc",
+    "en": "Flying disc",
+    "pt-PT": "Disco voador"
+  },
+  {
+    "id": "pic-guitar",
+    "category": "objects",
+    "difficulty": "easy",
+    "icon": "guitar",
+    "en": "Guitar",
+    "pt-PT": "Guitarra"
+  },
+  {
+    "id": "pic-alarm-clock",
+    "category": "objects",
+    "difficulty": "easy",
+    "icon": "alarm-clock",
+    "en": "Alarm clock",
+    "pt-PT": "Despertador"
+  },
+  {
+    "id": "pic-umbrella",
+    "category": "objects",
+    "difficulty": "easy",
+    "icon": "umbrella",
+    "en": "Umbrella",
+    "pt-PT": "Guarda-chuva"
+  },
+  {
+    "id": "pic-camera",
+    "category": "objects",
+    "difficulty": "easy",
+    "icon": "camera",
+    "en": "Camera",
+    "pt-PT": "Máquina fotográfica"
+  },
+  {
+    "id": "pic-key",
+    "category": "objects",
+    "difficulty": "easy",
+    "icon": "key",
+    "en": "Key",
+    "pt-PT": "Chave"
+  },
+  {
+    "id": "pic-flashlight",
+    "category": "objects",
+    "difficulty": "easy",
+    "icon": "flashlight",
+    "en": "Torch",
+    "pt-PT": "Lanterna"
+  },
+  {
+    "id": "pic-headphone",
+    "category": "objects",
+    "difficulty": "easy",
+    "icon": "headphone",
+    "en": "Headphones",
+    "pt-PT": "Auscultadores"
+  },
+  {
+    "id": "pic-telescope",
+    "category": "objects",
+    "difficulty": "easy",
+    "icon": "telescope",
+    "en": "Telescope",
+    "pt-PT": "Telescópio"
+  },
+  {
+    "id": "pic-microscope",
+    "category": "objects",
+    "difficulty": "medium",
+    "icon": "microscope",
+    "en": "Microscope",
+    "pt-PT": "Microscópio"
+  },
+  {
+    "id": "pic-saxophone",
+    "category": "objects",
+    "difficulty": "medium",
+    "icon": "saxophone",
+    "en": "Saxophone",
+    "pt-PT": "Saxofone"
+  },
+  {
+    "id": "pic-accordion",
+    "category": "objects",
+    "difficulty": "medium",
+    "icon": "accordion",
+    "en": "Accordion",
+    "pt-PT": "Acordeão"
+  },
+  {
+    "id": "pic-violin",
+    "category": "objects",
+    "difficulty": "medium",
+    "icon": "violin",
+    "en": "Violin",
+    "pt-PT": "Violino"
+  },
+  {
+    "id": "pic-trumpet",
+    "category": "objects",
+    "difficulty": "medium",
+    "icon": "trumpet",
+    "en": "Trumpet",
+    "pt-PT": "Trompete"
+  },
+  {
+    "id": "pic-compass",
+    "category": "objects",
+    "difficulty": "medium",
+    "icon": "compass",
+    "en": "Compass",
+    "pt-PT": "Bússola"
+  },
+  {
+    "id": "pic-fire-extinguisher",
+    "category": "objects",
+    "difficulty": "medium",
+    "icon": "fire-extinguisher",
+    "en": "Fire extinguisher",
+    "pt-PT": "Extintor"
+  },
+  {
+    "id": "pic-abacus",
+    "category": "objects",
+    "difficulty": "hard",
+    "icon": "abacus",
+    "en": "Abacus",
+    "pt-PT": "Ábaco"
+  },
+  {
+    "id": "pic-banjo",
+    "category": "objects",
+    "difficulty": "hard",
+    "icon": "banjo",
+    "en": "Banjo",
+    "pt-PT": "Banjo"
+  },
+  {
+    "id": "pic-boomerang",
+    "category": "objects",
+    "difficulty": "hard",
+    "icon": "boomerang",
+    "en": "Boomerang",
+    "pt-PT": "Bumerangue"
+  },
+  {
+    "id": "pic-plunger",
+    "category": "objects",
+    "difficulty": "hard",
+    "icon": "plunger",
+    "en": "Plunger",
+    "pt-PT": "Desentupidor"
+  },
+  {
+    "id": "pic-hourglass-done",
+    "category": "objects",
+    "difficulty": "hard",
+    "icon": "hourglass-done",
+    "en": "Hourglass",
+    "pt-PT": "Ampulheta"
+  }
+]

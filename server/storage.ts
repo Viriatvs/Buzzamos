@@ -1,0 +1,123 @@
+import { mkdirSync } from "node:fs"
+import { dirname } from "node:path"
+import { standings, type Room } from "./engine"
+import type { HistoryItem } from "../shared"
+import type { Bank } from "./content"
+
+interface Store {
+  load():Promise<Room[]>
+  commit(room:Room):Promise<void>
+  history(owner:string):Promise<HistoryItem[]>
+  close():Promise<void>
+}
+
+const day = 86_400_000
+const recent = () => Date.now()-90*day
+const snapshot = (r:Room) => JSON.stringify(r)
+function summary(r:Room):HistoryItem {
+  return {
+    code:r.code, date:new Date(r.finishedAt!).toISOString(),
+    players:standings(r).map(({name,team,rank,score})=>({name,team,rank,score})).sort((a,b)=>a.rank-b.rank)
+  }
+}
+function transcript(r:Room) {
+  return {
+    startedAt:r.startedAt, finishedAt:r.finishedAt, settings:r.settings, tuning:r.tuning,
+    players:r.players.map(({id,name,team,seedOrder,outAt,score,correct,responseMs})=>
+      ({id,name,team,seedOrder,outAt,score,correct,responseMs})), challenges:r.log,
+  }
+}
+
+async function sqlite(bank:Bank, file:string):Promise<Store> {
+  const { DatabaseSync } = await import("node:sqlite")
+  if (file!==":memory:") mkdirSync(dirname(file),{recursive:true})
+  const db=new DatabaseSync(file)
+  db.exec(`
+    PRAGMA journal_mode=WAL;
+    CREATE TABLE IF NOT EXISTS room(code TEXT PRIMARY KEY, updated INTEGER, state TEXT);
+    CREATE TABLE IF NOT EXISTS result(id TEXT PRIMARY KEY, host TEXT, ended INTEGER, summary TEXT, log TEXT);
+    CREATE INDEX IF NOT EXISTS result_host ON result(host, ended);
+    CREATE TABLE IF NOT EXISTS question(id TEXT PRIMARY KEY, payload TEXT);
+  `)
+  const recordQuestion=db.prepare("INSERT INTO question VALUES(?,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload")
+  db.exec("BEGIN")
+  for (const q of bank.values()) recordQuestion.run(q.id,JSON.stringify(q))
+  db.prepare("DELETE FROM result WHERE ended<?").run(recent())
+  db.prepare("DELETE FROM room WHERE updated<?").run(Date.now()-day)
+  db.exec("COMMIT")
+  const write=db.prepare("INSERT OR REPLACE INTO room VALUES(?,?,?)")
+  const archive=db.prepare("INSERT OR IGNORE INTO result VALUES(?,?,?,?,?)")
+  const history=db.prepare("SELECT summary FROM result WHERE host=? AND ended>=? ORDER BY ended DESC LIMIT 50")
+  return {
+    async load() {
+      return db.prepare("SELECT state FROM room").all().map(row=>JSON.parse(String(row.state)))
+    },
+    async commit(r) {
+      db.exec("BEGIN")
+      try {
+        if (r.phase==="ended") db.prepare("DELETE FROM room WHERE code=?").run(r.code)
+        else write.run(r.code,Date.now(),snapshot(r))
+        if (r.phase==="podium") archive.run(r.gameId,r.host,r.finishedAt,JSON.stringify(summary(r)),JSON.stringify(transcript(r)))
+        db.exec("COMMIT")
+      } catch(error) {
+        db.exec("ROLLBACK")
+        throw error
+      }
+    },
+    async history(owner) {return history.all(owner,recent()).map(row=>JSON.parse(String(row.summary)))},
+    async close() {db.close()},
+  }
+}
+
+// Single process owns room commands. Redis mirrors live checkpoints only after
+// the PostgreSQL transaction commits. Cold recovery reads the durable version.
+async function postgres(bank:Bank):Promise<Store> {
+  const { PrismaClient }=await import("@prisma/client")
+  const db=new PrismaClient()
+  const redis=process.env.REDIS_URL ? (await import("redis")).createClient({url:process.env.REDIS_URL}) : null
+  redis?.on("error",()=>console.warn("Redis unavailable. Using PostgreSQL."))
+  if (redis) await redis.connect()
+  await db.$transaction([
+    ...Array.from(bank.values(),q=>{
+      const payload=JSON.parse(JSON.stringify(q))
+      return db.question.upsert({where:{id:q.id}, create:{id:q.id,payload}, update:{payload}})
+    }),
+    db.matchResult.deleteMany({where:{endedAt:{lt:new Date(recent())}}}),
+    db.roomSnapshot.deleteMany({where:{updatedAt:{lt:new Date(Date.now()-day)}}})
+  ])
+  return {
+    async load() {
+      const rows=await db.roomSnapshot.findMany()
+      return rows.map(({state})=>state as unknown as Room)
+    },
+    async commit(r) {
+      const state=JSON.parse(snapshot(r))
+      const code=r.code
+      await db.$transaction(async tx=>{
+        if (r.phase==="ended") await tx.roomSnapshot.deleteMany({where:{code}})
+        else await tx.roomSnapshot.upsert({where:{code},create:{code,state},update:{state}})
+        if (r.phase==="podium") await tx.matchResult.upsert({
+          where:{id:r.gameId},update:{},
+          create:{id:r.gameId,host:r.host,endedAt:new Date(r.finishedAt!),
+            summary:JSON.parse(JSON.stringify(summary(r))), log:JSON.parse(JSON.stringify(transcript(r)))}
+        })
+      })
+      if (redis?.isReady) {
+        const key="buzzamos:room:"+code
+        const write=r.phase==="ended" ? redis.del(key) : redis.set(key,snapshot(r),{EX:86_400})
+        void write.catch(()=>console.warn("Skipping Redis cache write"))
+      }
+    },
+    async history(host) {
+      const rows=await db.matchResult.findMany({
+        where:{host,endedAt:{gte:new Date(recent())}},select:{summary:true},orderBy:{endedAt:"desc"},take:50
+      })
+      return rows.map(row=>row.summary as unknown as HistoryItem)
+    },
+    async close() {if (redis?.isOpen) redis.destroy(); await db.$disconnect()},
+  }
+}
+export async function storage(bank:Bank,file=process.env.BUZZ_DB) {
+  return !file && process.env.DATABASE_URL ? postgres(bank) : sqlite(bank,file||".buzzamos/data.db")
+}
+
