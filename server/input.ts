@@ -66,7 +66,7 @@ export function lanIp() {
 }
 
 export function publicOrigin(host:string|undefined,port:number) {
-  const candidate=process.env.PUBLIC_URL || "http://"+(host||"localhost:"+port)
+  const candidate=process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || "http://"+(host||"localhost:"+port)
   const url = new URL(candidate)
   if (url.protocol!=="http:" && url.protocol!=="https:") throw new Error("PUBLIC_URL must use HTTP or HTTPS")
   if (/^(localhost|127\..*|0\.0\.0\.0|\[::1\])$/i.test(url.hostname)) {

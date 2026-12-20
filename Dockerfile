@@ -7,7 +7,8 @@ RUN npm ci --no-audit --no-fund && ./node_modules/.bin/prisma generate
 
 COPY . .
 RUN npm run validate && npm run build
+RUN install -d -o node -g node -m 700 /app/.buzzamos
 ENV NODE_ENV=production
 USER node
 EXPOSE 3000
-CMD ["sh", "-c", "./node_modules/.bin/prisma migrate deploy && exec ./node_modules/.bin/tsx server/index.ts"]
+CMD ["sh", "-e", "scripts/start-container.sh"]

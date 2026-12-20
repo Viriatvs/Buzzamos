@@ -18,6 +18,14 @@ The standalone server reads process environment variables. Set them in the shell
 | `BUZZ_RECOVERY` | `name` allows matching a player's name in an active room. `token` requires the existing controller credential. |
 | `BUZZ_FAST` | `1` shortens clocks and transitions for automated tests. Leave unset for real games. |
 
+## Render
+
+Use the repository Dockerfile, one web service instance and the default Docker command. Set the health check path to `/health`. Remove any separate Prisma pre-deploy or start command. Render supplies `PORT` and `RENDER_EXTERNAL_URL`. Set `PUBLIC_URL` only to override the join link, for example with your own HTTPS domain.
+
+For durable room and match data, set `DATABASE_URL` in the web service environment to the internal connection URL of a Render Postgres database in the same region and leave `BUZZ_DB` unset. Startup runs migrations and stops on migration failure. Redis is optional.
+
+Without a database URL the container starts with SQLite under `/app/.buzzamos`. Render's default filesystem is temporary. Restarts and redeploys can erase rooms and scores. For persistent SQLite, mount a writable persistent disk at `/app/.buzzamos`. Custom library files also live in that directory by default, even with Postgres. Library access remains local to the host.
+
 ## PostgreSQL and Redis with Docker Compose
 
 This deployment runs one game process, PostgreSQL 16 and Redis 7. Only the game service publishes a host port. The other services are on a private Compose network. Use a Docker engine with Linux containers. Build and initial image downloads require internet access.
