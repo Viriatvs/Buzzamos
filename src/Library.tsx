@@ -1,3 +1,4 @@
+import {CoffeeFooter} from './Support'
 import {useEffect,useRef,useState,type FormEvent} from 'react'
 import {ArrowLeft,Plus,Search,ImagePlus,Check,X,Type,Images,Users,ChevronRight,BookOpen} from 'lucide-react'
 import {categories,pictureSets,topics,type Lang,type LibraryEntry} from '../shared'
@@ -59,7 +60,7 @@ export default function Library({initial}:{initial:Lang}){
  {selected.answers.map((a,i)=><div key={i} className={i===selected.correct?'right':''}>{i===selected.correct&&<Check size={18}/>}{a}</div>)}
  <p>{selected.detail}</p>{selected.image&&selected.answers.length===1&&<p>{t('Three other choices are drawn from this category.','São escolhidas mais três opções desta categoria.')}</p>}</article>}
  {adding&&<Editor initialPicture={kind==='picture'} pt={pt} t={t} levelName={levelName} done={k=>{close();tab(k);reset();onlyMine(true);reload(revision+1);notice(true);window.scrollTo(0,0)}}/>}
- </dialog></div></main>
+ </dialog><CoffeeFooter pt={pt}/></div></main>
 }
 
 function Editor({initialPicture,pt,t,levelName,done}:{initialPicture:boolean;pt:boolean;t:(a:string,b:string)=>string;levelName:(s:string)=>string;done:(k:'text'|'picture')=>void}){

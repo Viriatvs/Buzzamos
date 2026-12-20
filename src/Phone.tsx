@@ -1,3 +1,4 @@
+import {CoffeeFooter} from './Support'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react"
 import {
   ArrowLeft, ArrowRight, Check, ChevronRight, Eye, Gamepad2, LoaderCircle, LockKeyhole,
@@ -357,6 +358,7 @@ function Connected({ state, connected, send, home }: Props & { state: PhoneState
         <Heading text={pt ? "Fica aqui para uma nova partida." : "Stay here for a rematch."}>
           {pt ? "Fim da partida" : "Game over"}
         </Heading>
+        <CoffeeFooter pt={pt}/>
       </> : paused || phase === "exhausted" ? <>
         <Pause /><Heading>{pt ? "Em pausa" : "Game paused"}</Heading>
       </> : me.out ? <>

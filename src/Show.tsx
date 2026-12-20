@@ -3,7 +3,7 @@ import {pictureMode,modes,reel} from '../shared'
 import './modes.css'
 import './pictures.css'
 import {useEffect,useMemo,useState} from 'react'
-import {X,Check,Clock3,Home,RotateCcw,Trophy,WifiOff} from 'lucide-react'
+import {ArrowRight,X,Check,Clock3,Home,RotateCcw,Trophy,WifiOff} from 'lucide-react'
 import type {Contestant,HostState} from '../shared'
 import type {GameProps} from './Display'
 import {Gabriel,Cabinet} from './Art'
@@ -161,7 +161,7 @@ function Ranking({s,pt}:GameProps){
   </div>
  </main>
 }
-function Podium({s,pt,send}:GameProps){
+function Podium({s,pt,send,next}:GameProps&{next?:()=>void}){
  const [team,setTeam]=useState(false)
  const people=[...s.players].sort((a,b)=>a.rank-b.rank)
  const winners=team?teamResults(s,pt):people
@@ -178,12 +178,13 @@ function Podium({s,pt,send}:GameProps){
    </div>
    <div className="resultActions">
     {!!s.settings.teams&&<button className="arc" onClick={()=>setTeam(!team)}><Trophy/>{team?(pt?'Individual':'Individuals'):(pt?'Equipas':'Team podium')}</button>}
-    <button className="arc gold" onClick={()=>send({type:'replay',phaseId:s.phaseId})}><RotateCcw/>{pt?'Jogar outra vez':'Play again'}</button>
+    {next?<button className="arc gold" onClick={next}>{pt?'Continuar':'Continue'}<ArrowRight/></button>:
+     <button className="arc gold" onClick={()=>send({type:'replay',phaseId:s.phaseId})}><RotateCcw/>{pt?'Jogar outra vez':'Play again'}</button>}
    </div>
    <Gabriel pose="win"/>
  </main>
 }
-export function Show(props:GameProps&{home:()=>void}){
+export function Show(props:GameProps&{home:()=>void;next?:()=>void}){
  const {s,pt,send,home}=props
  if(s.phase==='intro')return <Intro {...props}/>
  if(s.question||s.phase==="bet"||s.phase==="target")return <Playfield {...props}/>

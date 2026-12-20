@@ -1,3 +1,4 @@
+import {CoffeeFooter,Support,supportLine} from './Support'
 import {reactionPicker} from './reactions'
 import {Commentator} from './Commentator'
 import './commentator.css'
@@ -44,6 +45,16 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
  const [full,setFull]=useState(!!document.fullscreenElement)
  const [pickReaction]=useState(reactionPicker)
  const [voice,setVoice]=useState(()=>localStorage.getItem('gabrielVoice')!=='off')
+ const [support,setSupport]=useState<{id:string;visible:boolean}>()
+ const podium=s?.phase==='podium'?s.phaseId:undefined
+ const visited=!!podium&&support?.id===podium
+ const asking=visited&&support?.visible
+ const [managing,manage]=useState(false)
+ useEffect(()=>{
+  if(!podium||visited||modal||managing||!connected)return
+  const timer=setTimeout(()=>setSupport({id:podium,visible:true}),6000)
+  return ()=>clearTimeout(timer)
+ },[podium,visited,modal,managing,connected])
  const lastSpeech=useRef<HostState['phase']|undefined>(undefined)
  useEffect(()=>()=>silence(),[])
  useEffect(()=>{
@@ -52,6 +63,8 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
    lastSpeech.current=undefined
    return
   }
+  if(asking){speak(supportLine(pt),5,.4);return}
+  if(visited){silence();return}
   const previousPhase=lastSpeech.current
   lastSpeech.current=s.phase
   // The prompt stays on the TV as the choices appear. Keep the same utterance
@@ -60,7 +73,7 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
   const duration=s.phase==='intro'?6:s.phase==='reveal'?2.8:s.phase==='preview'?3.4:2.2
   const delay=s.phase==='intro'?.48:s.phase==='podium'?.85:s.phase==='reveal'?.65:.08
   speak(gabrielLine(s,pt),duration,delay)
- },[s?.phaseId,s?.paused,connected,voice,!!volume])
+ },[s?.phaseId,s?.paused,connected,voice,!!volume,asking,visited])
  const [motion,setMotion]=useState(()=>localStorage.getItem('motion')==='low'||matchMedia('(prefers-reduced-motion: reduce)').matches)
  const previous=useRef<HostState|null>(null)
  const current=s?.phase
@@ -110,7 +123,7 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
    if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return
    if((e.target as HTMLElement)?.matches('input,select,textarea'))return
    const root=Array.from(document.querySelectorAll('dialog[open]')).pop()||document
-   const buttons=Array.from(root.querySelectorAll<HTMLElement>('button:enabled,select:enabled,input:enabled')).filter(el=>el.offsetWidth)
+   const buttons=Array.from(root.querySelectorAll<HTMLElement>('button:enabled,select:enabled,input:enabled,a[href]')).filter(el=>el.offsetWidth)
    const start=document.activeElement as HTMLElement
    let next=buttons[0]
    if(buttons.includes(start)){
@@ -139,7 +152,6 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
  }
  const hostAction=(type:'pause'|'resume'|'end'|'replay')=>act({type,phaseId:s!.phaseId})
  const end=()=>setModal('leave')
- const [managing,manage]=useState(false)
  const offline=s?.players.filter(p=>!p.connected)??[]
  const showOffline=offline.length>0&&s?.phase!=='ended'
  useEffect(()=>{if(!showOffline)manage(false)},[showOffline])
@@ -163,7 +175,10 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
     {s&&s.phase!=='ended'&&tool(<LogOut/>,pt?'Fechar sala':'Close room',end)}
    </div>
   </header>
-  {!s?<Home pt={pt} busy={busy} create={create}/>:s.phase==='lobby'?<Lobby s={s} pt={pt} send={act}/>:<Show s={s} pt={pt} send={act} home={home}/>}
+  {!s?<Home pt={pt} busy={busy} create={create}/>:s.phase==='lobby'?<Lobby s={s} pt={pt} send={act}/>:asking?
+   <Support pt={pt} back={()=>setSupport({id:s.phaseId,visible:false})} replay={()=>hostAction('replay')}/>:
+   <Show s={s} pt={pt} send={act} home={home} next={podium&&!visited?()=>setSupport({id:s.phaseId,visible:true}):undefined}/>}
+  {(!s||s.phase==='lobby'||(podium&&!asking))&&<CoffeeFooter pt={pt}/>}
   <OfflineControl.Provider value={control}>
   {modal==='setup'&&s&&<Dialog wide title={pt?'Configurar jogo':'Game settings'} close={close}><Setup s={s} pt={pt} send={act} close={close}/></Dialog>}
   {modal==='language'&&<Dialog title="Language / Idioma" close={close}>

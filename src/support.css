@@ -1,0 +1,50 @@
+.coffeeFooter{display:flex;justify-content:center}
+.coffeeFooter a{display:inline-flex;align-items:center;justify-content:center;gap:.55em;color:#ffe45c;text-decoration:none;background:#190935ed;padding:.4em 1em;border-radius:2em;border:1px solid #aa83ee85;font:500 clamp(13px,1.15vw,19px) Outfit,sans-serif}
+.coffeeFooter a:hover,.coffeeFooter a:focus-visible{border-color:#ffdf40;text-decoration:underline}
+.coffeeFooter span{color:white}
+.display>.coffeeFooter{position:absolute;bottom:1.6%;width:100%}
+.display.podium>.coffeeFooter{bottom:.6%}
+.display.podium .results{bottom:8%}
+.lib .coffeeFooter{margin:2em auto 0}
+.phone .coffeeFooter a{font-size:14px;flex-wrap:wrap}
+.supportStage{position:absolute;inset:14% 6% 4%;display:grid;grid-template-columns:32% 68%;grid-template-rows:minmax(0,1fr) auto;align-items:center;row-gap:3vh;font-size:min(1.55vw,2.7vh)}
+.coffeeHost{position:relative;width:min(34vw,62vh);justify-self:center;animation:hostEnter .55s steps(9) both}
+.coffeeHost .gabriel{filter:drop-shadow(0 .55em #19052ead);animation:coffeeHop 3.6s steps(10) infinite}
+.coffeeHost span{position:absolute;top:15%;left:18%;font:2em var(--pixel);color:#ff548e;text-shadow:.1em .1em #400938;animation:heartRise 2.7s steps(16) infinite;opacity:0}
+.coffeeHost span:nth-child(3){left:73%;animation-delay:.9s;color:var(--gold);font-size:1.45em}
+.coffeeHost span:last-child{left:27%;animation-delay:1.7s;color:var(--ice);font-size:1.15em}
+.coffeePanel{position:relative;width:96%;justify-self:end;padding:1.45em 2em 1.65em;animation:bubbleIn .4s .12s steps(8) both;transform-origin:left center}
+.coffeePanel:before{content:'';position:absolute;left:-1em;top:46%;width:1.8em;height:1.8em;transform:rotate(45deg);background:#210f51;border-left:.18em solid #b099ff;border-bottom:.18em solid #b099ff}
+.coffeeIntro{display:flex;align-items:center;gap:1em}
+.pixelCup{width:5.7em;flex:none;filter:drop-shadow(0 .25em #110421);animation:cupFloat 2s steps(6) infinite}
+.steam{animation:steamRise 1.2s steps(6) infinite}
+.steam:nth-child(2){animation-delay:-.4s}
+.steam:nth-child(3){animation-delay:-.8s}
+.coffeeIntro .eye{font-size:.77em;color:var(--ice)}
+.coffeeIntro h1{font-size:3.14em;line-height:1.12;letter-spacing:-.04em;color:var(--gold);text-shadow:0 .065em #ae3c48,0 .12em #130729;margin-top:.14em}
+.display .coffeePanel p{font-size:1.36em;line-height:1.24;margin:.65em 0 .85em;text-wrap:balance}
+.coffeeScan{display:flex;align-items:center;gap:1.15em;text-decoration:none;padding:.75em;border-radius:.75em;background:#11062e;border:2px solid #6746ad;color:#eee5ff}
+.coffeeScan:hover,.coffeeScan:focus-visible{border-color:var(--gold)}
+.coffeeScan svg{width:9.2em;height:9.2em;flex:none;border-radius:.4em}
+.coffeeScan small{font-size:1.03em}
+.coffeeScan strong{display:block;color:var(--gold);font-size:1.5em;margin-top:.26em;letter-spacing:-.025em}
+.supportStage .resultActions{grid-column:1/-1;justify-self:center}
+.supportStage .arc{font-size:1.15em}
+.supportStage .arc :is(svg,.supportCountdown){width:1.1em;height:1.1em;display:grid;place-items:center}
+.supportCountdown{font-family:var(--pixel);line-height:1}
+@keyframes hostEnter{from{transform:translateX(-70%) rotate(-12deg);opacity:0}}
+@keyframes coffeeHop{0%,30%,48%,100%{transform:none}39%{transform:translateY(-5%) rotate(4deg)}}
+@keyframes heartRise{0%{transform:translateY(60%) scale(.3)}24%,65%{opacity:1}100%{opacity:0;transform:translateY(-160%) scale(1.15)}}
+@keyframes bubbleIn{from{opacity:0;transform:scale(.75)}75%{transform:scale(1.02)}to{opacity:1;transform:none}}
+@keyframes cupFloat{50%{transform:translateY(-5%) rotate(-5deg)}}
+@keyframes steamRise{0%{opacity:0;transform:translateY(2px)}45%{opacity:1}100%{opacity:0;transform:translateY(-3px)}}
+@media(max-aspect-ratio:1/1){
+ .supportStage{inset:12% 4% 5%;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto;font-size:min(2.36vw,1.64vh);row-gap:2vh}
+ .coffeeHost{height:100%;max-height:90vw;width:auto;aspect-ratio:1;align-self:end}
+ .coffeePanel{width:100%}
+ .coffeePanel:before{display:none}
+ .supportStage .arc{font-size:1.34em;padding:.6em}
+ .supportStage .arc svg{width:1.1em}
+}
+@media(max-width:540px){.coffeeFooter a{font-size:12px;padding:.4em .65em;gap:.35em}}
+@media(max-height:520px){.display.lobby .coffeeFooter{bottom:0}.display .coffeeFooter a{padding:.12em .65em;font-size:11px}}
