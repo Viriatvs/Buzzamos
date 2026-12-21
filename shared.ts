@@ -7,25 +7,42 @@ export const categories:Record<string,[string,string]>={
  all:['All','Todas'],general:['General','Geral'],geography:['Geography','Geografia'],
  science:['Science','Ciência'],maths:['Maths','Matemática'],language:['Language','Língua'],
  culture:['Culture','Cultura'],food:['Food','Comida'],games:['Games & sports','Jogos e desporto'],
- history:['History','História'],music:['Music','Música'],nerd:['Nerd','Nerd']
+ history:['History','História'],music:['Music','Música'],nerd:['Nerd','Nerd'],
+ logic:['Logic','Lógica'],physics:['Physics','Física'],movies:['Movies','Filmes'],series:['TV series','Séries']
 }
-export const topics:Record<NerdTopic,[string,string]>={
+const topicGroups={
+ nerd:["lord-of-the-rings","harry-potter","anime","videogames","books"],
+ movies:["starwars","dune","interstellar","sparta"],
+ series:["supernatural","friends","himym","bigbang","alf"]
+} as const
+export const topicIds=[...topicGroups.nerd,...topicGroups.movies,...topicGroups.series] as const
+export type Topic=typeof topicIds[number]
+export function topicsFor(category:string):readonly Topic[]{
+ return Object.hasOwn(topicGroups,category)?topicGroups[category as keyof typeof topicGroups]:[]
+}
+export const topics:Record<Topic,[string,string]>={
  'lord-of-the-rings':['The Lord of the Rings','O Senhor dos Anéis'],
  'harry-potter':['Harry Potter','Harry Potter'],books:['Other books','Outros livros'],
- anime:['Anime','Anime'],videogames:['Video games','Videojogos']
+ anime:['Anime','Anime'],videogames:['Video games','Videojogos'],
+ starwars:['Star Wars','Star Wars'],dune:['Dune (2021)','Dune (2021)'],
+ interstellar:['Interstellar','Interstellar'],sparta:['300 (Sparta)','300 (Esparta)'],
+ supernatural:['Supernatural','Supernatural'],friends:['Friends','Friends'],
+ himym:['How I Met Your Mother','How I Met Your Mother'],bigbang:['The Big Bang Theory','The Big Bang Theory'],
+ alf:['ALF','ALF']
 }
 export interface LibraryEntry {
  id:string; kind:'text'|'picture'|'social'; category:string; difficulty:string; title:string
  answers:string[]; correct:number; detail:string; image?:string; topic?:string
 }
+export const stealLimit = 200
 export const modes = {
  point:['Point Builder','Soma Pontos','Match the color. Each correct answer earns 1,000 points.','Escolhe a cor certa. Cada acerto vale 1 000 pontos.'],
  speed:['Fastest Finger','Dedo Veloz','Answer quickly for 200 to 1,000 points.','Responde depressa para ganhar entre 200 e 1 000 pontos.'],
  snap:['Snap','À Vista','Tap red when the correct tile appears. One chance. A miss costs 250 points.','Prime o vermelho quando aparecer a resposta certa. Uma tentativa. Um erro custa 250 pontos.'],
- bomb:['Pass the Bomb','Passa a Bomba','Only the holder answers. Pass for 500 points with a correct answer. Lose 500 if the fuse runs out!','Só quem tem a bomba responde. Acerta para a passar e ganhar 500 pontos. Se explodir, perdes 500!'],
+ bomb:['Pass the Bomb','Passa a Bomba','Only the holder answers. Get it right to pass to the next player. Miss and try another question. No points earned. If it blows, you lose up to 500 points!','Só quem tem a bomba responde. Se acertares, passa ao próximo jogador. Se errares, tentas outra pergunta. Ninguém ganha pontos. Se rebentar contigo, perdes até 500!'],
  friend:['Ask a Friend','Pede Ajuda','Pick a friend on your phone. Only they answer. Both earn 500 if correct.','Escolhe um amigo no telemóvel. Só ele responde. Se acertar, ambos recebem 500.'],
  hit:['Hitman','Escudos','Three shields each. Fastest correct player removes a rival’s shield. All correct answers score. Last survivor wins.','Três escudos por jogador. O mais rápido a acertar tira um escudo a um rival. Todos os acertos pontuam.'],
- steal:['Point Stealer','Rouba Pontos','Buzz red on the right tile. First correct steals up to 500 from a rival. Others score for speed.','Prime o vermelho na opção certa. O primeiro a acertar rouba até 500 pontos. Os restantes pontuam por rapidez.'],
+ steal:['Point Stealer','Rouba Pontos',`Buzz red on the right tile. First correct steals up to ${stealLimit} points from a rival. Others score for speed.`,`Prime o vermelho na opção certa. O primeiro a acertar rouba até ${stealLimit} pontos. Os restantes pontuam por rapidez.`],
  leap:['Look Before You Leap','Olha Antes de Saltar','Choices appear one by one. Lock a visible color early for more points.','As opções aparecem uma a uma. Escolhe uma cor visível quanto antes para ganhar mais.'],
  stakes:['High Stakes','Grandes Apostas','Stake up to half your score before the question. Win 1,000 plus your stake or lose the stake.','Aposta até metade dos pontos antes da pergunta. Ganha 1 000 mais a aposta ou perde o valor apostado.'],
  majority:['Majority Rules','Maioria','Vote for the option you expect to win. Every joint favourite pays 500.','Vota na opção que achas mais popular. Todas as opções mais votadas valem 500.'],
@@ -38,15 +55,15 @@ export const modes = {
  streak:['Streak Hunter','Em Série','Consecutive hits multiply speed points up to ×2. A mistake or timeout breaks the streak.','Acertos seguidos multiplicam os pontos de rapidez até ×2. Um erro ou falta de resposta quebra a série.']
 } as const
 export type Regular=keyof typeof modes
+export const modeAllowed=(mode:Regular,roundIndex:number)=>mode!=='steal'||roundIndex>=3
+export const validRoundOrder=(rounds:Round[])=>rounds.every((r,i)=>modeAllowed(r.mode,i))
 export type Mode=Regular|'final'
 export const social=(mode:Mode)=>mode==='majority'||mode==='impostor'
 export const pictureMode=(mode:Mode)=>mode==='pixel'||mode==='zoom'||mode==='visual'
 export const reel=(mode:Mode)=>mode==='visual'||mode==='snap'||mode==='steal'
 export type Target={id:string;name:string;avatar:string}
 export type Phase = "bet"|"target"|"vote"|"lobby" | "intro" | "preview" | "answer" | "reveal" | "standings" | "podium" | "exhausted" | "ended"
-export const nerdTopics = ["lord-of-the-rings","harry-potter","anime","videogames","books"] as const
-export type NerdTopic = typeof nerdTopics[number]
-export interface Round { mode: Regular; count:number; seconds:number; category:string; difficulty:string; topic?:NerdTopic } // undefined topic mixes the category
+export interface Round { mode: Regular; count:number; seconds:number; category:string; difficulty:string; topic?:Topic } // undefined topic mixes the category
 export interface Settings { lang: Lang; teams:number; rounds:Round[] } // teams=0 for individual
 export const defaults = (lang:Lang):Settings => ({lang,teams:0,rounds:[{mode:"point",count:5,seconds:12,category:"all",difficulty:"all"},{mode:"speed",count:5,seconds:12,category:"all",difficulty:"all"}]})
 export interface Player {
@@ -56,8 +73,10 @@ export interface Contestant extends Player {
  shields?:number; streak?:number; score:number; rank:number; bank:number; running:boolean; delta:number; choice:number|null
 } // bank remaining ms at serverNow. choice public at reveal only. rank=final rank at podium
 export interface Common {code:string;settings:Settings; phase:Phase; phaseId:string; paused:boolean; mode:Mode; round:number; number:number; serverNow:number; deadline:number|null} // round,number 1-based
-export interface PhoneState extends Common {mask?:number[]; targets?:Target[]; letter?:string; me:Player; teamCounts:number[] } // teamCounts[0]=team1
+export interface PhoneState extends Common {hasBomb?:boolean; mask?:number[]; targets?:Target[]; letter?:string; me:Player; teamCounts:number[] } // teamCounts[0]=team1
 export interface HostState extends Common {
+ bombHolder?:string
+ explosion?:{name:string;loss:number}
  picture?:{src:string;step:number;total:number;alt:string};actor?:string; note?:string; tile?:number; prize?:number; votes?:number[]; winners?:number[]; players:Contestant[]; results?:Contestant[]; joinUrl:string; question?:{text:string;options:string[];correct?:number;explanation?:string}; canStart:boolean; reason:string; canSkip:boolean; available:number[]; remaining:number
 } // reason localized start blocker, canSkip = host may continue intro without disconnected. available per round
 export interface HistoryItem { date:string; code:string; players:{name:string;score:number;rank:number;team:number}[] }

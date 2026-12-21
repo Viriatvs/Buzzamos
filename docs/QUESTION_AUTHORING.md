@@ -2,13 +2,13 @@
 
 Phase 4 uses text-only multiple choice in Point Builder, Fastest Finger and Time Bank. The same item can appear in any of these modes. One English and European Portuguese pair shares a single ID and counts as one question. Switching languages does not create a fresh question.
 
-The bank contains 300 bilingual questions across 11 categories. The original eight categories each have 25 items. History and Music each have 20, and Nerd has 60. Use mixed filters for longer games. The final takes fresh questions from all categories after the regular rounds. Its length depends on how quickly the players spend their time.
+The bank contains 420 bilingual questions across 15 categories. Logic and Physics each have 15, Movies has 40 and TV series has 50. The original eight categories each have 25 items. History and Music each have 20, and Nerd has 60. Use mixed filters for longer games. The final takes fresh questions from all categories after the regular rounds. Its length depends on how quickly the players spend their time.
 
 ## Add a batch
 
 1. Edit [the canonical JSON array](../data/questions/questions.json) in UTF-8. For a first draft, keep a separate JSON array outside the live bank.
 2. Follow [the JSON Schema](../data/questions/question.schema.json). Choose an unused stable ID ending in a hyphen and at least four digits, such as `maths-0016`. Preserve existing IDs and their meanings. Use a new ID when changing the actual question.
-3. Choose `general`, `geography`, `science`, `maths`, `language`, `culture`, `food`, `games`, `history`, `music` or `nerd`. Use `easy`, `medium` or `hard`. Games includes sports and board games. For Nerd, include one topic tag from `lord-of-the-rings`, `harry-potter`, `anime`, `videogames` or `books`. These drive the optional topic picker and the automatic mix.
+3. Choose `general`, `geography`, `science`, `maths`, `language`, `culture`, `food`, `games`, `history`, `music`, `nerd`, `logic`, `physics`, `movies` or `series`. Use `easy`, `medium` or `hard`. Games includes sports and board games. For Nerd, include one topic tag from `lord-of-the-rings`, `harry-potter`, `anime`, `videogames` or `books`. For Movies and TV series, use the matching title tag from the schema. These drive the optional topic picker and the automatic mix.
 4. Write one clear correct answer and three plausible, distinct alternatives. Keep answer IDs `a` through `d` aligned between translations. The server shuffles their positions for each appearance. Avoid references to a colour, a position, “all of the above” or “the previous option”.
 5. Give a brief reason for the answer in both languages. Write for someone reading across the room. Keep prompts to 100 characters, options to 26, and explanations to 105, with no leading or trailing whitespace or line breaks. Preview long lines in the TV browser, especially accented text.
 6. Review both versions, complete the review fields, append the new items and run the checks below. Keep unfinished drafts outside the playable file.

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {addPlayer,createRoom,command,advance,asPhone,asHost,nextWake,type Room} from './engine'
+import {addPlayer,createRoom,configure,command,advance,asPhone,asHost,nextWake,type Room} from './engine'
 import {readBank} from './content'
 import {modes,type Regular} from '../shared'
 const bank=readBank()
@@ -11,9 +11,16 @@ const press=(r:Room,i:number,choice:number)=>command(r,r.players[i].id,{type:'an
 const choose=(r:Room,i:number,j:number)=>command(r,r.players[i].id,{type:'select',id:r.players[j].id,phaseId:r.phaseId},bank,r.at)
 function setup(mode:Regular,count=1){
  const r=createRoom('ABCDEF','h','en',1000)
- r.settings={lang:'en',teams:2,rounds:[{mode,count,category:'all',difficulty:'all',seconds:12}]}
+ const round={mode,count,category:'all',difficulty:'all',seconds:12}
+ const preceding=mode==='steal'?Array.from({length:3},()=>({...round,mode:'point' as const,count:1})):[]
+ configure(r,{lang:'en',teams:2,rounds:[...preceding,round]})
  for(let i=0;i<4;i++)addPlayer(r,'p'+i,'avatar',1+Math.floor(i/2),'x'+i).ready=true
  command(r,null,{type:'start',phaseId:r.phaseId},bank,r.at)
+ for(const _ of preceding){
+  for(const p of r.players)command(r,p.id,{type:'ok',phaseId:r.phaseId},bank,r.at)
+  for(let i=0;i<4;i++)step(r)
+  assert.equal(r.phase,'intro')
+ }
  for(const p of r.players){p.score=2000;command(r,p.id,{type:'ok',phaseId:r.phaseId},bank,r.at)}
  return r
 }
@@ -29,6 +36,25 @@ for(const mode of Object.keys(modes) as Regular[])test(mode+' handles inactivity
  step(r)
  assert.equal(r.phase,'intro')
  assert.ok(r.players.every(p=>!p.out))
+})
+test('Point Stealer is rejected in rounds 1–3 and accepted from round 4',()=>{
+ const r=createRoom('ABCDEF','h','en',1000)
+ const point=r.settings.rounds[0]
+ const steal={...point,mode:'steal' as const}
+ for(let i=0;i<3;i++){
+  const rounds=Array(i).fill(point).concat(steal)
+  assert.throws(()=>configure(r,{...r.settings,rounds}),/round 4/)
+ }
+ configure(r,{...r.settings,rounds:[point,point,point,steal,steal]})
+ assert.equal(r.settings.rounds[3].mode,'steal')
+})
+test('Point Stealer transfers exactly 200 when the target has enough points',()=>{
+ const r=setup('steal')
+ step(r)
+ r.current!.correct=0
+ for(const i of [0,1,2,3])press(r,i,0)
+ choose(r,0,2)
+ assert.deepEqual(r.players.map(p=>p.delta),[200,1000,800,1000])
 })
 test('buzzer timing, single lock and steal cap',()=>{
  for(const mode of ['snap','steal'] as const){
@@ -107,20 +133,65 @@ test('vote tie, hidden assignment and detection',()=>{
  assert.equal(r.players[spy].delta,0)
  assert.equal(r.players[(spy+1)%4].delta,500)
 })
-test('bomb passes, stays hidden and freezes while paused',()=>{
+test('only the holder can answer, with no deadline, until a pass or explosion',()=>{
  const r=setup('bomb');step(r)
  const i=r.players.findIndex(p=>p.id===r.special.actor)
- press(r,i,r.current!.correct)
- assert.equal(r.players[i].delta,500)
- assert.notEqual(r.special.actor,r.players[i].id)
- assert.ok(!JSON.stringify(tv(r)).includes('fuse'))
+ const next=(i+1)%4
  const fuse=r.special.fuse!
+ assert.equal(tv(r).deadline,null)
+ assert.equal(phone(r,i).deadline,null)
+ assert.equal(nextWake(r),fuse)
+ assert.equal(tv(r).bombHolder,r.players[i].id)
+ assert.throws(()=>press(r,next,0))
+ const first=r.current!.id
+ press(r,i,(r.current!.correct+1)%4)
+ assert.equal(r.special.actor,r.players[i].id)
+ assert.equal(phone(r,i).hasBomb,true)
+ step(r);step(r)
+ assert.notEqual(r.current!.id,first)
+ press(r,i,r.current!.correct)
+ assert.ok(r.players.every(p=>p.delta===0&&p.score===2000))
+ assert.equal(tv(r).bombHolder,r.players[next].id)
+ assert.equal(phone(r,i).hasBomb,false)
+ assert.equal(phone(r,next).hasBomb,true)
+ assert.ok(!JSON.stringify(tv(r)).includes('fuse'))
+ assert.equal(r.special.fuse,fuse)
  command(r,null,{type:'pause',phaseId:r.phaseId},bank,r.at)
  command(r,null,{type:'resume',phaseId:r.phaseId},bank,r.at+9000)
  assert.equal(r.special.fuse,fuse+9000)
  advance(r,fuse+9000,bank)
- assert.equal(r.special.expired,true)
- assert.equal(r.players.find(x=>x.id===r.special.actor)?.score,1500)
+ assert.deepEqual(tv(r).explosion,{name:r.players[next].name,loss:500})
+ assert.equal(r.players[next].score,1500)
+ assert.equal(tv(r).bombHolder,undefined)
+ assert.ok(r.players.every((_,j)=>!phone(r,j).hasBomb))
+})
+test('bomb wraps in screen order and explodes during a pass for the actual loss only',()=>{
+ const r=setup('bomb',2)
+ r.special.actor=r.players[3].id
+ r.players[0].score=123
+ const reserved=r.deck[0]
+ step(r)
+ advance(r,r.special.fuse!-1,bank)
+ press(r,3,r.current!.correct)
+ assert.equal(phone(r,0).hasBomb,true)
+ step(r)
+ assert.deepEqual(tv(r).explosion,{name:'p0',loss:123})
+ assert.equal(r.log.length,1)
+ assert.deepEqual(r.log[0].answers.map(a=>a.points),[-123,0,0,0])
+ step(r)
+ assert.equal(r.number,2)
+ assert.equal(r.current!.id,reserved)
+ assert.equal(tv(r).bombHolder,r.players[1].id)
+ assert.equal(tv(r).explosion,undefined)
+ r.players[2].connected=false
+ step(r)
+ press(r,1,r.current!.correct)
+ assert.equal(phone(r,3).hasBomb,true)
+ r.players[3].score=0
+ advance(r,r.special.fuse!,bank)
+ assert.deepEqual(tv(r).explosion,{name:'p3',loss:0})
+ step(r)
+ assert.equal(r.phase,'standings')
 })
 for(const m of ['pixel','zoom','visual'] as const)test(m+' limits image delivery and preserves the clue on pause',()=>{
  const r=setup(m,2)

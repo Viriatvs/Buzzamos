@@ -3,7 +3,7 @@ import {pictureMode,social} from '../shared'
 import {socialIds} from './ballots'
 import { readFileSync } from "node:fs"
 import { z } from "zod"
-import { nerdTopics, type Lang, type Round, type Settings } from "../shared"
+import { topicsFor, type Lang, type Round, type Settings } from "../shared"
 import { shuffle } from "./config"
 
 const choice = z.object({ id:z.string().min(1), text:z.string().trim().min(1) })
@@ -52,7 +52,7 @@ export function matches(q:Question, round:Round) {
 function mixTopics(questions: Question[]) {
   const groups = new Map<string,string[]>()
   for (const q of questions) {
-    const topic = nerdTopics.find(tag=>q.tags.includes(tag)) ?? "other"
+    const topic = topicsFor(q.category).find(tag=>q.tags.includes(tag)) ?? "other"
     if (!groups.has(topic)) groups.set(topic,[])
     groups.get(topic)!.push(q.id)
   }
@@ -79,9 +79,10 @@ export function plan(bank:Bank, settings:Settings, used:string[], randomize=fals
     }
     if(social(round.mode)) return randomize?shuffle(polls):polls
     const matchesRound = remaining.filter(q=>matches(q,round))
-    if (randomize && round.category==="nerd" && !round.topic) {
-      if (!mixed.has(round.difficulty)) mixed.set(round.difficulty,mixTopics(shuffle(matchesRound)))
-      return mixed.get(round.difficulty)!
+    if (randomize && topicsFor(round.category).length && !round.topic) {
+      const key=round.category+":"+round.difficulty
+      if (!mixed.has(key)) mixed.set(key,mixTopics(shuffle(matchesRound)))
+      return mixed.get(key)!
     }
     const ids = matchesRound.map(q=>q.id)
     return randomize ? shuffle(ids) : ids

@@ -1,7 +1,7 @@
 import {CoffeeFooter} from './Support'
 import {useEffect,useRef,useState,type FormEvent} from 'react'
 import {ArrowLeft,Plus,Search,ImagePlus,Check,X,Type,Images,Users,ChevronRight,BookOpen} from 'lucide-react'
-import {categories,pictureSets,topics,type Lang,type LibraryEntry} from '../shared'
+import {categories,pictureSets,topics,topicsFor,type Lang,type LibraryEntry} from '../shared'
 import './library.css'
 
 const headers={'X-Library':'1'}
@@ -86,7 +86,7 @@ function Editor({initialPicture,pt,t,levelName,done}:{initialPicture:boolean;pt:
  <fieldset disabled={busy}><section className="libtabs">{[false,true].map(p=><button type="button" key={+p} aria-pressed={pic===p} onClick={()=>{if(pic!==p){switchTo(p);choose(p?'animals':'general');warn('');preview('')}}}>{p?t('Picture','Imagem'):t('Text','Texto')}</button>)}</section>
  <div className="libpair"><label>{t('Category','Categoria')}<select name="category" value={category} onChange={e=>choose(e.target.value)}>{Object.entries(pic?pictureSets:categories).filter(([id])=>id!=='all').map(([id,label])=><option key={id} value={id}>{label[+pt]}</option>)}</select></label>
  <label>{t('Difficulty','Dificuldade')}<select name="difficulty">{levels.map(l=><option key={l} value={l}>{levelName(l)}</option>)}</select></label></div>
- {category==='nerd'&&<label>{t('Nerd topic','Tema Nerd')}<select name="topic"><option value="">—</option>{Object.entries(topics).map(([id,label])=><option key={id} value={id}>{label[+pt]}</option>)}</select></label>}
+ {topicsFor(category).length>0&&<label>{category==='nerd'?t('Nerd topic','Tema Nerd'):t('Title','Título')}<select key={category} name="topic"><option value="">—</option>{topicsFor(category).map(id=><option key={id} value={id}>{topics[id][+pt]}</option>)}</select></label>}
  {pic&&<><label className="libupload">{image?<img alt="" src={image}/>:<ImagePlus/>}{t('Upload picture','Carregar imagem')}<input type="file" accept="image/png,image/jpeg,image/webp" required onChange={e=>{
  const file=e.target.files?.[0];warn('');preview('')
  if(!file)return

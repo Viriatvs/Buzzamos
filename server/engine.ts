@@ -2,7 +2,7 @@ import {pictureMode} from '../shared'
 import {pictureQuestion,pictureFrame} from './pictures'
 import {ballot} from './ballots'
 import {matches} from './content'
-import {reel,social,type Regular} from '../shared'
+import {reel,social,stealLimit,validRoundOrder,type Regular} from '../shared'
 import {randomInt, randomUUID } from "node:crypto"
 import { defaults, type Cmd, type Contestant, type HostState, type Lang, type Mode, type Phase, type PhoneState, type Player, type Settings } from "../shared"
 import { plan, prepare, type Bank } from "./content"
@@ -40,7 +40,7 @@ interface EventRecord {
   details?:Special
   answers:Entry[]
 }
-interface Special {actor?:string;note?:string;spy?:string;minority?:string;friend?:string;fuse?:number;expired?:boolean;elapsed?:number;votes?:number[];winners?:number[]}
+interface Special {actor?:string;note?:string;spy?:string;minority?:string;friend?:string;fuse?:number;explosion?:HostState['explosion'];elapsed?:number;votes?:number[];winners?:number[]}
 export interface Room {
   results?:Contestant[]
   special:Special
@@ -108,9 +108,12 @@ export function addPlayer(r:Room, name:string, avatar:string, team:number, auth:
   return p
 }
 
+const roundOrderError=["Point Stealer is available from round 4.","Rouba Pontos está disponível a partir da 4.ª ronda."] as const
+
 export function configure(r:Room, settings:Settings) {
   const {teams,lang} = settings
   if (r.phase!=="lobby") reject(lang,"Settings locked.","Configuração bloqueada.")
+  if (!validRoundOrder(settings.rounds)) reject(lang,...roundOrderError)
   if (r.players.length > (teams ? teams*4 : 8))
     reject(lang,"Too many players in the room.","Demasiados jogadores na sala.")
   if (teams && r.players.some(p=>p.team>teams))
@@ -123,6 +126,7 @@ export function configure(r:Room, settings:Settings) {
 
 function blocker(r:Room, inventory:ReturnType<typeof plan>) {
   const {lang, teams} = r.settings
+  if (!validRoundOrder(r.settings.rounds)) return tr(lang,...roundOrderError)
   if (!inventory.enough) return tr(lang,"Not enough distinct questions. Shorten the rounds or broaden filters.","Faltam perguntas diferentes. Reduz as rondas ou alarga os filtros.")
   if (r.players.length<2) return tr(lang,"Waiting for at least 2 players","À espera de pelo menos 2 jogadores")
   if(r.players.length<3&&r.settings.rounds.some(x=>x.mode==='impostor'))return tr(lang,'The Impostor needs 3 players','O Impostor requer 3 jogadores')
@@ -197,6 +201,12 @@ function mask(r:Room,p:Member){
  return m==='leap'?[0,1,2,3].slice(0,tile(r)+1):[0,1,2,3]
 }
 function clearLocks(r:Room){for(const p of r.players){p.locked=false;p.target=undefined}}
+// The order on the TV is also the order of play, including in team games.
+function nextHolder(r:Room,id:string){
+ const index=r.players.findIndex(p=>p.id===id)
+ const others=r.players.slice(index+1).concat(r.players.slice(0,index))
+ return others.find(p=>p.connected)??others[0]
+}
 function preview(r:Room,bank:Bank,extra=false){
  const m=mode(r), spec=r.special
  if(!extra){
@@ -204,13 +214,14 @@ function preview(r:Room,bank:Bank,extra=false){
   r.special={}
   if(m==='bomb'){
    const eligible=alive(r).filter(p=>p.connected)
-   r.special.actor=shuffle(eligible.length?eligible:alive(r))[0].id
+   r.special.actor=spec.actor?nextHolder(r,spec.actor).id:shuffle(eligible.length?eligible:alive(r))[0].id
    r.special.fuse=r.at+randomInt(r.tuning.fuseMin,r.tuning.fuseMax+1)
   }
  }else{
   r.special={actor:spec.actor,fuse:spec.fuse}
  }
- const future=r.settings.rounds.slice(r.round).reduce((n,x)=>n+x.count,0)
+ // Extra bomb questions must leave the scheduled cycles and later rounds intact.
+ const future=extra?activeRound(r).count-r.number+r.settings.rounds.slice(r.round).reduce((n,x)=>n+x.count,0):0
  const index=extra?r.deck.findIndex((id,i)=>i>=future&&matches(bank.get(id)!,activeRound(r))):0
  const id=r.deck[index], q=bank.get(id)
  if(!id||r.used.includes(id)||(!q&&!social(m)&&!pictureMode(m))){
@@ -247,7 +258,7 @@ function settle(r:Room){
     player:p.id,choice:p.pick?.choice??null,elapsed:p.pick?.elapsed??spec.elapsed??0,
     correct:p.pick?.choice===q.correct,points:p.delta,balance:p.score,bank:p.bank,eliminated:p.outAt,stake:p.stake,target:p.target
   }))})
- enter(r,'reveal',m==='bomb'&&!spec.expired?Math.min(1800,r.tuning.revealMs):r.tuning.revealMs)
+ enter(r,'reveal',m==='bomb'&&!spec.explosion?Math.min(1800,r.tuning.revealMs):r.tuning.revealMs)
 }
 function select(r:Room){
  const a=r.players.find(p=>p.id===r.special.actor)!
@@ -271,7 +282,7 @@ function select(r:Room){
   if(!b.shields)b.out=true
   r.special.note=auto+a.name+' → '+b.name+' −1 🛡'
  }else{
-  const n=Math.min(r.tuning.bonus,b.score)
+  const n=Math.min(stealLimit,b.score)
   award(a,n);award(b,-n)
   r.special.note=auto+b.name+' → '+a.name+' · '+n+' pts'
  }
@@ -281,9 +292,10 @@ function expire(r:Room){
  const p=r.players.find(x=>x.id===r.special.actor)!
  const inReveal=r.phase==='reveal'
  award(p,-r.tuning.bonus)
- r.special.expired=true
+ const loss=Math.abs(p.delta)
+ r.special.explosion={name:p.name,loss}
  delete r.special.fuse
- r.special.note=say(r,'Boom! ','Bum! ')+p.name+' −'+r.tuning.bonus
+ r.special.note=say(r,'Boom! ','Bum! ')+p.name+(loss?' −'+loss:' 0')+' pts'
  if(inReveal)r.log.pop()
  settle(r)
 }
@@ -327,7 +339,7 @@ function resolve(r:Room){
     stakes:()=>t.regularPoints+p.stake!,double:()=>t.regularPoints+p.stake!,
     countdown:()=>1000-200*Math.floor(5*elapsed/duration(r)),
     streak:()=>Math.round(speed*Math.min(2,.75+p.streak!*.25)),
-    bomb:()=>t.bonus,friend:()=>t.bonus,majority:()=>0,impostor:()=>0
+    bomb:()=>0,friend:()=>t.bonus,majority:()=>0,impostor:()=>0
    }
    award(p,hit?calc[m]():(m==='snap'||m==='visual')&&p.pick?-t.miss:-(p.stake||0))
    p.previous=Math.max(0,p.delta)
@@ -338,15 +350,9 @@ function resolve(r:Room){
   }
   if(m==='bomb'&&correct.length){
    const holder=correct[0]
-   const others=r.players.filter(p=>p!==holder&&(!p.team||holder.team!==p.team))
-   const next=shuffle(others.filter(x=>x.connected))[0]??shuffle(others)[0]
-   if(next){
-    sp.actor=next.id
-    sp.note=holder.name+' → '+next.name
-   }else{
-    delete sp.fuse
-    sp.expired=true
-   }
+   const next=nextHolder(r,holder.id)
+   sp.actor=next.id
+   sp.note=holder.name+' → '+next.name
   }
   if((m==='hit'||m==='steal')&&correct.length){
    sp.actor=correct[0].id
@@ -365,7 +371,7 @@ function transition(r:Room,bank:Bank){
   case 'bet':clearLocks(r);enter(r,'preview',r.tuning.previewMs);return
   case 'vote':voteResult(r);return
   case 'target':select(r);return
-  case 'preview':enter(r,'answer',duration(r));return
+  case 'preview':enter(r,'answer',mode(r)==='bomb'?undefined:duration(r));return
   case 'answer':resolve(r);return
   case 'reveal':{
    const m=mode(r)
@@ -374,7 +380,7 @@ function transition(r:Room,bank:Bank){
     else preview(r,bank)
     return
    }
-   if(m==='bomb'&&!r.special.expired){preview(r,bank,true);return}
+   if(m==='bomb'&&r.special.fuse!==undefined){preview(r,bank,true);return}
    const last=m==='hit'&&new Set(alive(r).map(p=>p.team||p.id)).size<=1
    if(last||r.number>=activeRound(r).count){
     if(m==='hit'){
@@ -465,10 +471,20 @@ function removePlayer(r:Room,id:string,bank:Bank,offlineOnly=false){
  const player=r.players.find(p=>p.id===id)
  if(!player||r.phase==='ended'||(player.connected&&(offlineOnly||r.phase!=='lobby')))stale(r)
  if(r.phase==='podium')r.results??=standings(r)
+ const m=mode(r),sp=r.special
+ if(m==='bomb'&&sp.actor===id&&r.players.length>2){
+  if(sp.fuse!==undefined){
+   const next=nextHolder(r,id)
+   sp.actor=next.id
+   sp.note=say(r,'Bomb passed to ','Bomba passada a ')+next.name
+  }else if(r.phase==='reveal'){
+   // The next cycle advances one seat, so keep its starting point before the gap.
+   sp.actor=r.players.at(r.players.indexOf(player)-1)!.id
+  }
+ }
  r.players=r.players.filter(p=>p!==player)
  if(!inPlay(r))return
 
- const m=mode(r),sp=r.special
  if(r.players.length<2||(m==='final'&&alive(r).length<=1)){
   r.special={}
   r.paused=false
@@ -486,11 +502,6 @@ function removePlayer(r:Room,id:string,bank:Bank,offlineOnly=false){
  if(r.phase==='intro'){
   if(alive(r).every(p=>p.ok))preview(r,bank)
   return
- }
- if(m==='bomb'&&sp.actor===id){
-  const next=alive(r).find(p=>p.connected)??alive(r)[0]
-  sp.actor=next.id
-  sp.note=say(r,'Bomb passed to ','Bomba passada a ')+next.name
  }
  if(r.phase==='reveal')return
  if(m==='impostor'&&sp.spy===id){
@@ -643,6 +654,7 @@ export function asPhone(r:Room,id:string,now:number):PhoneState {
   const letter=mode(r)==='impostor'&&['preview','answer'].includes(r.phase)?
     (id===r.special.spy?r.special.minority:r.special.minority==='A'?'B':'A'):undefined
   return {...common(r,now),me:asPlayer(p),teamCounts:teamCounts(r),mask:mask(r,p),letter,
+    hasBomb:mode(r)==='bomb'&&r.special.fuse!==undefined&&id===r.special.actor,
     targets:targets(r,p).map(({id,name,avatar})=>({id,name,avatar}))}
 }
 export function standings(r:Room):Contestant[] {
@@ -664,6 +676,8 @@ export function asHost(r:Room,bank:Bank,joinUrl:string,now:number):HostState {
   const m=mode(r)
   const special=r.special||{}
   state.actor=r.players.find(p=>p.id===special.actor)?.name
+  if(m==='bomb'&&special.fuse!==undefined)state.bombHolder=special.actor
+  if(m==='bomb'&&r.phase==='reveal')state.explosion=special.explosion
   state.note=special.note
   state.votes=special.votes
   state.winners=special.winners

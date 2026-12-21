@@ -4,7 +4,7 @@ import {dirname,join} from 'node:path'
 import {existsSync,mkdirSync,readdirSync,readFileSync,renameSync,writeFileSync} from 'node:fs'
 import sharp from 'sharp'
 import {z} from 'zod'
-import {categories,pictureSets,nerdTopics,type LibraryEntry,type Lang} from '../shared'
+import {categories,pictureSets,topicsFor,topicIds,type LibraryEntry,type Lang} from '../shared'
 import {type Bank} from './content'
 import {pictures,type Picture} from './pictures'
 import {makeFrames} from './render'
@@ -13,7 +13,7 @@ import {socialIds,ballot} from './ballots'
 const label=z.string().trim().min(1).max(56)
 const base=z.object({category:z.string(),difficulty:z.enum(['easy','medium','hard'])})
 const fields=z.discriminatedUnion('kind',[
- base.extend({kind:z.literal('text'),title:z.string().trim().min(1).max(160),answers:z.array(label).length(4),correct:z.number().int().min(0).max(3),detail:z.string().trim().max(220),topic:z.enum(nerdTopics).optional()}),
+ base.extend({kind:z.literal('text'),title:z.string().trim().min(1).max(160),answers:z.array(label).length(4),correct:z.number().int().min(0).max(3),detail:z.string().trim().max(220),topic:z.enum(topicIds).optional()}),
  base.extend({kind:z.literal('picture'),title:label,prompt:z.string().trim().max(120),wrong:z.array(label).length(3).optional()})
 ])
 type Item={id:string;data:z.infer<typeof fields>;frames?:string[]}
@@ -21,7 +21,7 @@ function entries(bank:Bank,lang:Lang){
  const list:LibraryEntry[]=[]
  for(const q of bank.values()){
   const t=q.translations[lang]
-  list.push({kind:'text',id:q.id,category:q.category,difficulty:q.difficulty,title:t.prompt,answers:t.options.map(o=>o.text),correct:t.options.findIndex(o=>o.id===q.correctOptionId),detail:t.explanation,topic:nerdTopics.find(tag=>q.tags.includes(tag))})
+  list.push({kind:'text',id:q.id,category:q.category,difficulty:q.difficulty,title:t.prompt,answers:t.options.map(o=>o.text),correct:t.options.findIndex(o=>o.id===q.correctOptionId),detail:t.explanation,topic:topicsFor(q.category).find(tag=>q.tags.includes(tag))})
  }
  const {cards,frames}=pictures(bank)
  for(const c of cards.values()){
@@ -69,7 +69,7 @@ export function mountLibrary(web:express.Express,bank:Bank,file:string|undefined
   if(!parsed.success){res.sendStatus(400);return}
   const d=parsed.data
   const names=d.kind==='text'?d.answers:[d.title,...d.wrong??[]]
-  if(d.category==='all'||!Object.hasOwn(d.kind==='text'?categories:pictureSets,d.category)||
+  if((d.kind==='text'&&d.topic&&!topicsFor(d.category).includes(d.topic))||d.category==='all'||!Object.hasOwn(d.kind==='text'?categories:pictureSets,d.category)||
     new Set(names.map(s=>s.toLowerCase())).size!==names.length){res.sendStatus(400);return}
   const item:Item={id:'user-'+Date.now()+'-'+randomUUID(),data:d}
   if(d.kind==='picture'){

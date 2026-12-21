@@ -255,6 +255,70 @@ test("Gabriel speaks on the display, respects voice settings and stops when paus
  await expect(tv.locator(".gabriel.talk.voiced")).toBeAttached()
 })
 
+test("movie and TV filters save independent titles in the same room",async({page:tv})=>{
+ await openRoom(tv)
+ await button(tv,"Game settings").click()
+ await tv.getByLabel(/^Category/).first().selectOption("movies")
+ await tv.getByLabel(/^Movie title/).selectOption("interstellar")
+ await tv.getByLabel(/^Category/).last().selectOption("series")
+ await tv.getByLabel(/^Series title/).selectOption("alf")
+ await button(tv,"Save settings").click()
+ await expect(tv.locator(".lineup")).toContainText(/Interstellar\s*\(10 avail\./)
+ await expect(tv.locator(".lineup")).toContainText(/ALF\s*\(10 avail\./)
+})
+
+test("Gabriel sneaks in and out at the edges during Point Stealer",async({page:tv,phones},info)=>{
+ test.setTimeout(100000)
+ // Use normal timings so there is time for two separate visits during one question.
+ const {makeApp}=await import('../server/app')
+ const server=await makeApp(0,':memory:')
+ server.http.listen(0,'127.0.0.1')
+ await once(server.http,'listening')
+ try{
+  const address=server.http.address()
+  if(!address||typeof address==='string')throw Error('Missing local address')
+  const origin='http://127.0.0.1:'+address.port
+  await tv.goto(origin)
+  await button(tv,"Create room").click()
+  const code=(await tv.locator('.roomCode').innerText()).trim()
+  await button(tv,'Game settings').click()
+  for(let i=0;i<2;i++)await button(tv,'Add round').click()
+  const rounds=tv.locator('fieldset')
+  for(let i=0;i<3;i++){
+   await rounds.nth(i).getByLabel('Questions',{exact:true}).fill('1')
+   await rounds.nth(i).getByLabel('Seconds').fill('3')
+  }
+  await rounds.last().getByLabel('Mode').selectOption('steal')
+  await button(tv,'Save settings').click()
+  await expect(tv.locator('.lineup')).toContainText('Point Stealer')
+  await Promise.all(phones.map((p,i)=>join(p,origin+"/join",["Ana","Rui"][i],code)))
+  await both(phones,'Ready')
+  await button(tv,'Start game').click()
+  for(let i=0;i<3;i++){
+   await expect(tv.locator('.instructions .eye')).toContainText('ROUND '+(i+1),{timeout:22000})
+   await expect(tv.locator('.burglar')).toHaveCount(0)
+   await both(phones,'OK')
+  }
+  await expect(tv.locator('.explainer .burglar.voiced')).toBeAttached({timeout:22000})
+  await tv.screenshot({path:info.outputPath('intro.png')})
+  await both(phones,'OK')
+  const peek=tv.locator('.burglarPeek')
+  await expect(peek.locator('.burglar.voiced')).toBeAttached()
+  await expect(tv.locator('.stealBoard .reel')).toBeVisible()
+  await expect(peek).toBeInViewport({ratio:.95})
+  const edge=await tv.locator('.burglarEdge').boundingBox()
+  const tile=await tv.locator('.reel').boundingBox()
+  expect(edge&&tile&&(edge.x+edge.width<=tile.x||edge.x>=tile.x+tile.width)).toBeTruthy()
+  await tv.screenshot({path:info.outputPath('visit.png')})
+  await expect(peek).not.toBeInViewport()
+  await expect(peek).toBeInViewport({ratio:.95,timeout:7500})
+  await button(tv,'Sound and motion').click()
+  await button(tv,'Reduce motion').click()
+  await expect(peek).toHaveCount(0)
+  await expect(tv.locator('.commentator .burglar')).toBeVisible()
+ }finally{await server.close()}
+})
+
 test("Gabriel reads the prompt and reacts only at reveal",async({page:tv,phones},info)=>{
  // Use regular TV timings to check the animated reveal and the switch from preview to answer.
  const {makeApp}=await import('../server/app')

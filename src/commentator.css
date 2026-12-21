@@ -57,3 +57,19 @@
 .person.miss svg{background:#ff88a5;color:#400b33}
 @media(max-aspect-ratio:5/4){.display .brandline.onAir{gap:.65em}.brandline.onAir>span{font-size:1.35vw}}
 @media(max-aspect-ratio:4/5){.commentator{width:13vw;top:-1.6vh}.display .brandline.onAir{padding-left:15vw}.brandline.onAir>span{font-size:2vw}}
+
+/* Leave a clear gutter between Gabriel and the live answer tiles. */
+.display:not(.low) .stealBoard .questionBody{margin-inline:10%}
+.burglarEdge{position:fixed;width:min(9.5vw,15vh);pointer-events:none;overflow:hidden;padding-top:1vh}
+.burglarEdge.left{left:0;--away:-110%;--lean:7deg}
+.burglarEdge.right{right:0;--away:110%;--lean:-7deg}
+.burglarPeek{animation:sneakIn 4.2s steps(10) both;text-align:center;padding-bottom:1vh}
+.display .burglarEdge[data-paused=true] *{animation-play-state:paused}
+.burglarPeek strong{display:inline-block;position:relative;margin:0 4% 1.8vh;padding:.42em .54em;border-radius:.64em;background:#fff2b0;color:#260b46;box-shadow:0 .18em #f79b37;font:900 min(1.33vw,2.2vh)/1.08 Outfit,sans-serif;text-wrap:balance}
+.burglarPeek strong:after{content:'';position:absolute;top:100%;left:44%;border:.42em solid transparent;border-top:.58em solid #fff2b0}
+.burglarPeek .gabriel{width:174%;margin-left:-37%;rotate:var(--lean);transform-origin:50% 50%;filter:drop-shadow(0 .3vh .1vh #150628) drop-shadow(0 0 .45vh #e264ef99)}
+.burglarEdge.left .gabriel{scale:-1 1}
+@keyframes sneakIn{
+ 0%,100%{transform:translateX(var(--away))}
+ 10%,87%{transform:translateX(0)}
+}

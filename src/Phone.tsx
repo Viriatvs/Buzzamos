@@ -7,6 +7,7 @@ import {
 import type { Cmd, Lang, PhoneState, Reply, Send } from "../shared"
 import { Cabinet, Title } from "./Art"
 import { FaceEditor, faces } from "./PhoneAvatars"
+import { LitBomb } from "./Bomb"
 import "./phone.css"
 
 type Props = {
@@ -342,6 +343,7 @@ function Connected({ state, connected, send, home }: Props & { state: PhoneState
     <div className="ph-top">
       {lobby ? <Brand /> : <div className="ph-player"><img src={me.avatar} alt="" /><span>{me.name}</span></div>}
       <LinkStatus connected={connected} pt={pt} />
+      {state.hasBomb && <span className="ph-bomb" role="img" aria-label={pt ? "Tens a bomba" : "You have the bomb"}><LitBomb/></span>}
     </div>
     {lobby ? <Lobby state={state} pt={pt} disabled={disabled} action={action} error={error} /> :
     (phase==="vote"||phase==="target")&&!paused&&!me.out?<Picker key={phaseId} {...{state,disabled,pt,action,error}}/>:

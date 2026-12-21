@@ -2,7 +2,7 @@ import { networkInterfaces } from "node:os"
 import sharp from "sharp"
 import { z } from "zod"
 import { codePattern, RuleError } from "./config"
-import { nerdTopics,modes,pictureMode,pictureSets,type Regular } from "../shared"
+import { topicIds,topicsFor,modes,pictureMode,pictureSets,type Regular } from "../shared"
 
 const token = z.string().regex(/^[A-Za-z0-9_-]{43}$/)
 const lang = z.enum(["en","pt-PT"])
@@ -19,9 +19,9 @@ const settings = z.object({
     count:z.number().int().min(1).max(20),
     seconds:z.number().int().min(3).max(60),
     category:z.string().regex(/^[a-z0-9_-]{1,32}$/),
-    topic:z.enum(nerdTopics).optional(),
+    topic:z.enum(topicIds).optional(),
     difficulty:z.enum(["all","easy","medium","hard"])
-  }).refine(r=>!pictureMode(r.mode)||r.category==="custom"||Object.hasOwn(pictureSets,r.category)).refine(r=>!r.topic || r.category==="nerd")).min(1).max(17)
+  }).refine(r=>!pictureMode(r.mode)||r.category==="custom"||Object.hasOwn(pictureSets,r.category)).refine(r=>!r.topic || topicsFor(r.category).includes(r.topic))).min(1).max(17)
 })
 export const input = z.union([
   z.object({type:z.literal("create"),lang,hostToken:token.optional()}),

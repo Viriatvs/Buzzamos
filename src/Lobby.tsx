@@ -3,23 +3,28 @@ import {QRCodeSVG} from 'qrcode.react'
 import {ArrowUp,ArrowDown,Check,Play,Plus,Shuffle,Trash2,UserRoundPlus,WifiOff,X} from 'lucide-react'
 import type {GameProps} from './Display'
 import {Images} from "lucide-react"
-import {pictureSets,pictureMode,modes,social,type Regular,nerdTopics,type Round,type Mode,type NerdTopic} from '../shared'
+import {pictureSets,pictureMode,modes,social,type Regular,topicsFor,type Round,type Mode} from '../shared'
 import {Cabinet} from './Art'
 export function modeName(m:Mode,pt:boolean){
  return m==='final'?(pt?'Banco de Tempo':'Time Bank'):modes[m][pt?1:0]
 }
-import {categories,topics} from '../shared'
+import {categories,topics,modeAllowed,validRoundOrder} from '../shared'
 const availableModes=Object.keys(modes) as Regular[]
+function randomMode(index:number){
+ const choices=availableModes.filter(m=>modeAllowed(m,index))
+ return choices[Math.floor(Math.random()*choices.length)]
+}
 export function Setup({s,pt,send,close}:GameProps&{close:()=>void}){
  const [cfg,change]=useState(s.settings)
  const [error,setError]=useState('')
  const update=(rounds:Round[])=>change({...cfg,rounds})
  const patch=(n:number,v:Partial<Round>)=>update(cfg.rounds.map((r,i)=>i===n?{...r,...v}:r))
- function move(n:number,d:number){
+ function moved(n:number,d:number){
   const next=cfg.rounds.slice()
   ;[next[n],next[n+d]]=[next[n+d],next[n]]
-  update(next)
+  return next
  }
+ const removed=(n:number)=>cfg.rounds.filter((_,i)=>i!==n)
  return <form className="setup" onSubmit={async e=>{
   e.preventDefault()
   const r=await send({type:'settings',settings:cfg})
@@ -38,28 +43,28 @@ export function Setup({s,pt,send,close}:GameProps&{close:()=>void}){
    <label>{pt?'Modo':'Mode'}<select value={r.mode} onChange={e=>{
     const mode=e.target.value as Regular
     patch(n,{mode,count:mode==='hit'?20:r.mode==='hit'?5:r.count,...(social(mode)||pictureMode(mode)!==pictureMode(r.mode)?{category:'all',topic:undefined,difficulty:'all'}:{})})
-   }}>{availableModes.map(m=><option key={m} value={m}>{modeName(m,pt)}</option>)}</select></label>
+   }}>{availableModes.map(m=><option key={m} value={m} disabled={!modeAllowed(m,n)}>{modeName(m,pt)}{!modeAllowed(m,n)&&(pt?' (ronda 4+)':' (round 4+)')}</option>)}</select></label>
    <label>{r.mode==='hit'?(pt?'Limite':'Question cap'):r.mode==='bomb'?(pt?'Ciclos':'Cycles'):pt?'Perguntas':'Questions'}<input type="number" min={1} max={20} required value={r.count||''} onChange={e=>patch(n,{count:+e.target.value})}/></label>
-   <label>{pt?'Segundos':'Seconds'}<input type="number" min={3} max={60} required value={r.seconds||''} onChange={e=>patch(n,{seconds:+e.target.value})}/></label>
+   {r.mode!=='bomb'&&<label>{pt?'Segundos':'Seconds'}<input type="number" min={3} max={60} required value={r.seconds||''} onChange={e=>patch(n,{seconds:+e.target.value})}/></label>}
    </div>
    <div className="setupRow">
    <label>{pt?'Categoria':'Category'}<select disabled={social(r.mode)} value={r.category} onChange={e=>patch(n,{category:e.target.value,topic:undefined})}>{!social(r.mode)&&<option value="custom">{pt?'As minhas perguntas':'My questions'}</option>}{Object.entries(pictureMode(r.mode)?pictureSets:categories).map(([id,label])=><option value={id} key={id}>{label[pt?1:0]}</option>)}</select></label>
    <label>{pt?'Dificuldade':'Difficulty'}<select disabled={social(r.mode)} value={r.difficulty} onChange={e=>patch(n,{difficulty:e.target.value})}>{['all','easy','medium','hard'].map((c,i)=><option value={c} key={c}>{pt?['Todas','Fácil','Média','Difícil'][i]:c[0].toUpperCase()+c.slice(1)}</option>)}</select></label>
-   <button type="button" className="icon" aria-label="Move up" disabled={!n} onClick={()=>move(n,-1)}><ArrowUp/></button>
-   <button type="button" className="icon" aria-label="Move down" disabled={n===cfg.rounds.length-1} onClick={()=>move(n,1)}><ArrowDown/></button>
-   <button type="button" className="icon" aria-label="Remove round" disabled={cfg.rounds.length===1} onClick={()=>update(cfg.rounds.filter((_,i)=>i!==n))}><Trash2/></button>
+   <button type="button" className="icon" aria-label="Move up" disabled={!n||!validRoundOrder(moved(n,-1))} onClick={()=>update(moved(n,-1))}><ArrowUp/></button>
+   <button type="button" className="icon" aria-label="Move down" disabled={n===cfg.rounds.length-1||!validRoundOrder(moved(n,1))} onClick={()=>update(moved(n,1))}><ArrowDown/></button>
+   <button type="button" className="icon" aria-label="Remove round" disabled={cfg.rounds.length===1||!validRoundOrder(removed(n))} onClick={()=>update(removed(n))}><Trash2/></button>
    </div>
-   {r.category==='nerd'&&<div className="setupRow">
-    <label>{pt?'Tema Nerd':'Nerd topic'}<select value={r.topic??'all'} onChange={e=>patch(n,{topic:nerdTopics.find(t=>t===e.target.value)})}>
+   {topicsFor(r.category).length>0&&<div className="setupRow">
+    <label>{r.category==='nerd'?(pt?'Tema Nerd':'Nerd topic'):r.category==='movies'?(pt?'Filme':'Movie title'):(pt?'Série':'Series title')}<select value={r.topic??'all'} onChange={e=>patch(n,{topic:topicsFor(r.category).find(t=>t===e.target.value)})}>
      <option value="all">{pt?'Misturar todos os temas':'Mix all topics'}</option>
-     {nerdTopics.map(t=><option key={t} value={t}>{topics[t][pt?1:0]}</option>)}
+     {topicsFor(r.category).map(t=><option key={t} value={t}>{topics[t][pt?1:0]}</option>)}
     </select></label>
    </div>}
    <p>{modes[r.mode][pt?3:2]} {r.mode==='impostor'?'(3+)':''}</p>
    </fieldset>)}
    <div className="setupRow">
     <button className="option" type="button" disabled={cfg.rounds.length>=17} onClick={()=>update([...cfg.rounds,{mode:'point',seconds:12,count:5,category:'all',difficulty:'all'}])}><Plus/>{pt?'Adicionar ronda':'Add round'}</button>
-    <button className="option" type="button" onClick={()=>update(cfg.rounds.map(()=>({mode:availableModes[Math.floor(Math.random()*availableModes.length)],count:3+Math.floor(Math.random()*3),seconds:10+Math.floor(Math.random()*6),category:'all',difficulty:'all'})))}><Shuffle/>{pt?'Aleatório':'Randomize'}</button>
+    <button className="option" type="button" onClick={()=>update(cfg.rounds.map((_,i)=>({mode:randomMode(i),count:3+Math.floor(Math.random()*3),seconds:10+Math.floor(Math.random()*6),category:'all',difficulty:'all'})))}><Shuffle/>{pt?'Aleatório':'Randomize'}</button>
    </div>
    <p>{pt?'Final obrigatória · Banco de Tempo':'Mandatory final · Time Bank'}<br/>{pt?'Após as alterações, os jogadores têm de voltar a confirmar.':'Players must ready up again after changes.'}</p>
    {error&&<p role="alert">{error}</p>}

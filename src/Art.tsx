@@ -41,8 +41,8 @@ export function Title(){
   </g>
  </svg>
 }
-export function Gabriel({pose='idle'}:{pose?:'idle'|'talk'|'present'|'win'}){
- return <div aria-label="Gabriel" role="img" className={'gabriel '+pose}><div/></div>
+export function Gabriel({pose='idle',burglar=false}:{pose?:'idle'|'talk'|'present'|'win';burglar?:boolean}){
+ return <div aria-label="Gabriel" role="img" className={'gabriel '+pose+(burglar?' burglar':'')}><div/></div>
 }
 export function Cabinet({face}:{face?:string}){
  return <svg className="cabinet" aria-hidden viewBox="0 0 84 98" shapeRendering="crispEdges">

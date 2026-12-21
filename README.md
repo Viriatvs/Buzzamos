@@ -41,7 +41,12 @@ Open **Game settings → Mode** to change either round or add more. The Impostor
 
 The default normal and final windows are 12 seconds. All surviving players answering closes the window early. At zero time you become a spectator. A sole survivor wins. The final can resolve immediately if only one person has points. Simultaneous final eliminations are ordered by regular score, correct count, total correct response time and a stored random order. The team podium uses regular team totals. The final is always individual.
 
-A new room has **300 bilingual multiple-choice questions** across 11 categories. The lobby checks overlapping filters together. The final draws from all remaining stock and can run out in an unusually long match. In that case the game reports the shortage without repeating questions or inventing a winner. Open a new room for a fresh pool.
+A new room has **420 bilingual multiple-choice questions** across 15 categories. The lobby checks overlapping filters together. The final draws from all remaining stock and can run out in an unusually long match. In that case the game reports the shortage without repeating questions or inventing a winner. Open a new room for a fresh pool.
+
+Under **Game settings → Category**, Logic and Physics have 15 questions each. Movies and TV series each let you mix titles or pick one for a round. Each title has ten questions across three difficulty levels.
+
+- **Movies** includes Star Wars, Dune (2021), Interstellar and 300.
+- **TV series** includes Supernatural, Friends, How I Met Your Mother, The Big Bang Theory and ALF.
 
 For a themed round, choose **Game settings → Category → Nerd**. Keep **Mix all topics** for variety or choose The Lord of the Rings, Harry Potter, Anime, Video games or Other books. Set each regular round independently. With a fresh pool and all difficulties, a five-question mixed Nerd round draws once from each topic. Narrow difficulty filters or previously played questions may limit the available topics.
 

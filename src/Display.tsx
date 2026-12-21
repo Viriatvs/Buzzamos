@@ -163,7 +163,7 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
   <Scene party={current==='podium'}/>
   <header className="bar flex items-center justify-between">
    {!s?<button className="icon language" onClick={()=>setModal('language')}><Globe2/>{pt?'PT':'EN'}<ChevronDown/></button>:
-    <div className={'brandline'+(onAir?' onAir':'')}>{onAir&&<Commentator s={s} pick={pickReaction}/>}{!active&&<Title/>}<span>{pt?'SALA':'ROOM'} <b>{s.code}</b></span></div>}
+    <div className={'brandline'+(onAir&&(s.mode!=='steal'||motion)?' onAir':'')}>{onAir&&<Commentator s={s} pick={pickReaction} reducedMotion={motion}/>}{!active&&<Title/>}<span>{pt?'SALA':'ROOM'} <b>{s.code}</b></span></div>}
    <div className="tools flex items-center">
     {!s&&['localhost','127.0.0.1','[::1]'].includes(location.hostname)&&<button className="icon configure" onClick={()=>location.assign('/library')}><LibraryBig/>{pt?'Biblioteca':'Question library'}</button>}
     {control}

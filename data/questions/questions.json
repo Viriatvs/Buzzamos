@@ -18646,5 +18646,7625 @@
       "method": "general-knowledge",
       "sources": []
     }
+  },
+  {
+    "id": "logic-0001",
+    "type": "multiple_choice",
+    "category": "logic",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "You overtake the runner in second place. Where are you now?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Second"
+          },
+          {
+            "id": "b",
+            "text": "First"
+          },
+          {
+            "id": "c",
+            "text": "Third"
+          },
+          {
+            "id": "d",
+            "text": "Fourth"
+          }
+        ],
+        "explanation": "You take the place of the runner you passed."
+      },
+      "pt-PT": {
+        "prompt": "Ultrapassas quem vai em segundo lugar. Em que lugar ficas?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Segundo"
+          },
+          {
+            "id": "b",
+            "text": "Primeiro"
+          },
+          {
+            "id": "c",
+            "text": "Terceiro"
+          },
+          {
+            "id": "d",
+            "text": "Quarto"
+          }
+        ],
+        "explanation": "Ocupas o lugar da pessoa que ultrapassaste."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "logic"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reasoned",
+      "sources": []
+    }
+  },
+  {
+    "id": "logic-0002",
+    "type": "multiple_choice",
+    "category": "logic",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "Ana is taller than Rui. Rui is taller than Eva. Who is shortest?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Eva"
+          },
+          {
+            "id": "b",
+            "text": "Ana"
+          },
+          {
+            "id": "c",
+            "text": "Rui"
+          },
+          {
+            "id": "d",
+            "text": "They tie"
+          }
+        ],
+        "explanation": "Both Ana and Rui are taller than Eva."
+      },
+      "pt-PT": {
+        "prompt": "A Ana é mais alta do que o Rui e ele é mais alto do que a Eva. Quem é mais baixo?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Eva"
+          },
+          {
+            "id": "b",
+            "text": "Ana"
+          },
+          {
+            "id": "c",
+            "text": "Rui"
+          },
+          {
+            "id": "d",
+            "text": "São iguais"
+          }
+        ],
+        "explanation": "Tanto a Ana como o Rui são mais altos do que a Eva."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "logic"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reasoned",
+      "sources": []
+    }
+  },
+  {
+    "id": "logic-0003",
+    "type": "multiple_choice",
+    "category": "logic",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "Every red box is empty. A box contains a coin. What must be true?",
+        "options": [
+          {
+            "id": "a",
+            "text": "It isn't red"
+          },
+          {
+            "id": "b",
+            "text": "It's blue"
+          },
+          {
+            "id": "c",
+            "text": "It's red"
+          },
+          {
+            "id": "d",
+            "text": "It's locked"
+          }
+        ],
+        "explanation": "The coin rules out red but tells us nothing about the other colours."
+      },
+      "pt-PT": {
+        "prompt": "Todas as caixas vermelhas estão vazias. Uma caixa tem uma moeda. O que é certo?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Não é vermelha"
+          },
+          {
+            "id": "b",
+            "text": "É azul"
+          },
+          {
+            "id": "c",
+            "text": "É vermelha"
+          },
+          {
+            "id": "d",
+            "text": "Está fechada à chave"
+          }
+        ],
+        "explanation": "A moeda exclui a cor vermelha, mas nada diz sobre as outras cores."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "logic"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reasoned",
+      "sources": []
+    }
+  },
+  {
+    "id": "logic-0004",
+    "type": "multiple_choice",
+    "category": "logic",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "Tomorrow is Friday. What day was yesterday?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Thursday"
+          },
+          {
+            "id": "b",
+            "text": "Wednesday"
+          },
+          {
+            "id": "c",
+            "text": "Tuesday"
+          },
+          {
+            "id": "d",
+            "text": "Saturday"
+          }
+        ],
+        "explanation": "Today must be Thursday, so yesterday was Wednesday."
+      },
+      "pt-PT": {
+        "prompt": "Amanhã é sexta-feira. Que dia foi ontem?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Quinta-feira"
+          },
+          {
+            "id": "b",
+            "text": "Quarta-feira"
+          },
+          {
+            "id": "c",
+            "text": "Terça-feira"
+          },
+          {
+            "id": "d",
+            "text": "Sábado"
+          }
+        ],
+        "explanation": "Hoje é quinta-feira, logo ontem foi quarta-feira."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "logic"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reasoned",
+      "sources": []
+    }
+  },
+  {
+    "id": "logic-0005",
+    "type": "multiple_choice",
+    "category": "logic",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "A queue has 4 people ahead of you and 3 behind. How many in total?",
+        "options": [
+          {
+            "id": "a",
+            "text": "7"
+          },
+          {
+            "id": "b",
+            "text": "8"
+          },
+          {
+            "id": "c",
+            "text": "9"
+          },
+          {
+            "id": "d",
+            "text": "6"
+          }
+        ],
+        "explanation": "Count yourself too. 4 + 1 + 3 = 8."
+      },
+      "pt-PT": {
+        "prompt": "Numa fila tens 4 pessoas à frente e 3 atrás. Quantas pessoas há ao todo?",
+        "options": [
+          {
+            "id": "a",
+            "text": "7"
+          },
+          {
+            "id": "b",
+            "text": "8"
+          },
+          {
+            "id": "c",
+            "text": "9"
+          },
+          {
+            "id": "d",
+            "text": "6"
+          }
+        ],
+        "explanation": "Também contas. 4 + 1 + 3 = 8."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "logic"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reasoned",
+      "sources": []
+    }
+  },
+  {
+    "id": "logic-0006",
+    "type": "multiple_choice",
+    "category": "logic",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "A lamp starts off. You flip its switch 13 times. What is its final state?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Off"
+          },
+          {
+            "id": "b",
+            "text": "On"
+          },
+          {
+            "id": "c",
+            "text": "Flashing"
+          },
+          {
+            "id": "d",
+            "text": "Half lit"
+          }
+        ],
+        "explanation": "Every pair of flips cancels out, leaving one flip."
+      },
+      "pt-PT": {
+        "prompt": "Uma lâmpada está apagada. Carregas 13 vezes no interruptor. Como fica?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Apagada"
+          },
+          {
+            "id": "b",
+            "text": "Acesa"
+          },
+          {
+            "id": "c",
+            "text": "A piscar"
+          },
+          {
+            "id": "d",
+            "text": "A meia luz"
+          }
+        ],
+        "explanation": "Cada par de toques anula-se. Sobra um toque."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "logic"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reasoned",
+      "sources": []
+    }
+  },
+  {
+    "id": "logic-0007",
+    "type": "multiple_choice",
+    "category": "logic",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "A drawer holds black and white socks. How many blind picks guarantee two of one colour?",
+        "options": [
+          {
+            "id": "a",
+            "text": "2"
+          },
+          {
+            "id": "b",
+            "text": "4"
+          },
+          {
+            "id": "c",
+            "text": "3"
+          },
+          {
+            "id": "d",
+            "text": "5"
+          }
+        ],
+        "explanation": "If the first two differ, the third matches one of them."
+      },
+      "pt-PT": {
+        "prompt": "Uma gaveta tem meias pretas e brancas. Quantas tiras às cegas para garantir duas da mesma cor?",
+        "options": [
+          {
+            "id": "a",
+            "text": "2"
+          },
+          {
+            "id": "b",
+            "text": "4"
+          },
+          {
+            "id": "c",
+            "text": "3"
+          },
+          {
+            "id": "d",
+            "text": "5"
+          }
+        ],
+        "explanation": "Se as duas primeiras forem diferentes, a terceira combina com uma delas."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "logic"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reasoned",
+      "sources": []
+    }
+  },
+  {
+    "id": "logic-0008",
+    "type": "multiple_choice",
+    "category": "logic",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Five machines make five toys in five minutes. How long do 20 identical machines need for 20 toys?",
+        "options": [
+          {
+            "id": "a",
+            "text": "20 min"
+          },
+          {
+            "id": "b",
+            "text": "10 min"
+          },
+          {
+            "id": "c",
+            "text": "5 min"
+          },
+          {
+            "id": "d",
+            "text": "1 min"
+          }
+        ],
+        "explanation": "Each machine makes one toy in five minutes. They work in parallel."
+      },
+      "pt-PT": {
+        "prompt": "Cinco máquinas fazem cinco brinquedos em 5 minutos. Quanto levam 20 iguais a fazer 20 brinquedos?",
+        "options": [
+          {
+            "id": "a",
+            "text": "20 min"
+          },
+          {
+            "id": "b",
+            "text": "10 min"
+          },
+          {
+            "id": "c",
+            "text": "5 min"
+          },
+          {
+            "id": "d",
+            "text": "1 min"
+          }
+        ],
+        "explanation": "Cada máquina faz um brinquedo em cinco minutos. Todas trabalham em simultâneo."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "logic"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reasoned",
+      "sources": []
+    }
+  },
+  {
+    "id": "logic-0009",
+    "type": "multiple_choice",
+    "category": "logic",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "A bell rings 4 times in 6 seconds at equal intervals. How long for 7 rings at that rate?",
+        "options": [
+          {
+            "id": "a",
+            "text": "14 s"
+          },
+          {
+            "id": "b",
+            "text": "10 s"
+          },
+          {
+            "id": "c",
+            "text": "12 s"
+          },
+          {
+            "id": "d",
+            "text": "18 s"
+          }
+        ],
+        "explanation": "Four rings span three gaps of two seconds. Seven rings span six gaps."
+      },
+      "pt-PT": {
+        "prompt": "Um sino dá 4 badaladas em 6 segundos a ritmo constante. Quanto tempo levam 7 badaladas?",
+        "options": [
+          {
+            "id": "a",
+            "text": "14 s"
+          },
+          {
+            "id": "b",
+            "text": "10 s"
+          },
+          {
+            "id": "c",
+            "text": "12 s"
+          },
+          {
+            "id": "d",
+            "text": "18 s"
+          }
+        ],
+        "explanation": "Quatro badaladas têm três intervalos de dois segundos. Sete têm seis intervalos."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "logic"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reasoned",
+      "sources": []
+    }
+  },
+  {
+    "id": "logic-0010",
+    "type": "multiple_choice",
+    "category": "logic",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Only one of Ana and Rui is lying. Ana says it is raining. Rui says it is dry. What can we tell?",
+        "options": [
+          {
+            "id": "a",
+            "text": "It is raining"
+          },
+          {
+            "id": "b",
+            "text": "It is dry"
+          },
+          {
+            "id": "c",
+            "text": "It just stopped"
+          },
+          {
+            "id": "d",
+            "text": "We cannot tell"
+          }
+        ],
+        "explanation": "Either statement could be the true one."
+      },
+      "pt-PT": {
+        "prompt": "Só um mente. A Ana diz que chove. O Rui diz que não chove. O que sabemos sobre a chuva?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Está a chover"
+          },
+          {
+            "id": "b",
+            "text": "Não chove"
+          },
+          {
+            "id": "c",
+            "text": "Acabou de parar"
+          },
+          {
+            "id": "d",
+            "text": "Não é possível saber"
+          }
+        ],
+        "explanation": "Qualquer uma das afirmações pode ser a verdadeira."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "logic"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reasoned",
+      "sources": []
+    }
+  },
+  {
+    "id": "logic-0011",
+    "type": "multiple_choice",
+    "category": "logic",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Two fathers and two sons share three seats, one person per seat. How is that possible?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Four brothers"
+          },
+          {
+            "id": "b",
+            "text": "Two pairs of twins"
+          },
+          {
+            "id": "c",
+            "text": "Three cousins"
+          },
+          {
+            "id": "d",
+            "text": "Granddad, dad and son"
+          }
+        ],
+        "explanation": "The middle person counts as both a father and a son."
+      },
+      "pt-PT": {
+        "prompt": "Dois pais e dois filhos ocupam três lugares, um por pessoa. Como é possível?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Quatro irmãos"
+          },
+          {
+            "id": "b",
+            "text": "Dois pares de gémeos"
+          },
+          {
+            "id": "c",
+            "text": "Três primos"
+          },
+          {
+            "id": "d",
+            "text": "Avô, pai e filho"
+          }
+        ],
+        "explanation": "A pessoa do meio é simultaneamente pai e filho."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "logic"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reasoned",
+      "sources": []
+    }
+  },
+  {
+    "id": "logic-0012",
+    "type": "multiple_choice",
+    "category": "logic",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "A pond's lily coverage doubles daily. It covers the whole pond on day 30. When was it half full?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Day 15"
+          },
+          {
+            "id": "b",
+            "text": "Day 28"
+          },
+          {
+            "id": "c",
+            "text": "Day 20"
+          },
+          {
+            "id": "d",
+            "text": "Day 29"
+          }
+        ],
+        "explanation": "One doubling takes the pond from half covered to fully covered."
+      },
+      "pt-PT": {
+        "prompt": "A área dos nenúfares duplica todos os dias. Cobrem o lago no dia 30. Quando cobriam metade?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Dia 15"
+          },
+          {
+            "id": "b",
+            "text": "Dia 28"
+          },
+          {
+            "id": "c",
+            "text": "Dia 20"
+          },
+          {
+            "id": "d",
+            "text": "Dia 29"
+          }
+        ],
+        "explanation": "Basta uma duplicação para passar de metade à totalidade."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "logic"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reasoned",
+      "sources": []
+    }
+  },
+  {
+    "id": "logic-0013",
+    "type": "multiple_choice",
+    "category": "logic",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "A code uses 3 different digits from 1 to 4. How many codes are possible?",
+        "options": [
+          {
+            "id": "a",
+            "text": "24"
+          },
+          {
+            "id": "b",
+            "text": "12"
+          },
+          {
+            "id": "c",
+            "text": "64"
+          },
+          {
+            "id": "d",
+            "text": "16"
+          }
+        ],
+        "explanation": "There are 4 choices, then 3, then 2. Multiply to get 24."
+      },
+      "pt-PT": {
+        "prompt": "Um código usa 3 algarismos diferentes de 1 a 4. Quantos códigos são possíveis?",
+        "options": [
+          {
+            "id": "a",
+            "text": "24"
+          },
+          {
+            "id": "b",
+            "text": "12"
+          },
+          {
+            "id": "c",
+            "text": "64"
+          },
+          {
+            "id": "d",
+            "text": "16"
+          }
+        ],
+        "explanation": "Há 4 escolhas, depois 3 e depois 2. O produto é 24."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "logic"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reasoned",
+      "sources": []
+    }
+  },
+  {
+    "id": "logic-0014",
+    "type": "multiple_choice",
+    "category": "logic",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "One of 9 coins is heavier. What's the fewest balance weighings that guarantee finding it?",
+        "options": [
+          {
+            "id": "a",
+            "text": "2"
+          },
+          {
+            "id": "b",
+            "text": "1"
+          },
+          {
+            "id": "c",
+            "text": "3"
+          },
+          {
+            "id": "d",
+            "text": "4"
+          }
+        ],
+        "explanation": "Weigh 3 against 3, then 1 against 1 from the suspect trio."
+      },
+      "pt-PT": {
+        "prompt": "Uma de 9 moedas é mais pesada. Qual o mínimo de pesagens numa balança de pratos para a identificar?",
+        "options": [
+          {
+            "id": "a",
+            "text": "2"
+          },
+          {
+            "id": "b",
+            "text": "1"
+          },
+          {
+            "id": "c",
+            "text": "3"
+          },
+          {
+            "id": "d",
+            "text": "4"
+          }
+        ],
+        "explanation": "Compara dois trios e depois duas moedas do trio suspeito."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "logic"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reasoned",
+      "sources": []
+    }
+  },
+  {
+    "id": "logic-0015",
+    "type": "multiple_choice",
+    "category": "logic",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "A box has 3 red and 2 blue balls. Draw 2 without replacement. What is the chance both are blue?",
+        "options": [
+          {
+            "id": "a",
+            "text": "10%"
+          },
+          {
+            "id": "b",
+            "text": "20%"
+          },
+          {
+            "id": "c",
+            "text": "25%"
+          },
+          {
+            "id": "d",
+            "text": "40%"
+          }
+        ],
+        "explanation": "Multiply 2/5 by 1/4 to get 1/10."
+      },
+      "pt-PT": {
+        "prompt": "Há 3 bolas vermelhas e 2 azuis. Tiras 2 sem reposição. Qual a probabilidade de ambas serem azuis?",
+        "options": [
+          {
+            "id": "a",
+            "text": "10%"
+          },
+          {
+            "id": "b",
+            "text": "20%"
+          },
+          {
+            "id": "c",
+            "text": "25%"
+          },
+          {
+            "id": "d",
+            "text": "40%"
+          }
+        ],
+        "explanation": "Multiplica 2/5 por 1/4 para obter 1/10."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "logic"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reasoned",
+      "sources": []
+    }
+  },
+  {
+    "id": "physics-0001",
+    "type": "multiple_choice",
+    "category": "physics",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "What force keeps the Moon in orbit around Earth?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Friction"
+          },
+          {
+            "id": "b",
+            "text": "Magnetism"
+          },
+          {
+            "id": "c",
+            "text": "Buoyancy"
+          },
+          {
+            "id": "d",
+            "text": "Gravity"
+          }
+        ],
+        "explanation": "Earth's gravitational pull continually bends the Moon's path."
+      },
+      "pt-PT": {
+        "prompt": "Que força mantém a Lua em órbita à volta da Terra?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Atrito"
+          },
+          {
+            "id": "b",
+            "text": "Magnetismo"
+          },
+          {
+            "id": "c",
+            "text": "Impulsão"
+          },
+          {
+            "id": "d",
+            "text": "Gravidade"
+          }
+        ],
+        "explanation": "A atração gravitacional da Terra curva continuamente a trajetória da Lua."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "physics"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
+  },
+  {
+    "id": "physics-0002",
+    "type": "multiple_choice",
+    "category": "physics",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "Which unit measures force in the SI system?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Joule"
+          },
+          {
+            "id": "b",
+            "text": "Watt"
+          },
+          {
+            "id": "c",
+            "text": "Pascal"
+          },
+          {
+            "id": "d",
+            "text": "Newton"
+          }
+        ],
+        "explanation": "One newton accelerates a mass of 1 kg at 1 m/s²."
+      },
+      "pt-PT": {
+        "prompt": "Qual é a unidade de força no Sistema Internacional?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Joule"
+          },
+          {
+            "id": "b",
+            "text": "Watt"
+          },
+          {
+            "id": "c",
+            "text": "Pascal"
+          },
+          {
+            "id": "d",
+            "text": "Newton"
+          }
+        ],
+        "explanation": "Um newton dá a uma massa de 1 kg uma aceleração de 1 m/s²."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "physics"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
+  },
+  {
+    "id": "physics-0003",
+    "type": "multiple_choice",
+    "category": "physics",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "Which change makes a musical note sound higher in pitch?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Greater amplitude"
+          },
+          {
+            "id": "b",
+            "text": "Longer duration"
+          },
+          {
+            "id": "c",
+            "text": "More echo"
+          },
+          {
+            "id": "d",
+            "text": "Higher frequency"
+          }
+        ],
+        "explanation": "Pitch rises as the frequency of vibration increases."
+      },
+      "pt-PT": {
+        "prompt": "Que alteração torna uma nota musical mais aguda?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Maior amplitude"
+          },
+          {
+            "id": "b",
+            "text": "Maior duração"
+          },
+          {
+            "id": "c",
+            "text": "Mais eco"
+          },
+          {
+            "id": "d",
+            "text": "Maior frequência"
+          }
+        ],
+        "explanation": "O som torna-se mais agudo quando a frequência da vibração aumenta."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "physics"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
+  },
+  {
+    "id": "physics-0004",
+    "type": "multiple_choice",
+    "category": "physics",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "What does a speedometer measure?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Speed"
+          },
+          {
+            "id": "b",
+            "text": "Distance"
+          },
+          {
+            "id": "c",
+            "text": "Acceleration"
+          },
+          {
+            "id": "d",
+            "text": "Fuel level"
+          }
+        ],
+        "explanation": "It shows how fast a vehicle is moving at that moment."
+      },
+      "pt-PT": {
+        "prompt": "O que mede um velocímetro?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Rapidez"
+          },
+          {
+            "id": "b",
+            "text": "Distância"
+          },
+          {
+            "id": "c",
+            "text": "Aceleração"
+          },
+          {
+            "id": "d",
+            "text": "Nível de combustível"
+          }
+        ],
+        "explanation": "Indica a rapidez com que o veículo se desloca naquele instante."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "physics"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
+  },
+  {
+    "id": "physics-0005",
+    "type": "multiple_choice",
+    "category": "physics",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "Which material normally conducts electricity best?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Copper"
+          },
+          {
+            "id": "b",
+            "text": "Rubber"
+          },
+          {
+            "id": "c",
+            "text": "Glass"
+          },
+          {
+            "id": "d",
+            "text": "Dry wood"
+          }
+        ],
+        "explanation": "Copper has mobile electrons that carry electric current."
+      },
+      "pt-PT": {
+        "prompt": "Qual destes materiais é normalmente o melhor condutor elétrico?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Cobre"
+          },
+          {
+            "id": "b",
+            "text": "Borracha"
+          },
+          {
+            "id": "c",
+            "text": "Vidro"
+          },
+          {
+            "id": "d",
+            "text": "Madeira seca"
+          }
+        ],
+        "explanation": "O cobre tem eletrões móveis que transportam a corrente elétrica."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "physics"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
+  },
+  {
+    "id": "physics-0006",
+    "type": "multiple_choice",
+    "category": "physics",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "What kind of energy does a moving bicycle have because of its motion?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Kinetic"
+          },
+          {
+            "id": "b",
+            "text": "Chemical"
+          },
+          {
+            "id": "c",
+            "text": "Nuclear"
+          },
+          {
+            "id": "d",
+            "text": "Elastic"
+          }
+        ],
+        "explanation": "Kinetic energy is associated with motion."
+      },
+      "pt-PT": {
+        "prompt": "Que tipo de energia tem uma bicicleta por estar em movimento?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Cinética"
+          },
+          {
+            "id": "b",
+            "text": "Química"
+          },
+          {
+            "id": "c",
+            "text": "Nuclear"
+          },
+          {
+            "id": "d",
+            "text": "Elástica"
+          }
+        ],
+        "explanation": "A energia cinética está associada ao movimento."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "physics"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
+  },
+  {
+    "id": "physics-0007",
+    "type": "multiple_choice",
+    "category": "physics",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "A cyclist covers 150 m in 10 s. What is the average speed?",
+        "options": [
+          {
+            "id": "a",
+            "text": "10 m/s"
+          },
+          {
+            "id": "b",
+            "text": "15 m/s"
+          },
+          {
+            "id": "c",
+            "text": "25 m/s"
+          },
+          {
+            "id": "d",
+            "text": "1.5 m/s"
+          }
+        ],
+        "explanation": "Divide the distance by the time. 150 divided by 10 is 15."
+      },
+      "pt-PT": {
+        "prompt": "Um ciclista percorre 150 m em 10 s. Qual é a rapidez média?",
+        "options": [
+          {
+            "id": "a",
+            "text": "10 m/s"
+          },
+          {
+            "id": "b",
+            "text": "15 m/s"
+          },
+          {
+            "id": "c",
+            "text": "25 m/s"
+          },
+          {
+            "id": "d",
+            "text": "1,5 m/s"
+          }
+        ],
+        "explanation": "Divide a distância pelo tempo. 150 a dividir por 10 dá 15."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "physics"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
+  },
+  {
+    "id": "physics-0008",
+    "type": "multiple_choice",
+    "category": "physics",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "A straw looks bent where it enters water. Which effect causes this?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Diffraction"
+          },
+          {
+            "id": "b",
+            "text": "Refraction"
+          },
+          {
+            "id": "c",
+            "text": "Polarisation"
+          },
+          {
+            "id": "d",
+            "text": "Interference"
+          }
+        ],
+        "explanation": "Light changes direction as it crosses the water surface at an angle."
+      },
+      "pt-PT": {
+        "prompt": "Uma palhinha parece dobrada ao entrar na água. Que fenómeno explica isto?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Difração"
+          },
+          {
+            "id": "b",
+            "text": "Refração"
+          },
+          {
+            "id": "c",
+            "text": "Polarização"
+          },
+          {
+            "id": "d",
+            "text": "Interferência"
+          }
+        ],
+        "explanation": "A luz muda de direção ao atravessar obliquamente a superfície da água."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "physics"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
+  },
+  {
+    "id": "physics-0009",
+    "type": "multiple_choice",
+    "category": "physics",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "What happens to your mass if you travel from Earth to the Moon without losing material?",
+        "options": [
+          {
+            "id": "a",
+            "text": "It doubles"
+          },
+          {
+            "id": "b",
+            "text": "It stays the same"
+          },
+          {
+            "id": "c",
+            "text": "It drops to one sixth"
+          },
+          {
+            "id": "d",
+            "text": "It becomes zero"
+          }
+        ],
+        "explanation": "Weaker gravity reduces your weight, while your mass stays constant."
+      },
+      "pt-PT": {
+        "prompt": "O que acontece à tua massa se fores da Terra à Lua sem perder matéria?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Duplica"
+          },
+          {
+            "id": "b",
+            "text": "Mantém-se"
+          },
+          {
+            "id": "c",
+            "text": "Desce para um sexto"
+          },
+          {
+            "id": "d",
+            "text": "Passa a zero"
+          }
+        ],
+        "explanation": "A gravidade mais fraca reduz o teu peso, mas a massa mantém-se."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "physics"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
+  },
+  {
+    "id": "physics-0010",
+    "type": "multiple_choice",
+    "category": "physics",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "A net force of 12 N acts on a 3 kg cart. What is its acceleration?",
+        "options": [
+          {
+            "id": "a",
+            "text": "9 m/s²"
+          },
+          {
+            "id": "b",
+            "text": "36 m/s²"
+          },
+          {
+            "id": "c",
+            "text": "4 m/s²"
+          },
+          {
+            "id": "d",
+            "text": "3 m/s²"
+          }
+        ],
+        "explanation": "Newton's second law gives a = F/m = 12/3."
+      },
+      "pt-PT": {
+        "prompt": "Uma força resultante de 12 N atua num carrinho de 3 kg. Qual é a sua aceleração?",
+        "options": [
+          {
+            "id": "a",
+            "text": "9 m/s²"
+          },
+          {
+            "id": "b",
+            "text": "36 m/s²"
+          },
+          {
+            "id": "c",
+            "text": "4 m/s²"
+          },
+          {
+            "id": "d",
+            "text": "3 m/s²"
+          }
+        ],
+        "explanation": "Pela segunda lei de Newton, a = F/m = 12/3."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "physics"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
+  },
+  {
+    "id": "physics-0011",
+    "type": "multiple_choice",
+    "category": "physics",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Which heat transfer process carries energy from the Sun through empty space?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Conduction"
+          },
+          {
+            "id": "b",
+            "text": "Convection"
+          },
+          {
+            "id": "c",
+            "text": "Radiation"
+          },
+          {
+            "id": "d",
+            "text": "Evaporation"
+          }
+        ],
+        "explanation": "Electromagnetic waves can travel through a vacuum."
+      },
+      "pt-PT": {
+        "prompt": "Que processo transfere energia do Sol através do espaço vazio?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Condução"
+          },
+          {
+            "id": "b",
+            "text": "Convecção"
+          },
+          {
+            "id": "c",
+            "text": "Radiação"
+          },
+          {
+            "id": "d",
+            "text": "Evaporação"
+          }
+        ],
+        "explanation": "As ondas eletromagnéticas podem propagar-se no vazio."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "physics"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
+  },
+  {
+    "id": "physics-0012",
+    "type": "multiple_choice",
+    "category": "physics",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "If a car doubles its speed, what happens to its classical kinetic energy at fixed mass?",
+        "options": [
+          {
+            "id": "a",
+            "text": "It doubles"
+          },
+          {
+            "id": "b",
+            "text": "It triples"
+          },
+          {
+            "id": "c",
+            "text": "It quadruples"
+          },
+          {
+            "id": "d",
+            "text": "It halves"
+          }
+        ],
+        "explanation": "Kinetic energy is proportional to the square of speed."
+      },
+      "pt-PT": {
+        "prompt": "Se um carro duplicar a rapidez, o que acontece à energia cinética clássica com massa constante?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Duplica"
+          },
+          {
+            "id": "b",
+            "text": "Triplica"
+          },
+          {
+            "id": "c",
+            "text": "Quadruplica"
+          },
+          {
+            "id": "d",
+            "text": "Reduz-se a metade"
+          }
+        ],
+        "explanation": "A energia cinética é proporcional ao quadrado da rapidez."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "physics"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
+  },
+  {
+    "id": "physics-0013",
+    "type": "multiple_choice",
+    "category": "physics",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "A 12 V battery drives current through a 4 Ω resistor. What is the current?",
+        "options": [
+          {
+            "id": "a",
+            "text": "48 A"
+          },
+          {
+            "id": "b",
+            "text": "8 A"
+          },
+          {
+            "id": "c",
+            "text": "16 A"
+          },
+          {
+            "id": "d",
+            "text": "3 A"
+          }
+        ],
+        "explanation": "Ohm's law gives I = V/R = 12/4."
+      },
+      "pt-PT": {
+        "prompt": "Uma pilha de 12 V alimenta uma resistência de 4 Ω. Qual é a intensidade da corrente?",
+        "options": [
+          {
+            "id": "a",
+            "text": "48 A"
+          },
+          {
+            "id": "b",
+            "text": "8 A"
+          },
+          {
+            "id": "c",
+            "text": "16 A"
+          },
+          {
+            "id": "d",
+            "text": "3 A"
+          }
+        ],
+        "explanation": "Pela lei de Ohm, I = V/R = 12/4."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "physics"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
+  },
+  {
+    "id": "physics-0014",
+    "type": "multiple_choice",
+    "category": "physics",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "A wave travels at 300 m/s with a frequency of 60 Hz. What is its wavelength?",
+        "options": [
+          {
+            "id": "a",
+            "text": "18 m"
+          },
+          {
+            "id": "b",
+            "text": "0.2 m"
+          },
+          {
+            "id": "c",
+            "text": "240 m"
+          },
+          {
+            "id": "d",
+            "text": "5 m"
+          }
+        ],
+        "explanation": "Divide wave speed by frequency to get wavelength."
+      },
+      "pt-PT": {
+        "prompt": "Uma onda propaga-se a 300 m/s e tem frequência de 60 Hz. Qual é o comprimento de onda?",
+        "options": [
+          {
+            "id": "a",
+            "text": "18 m"
+          },
+          {
+            "id": "b",
+            "text": "0,2 m"
+          },
+          {
+            "id": "c",
+            "text": "240 m"
+          },
+          {
+            "id": "d",
+            "text": "5 m"
+          }
+        ],
+        "explanation": "O comprimento de onda obtém-se dividindo a rapidez de propagação pela frequência."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "physics"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
+  },
+  {
+    "id": "physics-0015",
+    "type": "multiple_choice",
+    "category": "physics",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "Which quantity is conserved in a perfectly inelastic collision in an isolated system?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Kinetic energy"
+          },
+          {
+            "id": "b",
+            "text": "Each body's speed"
+          },
+          {
+            "id": "c",
+            "text": "Each body's momentum"
+          },
+          {
+            "id": "d",
+            "text": "Total momentum"
+          }
+        ],
+        "explanation": "The objects stick together and keep their combined momentum."
+      },
+      "pt-PT": {
+        "prompt": "Que grandeza se conserva numa colisão perfeitamente inelástica num sistema isolado?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Energia cinética"
+          },
+          {
+            "id": "b",
+            "text": "Rapidez de cada corpo"
+          },
+          {
+            "id": "c",
+            "text": "Momento de cada corpo"
+          },
+          {
+            "id": "d",
+            "text": "Momento linear total"
+          }
+        ],
+        "explanation": "Os corpos ficam unidos e conservam o momento linear total."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "physics"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
+  },
+  {
+    "id": "starwars-0001",
+    "type": "multiple_choice",
+    "category": "movies",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "In Star Wars, who grows up on a moisture farm on Tatooine?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Han Solo"
+          },
+          {
+            "id": "b",
+            "text": "Leia Organa"
+          },
+          {
+            "id": "c",
+            "text": "Luke Skywalker"
+          },
+          {
+            "id": "d",
+            "text": "Chewbacca"
+          }
+        ],
+        "explanation": "Luke lives there with his aunt and uncle."
+      },
+      "pt-PT": {
+        "prompt": "Em Star Wars, quem cresce numa quinta de extração de humidade em Tatooine?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Han Solo"
+          },
+          {
+            "id": "b",
+            "text": "Leia Organa"
+          },
+          {
+            "id": "c",
+            "text": "Luke Skywalker"
+          },
+          {
+            "id": "d",
+            "text": "Chewbacca"
+          }
+        ],
+        "explanation": "Luke vive lá com os tios."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "starwars"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Star_Wars_(film)"
+      ]
+    }
+  },
+  {
+    "id": "starwars-0002",
+    "type": "multiple_choice",
+    "category": "movies",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "In Star Wars, which space station can destroy a planet?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Millennium Falcon"
+          },
+          {
+            "id": "b",
+            "text": "Cloud City"
+          },
+          {
+            "id": "c",
+            "text": "Death Star"
+          },
+          {
+            "id": "d",
+            "text": "Echo Base"
+          }
+        ],
+        "explanation": "The Empire uses its superlaser to destroy Alderaan."
+      },
+      "pt-PT": {
+        "prompt": "Em Star Wars, que estação espacial consegue destruir um planeta?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Millennium Falcon"
+          },
+          {
+            "id": "b",
+            "text": "Cidade das Nuvens"
+          },
+          {
+            "id": "c",
+            "text": "Estrela da Morte"
+          },
+          {
+            "id": "d",
+            "text": "Base Echo"
+          }
+        ],
+        "explanation": "O Império usa o seu superlaser para destruir Alderaan."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "starwars"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Star_Wars_(film)"
+      ]
+    }
+  },
+  {
+    "id": "starwars-0003",
+    "type": "multiple_choice",
+    "category": "movies",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "Who is Han Solo's Wookiee co-pilot in Star Wars?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Greedo"
+          },
+          {
+            "id": "b",
+            "text": "Jabba"
+          },
+          {
+            "id": "c",
+            "text": "Chewbacca"
+          },
+          {
+            "id": "d",
+            "text": "Yoda"
+          }
+        ],
+        "explanation": "Chewbacca flies the Millennium Falcon with Han."
+      },
+      "pt-PT": {
+        "prompt": "Em Star Wars, quem é o copiloto Wookiee de Han Solo?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Greedo"
+          },
+          {
+            "id": "b",
+            "text": "Jabba"
+          },
+          {
+            "id": "c",
+            "text": "Chewbacca"
+          },
+          {
+            "id": "d",
+            "text": "Yoda"
+          }
+        ],
+        "explanation": "Chewbacca pilota a Millennium Falcon com Han."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "starwars"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Star_Wars_(film)"
+      ]
+    }
+  },
+  {
+    "id": "starwars-0004",
+    "type": "multiple_choice",
+    "category": "movies",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "Which Star Wars villain wears a black helmet and breathes mechanically?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Jabba"
+          },
+          {
+            "id": "b",
+            "text": "Greedo"
+          },
+          {
+            "id": "c",
+            "text": "Grand Moff Tarkin"
+          },
+          {
+            "id": "d",
+            "text": "Darth Vader"
+          }
+        ],
+        "explanation": "Vader boards Leia's ship in his black armour."
+      },
+      "pt-PT": {
+        "prompt": "Que vilão de Star Wars usa um capacete preto e tem uma respiração mecânica?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Jabba"
+          },
+          {
+            "id": "b",
+            "text": "Greedo"
+          },
+          {
+            "id": "c",
+            "text": "Grand Moff Tarkin"
+          },
+          {
+            "id": "d",
+            "text": "Darth Vader"
+          }
+        ],
+        "explanation": "Vader entra na nave de Leia com a sua armadura negra."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "starwars"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Star_Wars_(film)"
+      ]
+    }
+  },
+  {
+    "id": "starwars-0005",
+    "type": "multiple_choice",
+    "category": "movies",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Which droid carries Leia's hidden message in the original Star Wars?",
+        "options": [
+          {
+            "id": "a",
+            "text": "C-3PO"
+          },
+          {
+            "id": "b",
+            "text": "BB-8"
+          },
+          {
+            "id": "c",
+            "text": "K-2SO"
+          },
+          {
+            "id": "d",
+            "text": "R2-D2"
+          }
+        ],
+        "explanation": "R2-D2 projects the recording asking Obi-Wan for help."
+      },
+      "pt-PT": {
+        "prompt": "Que droide transporta a mensagem secreta de Leia no primeiro filme de Star Wars?",
+        "options": [
+          {
+            "id": "a",
+            "text": "C-3PO"
+          },
+          {
+            "id": "b",
+            "text": "BB-8"
+          },
+          {
+            "id": "c",
+            "text": "K-2SO"
+          },
+          {
+            "id": "d",
+            "text": "R2-D2"
+          }
+        ],
+        "explanation": "R2-D2 projeta a gravação em que Leia pede ajuda a Obi-Wan."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "starwars"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Star_Wars_(film)"
+      ]
+    }
+  },
+  {
+    "id": "starwars-0006",
+    "type": "multiple_choice",
+    "category": "movies",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "In Star Wars, what planet is Princess Leia's adoptive home?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Tatooine"
+          },
+          {
+            "id": "b",
+            "text": "Hoth"
+          },
+          {
+            "id": "c",
+            "text": "Dagobah"
+          },
+          {
+            "id": "d",
+            "text": "Alderaan"
+          }
+        ],
+        "explanation": "Leia watches as the Empire destroys Alderaan."
+      },
+      "pt-PT": {
+        "prompt": "Em Star Wars, qual é o planeta adotivo da princesa Leia?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Tatooine"
+          },
+          {
+            "id": "b",
+            "text": "Hoth"
+          },
+          {
+            "id": "c",
+            "text": "Dagobah"
+          },
+          {
+            "id": "d",
+            "text": "Alderaan"
+          }
+        ],
+        "explanation": "Leia vê o Império destruir Alderaan."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "starwars"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Star_Wars_(film)"
+      ]
+    }
+  },
+  {
+    "id": "starwars-0007",
+    "type": "multiple_choice",
+    "category": "movies",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "In Star Wars, who gives Luke his father's lightsaber?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Obi-Wan Kenobi"
+          },
+          {
+            "id": "b",
+            "text": "Owen Lars"
+          },
+          {
+            "id": "c",
+            "text": "Han Solo"
+          },
+          {
+            "id": "d",
+            "text": "Yoda"
+          }
+        ],
+        "explanation": "Obi-Wan hands Luke the weapon in his home on Tatooine."
+      },
+      "pt-PT": {
+        "prompt": "Em Star Wars, quem dá a Luke o sabre de luz do pai?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Obi-Wan Kenobi"
+          },
+          {
+            "id": "b",
+            "text": "Owen Lars"
+          },
+          {
+            "id": "c",
+            "text": "Han Solo"
+          },
+          {
+            "id": "d",
+            "text": "Yoda"
+          }
+        ],
+        "explanation": "Obi-Wan entrega a arma a Luke em sua casa, em Tatooine."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "starwars"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Star_Wars_(film)"
+      ]
+    }
+  },
+  {
+    "id": "starwars-0008",
+    "type": "multiple_choice",
+    "category": "movies",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "In Star Wars, where does Han Solo meet Greedo?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Mos Eisley cantina"
+          },
+          {
+            "id": "b",
+            "text": "Jabba's palace"
+          },
+          {
+            "id": "c",
+            "text": "Rebel hangar"
+          },
+          {
+            "id": "d",
+            "text": "Death Star"
+          }
+        ],
+        "explanation": "The bounty hunter confronts Han in the cantina."
+      },
+      "pt-PT": {
+        "prompt": "Em Star Wars, onde é que Han Solo se encontra com Greedo?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Cantina de Mos Eisley"
+          },
+          {
+            "id": "b",
+            "text": "Palácio de Jabba"
+          },
+          {
+            "id": "c",
+            "text": "Hangar rebelde"
+          },
+          {
+            "id": "d",
+            "text": "Estrela da Morte"
+          }
+        ],
+        "explanation": "O caçador de recompensas confronta Han na cantina."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "starwars"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Star_Wars_(film)"
+      ]
+    }
+  },
+  {
+    "id": "starwars-0009",
+    "type": "multiple_choice",
+    "category": "movies",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "In Star Wars, which moon hosts the Rebel base during the first Death Star attack?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Yavin 4"
+          },
+          {
+            "id": "b",
+            "text": "Endor"
+          },
+          {
+            "id": "c",
+            "text": "Jedha"
+          },
+          {
+            "id": "d",
+            "text": "Nar Shaddaa"
+          }
+        ],
+        "explanation": "The Rebels launch their fighters from Yavin 4."
+      },
+      "pt-PT": {
+        "prompt": "Em Star Wars, em que lua fica a base rebelde durante o ataque à primeira Estrela da Morte?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Yavin 4"
+          },
+          {
+            "id": "b",
+            "text": "Endor"
+          },
+          {
+            "id": "c",
+            "text": "Jedha"
+          },
+          {
+            "id": "d",
+            "text": "Nar Shaddaa"
+          }
+        ],
+        "explanation": "Os caças rebeldes partem de Yavin 4."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "starwars"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Star_Wars_(film)"
+      ]
+    }
+  },
+  {
+    "id": "starwars-0010",
+    "type": "multiple_choice",
+    "category": "movies",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "In Star Wars, where must Luke fire his torpedoes to destroy the first Death Star?",
+        "options": [
+          {
+            "id": "a",
+            "text": "The main hangar"
+          },
+          {
+            "id": "b",
+            "text": "A thermal exhaust port"
+          },
+          {
+            "id": "c",
+            "text": "The command bridge"
+          },
+          {
+            "id": "d",
+            "text": "A radar dish"
+          }
+        ],
+        "explanation": "The small opening leads to the reactor."
+      },
+      "pt-PT": {
+        "prompt": "Em Star Wars, para onde dispara Luke os torpedos para destruir a primeira Estrela da Morte?",
+        "options": [
+          {
+            "id": "a",
+            "text": "O hangar principal"
+          },
+          {
+            "id": "b",
+            "text": "Uma saída de calor"
+          },
+          {
+            "id": "c",
+            "text": "A ponte de comando"
+          },
+          {
+            "id": "d",
+            "text": "Uma antena de radar"
+          }
+        ],
+        "explanation": "A pequena abertura conduz ao reator."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "starwars"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Star_Wars_(film)"
+      ]
+    }
+  },
+  {
+    "id": "dune-0001",
+    "type": "multiple_choice",
+    "category": "movies",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "In Dune (2021), which house does Paul belong to?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Atreides"
+          },
+          {
+            "id": "b",
+            "text": "Harkonnen"
+          },
+          {
+            "id": "c",
+            "text": "Corrino"
+          },
+          {
+            "id": "d",
+            "text": "Vernius"
+          }
+        ],
+        "explanation": "Paul is the heir to Duke Leto Atreides."
+      },
+      "pt-PT": {
+        "prompt": "Em Dune (2021), a que casa pertence Paul?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Atreides"
+          },
+          {
+            "id": "b",
+            "text": "Harkonnen"
+          },
+          {
+            "id": "c",
+            "text": "Corrino"
+          },
+          {
+            "id": "d",
+            "text": "Vernius"
+          }
+        ],
+        "explanation": "Paul é o herdeiro do duque Leto Atreides."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "dune"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Dune_(2021_film)"
+      ]
+    }
+  },
+  {
+    "id": "dune-0002",
+    "type": "multiple_choice",
+    "category": "movies",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "In Dune (2021), what giant creatures threaten spice harvesters?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Sandworms"
+          },
+          {
+            "id": "b",
+            "text": "Ice dragons"
+          },
+          {
+            "id": "c",
+            "text": "Rock giants"
+          },
+          {
+            "id": "d",
+            "text": "Sea serpents"
+          }
+        ],
+        "explanation": "A sandworm swallows a harvester during Leto's inspection."
+      },
+      "pt-PT": {
+        "prompt": "Em Dune (2021), que criaturas gigantes ameaçam as máquinas que recolhem especiaria?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Vermes da areia"
+          },
+          {
+            "id": "b",
+            "text": "Dragões de gelo"
+          },
+          {
+            "id": "c",
+            "text": "Gigantes de pedra"
+          },
+          {
+            "id": "d",
+            "text": "Serpentes marinhas"
+          }
+        ],
+        "explanation": "Um verme da areia engole uma máquina durante a inspeção de Leto."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "dune"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Dune_(2021_film)"
+      ]
+    }
+  },
+  {
+    "id": "dune-0003",
+    "type": "multiple_choice",
+    "category": "movies",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "Who plays Paul in Dune (2021)?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Timothée Chalamet"
+          },
+          {
+            "id": "b",
+            "text": "Oscar Isaac"
+          },
+          {
+            "id": "c",
+            "text": "Jason Momoa"
+          },
+          {
+            "id": "d",
+            "text": "Josh Brolin"
+          }
+        ],
+        "explanation": "Chalamet plays the young heir sent to Arrakis."
+      },
+      "pt-PT": {
+        "prompt": "Quem interpreta Paul em Dune (2021)?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Timothée Chalamet"
+          },
+          {
+            "id": "b",
+            "text": "Oscar Isaac"
+          },
+          {
+            "id": "c",
+            "text": "Jason Momoa"
+          },
+          {
+            "id": "d",
+            "text": "Josh Brolin"
+          }
+        ],
+        "explanation": "Chalamet interpreta o jovem herdeiro enviado para Arrakis."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "dune"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Dune_(2021_film)"
+      ]
+    }
+  },
+  {
+    "id": "dune-0004",
+    "type": "multiple_choice",
+    "category": "movies",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "In Dune (2021), what are the desert people of Arrakis called?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Sardaukar"
+          },
+          {
+            "id": "b",
+            "text": "Fremen"
+          },
+          {
+            "id": "c",
+            "text": "Mentats"
+          },
+          {
+            "id": "d",
+            "text": "Bene Gesserit"
+          }
+        ],
+        "explanation": "Stilgar leads a group of Fremen."
+      },
+      "pt-PT": {
+        "prompt": "Em Dune (2021), como se chama o povo do deserto de Arrakis?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Sardaukar"
+          },
+          {
+            "id": "b",
+            "text": "Fremen"
+          },
+          {
+            "id": "c",
+            "text": "Mentats"
+          },
+          {
+            "id": "d",
+            "text": "Bene Gesserit"
+          }
+        ],
+        "explanation": "Stilgar lidera um grupo de Fremen."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "dune"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Dune_(2021_film)"
+      ]
+    }
+  },
+  {
+    "id": "dune-0005",
+    "type": "multiple_choice",
+    "category": "movies",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "In Dune (2021), who appears in Paul's visions before he meets her in the desert?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Jessica"
+          },
+          {
+            "id": "b",
+            "text": "Chani"
+          },
+          {
+            "id": "c",
+            "text": "Irulan"
+          },
+          {
+            "id": "d",
+            "text": "Mohiam"
+          }
+        ],
+        "explanation": "Zendaya plays Chani, a young Fremen woman."
+      },
+      "pt-PT": {
+        "prompt": "Em Dune (2021), quem aparece nas visões de Paul antes de ele a conhecer no deserto?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Jessica"
+          },
+          {
+            "id": "b",
+            "text": "Chani"
+          },
+          {
+            "id": "c",
+            "text": "Irulan"
+          },
+          {
+            "id": "d",
+            "text": "Mohiam"
+          }
+        ],
+        "explanation": "Zendaya interpreta Chani, uma jovem Fremen."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "dune"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Dune_(2021_film)"
+      ]
+    }
+  },
+  {
+    "id": "dune-0006",
+    "type": "multiple_choice",
+    "category": "movies",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Who directed Dune (2021)?",
+        "options": [
+          {
+            "id": "a",
+            "text": "David Lynch"
+          },
+          {
+            "id": "b",
+            "text": "Denis Villeneuve"
+          },
+          {
+            "id": "c",
+            "text": "Ridley Scott"
+          },
+          {
+            "id": "d",
+            "text": "Christopher Nolan"
+          }
+        ],
+        "explanation": "Villeneuve adapted Frank Herbert's novel for the 2021 film."
+      },
+      "pt-PT": {
+        "prompt": "Quem realizou Dune (2021)?",
+        "options": [
+          {
+            "id": "a",
+            "text": "David Lynch"
+          },
+          {
+            "id": "b",
+            "text": "Denis Villeneuve"
+          },
+          {
+            "id": "c",
+            "text": "Ridley Scott"
+          },
+          {
+            "id": "d",
+            "text": "Christopher Nolan"
+          }
+        ],
+        "explanation": "Villeneuve adaptou o romance de Frank Herbert para o filme de 2021."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "dune"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Dune_(2021_film)"
+      ]
+    }
+  },
+  {
+    "id": "dune-0007",
+    "type": "multiple_choice",
+    "category": "movies",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "In Dune (2021), which planet does House Atreides leave for Arrakis?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Giedi Prime"
+          },
+          {
+            "id": "b",
+            "text": "Kaitain"
+          },
+          {
+            "id": "c",
+            "text": "Caladan"
+          },
+          {
+            "id": "d",
+            "text": "Salusa Secundus"
+          }
+        ],
+        "explanation": "Caladan is the family's ocean world."
+      },
+      "pt-PT": {
+        "prompt": "Em Dune (2021), que planeta deixa a Casa Atreides para ir para Arrakis?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Giedi Prime"
+          },
+          {
+            "id": "b",
+            "text": "Kaitain"
+          },
+          {
+            "id": "c",
+            "text": "Caladan"
+          },
+          {
+            "id": "d",
+            "text": "Salusa Secundus"
+          }
+        ],
+        "explanation": "Caladan é o planeta oceânico da família."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "dune"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Dune_(2021_film)"
+      ]
+    }
+  },
+  {
+    "id": "dune-0008",
+    "type": "multiple_choice",
+    "category": "movies",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "In Dune (2021), what must Paul put inside the Reverend Mother's box?",
+        "options": [
+          {
+            "id": "a",
+            "text": "His ring"
+          },
+          {
+            "id": "b",
+            "text": "His knife"
+          },
+          {
+            "id": "c",
+            "text": "His hand"
+          },
+          {
+            "id": "d",
+            "text": "His foot"
+          }
+        ],
+        "explanation": "Paul must endure pain without pulling his hand out."
+      },
+      "pt-PT": {
+        "prompt": "Em Dune (2021), o que tem Paul de pôr dentro da caixa da Reverenda Madre?",
+        "options": [
+          {
+            "id": "a",
+            "text": "O anel"
+          },
+          {
+            "id": "b",
+            "text": "A faca"
+          },
+          {
+            "id": "c",
+            "text": "A mão"
+          },
+          {
+            "id": "d",
+            "text": "O pé"
+          }
+        ],
+        "explanation": "Paul tem de suportar a dor sem retirar a mão."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "dune"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Dune_(2021_film)"
+      ]
+    }
+  },
+  {
+    "id": "dune-0009",
+    "type": "multiple_choice",
+    "category": "movies",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "In Dune (2021), which doctor lowers the Atreides defences?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Thufir Hawat"
+          },
+          {
+            "id": "b",
+            "text": "Liet Kynes"
+          },
+          {
+            "id": "c",
+            "text": "Wellington Yueh"
+          },
+          {
+            "id": "d",
+            "text": "Duncan Idaho"
+          }
+        ],
+        "explanation": "Yueh disables the shields to let the attackers in."
+      },
+      "pt-PT": {
+        "prompt": "Em Dune (2021), que médico desativa as defesas dos Atreides?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Thufir Hawat"
+          },
+          {
+            "id": "b",
+            "text": "Liet Kynes"
+          },
+          {
+            "id": "c",
+            "text": "Wellington Yueh"
+          },
+          {
+            "id": "d",
+            "text": "Duncan Idaho"
+          }
+        ],
+        "explanation": "Yueh desativa os escudos para deixar entrar os atacantes."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "dune"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Dune_(2021_film)"
+      ]
+    }
+  },
+  {
+    "id": "dune-0010",
+    "type": "multiple_choice",
+    "category": "movies",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "In Dune (2021), which Fremen warrior duels Paul near the end?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Stilgar"
+          },
+          {
+            "id": "b",
+            "text": "Duncan"
+          },
+          {
+            "id": "c",
+            "text": "Gurney"
+          },
+          {
+            "id": "d",
+            "text": "Jamis"
+          }
+        ],
+        "explanation": "Paul fights Jamis as Jessica's champion."
+      },
+      "pt-PT": {
+        "prompt": "Em Dune (2021), que guerreiro Fremen enfrenta Paul num duelo perto do fim?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Stilgar"
+          },
+          {
+            "id": "b",
+            "text": "Duncan"
+          },
+          {
+            "id": "c",
+            "text": "Gurney"
+          },
+          {
+            "id": "d",
+            "text": "Jamis"
+          }
+        ],
+        "explanation": "Paul combate Jamis em representação de Jessica."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "dune"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Dune_(2021_film)"
+      ]
+    }
+  },
+  {
+    "id": "interstellar-0001",
+    "type": "multiple_choice",
+    "category": "movies",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "Who directed Interstellar?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Steven Spielberg"
+          },
+          {
+            "id": "b",
+            "text": "Alfonso Cuarón"
+          },
+          {
+            "id": "c",
+            "text": "Christopher Nolan"
+          },
+          {
+            "id": "d",
+            "text": "James Cameron"
+          }
+        ],
+        "explanation": "Christopher wrote the film with his brother Jonathan Nolan."
+      },
+      "pt-PT": {
+        "prompt": "Quem realizou Interstellar?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Steven Spielberg"
+          },
+          {
+            "id": "b",
+            "text": "Alfonso Cuarón"
+          },
+          {
+            "id": "c",
+            "text": "Christopher Nolan"
+          },
+          {
+            "id": "d",
+            "text": "James Cameron"
+          }
+        ],
+        "explanation": "Christopher escreveu o filme com o irmão Jonathan Nolan."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "interstellar"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Interstellar_(film)"
+      ]
+    }
+  },
+  {
+    "id": "interstellar-0002",
+    "type": "multiple_choice",
+    "category": "movies",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "In Interstellar, what is the nickname of Cooper's daughter?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Brand"
+          },
+          {
+            "id": "b",
+            "text": "Miller"
+          },
+          {
+            "id": "c",
+            "text": "Murph"
+          },
+          {
+            "id": "d",
+            "text": "Jess"
+          }
+        ],
+        "explanation": "Murph tries to understand the strange events in her bedroom."
+      },
+      "pt-PT": {
+        "prompt": "Em Interstellar, qual é a alcunha da filha de Cooper?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Brand"
+          },
+          {
+            "id": "b",
+            "text": "Miller"
+          },
+          {
+            "id": "c",
+            "text": "Murph"
+          },
+          {
+            "id": "d",
+            "text": "Jess"
+          }
+        ],
+        "explanation": "Murph tenta perceber os estranhos acontecimentos no quarto."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "interstellar"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Interstellar_(film)"
+      ]
+    }
+  },
+  {
+    "id": "interstellar-0003",
+    "type": "multiple_choice",
+    "category": "movies",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "In Interstellar, what does Cooper do for a living before the mission?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Surgeon"
+          },
+          {
+            "id": "b",
+            "text": "Journalist"
+          },
+          {
+            "id": "c",
+            "text": "Farmer"
+          },
+          {
+            "id": "d",
+            "text": "Chef"
+          }
+        ],
+        "explanation": "The former test pilot runs a farm with his family."
+      },
+      "pt-PT": {
+        "prompt": "Em Interstellar, qual é a profissão de Cooper antes da missão?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Cirurgião"
+          },
+          {
+            "id": "b",
+            "text": "Jornalista"
+          },
+          {
+            "id": "c",
+            "text": "Agricultor"
+          },
+          {
+            "id": "d",
+            "text": "Cozinheiro"
+          }
+        ],
+        "explanation": "O antigo piloto de testes trabalha numa quinta com a família."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "interstellar"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Interstellar_(film)"
+      ]
+    }
+  },
+  {
+    "id": "interstellar-0004",
+    "type": "multiple_choice",
+    "category": "movies",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "In Interstellar, what covers most of the surface seen on Miller's planet?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Lava"
+          },
+          {
+            "id": "b",
+            "text": "Ice"
+          },
+          {
+            "id": "c",
+            "text": "Sand"
+          },
+          {
+            "id": "d",
+            "text": "Water"
+          }
+        ],
+        "explanation": "The crew lands in shallow water and encounters huge waves."
+      },
+      "pt-PT": {
+        "prompt": "Em Interstellar, o que cobre a maior parte da superfície visível do planeta de Miller?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Lava"
+          },
+          {
+            "id": "b",
+            "text": "Gelo"
+          },
+          {
+            "id": "c",
+            "text": "Areia"
+          },
+          {
+            "id": "d",
+            "text": "Água"
+          }
+        ],
+        "explanation": "A equipa aterra em águas pouco profundas e enfrenta ondas gigantes."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "interstellar"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Interstellar_(film)"
+      ]
+    }
+  },
+  {
+    "id": "interstellar-0005",
+    "type": "multiple_choice",
+    "category": "movies",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "In Interstellar, near which planet is the wormhole located?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Jupiter"
+          },
+          {
+            "id": "b",
+            "text": "Mars"
+          },
+          {
+            "id": "c",
+            "text": "Neptune"
+          },
+          {
+            "id": "d",
+            "text": "Saturn"
+          }
+        ],
+        "explanation": "The crew travels to Saturn before entering the wormhole."
+      },
+      "pt-PT": {
+        "prompt": "Em Interstellar, perto de que planeta fica o buraco de minhoca?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Júpiter"
+          },
+          {
+            "id": "b",
+            "text": "Marte"
+          },
+          {
+            "id": "c",
+            "text": "Neptuno"
+          },
+          {
+            "id": "d",
+            "text": "Saturno"
+          }
+        ],
+        "explanation": "A equipa viaja até Saturno antes de entrar no buraco de minhoca."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "interstellar"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Interstellar_(film)"
+      ]
+    }
+  },
+  {
+    "id": "interstellar-0006",
+    "type": "multiple_choice",
+    "category": "movies",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "In Interstellar, what is Gargantua?",
+        "options": [
+          {
+            "id": "a",
+            "text": "A robot"
+          },
+          {
+            "id": "b",
+            "text": "A space station"
+          },
+          {
+            "id": "c",
+            "text": "A nebula"
+          },
+          {
+            "id": "d",
+            "text": "A black hole"
+          }
+        ],
+        "explanation": "Its intense gravity affects the passage of time on Miller's planet."
+      },
+      "pt-PT": {
+        "prompt": "Em Interstellar, o que é Gargantua?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Um robô"
+          },
+          {
+            "id": "b",
+            "text": "Uma estação espacial"
+          },
+          {
+            "id": "c",
+            "text": "Uma nebulosa"
+          },
+          {
+            "id": "d",
+            "text": "Um buraco negro"
+          }
+        ],
+        "explanation": "A sua intensa gravidade afeta a passagem do tempo no planeta de Miller."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "interstellar"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Interstellar_(film)"
+      ]
+    }
+  },
+  {
+    "id": "interstellar-0007",
+    "type": "multiple_choice",
+    "category": "movies",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "What is the name of the main spacecraft in Interstellar?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Endurance"
+          },
+          {
+            "id": "b",
+            "text": "Discovery One"
+          },
+          {
+            "id": "c",
+            "text": "Nostromo"
+          },
+          {
+            "id": "d",
+            "text": "Hermes"
+          }
+        ],
+        "explanation": "The Endurance carries the crew through the wormhole."
+      },
+      "pt-PT": {
+        "prompt": "Como se chama a nave principal de Interstellar?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Endurance"
+          },
+          {
+            "id": "b",
+            "text": "Discovery One"
+          },
+          {
+            "id": "c",
+            "text": "Nostromo"
+          },
+          {
+            "id": "d",
+            "text": "Hermes"
+          }
+        ],
+        "explanation": "A Endurance transporta a equipa através do buraco de minhoca."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "interstellar"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Interstellar_(film)"
+      ]
+    }
+  },
+  {
+    "id": "interstellar-0008",
+    "type": "multiple_choice",
+    "category": "movies",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "In Interstellar, what object does Cooper use to send data to adult Murph?",
+        "options": [
+          {
+            "id": "a",
+            "text": "A wristwatch"
+          },
+          {
+            "id": "b",
+            "text": "A telescope"
+          },
+          {
+            "id": "c",
+            "text": "A radio"
+          },
+          {
+            "id": "d",
+            "text": "A compass"
+          }
+        ],
+        "explanation": "He moves the second hand to transmit a coded message."
+      },
+      "pt-PT": {
+        "prompt": "Em Interstellar, que objeto usa Cooper para enviar dados a Murph já adulta?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Um relógio de pulso"
+          },
+          {
+            "id": "b",
+            "text": "Um telescópio"
+          },
+          {
+            "id": "c",
+            "text": "Um rádio"
+          },
+          {
+            "id": "d",
+            "text": "Uma bússola"
+          }
+        ],
+        "explanation": "Ele move o ponteiro dos segundos para transmitir uma mensagem em código."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "interstellar"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Interstellar_(film)"
+      ]
+    }
+  },
+  {
+    "id": "interstellar-0009",
+    "type": "multiple_choice",
+    "category": "movies",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "In Interstellar, which astronaut falsifies data to lure rescuers to his planet?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Dr Mann"
+          },
+          {
+            "id": "b",
+            "text": "Romilly"
+          },
+          {
+            "id": "c",
+            "text": "Doyle"
+          },
+          {
+            "id": "d",
+            "text": "Edmunds"
+          }
+        ],
+        "explanation": "Mann sends a false signal about the planet's habitability."
+      },
+      "pt-PT": {
+        "prompt": "Em Interstellar, que astronauta falsifica dados para atrair uma equipa de resgate ao seu planeta?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Dr Mann"
+          },
+          {
+            "id": "b",
+            "text": "Romilly"
+          },
+          {
+            "id": "c",
+            "text": "Doyle"
+          },
+          {
+            "id": "d",
+            "text": "Edmunds"
+          }
+        ],
+        "explanation": "Mann envia um sinal falso sobre a habitabilidade do planeta."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "interstellar"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Interstellar_(film)"
+      ]
+    }
+  },
+  {
+    "id": "interstellar-0010",
+    "type": "multiple_choice",
+    "category": "movies",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "In Interstellar, which robot collects the quantum data inside Gargantua?",
+        "options": [
+          {
+            "id": "a",
+            "text": "CASE"
+          },
+          {
+            "id": "b",
+            "text": "TARS"
+          },
+          {
+            "id": "c",
+            "text": "KIPP"
+          },
+          {
+            "id": "d",
+            "text": "HAL 9000"
+          }
+        ],
+        "explanation": "TARS relays the measurements to Cooper."
+      },
+      "pt-PT": {
+        "prompt": "Em Interstellar, que robô recolhe os dados quânticos dentro de Gargantua?",
+        "options": [
+          {
+            "id": "a",
+            "text": "CASE"
+          },
+          {
+            "id": "b",
+            "text": "TARS"
+          },
+          {
+            "id": "c",
+            "text": "KIPP"
+          },
+          {
+            "id": "d",
+            "text": "HAL 9000"
+          }
+        ],
+        "explanation": "TARS transmite as medições a Cooper."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "interstellar"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Interstellar_(film)"
+      ]
+    }
+  },
+  {
+    "id": "sparta-0001",
+    "type": "multiple_choice",
+    "category": "movies",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "In 300, who commands the Spartan warriors?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Leonidas"
+          },
+          {
+            "id": "b",
+            "text": "Xerxes"
+          },
+          {
+            "id": "c",
+            "text": "Achilles"
+          },
+          {
+            "id": "d",
+            "text": "Themistocles"
+          }
+        ],
+        "explanation": "The Spartan king leads his men into battle."
+      },
+      "pt-PT": {
+        "prompt": "Em 300, quem comanda os guerreiros espartanos?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Leónidas"
+          },
+          {
+            "id": "b",
+            "text": "Xerxes"
+          },
+          {
+            "id": "c",
+            "text": "Aquiles"
+          },
+          {
+            "id": "d",
+            "text": "Temístocles"
+          }
+        ],
+        "explanation": "O rei de Esparta conduz os seus homens à batalha."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "sparta"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/300_(film)"
+      ]
+    }
+  },
+  {
+    "id": "sparta-0002",
+    "type": "multiple_choice",
+    "category": "movies",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "In 300, which empire invades Greece?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Persian"
+          },
+          {
+            "id": "b",
+            "text": "Roman"
+          },
+          {
+            "id": "c",
+            "text": "Ottoman"
+          },
+          {
+            "id": "d",
+            "text": "Mongol"
+          }
+        ],
+        "explanation": "Xerxes marches into Greece with his Persian army."
+      },
+      "pt-PT": {
+        "prompt": "Em 300, que império invade a Grécia?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Persa"
+          },
+          {
+            "id": "b",
+            "text": "Romano"
+          },
+          {
+            "id": "c",
+            "text": "Otomano"
+          },
+          {
+            "id": "d",
+            "text": "Mongol"
+          }
+        ],
+        "explanation": "Xerxes entra na Grécia com o seu exército persa."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "sparta"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/300_(film)"
+      ]
+    }
+  },
+  {
+    "id": "sparta-0003",
+    "type": "multiple_choice",
+    "category": "movies",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "In 300, who leads the invading army against Leonidas?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Xerxes"
+          },
+          {
+            "id": "b",
+            "text": "Darius"
+          },
+          {
+            "id": "c",
+            "text": "Cyrus"
+          },
+          {
+            "id": "d",
+            "text": "Artaxerxes"
+          }
+        ],
+        "explanation": "Xerxes commands the forces that confront the Spartans."
+      },
+      "pt-PT": {
+        "prompt": "Em 300, quem comanda o exército invasor contra Leónidas?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Xerxes"
+          },
+          {
+            "id": "b",
+            "text": "Dario"
+          },
+          {
+            "id": "c",
+            "text": "Ciro"
+          },
+          {
+            "id": "d",
+            "text": "Artaxerxes"
+          }
+        ],
+        "explanation": "Xerxes comanda as forças que enfrentam os espartanos."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "sparta"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/300_(film)"
+      ]
+    }
+  },
+  {
+    "id": "sparta-0004",
+    "type": "multiple_choice",
+    "category": "movies",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "Who plays the Spartan king in 300?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Russell Crowe"
+          },
+          {
+            "id": "b",
+            "text": "Gerard Butler"
+          },
+          {
+            "id": "c",
+            "text": "Brad Pitt"
+          },
+          {
+            "id": "d",
+            "text": "Eric Bana"
+          }
+        ],
+        "explanation": "Butler plays Leonidas, the leader of the 300."
+      },
+      "pt-PT": {
+        "prompt": "Quem interpreta o rei de Esparta em 300?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Russell Crowe"
+          },
+          {
+            "id": "b",
+            "text": "Gerard Butler"
+          },
+          {
+            "id": "c",
+            "text": "Brad Pitt"
+          },
+          {
+            "id": "d",
+            "text": "Eric Bana"
+          }
+        ],
+        "explanation": "Butler interpreta Leónidas, o líder dos 300."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "sparta"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/300_(film)"
+      ]
+    }
+  },
+  {
+    "id": "sparta-0005",
+    "type": "multiple_choice",
+    "category": "movies",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Which narrow pass do the Spartans defend in 300?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Marathon"
+          },
+          {
+            "id": "b",
+            "text": "Thermopylae"
+          },
+          {
+            "id": "c",
+            "text": "Salamis"
+          },
+          {
+            "id": "d",
+            "text": "Plataea"
+          }
+        ],
+        "explanation": "The narrow terrain limits the advantage of the larger army."
+      },
+      "pt-PT": {
+        "prompt": "Que desfiladeiro defendem os espartanos em 300?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Maratona"
+          },
+          {
+            "id": "b",
+            "text": "Termópilas"
+          },
+          {
+            "id": "c",
+            "text": "Salamina"
+          },
+          {
+            "id": "d",
+            "text": "Plateias"
+          }
+        ],
+        "explanation": "O terreno estreito reduz a vantagem do exército mais numeroso."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "sparta"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/300_(film)"
+      ]
+    }
+  },
+  {
+    "id": "sparta-0006",
+    "type": "multiple_choice",
+    "category": "movies",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "In 300, who is the queen of Sparta?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Helen"
+          },
+          {
+            "id": "b",
+            "text": "Gorgo"
+          },
+          {
+            "id": "c",
+            "text": "Artemisia"
+          },
+          {
+            "id": "d",
+            "text": "Cassandra"
+          }
+        ],
+        "explanation": "Gorgo asks the council to send reinforcements."
+      },
+      "pt-PT": {
+        "prompt": "Em 300, quem é a rainha de Esparta?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Helena"
+          },
+          {
+            "id": "b",
+            "text": "Gorgo"
+          },
+          {
+            "id": "c",
+            "text": "Artemísia"
+          },
+          {
+            "id": "d",
+            "text": "Cassandra"
+          }
+        ],
+        "explanation": "Gorgo pede ao conselho que envie reforços."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "sparta"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/300_(film)"
+      ]
+    }
+  },
+  {
+    "id": "sparta-0007",
+    "type": "multiple_choice",
+    "category": "movies",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "In 300, what are the Persian elite warriors called?",
+        "options": [
+          {
+            "id": "a",
+            "text": "The Titans"
+          },
+          {
+            "id": "b",
+            "text": "The Centurions"
+          },
+          {
+            "id": "c",
+            "text": "The Immortals"
+          },
+          {
+            "id": "d",
+            "text": "The Phalanx"
+          }
+        ],
+        "explanation": "The masked Immortals face the Spartan line."
+      },
+      "pt-PT": {
+        "prompt": "Em 300, como se chamam os guerreiros de elite persas?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Os Titãs"
+          },
+          {
+            "id": "b",
+            "text": "Os Centuriões"
+          },
+          {
+            "id": "c",
+            "text": "Os Imortais"
+          },
+          {
+            "id": "d",
+            "text": "A Falange"
+          }
+        ],
+        "explanation": "Os Imortais mascarados enfrentam a linha espartana."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "sparta"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/300_(film)"
+      ]
+    }
+  },
+  {
+    "id": "sparta-0008",
+    "type": "multiple_choice",
+    "category": "movies",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Who directed the film 300?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Ridley Scott"
+          },
+          {
+            "id": "b",
+            "text": "Wolfgang Petersen"
+          },
+          {
+            "id": "c",
+            "text": "Zack Snyder"
+          },
+          {
+            "id": "d",
+            "text": "Oliver Stone"
+          }
+        ],
+        "explanation": "Snyder brought the graphic novel to the screen."
+      },
+      "pt-PT": {
+        "prompt": "Quem realizou o filme 300?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Ridley Scott"
+          },
+          {
+            "id": "b",
+            "text": "Wolfgang Petersen"
+          },
+          {
+            "id": "c",
+            "text": "Zack Snyder"
+          },
+          {
+            "id": "d",
+            "text": "Oliver Stone"
+          }
+        ],
+        "explanation": "Snyder adaptou a banda desenhada ao cinema."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "sparta"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/300_(film)"
+      ]
+    }
+  },
+  {
+    "id": "sparta-0009",
+    "type": "multiple_choice",
+    "category": "movies",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "In 300, who reveals a mountain route to the Persians?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Dilios"
+          },
+          {
+            "id": "b",
+            "text": "Astinos"
+          },
+          {
+            "id": "c",
+            "text": "Ephialtes"
+          },
+          {
+            "id": "d",
+            "text": "Daxos"
+          }
+        ],
+        "explanation": "The route lets the Persians get behind the defenders."
+      },
+      "pt-PT": {
+        "prompt": "Em 300, quem revela aos persas um caminho pela montanha?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Dílios"
+          },
+          {
+            "id": "b",
+            "text": "Astinos"
+          },
+          {
+            "id": "c",
+            "text": "Efialtes"
+          },
+          {
+            "id": "d",
+            "text": "Daxos"
+          }
+        ],
+        "explanation": "O caminho permite aos persas passar para a retaguarda dos defensores."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "sparta"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/300_(film)"
+      ]
+    }
+  },
+  {
+    "id": "sparta-0010",
+    "type": "multiple_choice",
+    "category": "movies",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "Which Spartan narrates the film 300?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Leonidas"
+          },
+          {
+            "id": "b",
+            "text": "Stelios"
+          },
+          {
+            "id": "c",
+            "text": "Astinos"
+          },
+          {
+            "id": "d",
+            "text": "Dilios"
+          }
+        ],
+        "explanation": "Leonidas sends Dilios away to tell the story."
+      },
+      "pt-PT": {
+        "prompt": "Que espartano narra o filme 300?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Leónidas"
+          },
+          {
+            "id": "b",
+            "text": "Estélios"
+          },
+          {
+            "id": "c",
+            "text": "Astinos"
+          },
+          {
+            "id": "d",
+            "text": "Dílios"
+          }
+        ],
+        "explanation": "Leónidas envia Dílios para contar a história."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "sparta"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/300_(film)"
+      ]
+    }
+  },
+  {
+    "id": "supernatural-0001",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "In Supernatural, what surname do Sam and Dean share?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Singer"
+          },
+          {
+            "id": "b",
+            "text": "Campbell"
+          },
+          {
+            "id": "c",
+            "text": "Winchester"
+          },
+          {
+            "id": "d",
+            "text": "Mills"
+          }
+        ],
+        "explanation": "The Winchester brothers hunt supernatural creatures together."
+      },
+      "pt-PT": {
+        "prompt": "Em Supernatural, qual é o apelido de Sam e Dean?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Singer"
+          },
+          {
+            "id": "b",
+            "text": "Campbell"
+          },
+          {
+            "id": "c",
+            "text": "Winchester"
+          },
+          {
+            "id": "d",
+            "text": "Mills"
+          }
+        ],
+        "explanation": "Os irmãos Winchester caçam criaturas sobrenaturais juntos."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "supernatural"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Supernatural_(American_TV_series)"
+      ]
+    }
+  },
+  {
+    "id": "supernatural-0002",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "Which car do the brothers drive across America in Supernatural?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Ford Mustang"
+          },
+          {
+            "id": "b",
+            "text": "Dodge Charger"
+          },
+          {
+            "id": "c",
+            "text": "Chevrolet Impala"
+          },
+          {
+            "id": "d",
+            "text": "Pontiac Firebird"
+          }
+        ],
+        "explanation": "Dean drives a black 1967 Chevrolet Impala."
+      },
+      "pt-PT": {
+        "prompt": "Em Supernatural, em que carro atravessam os irmãos os EUA?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Ford Mustang"
+          },
+          {
+            "id": "b",
+            "text": "Dodge Charger"
+          },
+          {
+            "id": "c",
+            "text": "Chevrolet Impala"
+          },
+          {
+            "id": "d",
+            "text": "Pontiac Firebird"
+          }
+        ],
+        "explanation": "Dean conduz um Chevrolet Impala preto de 1967."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "supernatural"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Supernatural_(American_TV_series)"
+      ]
+    }
+  },
+  {
+    "id": "supernatural-0003",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "In Supernatural, who is Sam's older brother?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Bobby"
+          },
+          {
+            "id": "b",
+            "text": "John"
+          },
+          {
+            "id": "c",
+            "text": "Dean"
+          },
+          {
+            "id": "d",
+            "text": "Castiel"
+          }
+        ],
+        "explanation": "Dean is the older of the two brothers who start the hunt for their father."
+      },
+      "pt-PT": {
+        "prompt": "Em Supernatural, quem é o irmão mais velho de Sam?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Bobby"
+          },
+          {
+            "id": "b",
+            "text": "John"
+          },
+          {
+            "id": "c",
+            "text": "Dean"
+          },
+          {
+            "id": "d",
+            "text": "Castiel"
+          }
+        ],
+        "explanation": "Dean é o mais velho dos dois irmãos que partem à procura do pai."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "supernatural"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Supernatural_(American_TV_series)"
+      ]
+    }
+  },
+  {
+    "id": "supernatural-0004",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "In Supernatural, what kind of being is Castiel when he first appears?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Vampire"
+          },
+          {
+            "id": "b",
+            "text": "Demon"
+          },
+          {
+            "id": "c",
+            "text": "Ghost"
+          },
+          {
+            "id": "d",
+            "text": "Angel"
+          }
+        ],
+        "explanation": "Castiel is the angel who rescues Dean from Hell."
+      },
+      "pt-PT": {
+        "prompt": "Em Supernatural, que tipo de ser é Castiel quando aparece pela primeira vez?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Vampiro"
+          },
+          {
+            "id": "b",
+            "text": "Demónio"
+          },
+          {
+            "id": "c",
+            "text": "Fantasma"
+          },
+          {
+            "id": "d",
+            "text": "Anjo"
+          }
+        ],
+        "explanation": "Castiel é o anjo que resgata Dean do Inferno."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "supernatural"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Supernatural_(American_TV_series)"
+      ]
+    }
+  },
+  {
+    "id": "supernatural-0005",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "In Supernatural, who trains Sam and Dean to hunt after their mother dies?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Crowley"
+          },
+          {
+            "id": "b",
+            "text": "Gabriel"
+          },
+          {
+            "id": "c",
+            "text": "Benny Lafitte"
+          },
+          {
+            "id": "d",
+            "text": "John Winchester"
+          }
+        ],
+        "explanation": "Their father John raises them as hunters."
+      },
+      "pt-PT": {
+        "prompt": "Em Supernatural, quem treina Sam e Dean para caçar após a morte da mãe?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Crowley"
+          },
+          {
+            "id": "b",
+            "text": "Gabriel"
+          },
+          {
+            "id": "c",
+            "text": "Benny Lafitte"
+          },
+          {
+            "id": "d",
+            "text": "John Winchester"
+          }
+        ],
+        "explanation": "O pai, John, cria os filhos como caçadores."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "supernatural"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Supernatural_(American_TV_series)"
+      ]
+    }
+  },
+  {
+    "id": "supernatural-0006",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "In Supernatural, which hunter acts as a father figure to the brothers?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Gordon Walker"
+          },
+          {
+            "id": "b",
+            "text": "Samuel Colt"
+          },
+          {
+            "id": "c",
+            "text": "Rufus Turner"
+          },
+          {
+            "id": "d",
+            "text": "Bobby Singer"
+          }
+        ],
+        "explanation": "Bobby gives the boys advice and a place to turn to."
+      },
+      "pt-PT": {
+        "prompt": "Em Supernatural, que caçador assume um papel paternal na vida dos irmãos?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Gordon Walker"
+          },
+          {
+            "id": "b",
+            "text": "Samuel Colt"
+          },
+          {
+            "id": "c",
+            "text": "Rufus Turner"
+          },
+          {
+            "id": "d",
+            "text": "Bobby Singer"
+          }
+        ],
+        "explanation": "Bobby dá conselhos aos irmãos e acolhe-os quando precisam."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "supernatural"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Supernatural_(American_TV_series)"
+      ]
+    }
+  },
+  {
+    "id": "supernatural-0007",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "In Supernatural, who becomes King of Hell after starting as a crossroads demon?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Crowley"
+          },
+          {
+            "id": "b",
+            "text": "Alastair"
+          },
+          {
+            "id": "c",
+            "text": "Azazel"
+          },
+          {
+            "id": "d",
+            "text": "Abaddon"
+          }
+        ],
+        "explanation": "Crowley rises through the ranks of Hell."
+      },
+      "pt-PT": {
+        "prompt": "Em Supernatural, que demónio das encruzilhadas chega a rei do Inferno?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Crowley"
+          },
+          {
+            "id": "b",
+            "text": "Alastair"
+          },
+          {
+            "id": "c",
+            "text": "Azazel"
+          },
+          {
+            "id": "d",
+            "text": "Abaddon"
+          }
+        ],
+        "explanation": "Crowley sobe na hierarquia do Inferno."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "supernatural"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Supernatural_(American_TV_series)"
+      ]
+    }
+  },
+  {
+    "id": "supernatural-0008",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "How many seasons did Supernatural run for?",
+        "options": [
+          {
+            "id": "a",
+            "text": "15"
+          },
+          {
+            "id": "b",
+            "text": "12"
+          },
+          {
+            "id": "c",
+            "text": "13"
+          },
+          {
+            "id": "d",
+            "text": "17"
+          }
+        ],
+        "explanation": "The series ran from 2005 to 2020."
+      },
+      "pt-PT": {
+        "prompt": "Quantas temporadas teve Supernatural?",
+        "options": [
+          {
+            "id": "a",
+            "text": "15"
+          },
+          {
+            "id": "b",
+            "text": "12"
+          },
+          {
+            "id": "c",
+            "text": "13"
+          },
+          {
+            "id": "d",
+            "text": "17"
+          }
+        ],
+        "explanation": "A série foi exibida de 2005 a 2020."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "supernatural"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Supernatural_(American_TV_series)"
+      ]
+    }
+  },
+  {
+    "id": "supernatural-0009",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "In Supernatural, which university does Sam attend before rejoining Dean?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Stanford"
+          },
+          {
+            "id": "b",
+            "text": "Yale"
+          },
+          {
+            "id": "c",
+            "text": "Harvard"
+          },
+          {
+            "id": "d",
+            "text": "Princeton"
+          }
+        ],
+        "explanation": "Dean visits Sam at Stanford when their father goes missing."
+      },
+      "pt-PT": {
+        "prompt": "Em Supernatural, que universidade frequenta Sam antes de voltar a juntar-se a Dean?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Stanford"
+          },
+          {
+            "id": "b",
+            "text": "Yale"
+          },
+          {
+            "id": "c",
+            "text": "Harvard"
+          },
+          {
+            "id": "d",
+            "text": "Princeton"
+          }
+        ],
+        "explanation": "Dean vai ter com Sam a Stanford quando o pai desaparece."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "supernatural"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Supernatural_(American_TV_series)"
+      ]
+    }
+  },
+  {
+    "id": "supernatural-0010",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "In Supernatural, what is the name of the yellow-eyed demon who killed Mary?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Lilith"
+          },
+          {
+            "id": "b",
+            "text": "Azazel"
+          },
+          {
+            "id": "c",
+            "text": "Lucifer"
+          },
+          {
+            "id": "d",
+            "text": "Asmodeus"
+          }
+        ],
+        "explanation": "The brothers discover Azazel's role in their mother's death."
+      },
+      "pt-PT": {
+        "prompt": "Em Supernatural, como se chama o demónio de olhos amarelos que matou Mary?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Lilith"
+          },
+          {
+            "id": "b",
+            "text": "Azazel"
+          },
+          {
+            "id": "c",
+            "text": "Lucifer"
+          },
+          {
+            "id": "d",
+            "text": "Asmodeus"
+          }
+        ],
+        "explanation": "Os irmãos descobrem o papel de Azazel na morte da mãe."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "supernatural"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Supernatural_(American_TV_series)"
+      ]
+    }
+  },
+  {
+    "id": "friends-0001",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "In Friends, where does the gang usually meet for coffee?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Central Perk"
+          },
+          {
+            "id": "b",
+            "text": "Monk's Café"
+          },
+          {
+            "id": "c",
+            "text": "MacLaren's"
+          },
+          {
+            "id": "d",
+            "text": "Luke's Diner"
+          }
+        ],
+        "explanation": "Central Perk is the group's regular coffee shop."
+      },
+      "pt-PT": {
+        "prompt": "Em Friends, onde se costuma reunir o grupo para tomar café?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Central Perk"
+          },
+          {
+            "id": "b",
+            "text": "Monk's Café"
+          },
+          {
+            "id": "c",
+            "text": "MacLaren's"
+          },
+          {
+            "id": "d",
+            "text": "Luke's Diner"
+          }
+        ],
+        "explanation": "O Central Perk é o café habitual do grupo."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "friends"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Friends"
+      ]
+    }
+  },
+  {
+    "id": "friends-0002",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "In Friends, which two main characters are siblings?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Ross and Monica"
+          },
+          {
+            "id": "b",
+            "text": "Joey and Rachel"
+          },
+          {
+            "id": "c",
+            "text": "Chandler and Phoebe"
+          },
+          {
+            "id": "d",
+            "text": "Ross and Rachel"
+          }
+        ],
+        "explanation": "Ross and Monica are the Geller siblings."
+      },
+      "pt-PT": {
+        "prompt": "Em Friends, quais destas personagens principais são irmãos?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Ross e Monica"
+          },
+          {
+            "id": "b",
+            "text": "Joey e Rachel"
+          },
+          {
+            "id": "c",
+            "text": "Chandler e Phoebe"
+          },
+          {
+            "id": "d",
+            "text": "Ross e Rachel"
+          }
+        ],
+        "explanation": "Ross e Monica são os irmãos Geller."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "friends"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Friends"
+      ]
+    }
+  },
+  {
+    "id": "friends-0003",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "In Friends, who works as a chef?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Monica"
+          },
+          {
+            "id": "b",
+            "text": "Rachel"
+          },
+          {
+            "id": "c",
+            "text": "Phoebe"
+          },
+          {
+            "id": "d",
+            "text": "Ross"
+          }
+        ],
+        "explanation": "Monica builds a career in restaurant kitchens."
+      },
+      "pt-PT": {
+        "prompt": "Em Friends, quem trabalha como chefe de cozinha?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Monica"
+          },
+          {
+            "id": "b",
+            "text": "Rachel"
+          },
+          {
+            "id": "c",
+            "text": "Phoebe"
+          },
+          {
+            "id": "d",
+            "text": "Ross"
+          }
+        ],
+        "explanation": "Monica faz carreira nas cozinhas de restaurantes."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "friends"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Friends"
+      ]
+    }
+  },
+  {
+    "id": "friends-0004",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "In Friends, who leaves her wedding and moves in with Monica?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Janice"
+          },
+          {
+            "id": "b",
+            "text": "Rachel"
+          },
+          {
+            "id": "c",
+            "text": "Emily"
+          },
+          {
+            "id": "d",
+            "text": "Carol"
+          }
+        ],
+        "explanation": "Rachel walks out on her wedding to Barry."
+      },
+      "pt-PT": {
+        "prompt": "Em Friends, quem foge do próprio casamento e vai morar com Monica?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Janice"
+          },
+          {
+            "id": "b",
+            "text": "Rachel"
+          },
+          {
+            "id": "c",
+            "text": "Emily"
+          },
+          {
+            "id": "d",
+            "text": "Carol"
+          }
+        ],
+        "explanation": "Rachel desiste de casar com Barry."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "friends"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Friends"
+      ]
+    }
+  },
+  {
+    "id": "friends-0005",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "In Friends, which scientific field does Ross specialise in?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Astronomy"
+          },
+          {
+            "id": "b",
+            "text": "Palaeontology"
+          },
+          {
+            "id": "c",
+            "text": "Botany"
+          },
+          {
+            "id": "d",
+            "text": "Genetics"
+          }
+        ],
+        "explanation": "Ross studies fossils and works at a museum."
+      },
+      "pt-PT": {
+        "prompt": "Em Friends, em que área científica se especializa Ross?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Astronomia"
+          },
+          {
+            "id": "b",
+            "text": "Paleontologia"
+          },
+          {
+            "id": "c",
+            "text": "Botânica"
+          },
+          {
+            "id": "d",
+            "text": "Genética"
+          }
+        ],
+        "explanation": "Ross estuda fósseis e trabalha num museu."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "friends"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Friends"
+      ]
+    }
+  },
+  {
+    "id": "friends-0006",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "In Friends, which friend has a twin sister called Ursula?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Monica"
+          },
+          {
+            "id": "b",
+            "text": "Phoebe"
+          },
+          {
+            "id": "c",
+            "text": "Rachel"
+          },
+          {
+            "id": "d",
+            "text": "Chandler"
+          }
+        ],
+        "explanation": "Lisa Kudrow plays both Buffay sisters."
+      },
+      "pt-PT": {
+        "prompt": "Em Friends, quem tem uma irmã gémea chamada Ursula?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Monica"
+          },
+          {
+            "id": "b",
+            "text": "Phoebe"
+          },
+          {
+            "id": "c",
+            "text": "Rachel"
+          },
+          {
+            "id": "d",
+            "text": "Chandler"
+          }
+        ],
+        "explanation": "Lisa Kudrow interpreta as duas irmãs Buffay."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "friends"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Friends"
+      ]
+    }
+  },
+  {
+    "id": "friends-0007",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "In Friends, which of Monica's friends becomes her husband?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Richard"
+          },
+          {
+            "id": "b",
+            "text": "Joey"
+          },
+          {
+            "id": "c",
+            "text": "Chandler"
+          },
+          {
+            "id": "d",
+            "text": "Pete"
+          }
+        ],
+        "explanation": "Monica and Chandler go from friends to spouses."
+      },
+      "pt-PT": {
+        "prompt": "Em Friends, qual dos amigos de Monica se torna seu marido?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Richard"
+          },
+          {
+            "id": "b",
+            "text": "Joey"
+          },
+          {
+            "id": "c",
+            "text": "Chandler"
+          },
+          {
+            "id": "d",
+            "text": "Pete"
+          }
+        ],
+        "explanation": "Monica e Chandler passam de amigos a marido e mulher."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "friends"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Friends"
+      ]
+    }
+  },
+  {
+    "id": "friends-0008",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "In Friends, what do Ross and Rachel name their daughter?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Erica"
+          },
+          {
+            "id": "b",
+            "text": "Ella"
+          },
+          {
+            "id": "c",
+            "text": "Emma"
+          },
+          {
+            "id": "d",
+            "text": "Emily"
+          }
+        ],
+        "explanation": "Monica lets Rachel use her favourite baby name, Emma."
+      },
+      "pt-PT": {
+        "prompt": "Em Friends, que nome dão Ross e Rachel à filha?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Erica"
+          },
+          {
+            "id": "b",
+            "text": "Ella"
+          },
+          {
+            "id": "c",
+            "text": "Emma"
+          },
+          {
+            "id": "d",
+            "text": "Emily"
+          }
+        ],
+        "explanation": "Monica deixa Rachel usar o seu nome de bebé preferido, Emma."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "friends"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Friends"
+      ]
+    }
+  },
+  {
+    "id": "friends-0009",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "In Friends, which doctor does Joey play on Days of Our Lives?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Dr Doug Ross"
+          },
+          {
+            "id": "b",
+            "text": "Dr Gregory House"
+          },
+          {
+            "id": "c",
+            "text": "Dr Drake Ramoray"
+          },
+          {
+            "id": "d",
+            "text": "Dr Derek Shepherd"
+          }
+        ],
+        "explanation": "Joey lands the soap opera role of neurosurgeon Drake Ramoray."
+      },
+      "pt-PT": {
+        "prompt": "Em Friends, que médico interpreta Joey em Days of Our Lives?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Dr Doug Ross"
+          },
+          {
+            "id": "b",
+            "text": "Dr Gregory House"
+          },
+          {
+            "id": "c",
+            "text": "Dr Drake Ramoray"
+          },
+          {
+            "id": "d",
+            "text": "Dr Derek Shepherd"
+          }
+        ],
+        "explanation": "Joey consegue o papel do neurocirurgião Drake Ramoray na novela."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "friends"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Friends"
+      ]
+    }
+  },
+  {
+    "id": "friends-0010",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "Which fashion brand employs Rachel after Bloomingdale's in Friends?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Gucci"
+          },
+          {
+            "id": "b",
+            "text": "Prada"
+          },
+          {
+            "id": "c",
+            "text": "Versace"
+          },
+          {
+            "id": "d",
+            "text": "Ralph Lauren"
+          }
+        ],
+        "explanation": "Rachel moves from the department store to a job at Ralph Lauren."
+      },
+      "pt-PT": {
+        "prompt": "Em Friends, para que marca de moda trabalha Rachel depois da Bloomingdale's?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Gucci"
+          },
+          {
+            "id": "b",
+            "text": "Prada"
+          },
+          {
+            "id": "c",
+            "text": "Versace"
+          },
+          {
+            "id": "d",
+            "text": "Ralph Lauren"
+          }
+        ],
+        "explanation": "Rachel deixa os grandes armazéns para trabalhar na Ralph Lauren."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "friends"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Friends"
+      ]
+    }
+  },
+  {
+    "id": "himym-0001",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "In How I Met Your Mother, who tells his children the story?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Barney Stinson"
+          },
+          {
+            "id": "b",
+            "text": "Marshall Eriksen"
+          },
+          {
+            "id": "c",
+            "text": "Ted Mosby"
+          },
+          {
+            "id": "d",
+            "text": "Ranjit"
+          }
+        ],
+        "explanation": "Ted looks back on his life before meeting their mother."
+      },
+      "pt-PT": {
+        "prompt": "Em How I Met Your Mother, quem conta a história aos filhos?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Barney Stinson"
+          },
+          {
+            "id": "b",
+            "text": "Marshall Eriksen"
+          },
+          {
+            "id": "c",
+            "text": "Ted Mosby"
+          },
+          {
+            "id": "d",
+            "text": "Ranjit"
+          }
+        ],
+        "explanation": "Ted recorda a sua vida antes de conhecer a mãe dos filhos."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "himym"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/How_I_Met_Your_Mother"
+      ]
+    }
+  },
+  {
+    "id": "himym-0002",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "What is Ted's profession at the start of How I Met Your Mother?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Lawyer"
+          },
+          {
+            "id": "b",
+            "text": "Doctor"
+          },
+          {
+            "id": "c",
+            "text": "Architect"
+          },
+          {
+            "id": "d",
+            "text": "Journalist"
+          }
+        ],
+        "explanation": "Ted designs buildings before becoming a professor."
+      },
+      "pt-PT": {
+        "prompt": "Qual é a profissão de Ted no início de How I Met Your Mother?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Advogado"
+          },
+          {
+            "id": "b",
+            "text": "Médico"
+          },
+          {
+            "id": "c",
+            "text": "Arquiteto"
+          },
+          {
+            "id": "d",
+            "text": "Jornalista"
+          }
+        ],
+        "explanation": "Ted projeta edifícios antes de se tornar professor."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "himym"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/How_I_Met_Your_Mother"
+      ]
+    }
+  },
+  {
+    "id": "himym-0003",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "In How I Met Your Mother, who is Marshall's college sweetheart?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Robin"
+          },
+          {
+            "id": "b",
+            "text": "Victoria"
+          },
+          {
+            "id": "c",
+            "text": "Lily"
+          },
+          {
+            "id": "d",
+            "text": "Stella"
+          }
+        ],
+        "explanation": "Lily and Marshall meet at university and later marry."
+      },
+      "pt-PT": {
+        "prompt": "Em How I Met Your Mother, quem é a namorada de Marshall desde a universidade?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Robin"
+          },
+          {
+            "id": "b",
+            "text": "Victoria"
+          },
+          {
+            "id": "c",
+            "text": "Lily"
+          },
+          {
+            "id": "d",
+            "text": "Stella"
+          }
+        ],
+        "explanation": "Lily e Marshall conhecem-se na universidade e acabam por casar."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "himym"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/How_I_Met_Your_Mother"
+      ]
+    }
+  },
+  {
+    "id": "himym-0004",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "In which city do the friends in How I Met Your Mother usually meet?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Boston"
+          },
+          {
+            "id": "b",
+            "text": "Chicago"
+          },
+          {
+            "id": "c",
+            "text": "Seattle"
+          },
+          {
+            "id": "d",
+            "text": "New York"
+          }
+        ],
+        "explanation": "The main story follows Ted and his friends in New York City."
+      },
+      "pt-PT": {
+        "prompt": "Em que cidade se costumam reunir os amigos de How I Met Your Mother?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Boston"
+          },
+          {
+            "id": "b",
+            "text": "Chicago"
+          },
+          {
+            "id": "c",
+            "text": "Seattle"
+          },
+          {
+            "id": "d",
+            "text": "Nova Iorque"
+          }
+        ],
+        "explanation": "A história acompanha Ted e os amigos em Nova Iorque."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "himym"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/How_I_Met_Your_Mother"
+      ]
+    }
+  },
+  {
+    "id": "himym-0005",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "In How I Met Your Mother, what is the group's favourite pub?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Cheers"
+          },
+          {
+            "id": "b",
+            "text": "Paddy's"
+          },
+          {
+            "id": "c",
+            "text": "The Drunken Clam"
+          },
+          {
+            "id": "d",
+            "text": "MacLaren's"
+          }
+        ],
+        "explanation": "MacLaren's is downstairs from the apartment."
+      },
+      "pt-PT": {
+        "prompt": "Em How I Met Your Mother, qual é o bar preferido do grupo?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Cheers"
+          },
+          {
+            "id": "b",
+            "text": "Paddy's"
+          },
+          {
+            "id": "c",
+            "text": "The Drunken Clam"
+          },
+          {
+            "id": "d",
+            "text": "MacLaren's"
+          }
+        ],
+        "explanation": "O MacLaren's fica por baixo do apartamento."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "himym"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/How_I_Met_Your_Mother"
+      ]
+    }
+  },
+  {
+    "id": "himym-0006",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "In How I Met Your Mother, who plays Barney Stinson?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Jason Segel"
+          },
+          {
+            "id": "b",
+            "text": "Josh Radnor"
+          },
+          {
+            "id": "c",
+            "text": "Bob Saget"
+          },
+          {
+            "id": "d",
+            "text": "Neil Patrick Harris"
+          }
+        ],
+        "explanation": "Harris plays Barney, the group's suit enthusiast."
+      },
+      "pt-PT": {
+        "prompt": "Em How I Met Your Mother, quem interpreta Barney Stinson?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Jason Segel"
+          },
+          {
+            "id": "b",
+            "text": "Josh Radnor"
+          },
+          {
+            "id": "c",
+            "text": "Bob Saget"
+          },
+          {
+            "id": "d",
+            "text": "Neil Patrick Harris"
+          }
+        ],
+        "explanation": "Harris interpreta Barney, o fã de fatos do grupo."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "himym"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/How_I_Met_Your_Mother"
+      ]
+    }
+  },
+  {
+    "id": "himym-0007",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "In How I Met Your Mother, which field of law is Marshall passionate about?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Environmental"
+          },
+          {
+            "id": "b",
+            "text": "Criminal"
+          },
+          {
+            "id": "c",
+            "text": "Family"
+          },
+          {
+            "id": "d",
+            "text": "Maritime"
+          }
+        ],
+        "explanation": "Marshall pursues a career in environmental law."
+      },
+      "pt-PT": {
+        "prompt": "Em How I Met Your Mother, que ramo do direito apaixona Marshall?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Ambiental"
+          },
+          {
+            "id": "b",
+            "text": "Penal"
+          },
+          {
+            "id": "c",
+            "text": "Da família"
+          },
+          {
+            "id": "d",
+            "text": "Marítimo"
+          }
+        ],
+        "explanation": "Marshall quer trabalhar em direito ambiental."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "himym"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/How_I_Met_Your_Mother"
+      ]
+    }
+  },
+  {
+    "id": "himym-0008",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "In How I Met Your Mother, in what year does future Ted tell his story?",
+        "options": [
+          {
+            "id": "a",
+            "text": "2030"
+          },
+          {
+            "id": "b",
+            "text": "2020"
+          },
+          {
+            "id": "c",
+            "text": "2025"
+          },
+          {
+            "id": "d",
+            "text": "2040"
+          }
+        ],
+        "explanation": "The narration starts in 2030 and takes us back to 2005."
+      },
+      "pt-PT": {
+        "prompt": "Em How I Met Your Mother, em que ano conta Ted a história aos filhos?",
+        "options": [
+          {
+            "id": "a",
+            "text": "2030"
+          },
+          {
+            "id": "b",
+            "text": "2020"
+          },
+          {
+            "id": "c",
+            "text": "2025"
+          },
+          {
+            "id": "d",
+            "text": "2040"
+          }
+        ],
+        "explanation": "A narração começa em 2030 e leva-nos até 2005."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "himym"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/How_I_Met_Your_Mother"
+      ]
+    }
+  },
+  {
+    "id": "himym-0009",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "Who voices future Ted in the original narration of How I Met Your Mother?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Bob Saget"
+          },
+          {
+            "id": "b",
+            "text": "Josh Radnor"
+          },
+          {
+            "id": "c",
+            "text": "Jason Segel"
+          },
+          {
+            "id": "d",
+            "text": "Bryan Cranston"
+          }
+        ],
+        "explanation": "Saget narrates while Josh Radnor plays the younger Ted."
+      },
+      "pt-PT": {
+        "prompt": "Quem dá voz ao Ted do futuro na narração original de How I Met Your Mother?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Bob Saget"
+          },
+          {
+            "id": "b",
+            "text": "Josh Radnor"
+          },
+          {
+            "id": "c",
+            "text": "Jason Segel"
+          },
+          {
+            "id": "d",
+            "text": "Bryan Cranston"
+          }
+        ],
+        "explanation": "Saget é o narrador e Josh Radnor interpreta Ted em jovem."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "himym"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/How_I_Met_Your_Mother"
+      ]
+    }
+  },
+  {
+    "id": "himym-0010",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "In How I Met Your Mother, where did Ted and Marshall first become roommates?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Columbia"
+          },
+          {
+            "id": "b",
+            "text": "Wesleyan"
+          },
+          {
+            "id": "c",
+            "text": "Yale"
+          },
+          {
+            "id": "d",
+            "text": "Cornell"
+          }
+        ],
+        "explanation": "They meet as students at Wesleyan University."
+      },
+      "pt-PT": {
+        "prompt": "Em How I Met Your Mother, onde foram Ted e Marshall colegas de quarto pela primeira vez?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Columbia"
+          },
+          {
+            "id": "b",
+            "text": "Wesleyan"
+          },
+          {
+            "id": "c",
+            "text": "Yale"
+          },
+          {
+            "id": "d",
+            "text": "Cornell"
+          }
+        ],
+        "explanation": "Conhecem-se enquanto estudantes na Universidade Wesleyan."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "himym"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/How_I_Met_Your_Mother"
+      ]
+    }
+  },
+  {
+    "id": "bigbang-0001",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "In The Big Bang Theory, who shares an apartment with Sheldon when the show starts?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Leonard"
+          },
+          {
+            "id": "b",
+            "text": "Howard"
+          },
+          {
+            "id": "c",
+            "text": "Raj"
+          },
+          {
+            "id": "d",
+            "text": "Stuart"
+          }
+        ],
+        "explanation": "Leonard and Sheldon share a flat across the hall from Penny."
+      },
+      "pt-PT": {
+        "prompt": "Em The Big Bang Theory, quem partilha casa com Sheldon no início da série?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Leonard"
+          },
+          {
+            "id": "b",
+            "text": "Howard"
+          },
+          {
+            "id": "c",
+            "text": "Raj"
+          },
+          {
+            "id": "d",
+            "text": "Stuart"
+          }
+        ],
+        "explanation": "Leonard e Sheldon partilham o apartamento em frente ao de Penny."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "bigbang"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/The_Big_Bang_Theory"
+      ]
+    }
+  },
+  {
+    "id": "bigbang-0002",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "In The Big Bang Theory, which neighbour dreams of becoming an actress?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Penny"
+          },
+          {
+            "id": "b",
+            "text": "Amy"
+          },
+          {
+            "id": "c",
+            "text": "Bernadette"
+          },
+          {
+            "id": "d",
+            "text": "Emily"
+          }
+        ],
+        "explanation": "Penny works as a waitress while pursuing acting."
+      },
+      "pt-PT": {
+        "prompt": "Em The Big Bang Theory, que vizinha sonha ser atriz?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Penny"
+          },
+          {
+            "id": "b",
+            "text": "Amy"
+          },
+          {
+            "id": "c",
+            "text": "Bernadette"
+          },
+          {
+            "id": "d",
+            "text": "Emily"
+          }
+        ],
+        "explanation": "Penny trabalha como empregada de mesa enquanto tenta ser atriz."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "bigbang"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/The_Big_Bang_Theory"
+      ]
+    }
+  },
+  {
+    "id": "bigbang-0003",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "Which prequel follows a child genius from The Big Bang Theory?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Young Sheldon"
+          },
+          {
+            "id": "b",
+            "text": "Young Leonard"
+          },
+          {
+            "id": "c",
+            "text": "Little Howard"
+          },
+          {
+            "id": "d",
+            "text": "Baby Raj"
+          }
+        ],
+        "explanation": "The prequel follows Sheldon Cooper's childhood."
+      },
+      "pt-PT": {
+        "prompt": "Que prequela acompanha um pequeno génio de The Big Bang Theory?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Young Sheldon"
+          },
+          {
+            "id": "b",
+            "text": "Young Leonard"
+          },
+          {
+            "id": "c",
+            "text": "Little Howard"
+          },
+          {
+            "id": "d",
+            "text": "Baby Raj"
+          }
+        ],
+        "explanation": "A prequela acompanha a infância de Sheldon Cooper."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "bigbang"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/The_Big_Bang_Theory"
+      ]
+    }
+  },
+  {
+    "id": "bigbang-0004",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "In The Big Bang Theory, what kind of shop does Stuart own?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Pet shop"
+          },
+          {
+            "id": "b",
+            "text": "Comic book shop"
+          },
+          {
+            "id": "c",
+            "text": "Record shop"
+          },
+          {
+            "id": "d",
+            "text": "Bike shop"
+          }
+        ],
+        "explanation": "The friends visit Stuart's shop to buy comics."
+      },
+      "pt-PT": {
+        "prompt": "Em The Big Bang Theory, que tipo de loja tem Stuart?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Loja de animais"
+          },
+          {
+            "id": "b",
+            "text": "Loja de banda desenhada"
+          },
+          {
+            "id": "c",
+            "text": "Loja de discos"
+          },
+          {
+            "id": "d",
+            "text": "Loja de bicicletas"
+          }
+        ],
+        "explanation": "Os amigos visitam a loja de Stuart para comprar banda desenhada."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "bigbang"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/The_Big_Bang_Theory"
+      ]
+    }
+  },
+  {
+    "id": "bigbang-0005",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Which Californian city is the main setting of The Big Bang Theory?",
+        "options": [
+          {
+            "id": "a",
+            "text": "San Diego"
+          },
+          {
+            "id": "b",
+            "text": "Pasadena"
+          },
+          {
+            "id": "c",
+            "text": "Sacramento"
+          },
+          {
+            "id": "d",
+            "text": "San Francisco"
+          }
+        ],
+        "explanation": "The main characters live in Pasadena."
+      },
+      "pt-PT": {
+        "prompt": "Em que cidade da Califórnia decorre a ação principal de The Big Bang Theory?",
+        "options": [
+          {
+            "id": "a",
+            "text": "San Diego"
+          },
+          {
+            "id": "b",
+            "text": "Pasadena"
+          },
+          {
+            "id": "c",
+            "text": "Sacramento"
+          },
+          {
+            "id": "d",
+            "text": "San Francisco"
+          }
+        ],
+        "explanation": "As personagens principais vivem em Pasadena."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "bigbang"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/The_Big_Bang_Theory"
+      ]
+    }
+  },
+  {
+    "id": "bigbang-0006",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "In The Big Bang Theory, which friend is an aerospace engineer?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Raj"
+          },
+          {
+            "id": "b",
+            "text": "Howard"
+          },
+          {
+            "id": "c",
+            "text": "Leonard"
+          },
+          {
+            "id": "d",
+            "text": "Sheldon"
+          }
+        ],
+        "explanation": "Howard Wolowitz works on space technology."
+      },
+      "pt-PT": {
+        "prompt": "Em The Big Bang Theory, qual dos amigos é engenheiro aeroespacial?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Raj"
+          },
+          {
+            "id": "b",
+            "text": "Howard"
+          },
+          {
+            "id": "c",
+            "text": "Leonard"
+          },
+          {
+            "id": "d",
+            "text": "Sheldon"
+          }
+        ],
+        "explanation": "Howard Wolowitz trabalha em tecnologia espacial."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "bigbang"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/The_Big_Bang_Theory"
+      ]
+    }
+  },
+  {
+    "id": "bigbang-0007",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "In The Big Bang Theory, which restaurant employs both Penny and Bernadette?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Olive Garden"
+          },
+          {
+            "id": "b",
+            "text": "Hard Rock Cafe"
+          },
+          {
+            "id": "c",
+            "text": "The Cheesecake Factory"
+          },
+          {
+            "id": "d",
+            "text": "Planet Hollywood"
+          }
+        ],
+        "explanation": "The two women meet as co-workers at The Cheesecake Factory."
+      },
+      "pt-PT": {
+        "prompt": "Em The Big Bang Theory, que restaurante emprega Penny e Bernadette?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Olive Garden"
+          },
+          {
+            "id": "b",
+            "text": "Hard Rock Cafe"
+          },
+          {
+            "id": "c",
+            "text": "The Cheesecake Factory"
+          },
+          {
+            "id": "d",
+            "text": "Planet Hollywood"
+          }
+        ],
+        "explanation": "As duas conhecem-se como colegas de trabalho no The Cheesecake Factory."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "bigbang"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/The_Big_Bang_Theory"
+      ]
+    }
+  },
+  {
+    "id": "bigbang-0008",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "In The Big Bang Theory, which science does Raj specialise in?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Geology"
+          },
+          {
+            "id": "b",
+            "text": "Microbiology"
+          },
+          {
+            "id": "c",
+            "text": "Astrophysics"
+          },
+          {
+            "id": "d",
+            "text": "Chemistry"
+          }
+        ],
+        "explanation": "Raj Koothrappali studies the universe as an astrophysicist."
+      },
+      "pt-PT": {
+        "prompt": "Em The Big Bang Theory, em que ciência se especializa Raj?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Geologia"
+          },
+          {
+            "id": "b",
+            "text": "Microbiologia"
+          },
+          {
+            "id": "c",
+            "text": "Astrofísica"
+          },
+          {
+            "id": "d",
+            "text": "Química"
+          }
+        ],
+        "explanation": "Raj Koothrappali estuda o Universo como astrofísico."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "bigbang"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/The_Big_Bang_Theory"
+      ]
+    }
+  },
+  {
+    "id": "bigbang-0009",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "In The Big Bang Theory, what is Bernadette's field of study in graduate school?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Botany"
+          },
+          {
+            "id": "b",
+            "text": "Pharmacology"
+          },
+          {
+            "id": "c",
+            "text": "Microbiology"
+          },
+          {
+            "id": "d",
+            "text": "Neuroscience"
+          }
+        ],
+        "explanation": "Bernadette waits tables to help pay for her microbiology studies."
+      },
+      "pt-PT": {
+        "prompt": "Em The Big Bang Theory, qual é a área de pós-graduação de Bernadette?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Botânica"
+          },
+          {
+            "id": "b",
+            "text": "Farmacologia"
+          },
+          {
+            "id": "c",
+            "text": "Microbiologia"
+          },
+          {
+            "id": "d",
+            "text": "Neurociência"
+          }
+        ],
+        "explanation": "Bernadette serve às mesas para ajudar a pagar os estudos de microbiologia."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "bigbang"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/The_Big_Bang_Theory"
+      ]
+    }
+  },
+  {
+    "id": "bigbang-0010",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "In The Big Bang Theory, which US state does Penny come from?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Texas"
+          },
+          {
+            "id": "b",
+            "text": "Kansas"
+          },
+          {
+            "id": "c",
+            "text": "Iowa"
+          },
+          {
+            "id": "d",
+            "text": "Nebraska"
+          }
+        ],
+        "explanation": "Penny comes from Omaha, Nebraska."
+      },
+      "pt-PT": {
+        "prompt": "Em The Big Bang Theory, de que estado dos EUA é natural Penny?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Texas"
+          },
+          {
+            "id": "b",
+            "text": "Kansas"
+          },
+          {
+            "id": "c",
+            "text": "Iowa"
+          },
+          {
+            "id": "d",
+            "text": "Nebraska"
+          }
+        ],
+        "explanation": "Penny é natural de Omaha, no Nebraska."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "bigbang"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/The_Big_Bang_Theory"
+      ]
+    }
+  },
+  {
+    "id": "alf-0001",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "Which planet is ALF originally from?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Vulcan"
+          },
+          {
+            "id": "b",
+            "text": "Krypton"
+          },
+          {
+            "id": "c",
+            "text": "Melmac"
+          },
+          {
+            "id": "d",
+            "text": "Gallifrey"
+          }
+        ],
+        "explanation": "ALF travels to Earth from Melmac."
+      },
+      "pt-PT": {
+        "prompt": "De que planeta vem ALF?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Vulcan"
+          },
+          {
+            "id": "b",
+            "text": "Krypton"
+          },
+          {
+            "id": "c",
+            "text": "Melmac"
+          },
+          {
+            "id": "d",
+            "text": "Gallifrey"
+          }
+        ],
+        "explanation": "ALF viaja de Melmac até à Terra."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "alf"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/ALF_(TV_series)"
+      ]
+    }
+  },
+  {
+    "id": "alf-0002",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "In ALF, which family takes in the alien?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Simpson"
+          },
+          {
+            "id": "b",
+            "text": "Bundy"
+          },
+          {
+            "id": "c",
+            "text": "Tanner"
+          },
+          {
+            "id": "d",
+            "text": "Banks"
+          }
+        ],
+        "explanation": "Willie and Kate Tanner give ALF a home."
+      },
+      "pt-PT": {
+        "prompt": "Em ALF, que família acolhe o extraterrestre?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Simpson"
+          },
+          {
+            "id": "b",
+            "text": "Bundy"
+          },
+          {
+            "id": "c",
+            "text": "Tanner"
+          },
+          {
+            "id": "d",
+            "text": "Banks"
+          }
+        ],
+        "explanation": "Willie e Kate Tanner acolhem ALF em casa."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "alf"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/ALF_(TV_series)"
+      ]
+    }
+  },
+  {
+    "id": "alf-0003",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "In ALF, where does the spaceship crash into the family home?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Kitchen"
+          },
+          {
+            "id": "b",
+            "text": "Attic"
+          },
+          {
+            "id": "c",
+            "text": "Garage"
+          },
+          {
+            "id": "d",
+            "text": "Bedroom"
+          }
+        ],
+        "explanation": "ALF arrives unexpectedly through the garage roof."
+      },
+      "pt-PT": {
+        "prompt": "Em ALF, em que parte da casa da família se despenha a nave?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Cozinha"
+          },
+          {
+            "id": "b",
+            "text": "Sótão"
+          },
+          {
+            "id": "c",
+            "text": "Garagem"
+          },
+          {
+            "id": "d",
+            "text": "Quarto"
+          }
+        ],
+        "explanation": "ALF chega de surpresa pelo telhado da garagem."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "alf"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/ALF_(TV_series)"
+      ]
+    }
+  },
+  {
+    "id": "alf-0004",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "In ALF, which animal does the alien keep wanting to eat?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Dog"
+          },
+          {
+            "id": "b",
+            "text": "Parrot"
+          },
+          {
+            "id": "c",
+            "text": "Rabbit"
+          },
+          {
+            "id": "d",
+            "text": "Cat"
+          }
+        ],
+        "explanation": "The family's pet cat attracts ALF's appetite."
+      },
+      "pt-PT": {
+        "prompt": "Em ALF, que animal anda o extraterrestre sempre a querer comer?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Cão"
+          },
+          {
+            "id": "b",
+            "text": "Papagaio"
+          },
+          {
+            "id": "c",
+            "text": "Coelho"
+          },
+          {
+            "id": "d",
+            "text": "Gato"
+          }
+        ],
+        "explanation": "O gato da família desperta o apetite de ALF."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "alf"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/ALF_(TV_series)"
+      ]
+    }
+  },
+  {
+    "id": "alf-0005",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "What does the English acronym ALF stand for in the sitcom?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Alien Lost Friend"
+          },
+          {
+            "id": "b",
+            "text": "Another Little Freak"
+          },
+          {
+            "id": "c",
+            "text": "Advanced Lunar Flyer"
+          },
+          {
+            "id": "d",
+            "text": "Alien Life Form"
+          }
+        ],
+        "explanation": "Willie uses the initials of Alien Life Form as a nickname."
+      },
+      "pt-PT": {
+        "prompt": "Na série ALF, o que significa a sigla inglesa ALF?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Alien Lost Friend"
+          },
+          {
+            "id": "b",
+            "text": "Another Little Freak"
+          },
+          {
+            "id": "c",
+            "text": "Advanced Lunar Flyer"
+          },
+          {
+            "id": "d",
+            "text": "Alien Life Form"
+          }
+        ],
+        "explanation": "Willie usa as iniciais de Alien Life Form como alcunha."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "alf"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/ALF_(TV_series)"
+      ]
+    }
+  },
+  {
+    "id": "alf-0006",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "In ALF, what is the name of the Tanners' first cat?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Garfield"
+          },
+          {
+            "id": "b",
+            "text": "Salem"
+          },
+          {
+            "id": "c",
+            "text": "Felix"
+          },
+          {
+            "id": "d",
+            "text": "Lucky"
+          }
+        ],
+        "explanation": "Lucky is already living with the Tanners when ALF arrives."
+      },
+      "pt-PT": {
+        "prompt": "Em ALF, como se chama o primeiro gato dos Tanner?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Garfield"
+          },
+          {
+            "id": "b",
+            "text": "Salem"
+          },
+          {
+            "id": "c",
+            "text": "Felix"
+          },
+          {
+            "id": "d",
+            "text": "Lucky"
+          }
+        ],
+        "explanation": "Lucky já vive com os Tanner quando ALF chega."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "alf"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/ALF_(TV_series)"
+      ]
+    }
+  },
+  {
+    "id": "alf-0007",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "In ALF, what is the alien's real name?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Gordon Shumway"
+          },
+          {
+            "id": "b",
+            "text": "Willie Tanner"
+          },
+          {
+            "id": "c",
+            "text": "Trevor Ochmonek"
+          },
+          {
+            "id": "d",
+            "text": "Neal Tanner"
+          }
+        ],
+        "explanation": "Gordon Shumway gets the nickname ALF after landing on Earth."
+      },
+      "pt-PT": {
+        "prompt": "Em ALF, qual é o verdadeiro nome do extraterrestre?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Gordon Shumway"
+          },
+          {
+            "id": "b",
+            "text": "Willie Tanner"
+          },
+          {
+            "id": "c",
+            "text": "Trevor Ochmonek"
+          },
+          {
+            "id": "d",
+            "text": "Neal Tanner"
+          }
+        ],
+        "explanation": "Gordon Shumway recebe a alcunha de ALF depois de aterrar na Terra."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "alf"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/ALF_(TV_series)"
+      ]
+    }
+  },
+  {
+    "id": "alf-0008",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "In ALF, what kind of signal leads the alien to Earth?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Amateur radio"
+          },
+          {
+            "id": "b",
+            "text": "Radar"
+          },
+          {
+            "id": "c",
+            "text": "Television"
+          },
+          {
+            "id": "d",
+            "text": "Laser"
+          }
+        ],
+        "explanation": "ALF follows a ham radio transmission to the Tanners' home."
+      },
+      "pt-PT": {
+        "prompt": "Em ALF, que tipo de sinal guia o extraterrestre até à Terra?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Rádio amador"
+          },
+          {
+            "id": "b",
+            "text": "Radar"
+          },
+          {
+            "id": "c",
+            "text": "Televisão"
+          },
+          {
+            "id": "d",
+            "text": "Laser"
+          }
+        ],
+        "explanation": "ALF segue uma transmissão de radioamador até à casa dos Tanner."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "alf"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/ALF_(TV_series)"
+      ]
+    }
+  },
+  {
+    "id": "alf-0009",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "In ALF, what is the surname of the nosy neighbours Trevor and Raquel?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Ochmonek"
+          },
+          {
+            "id": "b",
+            "text": "Shumway"
+          },
+          {
+            "id": "c",
+            "text": "Tanner"
+          },
+          {
+            "id": "d",
+            "text": "Seaver"
+          }
+        ],
+        "explanation": "The Tanners try to hide ALF from the Ochmoneks."
+      },
+      "pt-PT": {
+        "prompt": "Em ALF, qual é o apelido dos vizinhos curiosos Trevor e Raquel?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Ochmonek"
+          },
+          {
+            "id": "b",
+            "text": "Shumway"
+          },
+          {
+            "id": "c",
+            "text": "Tanner"
+          },
+          {
+            "id": "d",
+            "text": "Seaver"
+          }
+        ],
+        "explanation": "Os Tanner tentam esconder ALF dos Ochmonek."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "alf"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/ALF_(TV_series)"
+      ]
+    }
+  },
+  {
+    "id": "alf-0010",
+    "type": "multiple_choice",
+    "category": "series",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "In ALF, which puppeteer co-created the series and performed the title character?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Jim Henson"
+          },
+          {
+            "id": "b",
+            "text": "Paul Fusco"
+          },
+          {
+            "id": "c",
+            "text": "Frank Oz"
+          },
+          {
+            "id": "d",
+            "text": "Max Wright"
+          }
+        ],
+        "explanation": "Fusco created the sitcom with Tom Patchett."
+      },
+      "pt-PT": {
+        "prompt": "Em ALF, que marionetista criou a série em parceria e deu vida à personagem principal?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Jim Henson"
+          },
+          {
+            "id": "b",
+            "text": "Paul Fusco"
+          },
+          {
+            "id": "c",
+            "text": "Frank Oz"
+          },
+          {
+            "id": "d",
+            "text": "Max Wright"
+          }
+        ],
+        "explanation": "Fusco criou a série com Tom Patchett."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "alf"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://en.wikipedia.org/wiki/ALF_(TV_series)"
+      ]
+    }
   }
 ]

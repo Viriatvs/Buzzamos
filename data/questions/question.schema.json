@@ -14,7 +14,7 @@
       "properties": {
         "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*-[0-9]{4,}$", "maxLength": 64 },
         "type": { "const": "multiple_choice" },
-        "category": { "enum": ["general", "geography", "science", "maths", "language", "culture", "food", "games", "history", "music", "nerd"] },
+        "category": { "enum": ["general", "geography", "science", "maths", "language", "culture", "food", "games", "history", "music", "nerd", "logic", "physics", "movies", "series"] },
         "difficulty": { "enum": ["easy", "medium", "hard"] },
         "translations": {
           "type": "object",
@@ -50,6 +50,10 @@
           "else": { "properties": { "sources": { "type": "array", "maxItems": 0 } } }
         }
       },
+      "allOf": [
+        {"if":{"properties":{"category":{"const":"movies"}}},"then":{"properties":{"tags":{"type":"array","contains":{"enum":["starwars","dune","interstellar","sparta"]}}}}},
+        {"if":{"properties":{"category":{"const":"series"}}},"then":{"properties":{"tags":{"type":"array","contains":{"enum":["supernatural","friends","himym","bigbang","alf"]}}}}}
+      ],
       "if": { "properties": { "category": { "const": "nerd" } } },
       "then": {
         "properties": {

@@ -1,0 +1,170 @@
+.litBomb {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 3px 1px #170824) drop-shadow(0 0 5px #ff8319);
+}
+.fuseSpark {
+  transform-origin: 29px 5px;
+  animation: fuseFlare .36s steps(4) infinite alternate;
+}
+.fuseEmbers { animation: fuseFly .48s steps(6) infinite }
+@keyframes fuseFlare {
+  from { transform: rotate(-20deg) scale(.8) }
+  to { transform: rotate(45deg) scale(1.35) }
+}
+@keyframes fuseFly { to { transform: translate(2px,-6px); opacity: 0 } }
+.phone .ph-bomb { flex: 0 0 clamp(34px,6vh,46px) }
+.phone .ph-top:has(.ph-bomb) .ph-signal { margin-left: auto; white-space: nowrap }
+@media (prefers-reduced-motion: reduce) {
+  .litBomb * { animation: none }
+}
+
+.board.bombBoard { grid-template-rows: 14% 60% 26% }
+.bombBoard .qbox { justify-content: center; text-align: center }
+.bombBoard .reason small { color: #ffe66b; font-size: 1.05em }
+.bombStrip {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1vh;
+  padding: 1vh 3vw 2vh;
+}
+.bombStrip .teams { font-size: min(1.25vw,2.1vh) }
+.bombPlayers {
+  --face: min(7.5vw,10vh);
+  display: flex;
+  justify-content: center;
+  gap: 1vw;
+}
+.bombSeat {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  max-width: 15vw;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .5vh;
+  padding: .8vh .45vw;
+  border: .3vh solid #9876ed;
+  border-radius: 1.4vh;
+  background: linear-gradient(#352169,#1b0c41 72%);
+  box-shadow: inset 0 .4vh #ffffff1a,0 .5vh #140729;
+}
+.bombPortrait { position: relative; width: var(--face); height: var(--face); flex: none }
+.bombPortrait img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; border-radius: 12% }
+.bombLabel { text-align: center; min-width: 0; max-width: 100%; font-size: min(1.55vw,2.6vh); line-height: 1.12 }
+.bombLabel span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 700 }
+.bombLabel svg { width: 1em; height: 1em; vertical-align: middle; margin-right: .25em }
+.bombLabel b { color: var(--gold); font-weight: 900 }
+.bombSeat.holding {
+  background: linear-gradient(#f9532e,#941436 65%,#570e38);
+  border-color: #ffe863;
+  box-shadow: 0 0 0 .4vh #ed552b, 0 0 3vh #ff6837, inset 0 .45vh #ffffff51;
+}
+.bombMarker {
+  position: absolute;
+  z-index: 1;
+  top: -15%;
+  left: 67%;
+  width: 85%;
+  animation: bombArrive .48s ease-out;
+}
+.bombMarker .litBomb { animation: bombRock .8s ease-in-out infinite alternate }
+.bombMarker.passing { animation: bombPass .8s ease-in-out both }
+@keyframes bombRock { from { transform: rotate(-7deg) } to { transform: rotate(8deg) } }
+@keyframes bombArrive { from { transform: translateY(-8vh) scale(.2) } 70% { transform: scale(1.2) } }
+@keyframes bombPass {
+  0% { transform: translate(var(--dx),var(--dy)) rotate(-360deg) }
+  48% { transform: translate(calc(var(--dx) * .5),calc(var(--dy) * .5 - 17vh)) rotate(-180deg) scale(1.55) }
+  88% { transform: translateY(8%) scale(1.13,.9) }
+  100% { transform: none }
+}
+.bombPlayers.crowded {
+  --face: min(4.5vw,6.6vh);
+  display: grid;
+  grid-template-columns: repeat(8,minmax(0,1fr));
+  gap: 1vh .75vw;
+}
+.crowded .bombSeat { flex-direction: row; padding: .3vh .4vw; gap: .5vw }
+.crowded .bombLabel { text-align: left; font-size: min(1.25vw,2.1vh) }
+.crowded .bombMarker { top: -37%; left: -24%; width: 78% }
+@media (max-aspect-ratio: 4/3) {
+  .board.bombBoard { grid-template-rows: 18% 55% 27% }
+  .bombBoard .gameTitle { font-size: 2.4vw }
+  .bombBoard .reason, .bombBoard .reason:has(b) { font-size: 2.3vw }
+  .bombPlayers { --face: min(7vw,9vh) }
+  .bombPlayers.crowded { grid-template-columns: repeat(4,minmax(0,1fr)); --face: min(6vw,4vh); gap: .65vh 1vw }
+  .crowded .bombSeat { max-width: none }
+  .crowded .bombLabel { font-size: min(1.9vw,1.8vh) }
+}
+@media (max-aspect-ratio: 4/5) {
+  .bombPlayers:not(.crowded) { flex-wrap: wrap; --face: 11vw; gap: 1.2vh 1vw }
+  .bombPlayers:not(.crowded) .bombSeat { flex: 0 0 22%; max-width: none; padding: .3vh }
+  .bombLabel { font-size: 2.65vw }
+  .crowded .bombLabel { font-size: 2.25vw }
+  .bombStrip .teams { font-size: 2.2vw }
+  .bombBoard .gameTitle, .bombBoard .reason { font-size: 3.2vw }
+  .bombBoard .before { font-size: 5vw }
+}
+
+.bombBlast {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  background: radial-gradient(circle,#ff9828 6%,#ae163bdf 43%,#16072af7 84%);
+}
+.blastRing, .blastStar, .blastStar::before, .blastStar::after, .bombBlast i { position: absolute }
+.blastRing {
+  width: 100vmax;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 3vmin solid #ffed8b;
+  box-shadow: 0 0 9vmin 5vmin #ff7319;
+  animation: blastWave .86s ease-out both;
+}
+.blastStar {
+  width: min(98vw,116vh);
+  height: min(110vw,96vh);
+  background: #ff5226;
+  clip-path: polygon(50% 0,57% 19%,70% 3%,69% 24%,91% 13%,80% 34%,100% 30%,86% 47%,100% 56%,82% 61%,96% 81%,72% 74%,77% 97%,59% 82%,49% 100%,43% 83%,22% 96%,27% 76%,4% 85%,17% 62%,0 58%,15% 47%,0 29%,21% 33%,10% 12%,34% 24%,31% 4%,44% 17%);
+  animation: blastPop .53s ease-out;
+}
+.blastStar::before, .blastStar::after { content: ''; inset: 5%; background: #ffbd23; clip-path: inherit }
+.blastStar::after { inset: 10%; background: #fff18b }
+.bombBlast i {
+  width: 1.3vmin;
+  height: 4vmin;
+  background: #ffde38;
+  box-shadow: 0 0 1vmin #ff6d2d;
+  transform: rotate(var(--angle)) translateY(calc(-1 * var(--reach)));
+  animation: blastDebris 1s ease-out both;
+}
+.bombBlast i:nth-child(even) { background: white; animation-duration: 1.4s }
+.blastResult {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 1.6vmin;
+  transform: rotate(-4deg);
+  animation: blastPop .42s .13s ease-out backwards;
+}
+.blastResult strong, .blastResult b {
+  font: 10vmin/1.3 var(--pixel);
+  color: #ff482a;
+  -webkit-text-stroke: .12em #270c32;
+  paint-order: stroke;
+  text-shadow: 0 .08em #270c32;
+}
+.blastResult span { font-size: 4.5vmin; background: #280d3d; border-radius: .25em; font-weight: 900; padding: .05em .6em }
+.blastResult b { font-size: 6vmin; color: white }
+@keyframes blastPop { from { scale: .08 } 65% { scale: 1.1 } }
+@keyframes blastWave { from { transform: scale(.03) } to { opacity: 0; transform: scale(1.4) } }
+@keyframes blastDebris { from { transform: rotate(var(--angle)) translateY(0) } 60% { opacity: 1 } to { opacity: 0 } }
+.bombBoard[data-paused="true"] * { animation-play-state: paused }
+.display.low .blastRing, .display.low .bombBlast i { display: none }

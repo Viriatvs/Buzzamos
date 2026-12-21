@@ -9,6 +9,7 @@ import type {GameProps} from './Display'
 import {Gabriel,Cabinet} from './Art'
 import {modeName} from './Lobby'
 import {cue} from './sound'
+import {BombPlayers,Explosion} from './Bomb'
 function teamResults(s:HostState,pt:boolean){
  const teams=Array.from({length:s.settings.teams},(_,n)=>({name:(pt?'Equipa ':'Team ')+(n+1),score:s.players.filter(p=>p.team===n+1).reduce((a,p)=>a+p.score,0)}))
  return teams.sort((a,b)=>b.score-a.score).map((t,i,ts)=>({...t,rank:ts.findIndex(v=>v.score===t.score)+1}))
@@ -30,7 +31,7 @@ export function gabrielLine(s:HostState,pt:boolean){
   case 'target':return (s.actor||'')+(s.mode==='friend'?(pt?' escolhe um amigo!':' pick a friend!'):(pt?' escolhe um rival!':' pick a rival!'))
   case 'vote':return pt?'Discutam e votem no impostor!':'Discuss and vote for the impostor!'
   case 'preview':case 'answer':return s.question?.text||''
-  case 'reveal':return [s.note,s.question?.explanation].filter(Boolean).join('. ')
+  case 'reveal':return s.explosion?s.note||'':[s.note,s.question?.explanation].filter(Boolean).join('. ')
   case 'standings':return modeName(s.mode,pt)+(pt?' Classificação!':' Standings!')
   case 'podium':return (s.players.find(p=>p.rank===1)?.name||'')+(pt?' Vitória!':' wins!')
   case 'exhausted':return pt?'Esgotaram-se as perguntas!':'Out of fresh questions!'
@@ -41,7 +42,7 @@ function Intro({s,pt,send}:GameProps){
  const final=s.mode==='final'
  const text=instructions(s,pt)
  return <main className={'explain '+(s.players.length>8?'crowd':'')}>
-  <div className="explainer"><Gabriel pose="talk"/><label>GABRIEL</label></div>
+  <div className="explainer"><Gabriel pose="talk" burglar={s.mode==='steal'}/><label>GABRIEL</label></div>
   <div className="panel instructions">
    <div className="eye">{final?(pt?'GRANDE FINAL':'GRAND FINAL'):(pt?'RONDA ':'ROUND ')+s.round+' / '+s.settings.rounds.length}</div>
    <h1>{modeName(s.mode,pt)}</h1>
@@ -80,19 +81,20 @@ function Playfield({s,pt}:GameProps){
  const [,refresh]=useState(0)
  const bet=s.phase==='bet',target=s.phase==='target',vote=s.phase==='vote'
  const open=s.phase==='answer'||bet||target||vote, reveal=s.phase==='reveal', final=s.mode==='final'
+ const bomb=s.mode==='bomb'
  const elapsed=open&&!s.paused?Math.max(0,performance.now()-start):0
  const left=Math.max(0,(s.deadline||s.serverNow)-s.serverNow-elapsed)
  const duration=vote?14000:bet||target?8000:1000*(final?12:s.settings.rounds[s.round-1].seconds)
  const seconds=Math.ceil(left/1000)
  useEffect(()=>{
-  if(!open||s.paused)return
+  if(!open||s.paused||bomb)return
   const t=setInterval(()=>refresh(i=>i+1),80)
   return ()=>clearInterval(t)
- },[open,s.paused])
+ },[open,s.paused,bomb])
  useEffect(()=>{if(open&&seconds>0&&seconds<=3)cue('tick')},[seconds,open])
  const q=s.question??{text:bet?(pt?'Escolhe a tua aposta':'Choose your stake'):s.actor+' · '+(s.mode==='friend'?(pt?'Escolhe um amigo':'Pick a friend'):(pt?'Escolhe um rival':'Choose a rival')),options:bet?(s.mode==='double'?(pt?['Seguro','Arriscar']:['Safe','Risk']):['0%','10%','25%','50%']):[],correct:undefined,explanation:''}
  const buzz=reel(s.mode)&&open
- const status=vote?(pt?'Discutam e votem no impostor':'Discuss and vote for the impostor'):target?(pt?'Escolhe no telemóvel':'Choose on your phone'):bet?(pt?'Aposta com as cores':'Bet with the color buttons'):buzz?(pt?'Prime o vermelho para responder':'Tap RED to buzz'):s.prize?s.prize+' pts':s.actor?(s.mode==='bomb'?'💣 ':'★ ')+s.actor:''
+ const status=bomb?s.actor+(pt?', é a tua vez!':", it's your turn!"):vote?(pt?'Discutam e votem no impostor':'Discuss and vote for the impostor'):target?(pt?'Escolhe no telemóvel':'Choose on your phone'):bet?(pt?'Aposta com as cores':'Bet with the color buttons'):buzz?(pt?'Prime o vermelho para responder':'Tap RED to buzz'):s.prize?s.prize+' pts':s.actor?'★ '+s.actor:''
  const highlight=(i:number)=>q.correct===i||s.winners?.includes(i)
  const image=s.picture
  const snap=s.mode==='visual'
@@ -130,13 +132,13 @@ function Playfield({s,pt}:GameProps){
   </section>
   <ScoreStrip {...{s,pt,elapsed}}/>
  </main>
- return <main className={'board '+(final?'timebank':'')}>
-  <div className="gameTitle">{modeName(s.mode,pt)} <span>{pt?'P':'Q'} {s.number}{!final&&' / '+s.settings.rounds[s.round-1].count}</span></div>
+ return <main className={'board '+(final?'timebank':bomb?'bombBoard':s.mode==='steal'?'stealBoard':'')} data-paused={s.paused}>
+  <div className="gameTitle">{modeName(s.mode,pt)} <span>{bomb?'':pt?'P':'Q'} {s.number}{!final&&' / '+s.settings.rounds[s.round-1].count}</span></div>
   <section className="questionBody" key={s.round+'-'+s.number}>
    <div className="panel qbox">
-    <div className={'rail '+(seconds<=3?'danger':'')}><div style={{width:open?left/duration*100+'%':reveal?0:'100%'}}/></div>
+    {!bomb&&<div className={'rail '+(seconds<=3?'danger':'')}><div style={{width:open?left/duration*100+'%':reveal?0:'100%'}}/></div>}
     <h1 className={'prompt '+(q.text.length>74?'long':'')}>{q.text}</h1>
-    <div className="digits">{open?<><Clock3/>{seconds}</>:reveal?<Check/>:'?'}</div>
+    {!bomb&&<div className="digits">{open?<><Clock3/>{seconds}</>:reveal?<Check/>:'?'}</div>}
    </div>
    <div className={'answers '+(reveal?'solved':'')}>
     {q.options.map((o,i)=>buzz&&!o?null:<div key={i} data-index={i} className={'choice c'+(buzz?0:i)+(buzz?' reel':'')+(!o?' hiddenTile':'')+(highlight(i)?' correct':'')}>
@@ -146,7 +148,8 @@ function Playfield({s,pt}:GameProps){
    </div>
    <div className="reason">{reveal?<>{s.note&&<b>{s.note} · </b>}{q.correct!==undefined&&q.correct>=0&&<span>{'ABCD'[q.correct]}</span>}{q.explanation}</>:open?<small>{status} {(!s.actor||vote)&&<>{s.players.filter(p=>p.locked&&!p.out).length} / {s.players.filter(p=>!p.out).length} {pt?'responderam':'answered'}</>}</small>:null}</div>
   </section>
-  <ScoreStrip {...{s,pt,elapsed}}/>
+  {bomb?<div className="bombStrip"><Teams s={s} pt={pt}/><BombPlayers s={s} pt={pt}/></div>:<ScoreStrip {...{s,pt,elapsed}}/>}
+  {s.explosion&&<Explosion blast={s.explosion} pt={pt}/>}
  </main>
 }
 function Ranking({s,pt}:GameProps){

@@ -1,6 +1,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { defaults, type Cmd } from "../shared"
+import { input } from "./input"
+import { defaults, topicsFor, type Cmd } from "../shared"
 import { plan, readBank } from "./content"
 import { addPlayer, advance, asHost, asPhone, command, configure, createRoom, mode, nextWake, speedPoints, standings, type Room } from "./engine"
 import { RuleError } from "./config"
@@ -184,5 +185,30 @@ test("Controller loss permits host skip after grace, screen loss auto-pauses",()
   r.hostGoneAt=r.at
   wake(r)
   assert.equal(r.paused,true)
+})
+
+test("Themed rounds draw independently and each movie and series can fill a ten-question round",()=>{
+ const settings=defaults("pt-PT")
+ const template=settings.rounds[0]
+ settings.rounds=["movies","series","nerd","logic","physics"].map(category=>({...template,category}))
+ const mixed=plan(bank,settings,[],true)
+ assert.ok(mixed.enough)
+ for(const [i,r] of settings.rounds.entries()){
+  const draw=mixed.deck.slice(i*5,i*5+5).map(id=>bank.get(id)!)
+  assert.ok(draw.every(q=>q.category===r.category))
+  const titles=topicsFor(r.category)
+  if(titles.length)assert.equal(new Set(draw.map(q=>q.tags[0])).size,titles.length)
+ }
+ for(const category of ["movies","series"]){
+  for(const topic of topicsFor(category)){
+   settings.rounds=[{...template,category,topic,count:10}]
+   assert.ok(input.safeParse({type:"settings",settings}).success)
+   const result=plan(bank,settings,[],true)
+   assert.ok(result.enough)
+   assert.ok(result.deck.slice(0,10).every(id=>bank.get(id)!.tags.includes(topic)))
+   settings.rounds[0].category="nerd"
+   assert.equal(input.safeParse({type:"settings",settings}).success,false)
+  }
+ }
 })
 
