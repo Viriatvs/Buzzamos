@@ -335,6 +335,13 @@ button:disabled{cursor:default}
 }
 .display .kickOffline{padding:0 .8em;color:#ffe4bd;background:#661c40;box-shadow:inset 0 0 0 2px #ff967b,inset 0 -.22em #41102d,0 .16em #120427;font-weight:700}
 .dialog .kickOffline{width:100%;margin-bottom:.8em}
+.modePicker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8em}
+.display .modePicker .option{margin:0;padding:1.15em;flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left}
+.modePicker strong{display:flex;align-items:center;gap:.45em;font-size:1.35em;color:#ffdc65}
+.modePicker svg{width:1.1em;height:1.1em;color:var(--ice)}
+.modePicker span{font-size:.93em;font-weight:500;line-height:1.4}
+.display .modePicker .option:is(:hover,:focus-visible){background:#432485;outline:3px solid #ffdc65}
+@media(max-width:600px){.modePicker{grid-template-columns:1fr}}
 .display .removeOffline{width:100%;gap:.6em;min-height:3em;height:auto;padding:.45em .75em}
 .removeOffline img{height:2em;width:2em;object-fit:contain}
 .removeOffline span{margin-right:auto;overflow-wrap:anywhere;min-width:0}

@@ -1,6 +1,8 @@
 # Buzz’a-mos · First playable game
 
-A party quiz for a TV or laptop and two or more phone browsers. Includes [17 regular modes](docs/GAME_MODES.md), the Time Bank elimination final, replay and private results history. Available in English and European Portuguese.
+A party quiz for a TV or laptop and one or more phone browsers. Includes [20 regular modes](docs/GAME_MODES.md), the Time Bank final, replay and private results history. Available in English and European Portuguese.
+
+Create a room and choose Casual, Classic, Pictor'a'ma or Custom. With one player, the lobby previews a solo lineup that replaces multiplayer rounds automatically. Random draws use distinct modes. To repeat a mode, add it manually in Custom.
 
 ## Play on Windows
 

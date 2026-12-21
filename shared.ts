@@ -36,6 +36,9 @@ export interface LibraryEntry {
 }
 export const stealLimit = 200
 export const modes = {
+ photoPoint:['Picture Points','Pontos Visuais','Identify the picture for 1,000 points.','Identifica a imagem para ganhar 1 000 pontos.'],
+ photoCountdown:['Picture Countdown','Contagem Visual','Identify the picture before the prize drops from 1,000 to 200.','Identifica a imagem antes que o prémio desça de 1 000 para 200.'],
+ photoStreak:['Picture Streak','Imagens em Série','Identify pictures in a row to multiply speed points up to ×2.','Identifica imagens seguidas para multiplicar os pontos de rapidez até ×2.'],
  point:['Point Builder','Soma Pontos','Match the color. Each correct answer earns 1,000 points.','Escolhe a cor certa. Cada acerto vale 1 000 pontos.'],
  speed:['Fastest Finger','Dedo Veloz','Answer quickly for 200 to 1,000 points.','Responde depressa para ganhar entre 200 e 1 000 pontos.'],
  snap:['Snap','À Vista','Tap red when the correct tile appears. One chance. A miss costs 250 points.','Prime o vermelho quando aparecer a resposta certa. Uma tentativa. Um erro custa 250 pontos.'],
@@ -59,7 +62,9 @@ export const modeAllowed=(mode:Regular,roundIndex:number)=>mode!=='steal'||round
 export const validRoundOrder=(rounds:Round[])=>rounds.every((r,i)=>modeAllowed(r.mode,i))
 export type Mode=Regular|'final'
 export const social=(mode:Mode)=>mode==='majority'||mode==='impostor'
-export const pictureMode=(mode:Mode)=>mode==='pixel'||mode==='zoom'||mode==='visual'
+export const pictureModes:Regular[]=['photoPoint','pixel','photoCountdown','zoom','photoStreak','visual']
+export const pictureMode=(mode:Mode)=>mode!=='final'&&pictureModes.includes(mode)
+export const multiplayerOnly=(mode:Regular)=>social(mode)||mode==='bomb'||mode==='friend'||mode==='hit'||mode==='steal'
 export const reel=(mode:Mode)=>mode==='visual'||mode==='snap'||mode==='steal'
 export type Target={id:string;name:string;avatar:string}
 export type Phase = "bet"|"target"|"vote"|"lobby" | "intro" | "preview" | "answer" | "reveal" | "standings" | "podium" | "exhausted" | "ended"
@@ -75,6 +80,7 @@ export interface Contestant extends Player {
 export interface Common {code:string;settings:Settings; phase:Phase; phaseId:string; paused:boolean; mode:Mode; round:number; number:number; serverNow:number; deadline:number|null} // round,number 1-based
 export interface PhoneState extends Common {hasBomb?:boolean; mask?:number[]; targets?:Target[]; letter?:string; me:Player; teamCounts:number[] } // teamCounts[0]=team1
 export interface HostState extends Common {
+ soloRounds?:Round[]
  bombHolder?:string
  explosion?:{name:string;loss:number}
  picture?:{src:string;step:number;total:number;alt:string};actor?:string; note?:string; tile?:number; prize?:number; votes?:number[]; winners?:number[]; players:Contestant[]; results?:Contestant[]; joinUrl:string; question?:{text:string;options:string[];correct?:number;explanation?:string}; canStart:boolean; reason:string; canSkip:boolean; available:number[]; remaining:number

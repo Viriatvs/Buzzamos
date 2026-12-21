@@ -19,6 +19,7 @@ function Teams({s,pt}:Pick<GameProps,'s'|'pt'>){
  return <div className="teams">{teamResults(s,pt).map(t=><span key={t.name}>{t.name} <b>{t.score}</b></span>)}</div>
 }
 function instructions(s:HostState,pt:boolean){
+ if(s.mode==='final'&&s.players.length===1)return pt?'Cada 100 pontos valem 1 segundo. Acerta para parar o relógio. Cada erro custa 3 segundos. Joga até o tempo acabar!':'Every 100 points buys 1 second. Correct answers stop the clock. Each mistake costs 3 seconds. Keep going until time runs out!'
  return s.mode==='final'?(pt?'Cada 100 pontos valem 1 segundo. Acerta para parar o relógio. Se errares, perdes mais 3 segundos. Ganha quem resistir até ao fim!':'Every 100 points buys 1 second. Get it right to stop your clock. A wrong answer costs 3 extra seconds. Last player standing wins!'):
  modes[s.mode][pt?3:2]
 }
@@ -126,7 +127,7 @@ function Playfield({s,pt}:GameProps){
        </div>)}
        {!q.options.length&&<div className="before eye">{pt?'PREPARA-TE…':'GET READY…'}</div>}
      </div>}
-     <div className="caption">{reveal&&!snap?q.explanation:open?(s.players.filter(p=>p.locked).length+' / '+s.players.length+(pt?' responderam':' answered')):reveal?(pt?'Resposta certa':'Correct picture'):(pt?'Olha para o ecrã':'Watch the screen')}</div>
+     <div className="caption">{s.prize&&<b>{s.prize} pts · </b>}{reveal&&!snap?q.explanation:open?(s.players.filter(p=>p.locked).length+' / '+s.players.length+(pt?' responderam':' answered')):reveal?(pt?'Resposta certa':'Correct picture'):(pt?'Olha para o ecrã':'Watch the screen')}</div>
     </div>
     <small className="artCredit">Twemoji · Twitter &amp; contributors · CC BY 4.0</small>
   </section>

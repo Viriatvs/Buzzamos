@@ -18,6 +18,7 @@ const button = (page: Page, name: string) => page.getByRole("button", { name, ex
 async function openRoom(tv: Page) {
   await tv.goto("/")
   await button(tv, "Create room").click()
+  await tv.getByRole('button',{name:/^Casual/}).click()
   const code = (await tv.locator(".roomCode").innerText()).trim()
   expect(code).toMatch(/^[A-Z0-9]{6}$/)
   return code
@@ -280,6 +281,7 @@ test("Gabriel sneaks in and out at the edges during Point Stealer",async({page:t
   const origin='http://127.0.0.1:'+address.port
   await tv.goto(origin)
   await button(tv,"Create room").click()
+  await tv.getByRole('button',{name:/^Casual/}).click()
   const code=(await tv.locator('.roomCode').innerText()).trim()
   await button(tv,'Game settings').click()
   for(let i=0;i<2;i++)await button(tv,'Add round').click()
@@ -332,6 +334,7 @@ test("Gabriel reads the prompt and reacts only at reveal",async({page:tv,phones}
   await tv.setViewportSize({width:1280,height:720})
   await tv.goto(origin)
   await button(tv,"Create room").click()
+  await tv.getByRole('button',{name:/^Casual/}).click()
   const code=(await tv.locator('.roomCode').innerText()).trim()
   await Promise.all(phones.map((p,i)=>join(p,origin+"/join",["Ana","Rui"][i],code)))
   await both(phones,"Ready")

@@ -7,12 +7,12 @@ import { WifiOff,UserMinus,LibraryBig,Check,ChevronDown,Globe2,History,Maximize,
 import type {Lang,HostState,Send,HistoryItem} from '../shared'
 import {Title,Scene,Gabriel,Cabinet} from './Art'
 import {cue,music,level,silence,speak} from './sound'
-import {Lobby,Setup} from './Lobby'
+import {Lobby,Setup,ModePicker} from './Lobby'
 import {Show,gabrielLine} from './Show'
 
 type Props={host:HostState|null;lang:Lang;setLang:(lang:Lang)=>void;send:Send;connected:boolean;home:()=>void}
 export type GameProps={s:HostState;pt:boolean;send:Send}
-type Modal='history'|'audio'|'setup'|'language'|'leave'|null
+type Modal='history'|'audio'|'setup'|'presets'|'language'|'leave'|null
 const OfflineControl=createContext<ReactNode>(null)
 function Dialog({close,title,children,wide=false}:{close?:()=>void;title:string;children:ReactNode;wide?:boolean}){
  const offline=useContext(OfflineControl)
@@ -76,6 +76,7 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
  },[s?.phaseId,s?.paused,connected,voice,!!volume,asking,visited])
  const [motion,setMotion]=useState(()=>localStorage.getItem('motion')==='low'||matchMedia('(prefers-reduced-motion: reduce)').matches)
  const previous=useRef<HostState|null>(null)
+ const creating=useRef(false)
  const current=s?.phase
  const onAir=s&&['preview','answer','reveal','target','vote','bet'].includes(s.phase)
  const active=s&&!['lobby','podium','ended','exhausted'].includes(s.phase)
@@ -88,7 +89,9 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
  async function create(){
    if(busy)return
    setBusy(true);cue('create')
-   await act({type:'create',lang,hostToken:localStorage.getItem('hostToken')||undefined})
+   creating.current=true
+   const result=await act({type:'create',lang,hostToken:localStorage.getItem('hostToken')||undefined})
+   if(!result.ok)creating.current=false
    setBusy(false)
  }
  async function showHistory(){
@@ -111,7 +114,8 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
   previous.current=s
   if(!s||s.paused)return
   if(last?.phaseId!==s.phaseId){
-   close()
+   setModal(creating.current&&s.phase==='lobby'?'presets':null)
+   creating.current=false
    if(s.phase!=='reveal')cue(s.phase)
   }else if(last.players.length<s.players.length)cue('join')
   else if(s.players.some((p,i)=>!last.players[i]?.ready&&p.ready))cue('ready')
@@ -180,6 +184,7 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
    <Show s={s} pt={pt} send={act} home={home} next={podium&&!visited?()=>setSupport({id:s.phaseId,visible:true}):undefined}/>}
   {(!s||s.phase==='lobby'||(podium&&!asking))&&<CoffeeFooter pt={pt}/>}
   <OfflineControl.Provider value={control}>
+  {modal==='presets'&&s&&<Dialog wide title={pt?'Escolhe o modo de jogo':'Choose a game mode'}><ModePicker s={s} pt={pt} send={send} custom={()=>setModal('setup')} close={close}/></Dialog>}
   {modal==='setup'&&s&&<Dialog wide title={pt?'Configurar jogo':'Game settings'} close={close}><Setup s={s} pt={pt} send={act} close={close}/></Dialog>}
   {modal==='language'&&<Dialog title="Language / Idioma" close={close}>
    {(['en','pt-PT'] as const).map(l=><button key={l} className="option" onClick={()=>{setLang(l);close()}}>{l==='en'?'English':'Português (Portugal)'}{lang===l&&<Check/>}</button>)}

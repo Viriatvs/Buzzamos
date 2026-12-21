@@ -1,5 +1,21 @@
 # Buzz’a-mos game modes
 
+When you create a room, choose a preset to open the waiting room or select **Custom** to edit the rounds in Game settings.
+
+- **Casual** starts with Point Builder and Fastest Finger.
+- **Classic** draws four different random modes and inserts Pass the Bomb or Point Stealer in round four. Neither appears in the random draw. If The Impostor comes up, you need three players or you can change that round in Game settings.
+- **Pictor'a'ma** runs Picture Points, Pixel Reveal, Picture Countdown, Zoom Out, Picture Streak and Visual Snap.
+
+All three presets use five questions per round (five cycles for Pass the Bomb) and finish with Time Bank.
+
+Random draws always use distinct modes. To repeat a mode, select it manually in Custom.
+
+### Solo play
+
+Join with one phone and tap Ready. The host can start immediately. The solo preview replaces Pass the Bomb, Ask a Friend, Hitman, Point Stealer, Majority Rules and The Impostor with unused solo modes. Each replacement keeps the round length and timer and uses mixed categories and difficulties. If all 14 solo modes are in use, the game skips excess multiplayer slots. Manually repeated solo rounds stay in the lineup.
+
+More players can join before the start to restore the multiplayer lineup. Solo play uses individual scoring and Time Bank continues until the clock runs out.
+
 Choose **Game settings → Mode** for each round. The default pair is Point Builder and Fastest Finger. Choose Add round for up to 17 regular rounds. The final always follows the last regular round. All modes work with two players except The Impostor, which needs at least three. Teams cannot target their teammates in Hitman or Point Stealer. Pass the Bomb follows avatar order even across teammates.
 
 | English | Português | Quick rules |
@@ -19,10 +35,13 @@ Choose **Game settings → Mode** for each round. The default pair is Point Buil
 | The Impostor | O Impostor | Answer your secret prompt A or B. Discuss, then vote for the odd player. Find them for 500. Escape for 1,000. |
 | Streak Hunter | Em Série | Consecutive hits multiply speed points up to ×2. A mistake or timeout breaks the streak. |
 | Pixel Reveal | Pixel a Pixel | The picture sharpens in eight steps. Tap the matching color for 200 to 1,000 speed points. |
+| Picture Points | Pontos Visuais | Identify a full picture for 1,000 points. |
+| Picture Countdown | Contagem Visual | Identify a full picture as the prize drops in steps from 1,000 to 200. |
+| Picture Streak | Imagens em Série | Identify pictures consecutively to multiply speed points up to ×2. |
 | Zoom Out | Zoom Inverso | The view widens from a close-up. Tap the matching color for 200 to 1,000 speed points. |
 | Visual Snap | Imagem à Vista | Watch four pictures and tap red once when the target appears. Speed scoring starts when the target appears. A wrong buzz costs up to 250 points. |
 
-**Picture Mix** schedules all three picture rounds. They share 120 targets across six categories. Other pictures from the same category may reappear as incorrect choices.
+**Picture Mix** in Custom schedules Pixel Reveal, Zoom Out and Visual Snap. All six picture modes share 120 targets across six categories. Other pictures from the same category may reappear as incorrect choices.
 
 ### Timing and scoring
 

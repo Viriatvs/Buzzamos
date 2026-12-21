@@ -1,10 +1,35 @@
 import {test, expect} from '@playwright/test'
-import {modes,type Regular} from '../shared'
+import {modes,pictureModes,type Regular} from '../shared'
+
+for(const preset of ['Casual','Classic',"Pictor'a'ma"]){
+ test(preset+' configures the waiting room and survives reload',async({page})=>{
+  await page.goto('/')
+  await page.getByRole('button',{name:'Create room'}).click()
+  await page.getByRole('button',{name:new RegExp('^'+preset)}).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.getByRole('button',{name:'Start game'})).toBeDisabled()
+  const lineup=page.locator('.lineup > span')
+  const names=(await lineup.allTextContents()).map(text=>text.split(' ×')[0])
+  expect(names.pop()).toContain('Time Bank')
+  if(preset==='Casual')expect(names).toEqual(['Point Builder','Fastest Finger'])
+  else if(preset==='Classic'){
+   const special=['Pass the Bomb','Point Stealer']
+   expect(names).toHaveLength(5)
+   expect(special).toContain(names.splice(3,1)[0])
+   expect(names.filter(n=>special.includes(n))).toEqual([])
+   expect(new Set(names).size).toBe(4)
+  }else expect(names).toEqual(['Picture Points','Pixel Reveal','Picture Countdown','Zoom Out','Picture Streak','Visual Snap'])
+  const saved=await lineup.allTextContents()
+  await page.reload()
+  await expect(lineup).toHaveText(saved)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+ })
+}
 
 test('Point Stealer stays out of the first three rounds when editing the lineup',async({page})=>{
  await page.goto('/')
  await page.getByRole('button',{name:'Create room'}).click()
- await page.getByRole('button',{name:'Game settings'}).click()
+ await page.getByRole('button',{name:/^Custom/}).click()
  const add=page.getByRole('button',{name:'Add round'})
  await add.click()
  await add.click()
@@ -24,7 +49,37 @@ test('Point Stealer stays out of the first three rounds when editing the lineup'
  await expect(page.locator('.lineup')).toContainText('Point Stealer')
 })
 
-test('all additional modes in one room with three phones',async({browser,page,baseURL})=>{
+test('Randomize draws distinct modes and solo Classic starts with five playable rounds',async({browser,page,baseURL})=>{
+ await page.goto('/')
+ await page.getByRole('button',{name:'Create room'}).click()
+ await page.getByRole('button',{name:/^Classic/}).click()
+ const code=await page.locator('.roomCode').innerText()
+ const phone=await browser.newPage({baseURL})
+ try{
+  await phone.goto('/join?code='+code)
+  await phone.locator('#phone-name').fill('Solo')
+  await phone.getByRole('button',{name:'Join room'}).click()
+  await phone.getByRole('button',{name:'Ready'}).click()
+  const start=page.getByRole('button',{name:'Start game'})
+  await expect(start).toBeEnabled()
+  const lineup=page.locator('.lineup')
+  await expect(lineup).toContainText('Solo')
+  await expect(lineup).not.toContainText(/Pass the Bomb|Point Stealer|Hitman|The Impostor|Majority Rules|Ask a Friend/)
+  const names=(await lineup.locator('span').allTextContents()).slice(0,-1).map(s=>s.split(' ×')[0])
+  expect(new Set(names).size).toBe(5)
+  await page.getByRole('button',{name:'Game settings'}).click()
+  for(let i=5;i<17;i++)await page.getByRole('button',{name:'Add round'}).click()
+  await page.getByRole('button',{name:'Randomize'}).click()
+  const choices=await page.locator('fieldset').evaluateAll(rows=>rows.map(row=>row.querySelector('select')!.value))
+  expect(new Set(choices).size).toBe(17)
+  expect(choices.slice(0,3)).not.toContain('steal')
+  await page.keyboard.press('Escape')
+  await start.click()
+  await expect(page.locator('.instructions h1')).toHaveText(names[0])
+ }finally{await phone.close()}
+})
+
+test('17 modes in one room with three phones',async({browser,page,baseURL})=>{
  test.setTimeout(180000)
  const errors:string[]=[]
  const phones=await Promise.all([0,1,2].map(()=>browser.newPage({viewport:{width:375,height:720},baseURL})))
@@ -32,9 +87,10 @@ test('all additional modes in one room with three phones',async({browser,page,ba
   for(const p of [page,...phones])p.on('pageerror',err=>errors.push(err.message))
   await page.goto('/')
   await page.getByRole('button',{name:'Create room'}).click()
+  await page.getByRole('button',{name:/^Casual/}).click()
   const code=await page.locator('.roomCode').innerText()
   await page.getByRole('button',{name:'Game settings'}).click()
-  const sequence=(Object.keys(modes) as Regular[]).filter(m=>m!=='point'&&m!=='speed')
+  const sequence=(Object.keys(modes) as Regular[]).filter(m=>m!=='point'&&m!=='speed'&&m!=='streak')
   for(const [index,m] of sequence.entries()){
    if(index>=2)await page.getByRole('button',{name:'Add round'}).click()
    const row=page.locator('fieldset').nth(index)
@@ -72,10 +128,11 @@ test('all additional modes in one room with three phones',async({browser,page,ba
    await expect(page.locator('.instructions h1')).toHaveText(modes[m][0],{timeout:15000})
    await Promise.all(phones.map(p=>p.locator('.ph-ok').click()))
   }
+  await expect(page.locator('.instructions h1,.results h1')).not.toHaveText(modes[sequence.at(-1)!][0])
   await expect(page.locator('.instructions h1,.results h1')).toBeVisible({timeout:15000})
   const screens=await page.evaluate(()=>Array.from((window as any).screens) as string[])
   expect(screens).toEqual(expect.arrayContaining(['lit bomb','explosion']))
-  for(const m of ['Pixel Reveal','Zoom Out','Visual Snap'])expect(screens.some(s=>s.startsWith(m))).toBe(true)
+  for(const m of pictureModes)expect(screens).toContainEqual(expect.stringMatching('^'+modes[m][0]))
   expect(errors).toEqual([])
  }finally{await Promise.all(phones.map(p=>p.close()))}
 })

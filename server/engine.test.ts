@@ -1,7 +1,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import { input } from "./input"
-import { defaults, topicsFor, type Cmd } from "../shared"
+import { defaults, topicsFor, type Cmd, type Regular, multiplayerOnly, modes } from "../shared"
 import { plan, readBank } from "./content"
 import { addPlayer, advance, asHost, asPhone, command, configure, createRoom, mode, nextWake, speedPoints, standings, type Room } from "./engine"
 import { RuleError } from "./config"
@@ -39,6 +39,54 @@ function final(clocks:number[]) {
   return r
 }
 
+test("Solo replaces multiplayer rounds once, keeps manual duplicates and restores settings on replay",()=>{
+  const r=lobby(1)
+  const list:Regular[]=['point','point','bomb','steal','friend','hit','majority','impostor']
+  r.settings.rounds=list.map(mode=>({...r.settings.rounds[0],mode}))
+  const preview=host(r)
+  assert.ok(preview.canStart)
+  act(r,{type:'start',phaseId:r.phaseId})
+  assert.deepEqual(r.settings.rounds,preview.soloRounds)
+  const selected=r.settings.rounds.map(x=>x.mode)
+  assert.equal(selected.length,list.length)
+  assert.deepEqual(selected.slice(0,2),['point','point'])
+  assert.equal(new Set(selected).size,list.length-1)
+  assert.ok(!selected.some(multiplayerOnly))
+  for(let i=0;i<200&&r.phase!=='podium';i++){
+    if(r.phase==='intro')act(r,{type:'ok',phaseId:r.phaseId},0)
+    else wake(r)
+  }
+  assert.equal(r.phase,'podium')
+  act(r,{type:'replay',phaseId:r.phaseId})
+  assert.deepEqual(r.settings.rounds.map(x=>x.mode),list)
+})
+test("Solo plays Time Bank until the clock runs out",()=>{
+  const r=final([5])
+  open(r)
+  choose(r,0)
+  wake(r)
+  wake(r)
+  assert.equal(r.phase,'answer')
+  choose(r,0,false)
+  assert.equal(r.players[0].bank,2000)
+  wake(r)
+  wake(r)
+  wake(r)
+  wake(r)
+  assert.equal(r.phase,'podium')
+})
+test("All six picture modes show a clue and score in solo play",()=>{
+  for(const mode of ['photoPoint','photoCountdown','photoStreak','pixel','zoom','visual'] as const){
+    const r=lobby(1)
+    r.settings.rounds=[{...r.settings.rounds[0],mode}]
+    act(r,{type:'start',phaseId:r.phaseId})
+    open(r)
+    assert.ok(host(r).picture?.src,modes[mode][0])
+    if(mode==='visual')while(host(r).tile!==r.current!.correct)wake(r)
+    act(r,{type:'answer',choice:mode==='visual'?0:r.current!.correct,phaseId:r.phaseId},0)
+    assert.equal(r.players[0].score,1000)
+  }
+})
 test("Overlapping narrow and broad filters use unique IDs and preserve final stock",()=>{
   const settings=defaults("en")
   settings.rounds[1].category="geography"

@@ -2,17 +2,56 @@ import {useState} from 'react'
 import {QRCodeSVG} from 'qrcode.react'
 import {ArrowUp,ArrowDown,Check,Play,Plus,Shuffle,Trash2,UserRoundPlus,WifiOff,X} from 'lucide-react'
 import type {GameProps} from './Display'
-import {Images} from "lucide-react"
+import {Images,Settings2} from "lucide-react"
 import {pictureSets,pictureMode,modes,social,type Regular,topicsFor,type Round,type Mode} from '../shared'
 import {Cabinet} from './Art'
 export function modeName(m:Mode,pt:boolean){
  return m==='final'?(pt?'Banco de Tempo':'Time Bank'):modes[m][pt?1:0]
 }
-import {categories,topics,modeAllowed,validRoundOrder} from '../shared'
+import {categories,topics,modeAllowed,validRoundOrder,pictureModes} from '../shared'
 const availableModes=Object.keys(modes) as Regular[]
-function randomMode(index:number){
- const choices=availableModes.filter(m=>modeAllowed(m,index))
- return choices[Math.floor(Math.random()*choices.length)]
+const pictures:Regular[]=['pixel','zoom','visual']
+const standardRound=(mode:Regular):Round=>({mode,count:5,seconds:12,category:'all',difficulty:'all'})
+function classicRounds(){
+ const pool=availableModes.filter(m=>m!=='bomb'&&m!=='steal')
+ const draw=()=>pool.splice(Math.floor(Math.random()*pool.length),1)[0]
+ const special:Regular=Math.random()<.5?'bomb':'steal'
+ return [draw(),draw(),draw(),special,draw()].map(standardRound)
+}
+export function ModePicker({s,pt,send,custom,close}:GameProps&{custom:()=>void;close:()=>void}){
+ const [saving,setSaving]=useState(false)
+ const [error,setError]=useState('')
+ async function choose(rounds:Round[]){
+  setSaving(true)
+  const result=await send({type:'settings',settings:{...s.settings,rounds}})
+  if(result.ok)close()
+  else {setError(result.error||'Error');setSaving(false)}
+ }
+ const name=(m:Mode)=>modeName(m,pt)
+ const options=[
+  {label:'Casual',icon:Play,description:[name('point'),name('speed'),name('final')].join(' → '),select:()=>choose(s.settings.rounds)},
+  {label:pt?'Clássico':'Classic',icon:Shuffle,description:pt?'3 rondas aleatórias → Passa a Bomba ou Rouba Pontos → 1 ronda aleatória → Banco de Tempo':'3 random rounds → Pass the Bomb or Point Stealer → 1 random round → Time Bank',select:()=>choose(classicRounds())},
+  {label:"Pictor'a'ma",icon:Images,description:(pt?'6 rondas de imagens diferentes':'6 different picture rounds')+' → '+name('final'),select:()=>choose(pictureModes.map(standardRound))},
+  {label:pt?'Personalizado':'Custom',icon:Settings2,description:pt?'Escolhe os modos, as rondas e o tempo de resposta.':'Choose your modes, rounds and time limits.',select:custom}
+ ]
+ return <>
+  <div className="modePicker">{options.map(({label,icon:Icon,description,select})=>
+   <button key={label} type="button" className="option" disabled={saving} onClick={select}>
+    <strong><Icon aria-hidden/>{label}</strong>
+    <span>{description}</span>
+   </button>
+  )}</div>
+  {error&&<p role="alert">{error}</p>}
+ </>
+}
+function randomRounds(count:number){
+ const pool=[...availableModes]
+ return Array.from({length:count},(_,index)=>{
+  const choices=pool.filter(m=>modeAllowed(m,index))
+  const mode=choices[Math.floor(Math.random()*choices.length)]
+  pool.splice(pool.indexOf(mode),1)
+  return {...standardRound(mode),count:3+Math.floor(Math.random()*3),seconds:10+Math.floor(Math.random()*6)}
+ })
 }
 export function Setup({s,pt,send,close}:GameProps&{close:()=>void}){
  const [cfg,change]=useState(s.settings)
@@ -32,9 +71,9 @@ export function Setup({s,pt,send,close}:GameProps&{close:()=>void}){
  }}>
   <div className="setupRow">
    <label>{pt?'Idioma':'Language'}<select value={cfg.lang} onChange={e=>change({...cfg,lang:e.target.value==='en'?'en':'pt-PT'})}><option value="en">English</option><option value="pt-PT">Português (Portugal)</option></select></label>
-   <label>{pt?'Jogadores':'Players'}<select value={cfg.teams} onChange={e=>change({...cfg,teams:+e.target.value})}><option value={0}>{pt?'Individual':'Free-for-all'} · 2–8</option>{[2,3,4].map(t=><option key={t} value={t}>{t} {pt?'equipas':'teams'} · {t}–{t*4}</option>)}</select></label>
+   <label>{pt?'Jogadores':'Players'}<select value={cfg.teams} onChange={e=>change({...cfg,teams:+e.target.value})}><option value={0}>{pt?'Individual':'Free-for-all'} · 1–8</option>{[2,3,4].map(t=><option key={t} value={t}>{t} {pt?'equipas':'teams'} · {t}–{t*4}</option>)}</select></label>
   </div>
-  <button type="button" className="option pictureMix" onClick={()=>update((['pixel','zoom','visual'] as const).map(mode=>({mode,count:5,seconds:12,category:'all',difficulty:'all'})))}>
+  <button type="button" className="option pictureMix" onClick={()=>update(pictures.map(standardRound))}>
    <Images/> {pt?'Mistura visual':'Picture Mix'} <small>{pt?'Substituir por 3 rondas de imagens':'Replace with 3 picture rounds'}</small>
   </button>
   {cfg.rounds.map((r,n)=><fieldset key={n}>
@@ -64,7 +103,7 @@ export function Setup({s,pt,send,close}:GameProps&{close:()=>void}){
    </fieldset>)}
    <div className="setupRow">
     <button className="option" type="button" disabled={cfg.rounds.length>=17} onClick={()=>update([...cfg.rounds,{mode:'point',seconds:12,count:5,category:'all',difficulty:'all'}])}><Plus/>{pt?'Adicionar ronda':'Add round'}</button>
-    <button className="option" type="button" onClick={()=>update(cfg.rounds.map((_,i)=>({mode:randomMode(i),count:3+Math.floor(Math.random()*3),seconds:10+Math.floor(Math.random()*6),category:'all',difficulty:'all'})))}><Shuffle/>{pt?'Aleatório':'Randomize'}</button>
+    <button className="option" type="button" onClick={()=>update(randomRounds(cfg.rounds.length))}><Shuffle/>{pt?'Aleatório':'Randomize'}</button>
    </div>
    <p>{pt?'Final obrigatória · Banco de Tempo':'Mandatory final · Time Bank'}<br/>{pt?'Após as alterações, os jogadores têm de voltar a confirmar.':'Players must ready up again after changes.'}</p>
    {error&&<p role="alert">{error}</p>}
@@ -74,7 +113,8 @@ export function Setup({s,pt,send,close}:GameProps&{close:()=>void}){
 export function Lobby({s,pt,send}:GameProps){
  const teams=s.settings.teams, capacity=teams?teams*4:8, people=s.players
  const free=Math.max(0,Math.min(capacity-people.length,4-people.length))
- const reserve=s.remaining-s.settings.rounds.reduce((sum,r)=>sum+(social(r.mode)||pictureMode(r.mode)?0:r.count),0)
+ const rounds=s.soloRounds??s.settings.rounds
+ const reserve=s.remaining-rounds.reduce((sum,r)=>sum+(social(r.mode)||pictureMode(r.mode)?0:r.count),0)
  const origin=s.joinUrl?new URL(s.joinUrl).host:''
  return <main className="waiting">
   <section className="panel invite">
@@ -97,7 +137,7 @@ export function Lobby({s,pt,send}:GameProps){
      {people.map(p=><div key={p.id} className={p.ready?'dancing':''}><Cabinet face={p.avatar}/></div>)}
    </div>}
    </div>
-   <div className="lineup">{s.settings.rounds.map((r,i)=><span key={i}>{modeName(r.mode,pt)} <b>×{r.count}</b>{r.category!=='all'&&' · '+((r.topic?topics[r.topic]:pictureMode(r.mode)?pictureSets[r.category]:categories[r.category])?.[pt?1:0]??r.category)} <small>({s.available[i]} {pt?'disp.':'avail.'})</small></span>)}<span>★ {modeName('final',pt)}</span></div>
+   <div className="lineup">{s.soloRounds&&<b>{pt?'A solo':'Solo'} · </b>}{rounds.map((r,i)=><span key={i}>{modeName(r.mode,pt)} <b>×{r.count}</b>{r.category!=='all'&&' · '+((r.topic?topics[r.topic]:pictureMode(r.mode)?pictureSets[r.category]:categories[r.category])?.[pt?1:0]??r.category)} <small>({s.available[i]} {pt?'disp.':'avail.'})</small></span>)}<span>★ {modeName('final',pt)}</span></div>
    <div className="startBox">
     <span role="status">{s.canStart?(pt?'Todos a postos!':'Everyone is ready!'):s.reason}{reserve<15&&<small> · {pt?'Reserva baixa para a final':'Low final reserve'} ({Math.max(0,reserve)})</small>}</span>
     <button className="arc gold" disabled={!s.canStart} onClick={()=>send({type:'start',phaseId:s.phaseId})}><Play fill="currentColor"/>{pt?'Começar':'Start game'}</button>
