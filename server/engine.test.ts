@@ -265,11 +265,13 @@ test("Shared categories reuse IDs and cannot reserve the same trivia twice",()=>
  for(const topic of ["lord-of-the-rings","harry-potter"] as const){
   settings.rounds=settings.rounds.map((r,i)=>({...r,category:i?"nerd":"movies",topic,count:5}))
   assert.ok(input.safeParse({type:"settings",settings}).success)
-  const result=plan(bank,settings,[],true)
+  // Use exactly ten shared questions so removing one must leave a shortage as the bank grows.
+  const excluded=[...bank.values()].filter(q=>settings.rounds.every(r=>matches(q,r))).slice(10).map(q=>q.id)
+  const result=plan(bank,settings,excluded,true)
   assert.deepEqual(result.available,[10,10])
   assert.equal(result.enough,true)
   assert.equal(new Set(result.deck.slice(0,10)).size,10)
-  assert.equal(plan(bank,settings,[result.deck[0]]).enough,false)
+  assert.equal(plan(bank,settings,[...excluded,result.deck[0]]).enough,false)
  }
  for(const id of ["nerd-0032","nerd-0058"]){
   for(const category of ["games","nerd"])assert.ok(matches(bank.get(id)!,{...settings.rounds[0],category,topic:undefined}))
@@ -288,7 +290,7 @@ test("Themed rounds draw independently and each movie and series can fill a ten-
   const titles=topicsFor(r.category)
   if(titles.length)assert.equal(new Set(draw.map(q=>q.tags[0])).size,Math.min(titles.length,r.count))
  }
- for(const category of ["movies","series","nerd"]){
+ for(const category of ["movies","series","nerd","animals"]){
   for(const topic of topicsFor(category)){
    settings.rounds=[{...template,category,topic,count:10}]
    assert.ok(input.safeParse({type:"settings",settings}).success)

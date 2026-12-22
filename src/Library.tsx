@@ -197,7 +197,7 @@ function Editor({initialLang,entry,initialPicture,initialCategory,custom,pt,t,le
  <div className="libcategories">{Object.entries({...primary,...custom}).filter(([id])=>id!=='all'&&id!==category).map(([id,label])=>
  <label className="librow" key={id}><input type="checkbox" checked={extra.includes(id)} onChange={e=>setExtra(e.target.checked?[...extra,id]:extra.filter(x=>x!==id))}/>{label[+pt]}</label>)}</div></details>
 
- {topicsFor(category).length>0&&<label>{category==='nerd'?t('Nerd topic','Tema Nerd'):t('Title','Título')}<select key={category} name="topic" defaultValue={entry?.topic}><option value="">—</option>{topicsFor(category).map(id=><option key={id} value={id}>{topics[id][+pt]}</option>)}</select></label>}
+ {topicsFor(category).length>0&&<label>{t('Topic','Tema')}<select key={category} name="topic" defaultValue={entry?.topic}><option value="">—</option>{topicsFor(category).map(id=><option key={id} value={id}>{topics[id][+pt]}</option>)}</select></label>}
  {pic&&<><label className="libupload">{source?<img alt="" src={source}/>:<ImagePlus/>}{entry?t('Change picture','Alterar imagem'):t('Upload picture','Carregar imagem')}<input type="file" accept="image/png,image/jpeg,image/webp" required={!entry} onChange={e=>{
  const file=e.target.files?.[0];warn('');preview('');setFileReady(!file)
  if(!file)return

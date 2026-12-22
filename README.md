@@ -69,7 +69,7 @@ Open **Game settings → Mode** to change either round or add more. The Impostor
 
 The default normal and final windows are 12 seconds. All surviving players answering closes the window early. At zero time you become a spectator. A sole survivor wins. The final can resolve immediately if only one person has points. Simultaneous final eliminations are ordered by regular score, correct count, total correct response time and a stored random order. The team podium uses regular team totals. The final is always individual.
 
-A new room has **560 bilingual multiple-choice questions** across 15 categories. The lobby checks overlapping filters together. The final draws from all remaining stock and can run out in an unusually long match. In that case the game reports the shortage without repeating questions or inventing a winner. Open a new room for a fresh pool.
+A new room has **976 bilingual multiple-choice questions** across 17 categories. The lobby checks overlapping filters together. The final draws from all remaining stock and can run out in an unusually long match. In that case the game reports the shortage without repeating questions or inventing a winner. Open a new room for a fresh pool.
 
 Logic has 57 questions, Physics has 53 and Science has 81. Categories overlap. The same question can appear under several filters but only once in a match.
 

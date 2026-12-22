@@ -5,6 +5,7 @@ export const pictureSets:Record<string,[string,string]>={
 }
 export const categories:Record<string,[string,string]>={
  all:['All','Todas'],general:['General','Geral'],geography:['Geography','Geografia'],
+ animals:['Animals','Animais'],technology:['Technology','Tecnologia'],
  science:['Science','Ciência'],maths:['Maths','Matemática'],language:['Language','Língua'],
  culture:['Culture','Cultura'],food:['Food','Comida'],games:['Games & sports','Jogos e desporto'],
  history:['History','História'],music:['Music','Música'],nerd:['Nerd','Nerd'],
@@ -15,10 +16,11 @@ const fantasyTopics=["lord-of-the-rings","harry-potter"] as const
 const cartoonTopics=["ducktales","he-man","thundercats"] as const
 const topicGroups={
  nerd:[...fantasyTopics,"anime","videogames","books",...filmTopics,"supernatural","bigbang","alf",...cartoonTopics],
- movies:[...filmTopics,"gladiator",...fantasyTopics],
- series:["supernatural","friends","himym","bigbang","alf",...cartoonTopics,"anime"]
+ animals:["dog-breeds","wildlife"],
+ movies:["nineties-movies","tmnt","other-movies",...filmTopics,"gladiator",...fantasyTopics],
+ series:["nineties-cartoons","other-series","supernatural","friends","himym","bigbang","alf",...cartoonTopics,"anime"]
 } as const
-export const topicIds=[...topicGroups.nerd,"gladiator","friends","himym"] as const
+export const topicIds=[...topicGroups.nerd,...topicGroups.animals,"nineties-movies","tmnt","other-movies","nineties-cartoons","other-series","gladiator","friends","himym"] as const
 export type CategoryLabels=Record<string,[string,string]>
 export function inCategory(q:{category:string;alsoIn?:string[]},category:string){
  return q.category===category||!!q.alsoIn?.includes(category)
@@ -28,6 +30,10 @@ export function topicsFor(category:string):readonly Topic[]{
  return Object.hasOwn(topicGroups,category)?topicGroups[category as keyof typeof topicGroups]:[]
 }
 export const topics:Record<Topic,[string,string]>={
+ 'dog-breeds':['Dog breeds','Raças de cães'],wildlife:['Wildlife','Animais selvagens'],
+ 'nineties-movies':['90s movies','Filmes dos anos 90'],tmnt:['Teenage Mutant Ninja Turtles','Tartarugas Ninja'],
+ 'other-movies':['Other movies','Outros filmes'],'other-series':['Other TV shows','Outros programas'],
+ 'nineties-cartoons':['90s cartoons','Desenhos animados dos anos 90'],
  'lord-of-the-rings':['The Lord of the Rings','O Senhor dos Anéis'],
  'harry-potter':['Harry Potter','Harry Potter'],books:['Other books','Outros livros'],
  anime:['Anime','Anime'],videogames:['Video games','Videojogos'],

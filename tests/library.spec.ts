@@ -53,10 +53,16 @@ test('shared categories and localized titles filter the built-in Library',async(
  await query.fill('Harry Potter')
  for(const name of ['movies','nerd']){
   await category.selectOption(name)
-  await expect(cards).toHaveCount(10)
+  await expect(cards).toHaveCount(14)
  }
  await query.fill('O Senhor dos Anéis')
  await expect(cards).toHaveCount(10)
+ await category.selectOption('animals')
+ await query.fill('Raças de cães')
+ await expect(cards).toHaveCount(24)
+ await category.selectOption('technology')
+ await query.fill('BackRub')
+ await expect(cards).toHaveCount(1)
  await page.getByRole('button',{name:/Pictures/}).click()
  await query.fill('Bicycle')
  for(const name of ['travel','sports']){
