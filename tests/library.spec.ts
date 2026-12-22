@@ -2,6 +2,48 @@ import {test,expect} from '@playwright/test'
 import {makeApp} from '../server/app'
 import {once} from 'node:events'
 import sharp from 'sharp'
+import type {LibraryEntry} from '../shared'
+
+test('delete questions with confirmation and keep them removed after restart',async({page,request},info)=>{
+ const db=info.outputPath('delete.db')
+ const headers={'X-Library':'1'}
+ const removed:string[]=[]
+ for(const restart of [false,true]){
+  const server=await makeApp(0,db)
+  server.http.listen(0,'127.0.0.1')
+  await once(server.http,'listening')
+  try{
+   const address=server.http.address()
+   if(!address||typeof address==='string')throw Error('Missing local address')
+   const origin='http://127.0.0.1:'+address.port
+   const url=origin+'/api/library'
+   const entries:LibraryEntry[]=await (await request.get(url,{headers})).json()
+   if(restart){
+    for(const id of removed)expect(entries.some(x=>x.id===id)).toBe(false)
+    continue
+   }
+   await page.goto(origin+'/library')
+   const dialog=page.getByRole('dialog')
+   for(const kind of ['text','picture','social']){
+    const item=entries.find(x=>x.kind===kind)!
+    await page.getByRole('button',{name:kind==='picture'?/^Pictures/:kind==='text'?/^Text/:/^Social/}).click()
+    await page.getByRole('searchbox').fill(item.title)
+    const card=page.locator('.libgrid button').filter({hasText:item.title})
+    await card.first().click()
+    const del=dialog.getByRole('button',{name:'Delete question'})
+    await del.click()
+    await dialog.getByRole('button',{name:'Cancel'}).click()
+    await expect(dialog.locator('h2')).toHaveText(item.title)
+    await del.click()
+    await dialog.getByRole('button',{name:'Delete permanently'}).click()
+    await expect(dialog).not.toBeVisible()
+    await expect(page.getByRole('status')).toHaveText('Question deleted.')
+    await expect(card).toHaveCount(0)
+    removed.push(item.id)
+   }
+  }finally{await server.close()}
+ }
+})
 
 test('shared categories and localized titles filter the built-in Library',async({page})=>{
  await page.goto('/library')
@@ -40,9 +82,13 @@ test('browse, add and reopen text and picture questions',async({page})=>{
  await dialog.locator('[name=title]').fill('Library test question?')
  for(let i=0;i<4;i++)await dialog.locator('[name=a'+i+']').fill('Option '+i)
  await dialog.getByLabel('Correct 2').check()
+ await dialog.getByRole('button',{name:'Português'}).click()
+ await expect(dialog.locator('[name=title]')).toHaveValue('')
  await dialog.getByRole('button',{name:'Save question'}).click()
  await page.getByRole('button',{name:/Library test question/}).click()
  await expect(dialog.locator('.right')).toHaveText('Option 1')
+ await dialog.getByRole('button',{name:'Português'}).click()
+ await expect(dialog.locator('h2')).toHaveText('Library test question?')
  await page.keyboard.press('Escape')
  for(const manual of [true,false]){
   await page.getByRole('button',{name:'Add question'}).click()
@@ -97,7 +143,15 @@ test('create a category and file a bilingual question under three categories',as
   await page.getByRole('searchbox').fill('Pokémon')
   await expect(page.locator('.libgrid button')).toHaveCount(2)
   await page.locator('.libgrid button').first().click()
-  await button('Edit categories').click()
+  const dialog=page.getByRole('dialog')
+  const original=await dialog.locator('h2').innerText()
+  await button('Português').click()
+  await button('Edit question').click()
+  await dialog.locator('[name=title]').fill('Pergunta sobre Pokémon?')
+  await dialog.locator('[name=a0]').fill('Primeira opção')
+  await button('English').click()
+  await expect(dialog.locator('[name=title]')).toHaveValue(original)
+  await dialog.locator('[name=detail]').fill('English explanation')
   await expect(page.getByRole('checkbox',{name:'Games & sports'})).toBeChecked()
   await page.getByRole('checkbox',{name:'Family favourites'}).check()
   await button('Save changes').click()
@@ -105,6 +159,12 @@ test('create a category and file a bilingual question under three categories',as
   await page.reload()
   await category.selectOption({label:'Family favourites'})
   await expect(page.locator('.libgrid button')).toHaveCount(1)
+  await page.locator('.libgrid button').click()
+  await expect(dialog.locator('h2')).toHaveText(original)
+  await expect(dialog).toContainText('English explanation')
+  await button('Português').click()
+  await expect(dialog.locator('h2')).toHaveText('Pergunta sobre Pokémon?')
+  await expect(dialog.locator('article div').first()).toHaveText('Primeira opção')
  }finally{await server.close()}
 })
 
@@ -127,6 +187,15 @@ test('replace a built-in picture and customize all four answers',async({page})=>
   await dialog.getByRole('checkbox').check()
   const wrong=['Square','Circle','Triangle']
   for(const [i,answer] of wrong.entries())await dialog.getByPlaceholder('Wrong answer '+(i+1)).fill(answer)
+  await dialog.getByRole('button',{name:'Português'}).click()
+  await expect(dialog.locator('[name=title]')).toHaveValue('Leão')
+  await dialog.locator('[name=title]').fill('Retângulo azul')
+  await dialog.locator('[name=prompt]').fill('Que forma é esta?')
+  await dialog.getByRole('checkbox').check()
+  const ptWrong=['Quadrado','Círculo','Triângulo']
+  for(const [i,answer] of ptWrong.entries())await dialog.getByPlaceholder('Wrong answer '+(i+1)).fill(answer)
+  await dialog.getByRole('button',{name:'English'}).click()
+  await expect(dialog.locator('[name=a2]')).toHaveValue('Circle')
   await dialog.getByRole('button',{name:'Save changes'}).click()
   await expect(page.getByRole('status')).toBeVisible()
   await page.reload()
@@ -137,6 +206,10 @@ test('replace a built-in picture and customize all four answers',async({page})=>
   await expect(dialog.locator('article div')).toHaveText(['Blue rectangle',...wrong])
   await expect(dialog.locator('.right')).toHaveText('Blue rectangle')
   const src=await dialog.locator('img').getAttribute('src')
+  await dialog.getByRole('button',{name:'Português'}).click()
+  await expect(dialog.locator('article div')).toHaveText(['Retângulo azul',...ptWrong])
+  await expect(dialog).toContainText('Que forma é esta?')
+  expect(await dialog.locator('img').getAttribute('src')).toBe(src)
   const picture=sharp(Buffer.from(src!.split(',')[1],'base64'))
   const {info}=await picture.trim().toBuffer({resolveWithObject:true})
   expect([info.width,info.height]).toEqual([432,216])

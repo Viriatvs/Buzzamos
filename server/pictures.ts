@@ -1,5 +1,5 @@
 import {readFileSync} from 'node:fs'
-import {inCategory,pictureSets,type Lang,type Round,type Mode} from '../shared'
+import {inCategory,pictureSets,type LibraryWording,type Lang,type Round,type Mode} from '../shared'
 import {shuffle} from './config'
 
 const pack:typeof import('../data/pictures/cards.json')=JSON.parse(readFileSync('data/pictures/cards.json','utf8'))
@@ -11,7 +11,7 @@ for(const card of pack){
     frames[card.id].some(s=>!s.startsWith('iVBORw0KGgo'))||
     pack.filter(c=>c.category===card.category).length<4)throw Error('Invalid picture '+card.id)
 }
-export type Picture=typeof pack[number] & {prompt?:string; wrong?:string[]; customized?:boolean; alsoIn?:string[]}
+export type Picture=typeof pack[number] & {translations?:Record<Lang,LibraryWording>; customized?:boolean; alsoIn?:string[]}
 const libraries=new WeakMap<object,{cards:Map<string,Picture>;frames:Record<string,string[]>}>()
 export function pictures(bank:object){
  let library=libraries.get(bank)
@@ -29,11 +29,13 @@ export function pictureQuestion(id:string,lang:Lang,snap:boolean,bank:object=pac
  const {cards:byId}=pictures(bank)
  const card=byId.get(id)!
  const others=shuffle([...byId.values()].filter(c=>c.category===card.category&&c!==card))
- const options=shuffle([card,...(!snap&&card.wrong?card.wrong.map((label,i)=>({...others[i],en:label,'pt-PT':label})):others.slice(0,3))])
+ const wording=card.translations?.[lang]
+ const wrong=wording?.answers.slice(1)
+ const options=shuffle([card,...(!snap&&wrong?.length?wrong.map((label,i)=>({...others[i],en:label,'pt-PT':label})):others.slice(0,3))])
  const pt=lang==='pt-PT'
  const group=pictureSets[card.category][pt?1:0]
  const text=snap?(pt?'Procura · ':'Find · ')+card[lang]:
-   card.prompt?card.prompt:card.category==='flags'?(pt?'De que país é a bandeira?':'Which country flies this flag?'):
+   wording?.detail?wording.detail:card.category==='flags'?(pt?'De que país é a bandeira?':'Which country flies this flag?'):
    card.category==='sports'?(pt?'Que desporto é este?':'Which sport is this?'):
    (pt?'O que vês?':'What do you see?')
  const correct=options.indexOf(card)

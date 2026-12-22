@@ -1,0 +1,23 @@
+.modeGuide{max-width:1160px;margin:auto;padding:32px 5% 48px;line-height:1.5}
+.modeGuide a,.modeGuide .guideFinal h2{display:inline-flex;align-items:center;gap:.55em;color:#ffdf40}
+.modeGuide a{font-weight:700;text-decoration:none;padding:.5em 0}
+.modeGuide a:hover{text-decoration:underline}
+.modeGuide h1{font:clamp(20px,5vw,44px)/1.4 "Press Start 2P",monospace;color:#ffdf40;text-shadow:0 5px #742bc7;margin:32px 0 12px}
+.modeGuide p,.modeGuide h2,.modeGuide h3{margin:0}
+.modeGuide p{color:#e2d9ff}
+.modeGuide>p{font-size:1.2rem}
+.guidePresets,.guideRounds{display:grid;gap:14px;margin-top:18px}
+.guidePresets{grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr))}
+.guideRounds{grid-template-columns:repeat(auto-fit,minmax(min(285px,100%),1fr))}
+.modeGuide article,.guideFinal{background:#241054;border:1px solid #55348b;border-radius:16px;padding:20px}
+.guidePresets article{background:linear-gradient(145deg,#472395,#241054);border-top:4px solid currentColor;color:#6affef}
+.guidePresets article:nth-child(2){color:#ff91cd}
+.guidePresets article:nth-child(3){color:#ffdf40}
+.guidePresets article:nth-child(4){color:#bba2ff}
+.guidePresets svg{width:32px;height:32px}
+.modeGuide section{margin:32px 0}
+.modeGuide h2,.modeGuide h3{margin-bottom:6px;line-height:1.25}
+.modeGuide h3{color:#6affef}
+.modeGuide small{display:block;color:#ffdf40;margin-top:8px;font-weight:700}
+.guideFinal{border-color:#ffdf40;background:linear-gradient(110deg,#422053,#241054)}
+.guideFinal svg{flex-shrink:0}

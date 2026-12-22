@@ -23,7 +23,7 @@ const question = z.object({
   correctOptionId:z.string().min(1)
 }).passthrough()
 export type Question = z.infer<typeof question>
-export type Bank = Map<string,Question> & {customCategories?:CategoryLabels}
+export type Bank = Map<string,Question> & {customCategories?:CategoryLabels;deleted?:Set<string>}
 
 export function readBank(path="data/questions/questions.json"):Bank {
   const records = z.array(question).min(1).parse(JSON.parse(readFileSync(path, "utf8")))
@@ -71,7 +71,7 @@ function mixTopics(questions: Question[],category:string) {
 export function plan(bank:Bank, settings:Settings, used:string[], randomize=false) {
   const excluded = new Set(used)
   const remaining = Array.from(bank.values()).filter(q=>!excluded.has(q.id))
-  const polls=socialIds.filter(id=>!excluded.has(id))
+  const polls=socialIds.filter(id=>!excluded.has(id)&&!bank.deleted?.has(id))
   const mixed = new Map<string,string[]>()
   const pools = settings.rounds.map(round => {
     if(pictureMode(round.mode)){

@@ -75,8 +75,11 @@ export function Cabinet({face}:{face?:string}){
   <path fill="#ea55bd" d="M12 65h60v2H12zM17 69h6v8h-6zM61 69h6v8h-6z"/>
  </svg>
 }
+const stages = ['/sky.png', '/dino-wizards.png', '/factory.png']
+const stage = stages[Math.floor(Math.random() * stages.length)]
+
 export function Scene({party=false}:{party?:boolean}){
- return <div className="scene" aria-hidden>
+ return <div className={stage === '/sky.png' ? 'scene' : 'scene framed'} style={{backgroundImage:`url(${stage})`}} aria-hidden>
   <div className="beam"/><div className="beam right"/>
   {Array.from({length:32},(_,i)=><i key={i} style={{left:(i*57%97)+'%',top:(i*23%56)+'%',animationDelay:-(i%10)*.68+'s'}}/>)}
   <b className="comet"/>

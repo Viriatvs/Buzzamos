@@ -43,7 +43,9 @@ export const topics:Record<Topic,[string,string]>={
  alf:['ALF','ALF'],ducktales:['DuckTales (1987)','DuckTales (1987)'],
  'he-man':['He-Man (1983)','He-Man (1983)'],thundercats:['ThunderCats (1985)','ThunderCats (1985)']
 }
+export type LibraryWording={title:string;answers:string[];detail:string}
 export interface LibraryEntry {
+ translations:Record<Lang,LibraryWording>
  alsoIn?:string[]
  id:string; kind:'text'|'picture'|'social'; category:string; difficulty:string; title:string
  answers:string[]; correct:number; detail:string; image?:string; topic?:Topic; customized?:boolean
@@ -100,7 +102,7 @@ export interface Common {
 export interface PhoneState extends Common {categoryVote?:number; hasBomb?:boolean; mask?:number[]; targets?:Target[]; letter?:string; me:Player; teamCounts:number[] } // teamCounts[0]=team1
 export interface HostState extends Common {
  customCategories?:CategoryLabels
- soloRounds?:Round[]
+ previewRounds?:Round[]
  bombHolder?:string
  explosion?:{name:string;loss:number}
  picture?:{src:string;step:number;total:number;alt:string};actor?:string; note?:string; tile?:number; prize?:number; votes?:number[]; winners?:number[]; players:Contestant[]; results?:Contestant[]; joinUrl:string; question?:{text:string;options:string[];correct?:number;explanation?:string}; canStart:boolean; reason:string; canSkip:boolean; available:number[]; remaining:number

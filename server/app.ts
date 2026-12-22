@@ -68,11 +68,13 @@ export async function makeApp(port=3000, file?:string) {
   web.disable("x-powered-by")
   mountGabriel(web,(file??process.env.BUZZ_DB)===':memory:')
   web.get("/health",(_req,res)=>{res.json({ok:true})})
+  const pendingGames=new Set<Room>()
   mountLibrary(web,bank,file??process.env.BUZZ_DB,
     ()=>{for(const cell of rooms.values())if(cell.room.phase==='lobby')notify(cell)},
-    id=>[...rooms.values()].some(({room})=>["preview","answer","reveal"].includes(room.phase)&&room.current?.images?.includes(id)))
+    id=>[...rooms.values()].some(({room})=>["preview","answer","reveal"].includes(room.phase)&&room.current?.images?.includes(id)),
+    ()=>pendingGames.size>0||[...rooms.values()].some(({room})=>inPlay(room)))
   web.use(express.static(resolve("dist")))
-  web.get(["/","/library","/presenter","/gabriel","/join","/host","/play","/history","/room","/room/:code"],(_req,res)=>{
+  web.get(["/","/modes","/library","/presenter","/gabriel","/join","/host","/play","/history","/room","/room/:code"],(_req,res)=>{
     const index=resolve("dist/index.html")
     if (existsSync(index)) res.sendFile(index)
     else res.status(503).send("Run npm run build first.")
@@ -132,7 +134,8 @@ export async function makeApp(port=3000, file?:string) {
     },Math.max(retry ? 1000 : 1,due-Date.now()))
   }
   async function commit(cell:Cell,r:Room,bind?:()=>void) {
-    await db.commit(r)
+    if(inPlay(r))pendingGames.add(r)
+    try{await db.commit(r)}finally{pendingGames.delete(r)}
     cell.room=r
     cell.lastUse=Date.now()
     bind?.()

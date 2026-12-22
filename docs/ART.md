@@ -1,6 +1,6 @@
 # Art credits
 
-Original assets generated with the built-in imagegen tool for Buzz’a-mos. The stage lives at `public/sky.png` and the four Gabriel poses at `public/gabriel.png`. The logo, cabinet and effects are drawn in code. The original sound cues and music are synthesized in the browser.
+Original assets generated with the built-in imagegen tool for Buzz’a-mos. The game display randomly picks one stage per page load from `public/sky.png`, `public/dino-wizards.png` and `public/factory.png`. The four Gabriel poses live at `public/gabriel.png`. The logo, cabinet and effects are drawn in code. The original sound cues and music are synthesized in the browser.
 
 ## Amadeu and Faísca
 

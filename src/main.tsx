@@ -78,6 +78,12 @@ function App(){
 const Library=React.lazy(()=>import('./Library'))
 const GabrielStudio=React.lazy(()=>import('./GabrielStudio'))
 async function render(){
+ if(route==='/modes'){
+  const {default:ModeGuide}=await import('./ModeGuide')
+  document.documentElement.lang=storedLang
+  createRoot(document.getElementById('root')!).render(<ModeGuide pt={storedLang==='pt-PT'}/>)
+  return
+ }
  if(role==='host'&&route!=='/library')await refreshCatalog().catch(()=>{})
  createRoot(document.getElementById('root')!).render(['/presenter','/gabriel'].includes(route)?<Suspense><GabrielStudio initial={storedLang}/></Suspense>:route==='/library'?<Suspense><Library initial={storedLang}/></Suspense>:<App/>)
 }

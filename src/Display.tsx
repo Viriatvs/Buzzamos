@@ -1,7 +1,7 @@
 import {CoffeeFooter,Support,supportLine} from './Support'
 import {reactionPicker} from './reactions'
 import {Commentator,reaction} from './Commentator'
-import {Mic} from 'lucide-react'
+import {BookOpen,Mic} from 'lucide-react'
 import {situation} from './voicePack'
 import {useCatalog,languages} from './voiceCatalog'
 import {VoiceSelector} from './VoiceSelector'
@@ -39,6 +39,7 @@ function Home({pt,create,busy,people}:{pt:boolean;create:()=>void;busy:boolean;p
   <div className="homeActions">
    <button className="arc gold" onClick={create} disabled={busy}><Play fill="currentColor"/>{pt?'Criar sala':'Create room'}</button>
    <button className="arc" onClick={()=>location.assign('/join')}><Smartphone/>{pt?'Entrar na sala':'Join room'}</button>
+   <a className="guideLink" href="/modes"><BookOpen aria-hidden/>{pt?'Modos de jogo':'Game modes'}</a>
   </div>
   <div className="sidekick"><Cabinet/></div><div className="frontman"><Gabriel pose="present"/><PresenterPicker pt={pt} {...people}/></div>
  </main>

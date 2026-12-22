@@ -53,6 +53,16 @@ function randomRounds(count:number){
   return {...standardRound(mode),count:3+Math.floor(Math.random()*3),seconds:10+Math.floor(Math.random()*6)}
  })
 }
+function removeRound(rounds:Round[],index:number){
+ const next=rounds.filter((_,i)=>i!==index)
+ // Keep Point Stealer in round four by bringing the next eligible round forward.
+ const early=next.findIndex((r,i)=>!modeAllowed(r.mode,i))
+ if(early>=0){
+  const replacement=next.findIndex((r,i)=>i>early&&modeAllowed(r.mode,early))
+  if(replacement>=0)next.splice(early,0,...next.splice(replacement,1))
+ }
+ return next
+}
 export function Setup({s,pt,send,close}:GameProps&{close:()=>void}){
  const [cfg,change]=useState(s.settings)
  const [error,setError]=useState('')
@@ -63,7 +73,7 @@ export function Setup({s,pt,send,close}:GameProps&{close:()=>void}){
   ;[next[n],next[n+d]]=[next[n+d],next[n]]
   return next
  }
- const removed=(n:number)=>cfg.rounds.filter((_,i)=>i!==n)
+ const removed=(n:number)=>removeRound(cfg.rounds,n)
  return <form className="setup" onSubmit={async e=>{
   e.preventDefault()
   const r=await send({type:'settings',settings:cfg})
@@ -107,7 +117,8 @@ export function Setup({s,pt,send,close}:GameProps&{close:()=>void}){
 export function Lobby({s,pt,send}:GameProps){
  const teams=s.settings.teams, capacity=teams?teams*4:8, people=s.players
  const free=Math.max(0,Math.min(capacity-people.length,4-people.length))
- const rounds=s.soloRounds??s.settings.rounds
+ const rounds=s.previewRounds??s.settings.rounds
+ const previewLabel=people.length===1?(pt?'A solo':'Solo'):(pt?'2 jogadores':'2 players')
  const reserve=s.remaining-rounds.reduce((sum,r)=>sum+(social(r.mode)||pictureMode(r.mode)?0:r.count),0)
  const origin=s.joinUrl?new URL(s.joinUrl).host:''
  return <main className="waiting">
@@ -131,7 +142,7 @@ export function Lobby({s,pt,send}:GameProps){
      {people.map(p=><div key={p.id} className={p.ready?'dancing':''}><Cabinet face={p.avatar}/></div>)}
    </div>}
    </div>
-   <div className="lineup">{s.soloRounds&&<b>{pt?'A solo':'Solo'} · </b>}{rounds.map((r,i)=><span key={i}>{modeName(r.mode,pt)} <b>×{r.count}</b>{r.category!=='all'&&' · '+((r.topic?topics[r.topic]:s.customCategories?.[r.category]??(pictureMode(r.mode)?pictureSets[r.category]:categories[r.category]))?.[pt?1:0]??r.category)} <small>({s.available[i]} {pt?'disp.':'avail.'})</small></span>)}<span>★ {modeName('final',pt)}</span></div>
+   <div className="lineup">{s.previewRounds&&<b>{previewLabel} · </b>}{rounds.map((r,i)=><span key={i}>{modeName(r.mode,pt)} <b>×{r.count}</b>{r.category!=='all'&&' · '+((r.topic?topics[r.topic]:s.customCategories?.[r.category]??(pictureMode(r.mode)?pictureSets[r.category]:categories[r.category]))?.[pt?1:0]??r.category)} <small>({s.available[i]} {pt?'disp.':'avail.'})</small></span>)}<span>★ {modeName('final',pt)}</span></div>
    <div className="startBox">
     <span role="status">{s.canStart?(pt?'Todos a postos!':'Everyone is ready!'):s.reason}{reserve<15&&<small> · {pt?'Reserva baixa para a final':'Low final reserve'} ({Math.max(0,reserve)})</small>}</span>
     <button className="arc gold" disabled={!s.canStart} onClick={()=>send({type:'start',phaseId:s.phaseId})}><Play fill="currentColor"/>{pt?'Começar':'Start game'}</button>

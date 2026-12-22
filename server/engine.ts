@@ -129,29 +129,33 @@ export function configure(r:Room, settings:Settings) {
   }
 }
 
-// A lobby's random ID keeps the solo preview stable across updates and reloads.
+// The random lobby ID keeps replacements stable across updates, reloads and Start.
 function startSettings(r:Room):Settings {
-  if(r.players.length!==1)return r.settings
+  const solo=r.players.length===1
+  const incompatible=(mode:Regular)=>solo?multiplayerOnly(mode):mode==='impostor'
+  if(!solo&&(r.players.length!==2||!r.settings.rounds.some(x=>incompatible(x.mode))))return r.settings
   const taken=new Set(r.settings.rounds.map(round=>round.mode))
+  // Classic reserves Bomb and Point Stealer for its special fourth round.
   const pool=(Object.keys(modes) as Regular[])
-    .filter(m=>!multiplayerOnly(m)&&!taken.has(m))
+    .filter(m=>!incompatible(m)&&m!=='bomb'&&m!=='steal')
     .map(mode=>({mode,key:digest(r.phaseId+mode)}))
     .sort((a,b)=>a.key.localeCompare(b.key))
+  const unused=pool.filter(x=>!taken.has(x.mode))
+  let repeat=0
   const rounds=r.settings.rounds.flatMap(round=>{
-    if(!multiplayerOnly(round.mode))return [round]
-    const replacement=pool.pop()
+    if(!incompatible(round.mode))return [round]
+    const replacement=unused.pop()??(solo?undefined:pool[repeat++%pool.length])
     if(!replacement)return []
     return [{mode:replacement.mode,count:round.count,seconds:round.seconds,category:'all',difficulty:'all'}]
   })
-  return {...r.settings,teams:0,rounds}
+  return {...r.settings,teams:solo?0:r.settings.teams,rounds}
 }
 
-function blocker(r:Room, inventory:ReturnType<typeof plan>) {
-  const {lang, teams} = r.settings
-  if (!validRoundOrder(r.settings.rounds)) return tr(lang,...roundOrderError)
+function blocker(r:Room, settings:Settings, inventory:ReturnType<typeof plan>) {
+  const {lang, teams} = settings
+  if (!validRoundOrder(settings.rounds)) return tr(lang,...roundOrderError)
   if (!inventory.enough) return tr(lang,"Not enough distinct questions. Shorten the rounds or broaden filters.","Faltam perguntas diferentes. Reduz as rondas ou alarga os filtros.")
   if (!r.players.length) return tr(lang,"Waiting for a player","À espera de um jogador")
-  if(r.players.length===2&&r.settings.rounds.some(x=>x.mode==='impostor'))return tr(lang,'The Impostor needs 3 players','O Impostor requer 3 jogadores')
   if (teams && r.players.length>1){
     if(r.players.some(p=>!p.team)) return tr(lang,"Everyone must choose a team","Todos têm de escolher uma equipa")
     if(teamCounts(r).includes(0)) return tr(lang,"Every team needs a player","Cada equipa precisa de um jogador")
@@ -719,12 +723,12 @@ export function command(r:Room, playerId:string|null, cmd:Cmd, bank:Bank, now:nu
       if (r.phase!=="lobby") stale(r)
       const settings=startSettings(r)
       const schedule=plan(bank,settings,r.used,true)
-      const reason=blocker(r,schedule)
+      const reason=blocker(r,settings,schedule)
       if (reason) reject(lang,reason,reason)
-      if(r.players.length===1){
+      if(settings!==r.settings){
         r.originalSettings=r.settings
         r.settings=settings
-        r.players[0].team=0
+        if(r.players.length===1)r.players[0].team=0
       }
       r.deck=schedule.deck
       r.gameId=randomUUID()
@@ -795,11 +799,11 @@ export function standings(r:Room):Contestant[] {
 export function asHost(r:Room,bank:Bank,joinUrl:string,now:number):HostState {
   const settings=r.phase==="lobby"?startSettings(r):r.settings
   const inventory=r.phase==="lobby" ? plan(bank,settings,r.used) : null
-  const reason=inventory ? blocker(r,inventory) : ""
+  const reason=inventory ? blocker(r,settings,inventory) : ""
   const state:HostState = {
     customCategories:inventory?bank.customCategories:undefined,
     ...common(r,now),players:standings(r),results:r.results,joinUrl,reason,canStart:!!inventory&&!reason,canSkip:canSkip(r),
-    soloRounds:settings!==r.settings?settings.rounds:undefined,
+    previewRounds:settings!==r.settings?settings.rounds:undefined,
     available:inventory?.available??[],remaining:inventory?.remaining??r.deck.length
   }
   const m=mode(r)

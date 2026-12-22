@@ -49,6 +49,47 @@ test('Point Stealer stays out of the first three rounds when editing the lineup'
  await expect(page.locator('.lineup')).toContainText('Point Stealer')
 })
 
+for(const via of ['manual removal','automatic replacement']){
+ test('two players can start Classic with The Impostor via '+via,async({browser,page,baseURL})=>{
+  await page.goto('/')
+  await page.getByRole('button',{name:'Create room'}).click()
+  await page.getByRole('button',{name:/^Classic/}).click()
+  const code=await page.locator('.roomCode').innerText()
+  const settings=page.getByRole('button',{name:'Game settings'})
+  const save=page.getByRole('button',{name:'Save settings'})
+  const rows=page.locator('fieldset')
+  await settings.click()
+  for(const [i,mode] of ['impostor','speed','point','steal','streak'].entries())
+   await rows.nth(i).getByLabel('Mode').selectOption(mode)
+  await save.click()
+  const phones=await Promise.all([0,1].map(()=>browser.newPage({baseURL})))
+  try{
+   for(const [i,phone] of phones.entries()){
+    await phone.goto('/join?code='+code)
+    await phone.locator('#phone-name').fill('Player '+i)
+    await phone.getByRole('button',{name:'Join room'}).click()
+    await phone.getByRole('button',{name:'Ready'}).click()
+   }
+   const start=page.getByRole('button',{name:'Start game'})
+   await expect(start).toBeEnabled()
+   await expect(page.locator('.lineup')).toContainText('2 players')
+   await expect(page.locator('.lineup')).not.toContainText('The Impostor')
+   await expect(page.locator('.lineup > span')).toHaveCount(6)
+   if(via==='manual removal'){
+    await settings.click()
+    await rows.first().getByLabel('Remove round').click()
+    await save.click()
+    await expect(page.getByRole('status')).toContainText('Waiting for everyone to be ready')
+    for(const phone of phones)await phone.getByRole('button',{name:'Ready',exact:true}).click()
+   }
+   await expect(page.locator('.lineup > span').nth(3)).toContainText('Point Stealer')
+   await expect(start).toBeEnabled()
+   await start.click()
+   await expect(phones[0].locator('.ph-category').first()).toBeVisible()
+  }finally{await Promise.all(phones.map(phone=>phone.close()))}
+ })
+}
+
 test('Randomize draws distinct modes and solo Classic starts with five playable rounds',async({browser,page,baseURL})=>{
  await page.goto('/')
  await page.getByRole('button',{name:'Create room'}).click()
