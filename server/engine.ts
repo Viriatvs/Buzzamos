@@ -1,4 +1,4 @@
-import {pictureMode,modes,multiplayerOnly} from '../shared'
+import {inCategory,categories,pictureSets,pictureMode,modes,multiplayerOnly} from '../shared'
 import {digest} from './config'
 import {pictureQuestion,pictureFrame} from './pictures'
 import {ballot} from './ballots'
@@ -42,6 +42,7 @@ interface EventRecord {
   answers:Entry[]
 }
 interface Special {actor?:string;note?:string;spy?:string;minority?:string;friend?:string;fuse?:number;explosion?:HostState['explosion'];elapsed?:number;votes?:number[];winners?:number[]}
+interface CategoryOption {id:string;name:string;count:number}
 export interface Room {
   originalSettings?:Settings
   results?:Contestant[]
@@ -65,6 +66,8 @@ export interface Room {
   at:number
   used:string[]
   deck:string[]
+  ballot?:{options:CategoryOption[]; chooser?:string; votes:Record<string,number>}
+  selected?:{id:string;name:string;draw?:'tie'|'timeout'}
   current:(ReturnType<typeof prepare>&{images?:string[]})|null
   log:EventRecord[]
 }
@@ -187,7 +190,72 @@ export function speedPoints(elapsed:number, durationMs:number, tuning=rules) {
  return Math.round(tuning.speedMin+(tuning.speedMax-tuning.speedMin)*fraction)
 }
 const say=(r:Room,en:string,pt:string)=>tr(r.settings.lang,en,pt)
-function intro(r:Room){
+function lowest(r:Room){
+ const eligible=alive(r)
+ const min=Math.min(...eligible.map(p=>p.score))
+ return shuffle(eligible.filter(p=>p.score===min))[0].id
+}
+
+// Reserve the chosen questions first, then any mixed remainder and future rounds.
+function categoryPlan(r:Room,bank:Bank,category:string,count:number,randomize=false){
+ const round=activeRound(r)
+ const rounds=[{...round,category,count}]
+ if(count<round.count)rounds.push({...round,count:round.count-count})
+ return plan(bank,{...r.settings,rounds:[...rounds,...r.settings.rounds.slice(r.round)]},r.used,randomize)
+}
+
+function offerCategories(r:Room,bank:Bank){
+ const round=activeRound(r)
+ const labels={...pictureMode(mode(r))?pictureSets:categories,...bank.customCategories}
+ const options:CategoryOption[]=[]
+ const partial:CategoryOption[]=[]
+ for(const id of shuffle(Object.keys(labels))){
+  if(id==='all')continue
+  const name=labels[id][r.settings.lang==='en'?0:1]
+  if(!round){
+   if(r.deck.some(key=>inCategory(bank.get(key)!,id)))
+    options.push({id,name,count:1})
+  }else{
+   const result=categoryPlan(r,bank,id,round.count)
+   if(result.enough)options.push({id,name,count:round.count})
+   else if(result.available[0])partial.push({id,name,count:Math.min(round.count-1,result.available[0])})
+  }
+  if(options.length===3)break
+ }
+ // Small pools (especially social prompts) can still offer themed opening questions.
+ for(const option of partial){
+  if(options.length===3)break
+  while(option.count&&!categoryPlan(r,bank,option.id,option.count).enough)option.count--
+  if(option.count)options.push({...option,name:option.name+say(r,' + mix',' + mistura')})
+ }
+ if(!options.length)return
+ r.ballot={options,chooser:r.round===1?undefined:lowest(r),votes:{}}
+ enter(r,'category',20000)
+}
+
+function decideCategory(r:Room,bank:Bank){
+ const {options,votes}=r.ballot!
+ const totals=options.map(()=>0)
+ for(const choice of Object.values(votes))totals[choice]++
+ const best=Math.max(...totals)
+ const leader=totals.indexOf(best)
+ // A split vote opens the draw to every option, including those with no votes.
+ const draw=!best?'timeout':leader!==totals.lastIndexOf(best)?'tie':undefined
+ const selected=options[draw?randomInt(options.length):leader]
+ r.selected={id:selected.id,name:selected.name,draw}
+ if(mode(r)==='final'){
+  // Time Bank has no fixed length. Use the other categories only after this one runs out.
+  const preferred=(id:string)=>Number(inCategory(bank.get(id)!,selected.id))
+  r.deck.sort((a,b)=>preferred(b)-preferred(a))
+ }else r.deck=categoryPlan(r,bank,selected.id,selected.count,true).deck
+ delete r.ballot
+ clearLocks(r)
+ enter(r,'intro')
+}
+
+function intro(r:Room,bank:Bank){
+ delete r.selected
+ delete r.ballot
  while(mode(r)==='impostor'&&r.players.length<3){
   r.deck.splice(0,activeRound(r).count)
   r.round++
@@ -204,6 +272,7 @@ function intro(r:Room){
   }
  }
  if(gameOver(r))finish(r)
+ else if(!activeRound(r)||activeRound(r).category==='all')offerCategories(r,bank)
 }
 function targets(r:Room,p:Member){
  const m=mode(r)
@@ -219,6 +288,7 @@ function prize(r:Room){
 function mask(r:Room,p:Member){
  if(p.out||p.locked||r.paused)return []
  const m=mode(r)
+ if(r.phase==='category')return !r.ballot!.chooser||r.ballot!.chooser===p.id?r.ballot!.options.map((_,i)=>i):[]
  if(r.phase==='bet')return m==='double'?[0,1]:[0,1,2,3]
  if(r.phase!=='answer'||((m==='bomb'||m==='friend')&&p.id!==r.special.actor))return []
  if(reel(m))return [0]
@@ -246,7 +316,9 @@ function preview(r:Room,bank:Bank,extra=false){
  }
  // Extra bomb questions must leave the scheduled cycles and later rounds intact.
  const future=extra?activeRound(r).count-r.number+r.settings.rounds.slice(r.round).reduce((n,x)=>n+x.count,0):0
- const index=extra?r.deck.findIndex((id,i)=>i>=future&&matches(bank.get(id)!,activeRound(r))):0
+ const findExtra=(category:string)=>r.deck.findIndex((id,i)=>i>=future&&matches(bank.get(id)!,{...activeRound(r),category}))
+ let index=extra?findExtra(r.selected?.id??activeRound(r).category):0
+ if(index<0&&r.selected)index=findExtra('all')
  const id=r.deck[index], q=bank.get(id)
  if(!id||r.used.includes(id)||(!q&&!social(m)&&!pictureMode(m))){
   r.current=null
@@ -393,6 +465,7 @@ function checkAnswered(r:Room){
 }
 function transition(r:Room,bank:Bank){
  switch(r.phase){
+  case 'category':decideCategory(r,bank);return
   case 'bet':clearLocks(r);enter(r,'preview',r.tuning.previewMs);return
   case 'vote':voteResult(r);return
   case 'target':select(r);return
@@ -424,7 +497,7 @@ function transition(r:Room,bank:Bank){
    }else preview(r,bank)
    return
   }
-  case 'standings':r.round++;intro(r)
+  case 'standings':r.round++;intro(r,bank)
  }
 }
 function disconnectedDeadline(r:Room) {
@@ -524,6 +597,13 @@ function removePlayer(r:Room,id:string,bank:Bank,offlineOnly=false){
   enter(r,'standings',r.tuning.standingsMs)
   return
  }
+ if(r.phase==='category'){
+  const ballot=r.ballot!
+  delete ballot.votes[id]
+  if(ballot.chooser===id)ballot.chooser=lowest(r)
+  if(alive(r).every(p=>p.locked))decideCategory(r,bank)
+  return
+ }
  if(r.phase==='intro'){
   if(alive(r).every(p=>p.ok))preview(r,bank)
   return
@@ -588,6 +668,12 @@ export function command(r:Room, playerId:string|null, cmd:Cmd, bank:Bank, now:nu
         return
       case "answer":
         if(!mask(r,p).includes(cmd.choice))stale(r)
+        if(r.phase==='category'){
+          r.ballot!.votes[p.id]=cmd.choice
+          p.locked=true
+          if(r.ballot!.chooser||alive(r).every(x=>x.locked))decideCategory(r,bank)
+          return
+        }
         if(r.phase==='bet'){
           p.stake=mode(r)==='double'?(cmd.choice?Math.min(p.previous||0,p.score):0):Math.floor(p.score*[0,.1,.25,.5][cmd.choice])
           p.locked=true
@@ -644,12 +730,14 @@ export function command(r:Room, playerId:string|null, cmd:Cmd, bank:Bank, now:nu
       r.gameId=randomUUID()
       r.startedAt=r.at
       shuffle(r.players).forEach((p,index)=>{resetScores(p);p.seedOrder=index})
-      intro(r)
+      intro(r,bank)
       return
     }
     case "replay":
       if (r.phase!=="podium" && r.phase!=="exhausted") stale(r)
       delete r.results
+      delete r.selected
+      delete r.ballot
       if(r.originalSettings){
         r.settings=r.originalSettings
         delete r.originalSettings
@@ -682,13 +770,16 @@ function asPlayer(p:Member):Player {
 function common(r:Room,now:number) {
   const {code,settings,phase,phaseId,paused,round,number}=r
   return {code,settings,phase,phaseId,paused,mode:mode(r),round,number,
+    categoryOptions:phase==='category'?r.ballot?.options.map(o=>o.name):undefined,
+    chooser:phase==='category'?r.ballot?.chooser:undefined,
+    categoryName:r.selected?.name,categoryDraw:r.selected?.draw,
     serverNow: r.paused ? now : r.at, deadline: r.paused ? null : r.timer}
 }
 export function asPhone(r:Room,id:string,now:number):PhoneState {
   const p=r.players.find(p=>p.id===id)!
   const letter=mode(r)==='impostor'&&['preview','answer'].includes(r.phase)?
     (id===r.special.spy?r.special.minority:r.special.minority==='A'?'B':'A'):undefined
-  return {...common(r,now),me:asPlayer(p),teamCounts:teamCounts(r),mask:mask(r,p),letter,
+  return {...common(r,now),me:asPlayer(p),categoryVote:r.phase==='category'?r.ballot?.votes[id]:undefined,teamCounts:teamCounts(r),mask:mask(r,p),letter,
     hasBomb:mode(r)==='bomb'&&r.special.fuse!==undefined&&id===r.special.actor,
     targets:targets(r,p).map(({id,name,avatar})=>({id,name,avatar}))}
 }
@@ -706,6 +797,7 @@ export function asHost(r:Room,bank:Bank,joinUrl:string,now:number):HostState {
   const inventory=r.phase==="lobby" ? plan(bank,settings,r.used) : null
   const reason=inventory ? blocker(r,inventory) : ""
   const state:HostState = {
+    customCategories:inventory?bank.customCategories:undefined,
     ...common(r,now),players:standings(r),results:r.results,joinUrl,reason,canStart:!!inventory&&!reason,canSkip:canSkip(r),
     soloRounds:settings!==r.settings?settings.rounds:undefined,
     available:inventory?.available??[],remaining:inventory?.remaining??r.deck.length

@@ -99,6 +99,9 @@ test("Live sockets, recovery, isolation, final, private history and replay",{tim
   await screen.send({type:"restore",code,token:hostToken!,role:"host"})
   await until(()=>host.replaced)
   const barrier=async()=>{
+    await until(()=>screen.host.phase==="category")
+    const ballot=screen.host
+    await Promise.all([c,b2].filter(p=>!ballot.chooser||p.phone.me.id===ballot.chooser).map(p=>p.send({type:"answer",phaseId:ballot.phaseId,choice:0})))
     await until(()=>screen.host.phase==="intro")
     const phaseId=screen.host.phaseId
     await Promise.all([c.send({type:"ok",phaseId}),b2.send({type:"ok",phaseId})])
@@ -154,6 +157,9 @@ test("Eight individual and sixteen team controllers in concurrent live rooms",{t
     await until(()=>host.host.canStart)
     assert.equal(host.host.players.length,capacity)
     await host.send({type:"start",phaseId:host.host.phaseId})
+    await until(()=>host.host.phase==="category")
+    await Promise.all(phones.slice(0,capacity).map(p=>p.send({type:"answer",choice:0,phaseId:host.host.phaseId})))
+    await until(()=>host.host.phase==="intro")
     await Promise.all(phones.slice(0,capacity).map(phone=>phone.send({type:"ok",phaseId:host.host.phaseId})))
     await until(()=>host.host.phase==="answer")
     const phaseId=host.host.phaseId
@@ -180,6 +186,9 @@ test("A disk checkpoint restores the phase, locks and hosts across a process res
   await Promise.all([a.send({type:"ready",ready:true}),b.send({type:"ready",ready:true})])
   await until(()=>host.host.canStart)
   await host.send({type:"start",phaseId:host.host.phaseId})
+  await until(()=>host.host.phase==="category")
+  await Promise.all([a,b].map(p=>p.send({type:"answer",choice:0,phaseId:host.host.phaseId})))
+  await until(()=>host.host.phase==="intro")
   const intro=host.host.phaseId
   await Promise.all([a.send({type:"ok",phaseId:intro}),b.send({type:"ok",phaseId:intro})])
   await until(()=>host.host.phase==="answer")
@@ -217,8 +226,18 @@ test("Saved library entries survive restart and qualify for custom rounds",async
  })
  const headers={"X-Library":"1","Content-Type":"application/json"}
  assert.equal((await fetch(site.url+"/api/library")).status,403)
+ const createCategory=(name:string)=>fetch(site.url+"/api/library/categories",{method:"POST",headers,body:JSON.stringify({name})})
+ assert.equal((await createCategory(" Nerd ")).status,409)
+ const category=await createCategory("Family favourites")
+ assert.equal(category.status,201)
+ const {id:family}=await category.json()
+ assert.equal((await createCategory("family FAVOURITES")).status,409)
+ const assign=(alsoIn:string[])=>fetch(site.url+"/api/library/nerd-0001/categories",{method:"PUT",headers,body:JSON.stringify({category:"nerd",alsoIn})})
+ assert.equal((await assign(["unknown"])).status,400)
+ assert.equal((await assign(["nerd"])).status,400)
+ assert.equal((await assign(["movies",family])).status,204)
  for(const data of [
-  {kind:"text",title:"Test prompt?",category:"general",answers:["A","B","C","D"],correct:1,detail:""},
+  {kind:"text",title:"Test prompt?",category:"general",alsoIn:[family],answers:["A","B","C","D"],correct:1,detail:""},
   {kind:"picture",title:"Example",category:"objects",prompt:"",image:png.toString("base64")}
  ]){
   const save=()=>fetch(site.url+"/api/library",{method:"POST",headers,body:JSON.stringify({...data,difficulty:"easy"})})
@@ -227,16 +246,58 @@ test("Saved library entries survive restart and qualify for custom rounds",async
   ids.push((await result.json()).id)
   assert.equal((await save()).status,409)
  }
+ const edit=(id:string,title:string,image?:string)=>fetch(site.url+"/api/library/"+id,{method:"PUT",headers,body:JSON.stringify({
+  kind:"picture",title,category:"animals",alsoIn:[family],difficulty:"medium",prompt:"Which animal?",wrong:["One","Two","Three"],image
+ })})
+ ids.push("categories")
+ assert.equal((await edit(ids[0],"Bad target")).status,404)
+ assert.equal((await edit(ids[1],"Lion")).status,409)
+ assert.equal((await edit(ids[1],"Example","invalid")).status,422)
+ assert.equal((await edit(ids[1],"Example")).status,200)
+ assert.equal((await edit("pic-lion","Lion")).status,200)
+ ids.push("pic-lion")
  await site.stop()
  site=await suite(file)
- const list=await (await fetch(site.url+"/api/library",{headers})).json()
- assert.deepEqual(list.filter((x:{id:string})=>ids.includes(x.id)).map((x:{title:string})=>x.title),["Test prompt?","Example"])
+ const list=await (await fetch(site.url+"/api/library?lang=pt-PT",{headers})).json()
+ const lion=list.find((x:{id:string})=>x.id==="pic-lion")
+ assert.deepEqual(lion.alsoIn,[family])
+ assert.deepEqual(list.find((x:{id:string})=>x.id==="nerd-0001").alsoIn,["movies",family])
+ assert.deepEqual(lion.answers,["Leão","One","Two","Three"])
+ assert.equal(lion.detail,"Which animal?")
+ assert.equal(list.filter((x:{id:string})=>x.id===ids[1]).length,1)
+ assert.deepEqual(list.find((x:{id:string})=>x.id===ids[1]).answers,["Example","One","Two","Three"])
+ assert.deepEqual(list.filter((x:{id:string})=>x.id.startsWith("user-")).map((x:{title:string})=>x.title),["Test prompt?","Example"])
  const host=await site.client()
- await host.send({type:"create",lang:"en"})
+ const {code}=await host.send({type:"create",lang:"en"})
  const settings=defaults("en")
  settings.rounds[1].mode="zoom"
+ assert.equal(host.host.customCategories?.[family][0],"Family favourites")
+ for(const round of settings.rounds){round.category=family;round.count=1}
+ await host.send({type:"settings",settings})
+ await until(()=>host.host.available.join()==="2,2")
  for(const round of settings.rounds){round.category="custom";round.count=1}
  await host.send({type:"settings",settings})
- await until(()=>host.host.available.join()==="1,1")
+ await until(()=>host.host.available.join()==="1,2")
+ settings.rounds=settings.rounds.slice(1)
+ await host.send({type:"settings",settings})
+ const players=await Promise.all([site.client(),site.client()])
+ for(const [i,p] of players.entries()){
+  await p.send({type:"join",code:code!,name:"Player "+i,team:0,avatar})
+  await p.send({type:"ready",ready:true})
+ }
+ await until(()=>host.host.canStart)
+ await host.send({type:"start",phaseId:host.host.phaseId})
+ await until(()=>host.host.phase==="intro")
+ await Promise.all(players.map(p=>p.send({type:"ok",phaseId:host.host.phaseId})))
+ await until(()=>host.host.phase==="answer")
+ const question=host.host.question!
+ assert.equal(question.text,"Which animal?")
+ const correct=question.options.find(name=>name==="Lion"||name==="Example")!
+ assert.deepEqual(question.options.slice().sort(),[correct,"One","Two","Three"].sort())
+ assert.equal((await edit(correct==="Lion"?"pic-lion":ids[1],correct)).status,423)
+ await Promise.all(players.map(p=>p.send({type:"answer",phaseId:host.host.phaseId,choice:question.options.indexOf(correct)})))
+ await until(()=>host.host.phase==="reveal")
+ assert.equal(host.host.picture!.alt,correct)
+ assert.equal(host.host.picture!.src,list.find((x:{id:string})=>x.id===(correct==="Lion"?"pic-lion":ids[1])).image)
 })
 

@@ -1,5 +1,5 @@
 import {readFileSync} from 'node:fs'
-import {pictureSets,type Lang,type Round,type Mode} from '../shared'
+import {inCategory,pictureSets,type Lang,type Round,type Mode} from '../shared'
 import {shuffle} from './config'
 
 const pack:typeof import('../data/pictures/cards.json')=JSON.parse(readFileSync('data/pictures/cards.json','utf8'))
@@ -11,7 +11,7 @@ for(const card of pack){
     frames[card.id].some(s=>!s.startsWith('iVBORw0KGgo'))||
     pack.filter(c=>c.category===card.category).length<4)throw Error('Invalid picture '+card.id)
 }
-export type Picture=typeof pack[number] & {prompt?:string; wrong?:string[]}
+export type Picture=typeof pack[number] & {prompt?:string; wrong?:string[]; customized?:boolean; alsoIn?:string[]}
 const libraries=new WeakMap<object,{cards:Map<string,Picture>;frames:Record<string,string[]>}>()
 export function pictures(bank:object){
  let library=libraries.get(bank)
@@ -22,7 +22,7 @@ export function pictures(bank:object){
  return library
 }
 export function imagePool(round:Round,excluded:Set<string>,bank:object=pack){
- return [...pictures(bank).cards.values()].filter(c=>!excluded.has(c.id)&&(round.category==='all'||(round.category==='custom'&&c.id.startsWith('user-'))||round.category===c.category)
+ return [...pictures(bank).cards.values()].filter(c=>!excluded.has(c.id)&&(round.category==='all'||(round.category==='custom'&&c.customized)||inCategory(c,round.category))
   &&(round.difficulty==='all'||round.difficulty===c.difficulty)).map(c=>c.id)
 }
 export function pictureQuestion(id:string,lang:Lang,snap:boolean,bank:object=pack){

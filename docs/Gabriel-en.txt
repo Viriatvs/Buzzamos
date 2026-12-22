@@ -1,0 +1,126 @@
+﻿BUZZ’A-MOS   /   GABRIEL   /   ENGLISH
+Recording script   •   52 situations
+
+Sound like a warm, energetic quiz host. Read only the second quoted text.
+For introductions, announce the round and explain the rule in one file.
+Keep reactions short. Record clean speech without music, effects or long silences.
+
+Deliver one ZIP with at least one MP3 per situation. Replace X with the take number.
+welcome_sound_test_1.mp3   and   welcome_sound_test_2.mp3
+For a single take you may omit _1. Do not use a literal X.
+For extra takes, vary the delivery or wording while preserving the rules.
+
+────  THE SHOW  ────
+
+“Welcome & sound preview”  “Hey there! Ready to play?”  —  welcome_sound_test_X.mp3
+
+“Waiting room”  “Scan the code to join!”  —  waiting_room_X.mp3
+
+“Round standings”  “Let’s see the scores!”  —  round_standings_X.mp3
+
+“Winner”  “We have a winner!”  —  winner_X.mp3
+
+“Solo results”  “Time’s up! Here’s your score.”  —  solo_results_X.mp3
+
+“Coffee invitation”  “Enjoyed the game? Treat the creator to a coffee!”  —  coffee_invitation_X.mp3
+
+“Out of questions”  “We’re out of fresh questions!”  —  out_of_questions_X.mp3
+
+
+────  DURING PLAY  ────
+
+“New question”  “Here comes the next one!”  —  new_question_X.mp3
+
+“Picture question”  “Eyes on the screen!”  —  picture_question_X.mp3
+
+“Snap & Visual Snap”  “Get ready to buzz!”  —  snap_visual_snap_X.mp3
+
+“Point Stealer · burglar”  “Psst! Watch your points!”  —  point_stealer_burglar_X.mp3
+
+“Bomb ticking”  “Quick, pass it on!”  —  bomb_ticking_X.mp3
+
+“Time Bank question”  “Beat the clock!”  —  time_bank_question_X.mp3
+
+“Place a bet”  “Choose your stake!”  —  place_a_bet_X.mp3
+
+“Safe or risk”  “Feeling lucky?”  —  safe_or_risk_X.mp3
+
+“Choose a friend”  “Who can help you?”  —  choose_a_friend_X.mp3
+
+“Choose a shield”  “Pick a rival!”  —  choose_a_shield_X.mp3
+
+“Choose a theft target”  “Whose points will you take?”  —  choose_theft_target_X.mp3
+
+“Vote for the impostor”  “Who’s the impostor?”  —  vote_for_impostor_X.mp3
+
+
+────  REACTIONS  ────
+
+“Correct answers”  “Nicely done!”  —  correct_answers_X.mp3
+
+“Mixed answers”  “Some of you got it!”  —  mixed_answers_X.mp3
+
+“Wrong answers”  “Better luck next time!”  —  wrong_answers_X.mp3
+
+“No answers”  “Time’s up!”  —  no_answers_X.mp3
+
+“Bomb explodes”  “Boom!”  —  bomb_explodes_X.mp3
+
+“Bomb passed”  “Over to you!”  —  bomb_passed_X.mp3
+
+“Shield lost”  “There goes a shield!”  —  shield_lost_X.mp3
+
+“Points stolen”  “Gotcha!”  —  points_stolen_X.mp3
+
+“Theft missed”  “They got away!”  —  theft_missed_X.mp3
+
+“Majority results”  “The votes are in!”  —  majority_results_X.mp3
+
+“Impostor revealed”  “The secret is out!”  —  impostor_revealed_X.mp3
+
+
+────  ROUND INTRODUCTIONS  ────
+
+“Picture Points”  “Picture Points! Identify the picture for 1,000 points.”  —  intro_picture_points_X.mp3
+
+“Picture Countdown”  “Picture Countdown! Identify the picture before the prize drops from 1,000 to 200.”  —  intro_picture_countdown_X.mp3
+
+“Picture Streak”  “Picture Streak! Keep guessing pictures correctly to earn up to double points!”  —  intro_picture_streak_X.mp3
+
+“Point Builder”  “Point Builder! Match the color. Each correct answer earns 1,000 points.”  —  intro_point_builder_X.mp3
+
+“Fastest Finger”  “Fastest Finger! Answer quickly for 200 to 1,000 points.”  —  intro_fastest_finger_X.mp3
+
+“Snap”  “Snap! Tap red when the correct tile appears. One chance. A miss costs 250 points.”  —  intro_snap_X.mp3
+
+“Pass the Bomb”  “Pass the Bomb! Get it right to pass the bomb. If it goes off in your hands, you lose up to five hundred points!”  —  intro_pass_the_bomb_X.mp3
+
+“Ask a Friend”  “Ask a Friend! Pick a friend on your phone. Only they answer. Both earn 500 if correct.”  —  intro_ask_a_friend_X.mp3
+
+“Hitman”  “Hitman! Three shields each. Fastest correct player removes a rival’s shield. All correct answers score. Last survivor wins.”  —  intro_hitman_X.mp3
+
+“Point Stealer”  “Point Stealer! Buzz red on the right tile. First correct steals up to 200 points from a rival. Others score for speed.”  —  intro_point_stealer_X.mp3
+
+“Look Before You Leap”  “Look Before You Leap! Choices appear one by one. Lock a visible color early for more points.”  —  intro_look_before_you_leap_X.mp3
+
+“High Stakes”  “High Stakes! Stake up to half your score before the question. Win 1,000 plus your stake or lose the stake.”  —  intro_high_stakes_X.mp3
+
+“Majority Rules”  “Majority Rules! Vote for the option you expect to win. Every joint favourite pays 500.”  —  intro_majority_rules_X.mp3
+
+“Double or Nothing”  “Double or Nothing! Risk your last gain or play safe. A correct answer pays 1,000 plus the risk. A miss loses the risk.”  —  intro_double_or_nothing_X.mp3
+
+“Countdown”  “Countdown! The prize falls in steps from 1,000 to 200. Answer before the next drop!”  —  intro_countdown_X.mp3
+
+“The Impostor”  “The Impostor! Answer your secret prompt A or B. Discuss, then vote for the odd player. Find them for 500. Escape for 1,000.”  —  intro_the_impostor_X.mp3
+
+“Pixel Reveal”  “Pixel Reveal! A blocky picture sharpens in eight steps. Pick its name early to earn up to 1,000 points.”  —  intro_pixel_reveal_X.mp3
+
+“Zoom Out”  “Zoom Out! Start close and watch the view widen. Match the picture to a color. Faster answers earn more.”  —  intro_zoom_out_X.mp3
+
+“Visual Snap”  “Visual Snap! Watch four pictures. Buzz RED when the target appears. One chance. A wrong buzz costs 250.”  —  intro_visual_snap_X.mp3
+
+“Streak Hunter”  “Streak Hunter! Keep your streak going for up to double points. Miss a question and you start over!”  —  intro_streak_hunter_X.mp3
+
+“Time Bank”  “Time Bank! Every hundred points gives you one second. A mistake costs three seconds. Last player standing wins!”  —  intro_time_bank_X.mp3
+
+“Solo Time Bank”  “Solo Time Bank! Correct answers stop the clock. Each mistake costs three seconds. How long can you last?”  —  intro_solo_time_bank_X.mp3

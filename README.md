@@ -8,22 +8,42 @@ Create a room and choose Casual, Classic, Pictor'a'ma or Custom. With one player
 
 1. If the server is already running, open its address. Otherwise double-click **Start Buzzamos.cmd** in this folder. Leave the console open while playing. With Node.js 22.13+ installed, the launcher installs dependencies and builds the game if missing. The first installation needs internet access. Already built games run offline on your local network.
 2. Connect the host PC, TV and phones to the same trusted network. Open the **TV and phones** address printed on the PC in the TV browser, including `http://` and the port. Or connect the PC by HDMI and open [the local display](http://localhost:3000). Choose fullscreen in the top right.
-3. Choose EN or PT, then **Create room**. Game settings lets you set up teams, select or reorder rounds, filter the question bank and change counts or timers. For a short trial, set each round to one question. The default game has five questions per regular round.
+3. Choose EN or PT, then **Create room**. Game settings lets you set up teams, select or reorder rounds, set difficulty and change counts or timers. For a short trial, set each round to one question. The default game has five questions per regular round.
 4. Scan the QR on each phone. Alternatively open the same network address, choose **Join room** and enter the six-character code. Choose a name and a preset avatar or draw one. Select a team if required. Each phone taps **Ready**. A host who wants to play needs a separate controller.
-5. Press **Start game** on the shared display. After Gabriel explains a round, each active player taps **OK**. When the four choices appear, tap the corresponding position on the phone. The first accepted tap locks. Look at the TV for the answer, explanation and scores.
+5. Press **Start game** on the shared display. Choose from three random categories on the phones. Everyone votes in round one. A tied vote picks randomly from all three choices. In later rounds, including Time Bank, the active player with the fewest points chooses. A random player breaks a tie for last place by making the choice. After 20 seconds the game counts the votes received or picks randomly if nobody responded. After Gabriel explains a round, each active player taps **OK**. When the four choices appear, tap the corresponding position on the phone. The first accepted tap locks. Look at the TV for the answer, explanation and scores.
 6. Press **Play again** to keep the room and avoid previous questions. Everyone readies up again. Close the room via the exit icon to return home. The history icon opens completed matches on this browser. To shut down a server started by the launcher press Ctrl+C in its window.
 
 Use a trusted private network. The local game uses HTTP. Default recovery allows someone with the room code and player name to take over that controller during play. To require the existing browser token, set `BUZZ_RECOVERY=token` before starting. TV controls stay separate.
 
 ## Question library
 
-On the computer running the game, open [Question library](http://localhost:3000/library) from the home screen. The library API accepts local requests only because it includes the answers. Search text, pictures or social prompts and open an entry to see its details.
+On the computer running the game, open [Question library](http://localhost:3000/library) directly. The library API accepts local requests only because it includes the answers. Search text, pictures or social prompts and open an entry to see its details.
 
 Choose **Add question**. For text, enter four distinct answers and mark the correct one. For pictures, upload a JPG, PNG or WebP up to 5 MB and 25 megapixels, with the subject near the centre. Give it a short answer name for Visual Snap. Pixel Reveal and Zoom Out also support a custom prompt and three wrong answers. If omitted, the game chooses alternatives from that picture category.
 
-Your wording is used in both languages. New entries join the selected category automatically. For a round with only your additions, select **Game settings → Category → My questions** and set the question count to fit your collection. Use a picture mode for uploaded pictures. The final still draws from the full unused text pool.
+Your wording is used in both languages. New entries join the selected category automatically. Your questions can appear when players pick a matching category. Use picture modes for uploaded pictures.
 
-Back up the `.buzzamos/library` folder along with your database. If you set a custom SQLite path, the library folder sits beside that file. Images are saved as game frames at up to 144 × 144 pixels. Keep your original images separately.
+Choose **New category** in the Library to create a name shared by both languages. Open an existing text question and select **Edit categories**. For a picture, select **Edit question**. Tick any **Additional categories** and save. Pictures use their main category for automatic alternatives. New categories can appear in the draw when they have enough eligible questions. A question shared across rounds can only be used once per match.
+
+Under **Pictures**, open a built-in or uploaded question and choose **Edit question**. Change the picture, prompt or correct answer. Select **Choose the three wrong answers** to write the other choices for Pixel Reveal and Zoom Out. Visual Snap draws its other pictures from the category. Choose **Save changes** to update the existing question and include it in **My questions**.
+
+Back up the `.buzzamos/library` folder along with your database. If you set a custom SQLite path, the library folder sits beside that file. New uploads fit inside a 432 × 432 frame with their original proportions. To upgrade an older 144 × 144 upload, replace it with the original file. Keep your originals separately.
+
+## Presenter settings
+
+Open [Presenter settings](http://localhost:3000/presenter) directly on your display. Choose **New presenter**, select an animated avatar and specify a name and a single language voice pack. Preview the poses and Point Stealer disguise before saving. Older profiles with uploaded images use Gabriel's animations until you choose another avatar. The arrows below the presenter on the home screen switch profiles before room creation. The flag identifies the spoken language. Game text follows the room language. Profiles and selection stay in the display browser.
+
+Download the [Portuguese recording script](docs/Gabriel-pt-PT.txt) or [English recording script](docs/Gabriel-en.txt). In **New voice pack**, select the script language and attach a ZIP of MP3s. Replace X with 1, 2, 3 and so on. A file without a number counts as take 1. Subfolders are supported. Each clip can be up to 60 seconds and 20 MB. The archive can contain up to 1,000 clips and 200 MB compressed or expanded. Partial packs can be completed in the studio.
+
+Open [Gabriel](http://localhost:3000/gabriel) directly in the browser you use for the game display. Choose **New voice pack**, give it a name and choose English or Portuguese. Open a situation, record with the microphone or upload audio, then preview and name your take and choose **Save phrase**. Microphone recording needs localhost or HTTPS and browser permission. Use short phrases because a change of scene can cut off playback. The limit is 60 seconds and 20 MB per take.
+
+Each language starts with **Gibberish**. A green check to the left of a situation means it has a recording. The progress bar counts situations with at least one active recording. Only complete packs can be selected. Choose a different pack for each language in **Voice packs** on the home screen or in the studio. If a selected pack becomes incomplete, that language returns to Gibberish. Older unnamed recordings appear under **Gabriel** for their language.
+
+Personal recordings stay in this browser profile on this site. Use the same address, including the port, to play. Download takes you want to keep before clearing browser data.
+
+To include a phrase in the distributed game, open the studio on localhost, choose **Add to project** under a saved phrase and confirm. The local server saves a mono WAV copy under `data/gabriel` with the pack name encoded in the filename. These files are served to anyone with access to the game. Include the selected WAV files with the game code in the next Git commit. The studio never pushes to GitHub. **Remove from project** removes the project copy without deleting your browser recording. Previously published copies may remain in Git history.
+
+To make a pack selectable on other displays, include at least one project recording per situation. Gabriel picks a random active take for the selected pack and avoids immediate repeats when possible. Browser choices stay local.
 
 ## Picture Mix
 
@@ -43,14 +63,14 @@ Open **Game settings → Mode** to change either round or add more. The Impostor
 
 The default normal and final windows are 12 seconds. All surviving players answering closes the window early. At zero time you become a spectator. A sole survivor wins. The final can resolve immediately if only one person has points. Simultaneous final eliminations are ordered by regular score, correct count, total correct response time and a stored random order. The team podium uses regular team totals. The final is always individual.
 
-A new room has **420 bilingual multiple-choice questions** across 15 categories. The lobby checks overlapping filters together. The final draws from all remaining stock and can run out in an unusually long match. In that case the game reports the shortage without repeating questions or inventing a winner. Open a new room for a fresh pool.
+A new room has **560 bilingual multiple-choice questions** across 15 categories. The lobby checks overlapping filters together. The final draws from all remaining stock and can run out in an unusually long match. In that case the game reports the shortage without repeating questions or inventing a winner. Open a new room for a fresh pool.
 
-Under **Game settings → Category**, Logic and Physics have 15 questions each. Movies and TV series each let you mix titles or pick one for a round. Each title has ten questions across three difficulty levels.
+Logic has 57 questions, Physics has 53 and Science has 81. Categories overlap. The same question can appear under several filters but only once in a match.
 
-- **Movies** includes Star Wars, Dune (2021), Interstellar and 300.
-- **TV series** includes Supernatural, Friends, How I Met Your Mother, The Big Bang Theory and ALF.
+- **Movies** includes Harry Potter, The Lord of the Rings, Star Wars, Dune (2021), Interstellar, 300, The Terminator, Jurassic Park, The Goonies, Predator, Jaws, Gladiator and a Disney movie mix.
+- **TV series** includes Supernatural, Friends, How I Met Your Mother, The Big Bang Theory, ALF, DuckTales (1987), He-Man (1983), ThunderCats (1985) and Anime.
 
-For a themed round, choose **Game settings → Category → Nerd**. Keep **Mix all topics** for variety or choose The Lord of the Rings, Harry Potter, Anime, Video games or Other books. Set each regular round independently. With a fresh pool and all difficulties, a five-question mixed Nerd round draws once from each topic. Narrow difficulty filters or previously played questions may limit the available topics.
+The draw prioritizes categories with enough unused questions for the round. If fewer than three qualify, a **+ mix** choice starts with that category and fills remaining slots from the same mode. If fewer than three categories have any usable questions, only those available appear. Time Bank starts with the chosen category and continues with other unused questions if needed. Social prompts use their own pool.
 
 ## Troubleshooting
 

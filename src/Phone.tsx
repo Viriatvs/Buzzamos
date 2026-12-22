@@ -4,7 +4,7 @@ import {
   ArrowLeft, ArrowRight, Check, ChevronRight, Eye, Gamepad2, LoaderCircle, LockKeyhole,
   Pause, Pencil, Radio, Signal, Trophy, Tv, Users, WifiOff,
 } from "lucide-react"
-import type { Cmd, Lang, PhoneState, Reply, Send } from "../shared"
+import { reel, type Cmd, type Lang, type PhoneState, type Reply, type Send } from "../shared"
 import { Cabinet, Title } from "./Art"
 import { FaceEditor, faces } from "./PhoneAvatars"
 import { LitBomb } from "./Bomb"
@@ -297,7 +297,7 @@ function Keypad({ state, connected, pt, send }: {
       {state.letter && <b>{pt?"Pergunta":"Prompt"} {state.letter} · </b>}{status}
     </div>
     <div className="ph-grid">
-      {colours.map((col, i) => <button key={i} type="button"
+      {(reel(state.mode) ? colours.slice(0, 1) : colours).map((col, i) => <button key={i} type="button"
           className={"ph-key ph-key-" + i + (i === press?.index ? " ph-chosen" : "")}
           disabled={!active||!state.mask?.includes(i)} aria-label={"ABCD"[i] + " " + col}
           onPointerDown={event => {
@@ -363,6 +363,11 @@ function Connected({ state, connected, send, home }: Props & { state: PhoneState
         <CoffeeFooter pt={pt}/>
       </> : paused || phase === "exhausted" ? <>
         <Pause /><Heading>{pt ? "Em pausa" : "Game paused"}</Heading>
+      </> : phase==="category" ? <>
+        <Heading>{me.locked?(pt?"Voto registado":"Vote locked"):state.chooser&&state.chooser!==me.id?
+          (pt?"À espera da escolha":"Waiting for the pick"):state.chooser?(pt?"Escolhe a categoria":"Choose a category"):(pt?"Vota na categoria":"Vote for a category")}</Heading>
+        {state.categoryOptions?.map((name,choice)=><button className="ph-main ph-category" key={choice}
+          aria-pressed={state.categoryVote===choice} disabled={disabled||!state.mask?.includes(choice)} onClick={()=>action({type:"answer",phaseId,choice})}>{state.categoryVote===choice&&"✓ "}{name}</button>)}
       </> : me.out ? <>
         <Eye />
         <Heading text={state.mode==="hit"?(pt?"Voltas na próxima ronda.":"Back next round."):(pt?"Acompanha a final na TV.":"Follow the final on TV.")}>

@@ -3,6 +3,29 @@ import {makeApp} from '../server/app'
 import {once} from 'node:events'
 import sharp from 'sharp'
 
+test('shared categories and localized titles filter the built-in Library',async({page})=>{
+ await page.goto('/library')
+ const category=page.getByLabel('Category',{exact:true})
+ const query=page.getByRole('searchbox')
+ const cards=page.locator('.libgrid button')
+ await query.fill('Harry Potter')
+ for(const name of ['movies','nerd']){
+  await category.selectOption(name)
+  await expect(cards).toHaveCount(10)
+ }
+ await query.fill('O Senhor dos Anéis')
+ await expect(cards).toHaveCount(10)
+ await page.getByRole('button',{name:/Pictures/}).click()
+ await query.fill('Bicycle')
+ for(const name of ['travel','sports']){
+  await category.selectOption(name)
+  await expect(cards).toHaveCount(1)
+ }
+ await page.getByRole('button',{name:/Social/}).click()
+ await category.selectOption('food')
+ await expect(cards).toHaveCount(3)
+})
+
 test('browse, add and reopen text and picture questions',async({page})=>{
  // Keep test additions out of other matches' random final pools.
  const server=await makeApp(0,':memory:')
@@ -11,8 +34,7 @@ test('browse, add and reopen text and picture questions',async({page})=>{
  try{
  const address=server.http.address()
  if(!address||typeof address==='string')throw Error('Missing local address')
- await page.goto('http://127.0.0.1:'+address.port+'/')
- await page.getByRole('button',{name:'Question library'}).click()
+ await page.goto('http://127.0.0.1:'+address.port+'/library')
  const dialog=page.getByRole('dialog')
  await page.getByRole('button',{name:'Add question'}).click()
  await dialog.locator('[name=title]').fill('Library test question?')
@@ -42,7 +64,81 @@ test('browse, add and reopen text and picture questions',async({page})=>{
   await expect(dialog.locator('img')).toBeVisible()
   await expect(dialog.locator('.right')).toHaveText(label)
   await expect(dialog.locator('article div')).toHaveCount(manual?4:1)
+  if(manual){
+   await dialog.getByRole('button',{name:'Edit question'}).click()
+   await expect(dialog.locator('[name=a2]')).toHaveValue('Other 2')
+   await dialog.locator('[name=a2]').fill('Edited option')
+   await dialog.getByRole('button',{name:'Save changes'}).click()
+   await expect(page.getByRole('status')).toBeVisible()
+   await page.getByRole('button',{name:/Example A/}).click()
+   await expect(dialog.locator('article div')).toHaveText([label,'Other 1','Edited option','Other 3'])
+  }
   await page.keyboard.press('Escape')
  }
+ }finally{await server.close()}
+})
+
+test('create a category and file a bilingual question under three categories',async({page})=>{
+ const server=await makeApp(0,':memory:')
+ server.http.listen(0,'127.0.0.1')
+ await once(server.http,'listening')
+ try{
+  const address=server.http.address()
+  if(!address||typeof address==='string')throw Error('Missing local address')
+  const origin='http://127.0.0.1:'+address.port
+  await page.goto(origin+'/library')
+  const button=(name:string)=>page.getByRole('button',{name,exact:true})
+  await button('New category').click()
+  await page.getByLabel('Category name').fill('Family favourites')
+  await button('Create category').click()
+  const category=page.getByLabel('Category',{exact:true})
+  await expect(category.locator('option:checked')).toHaveText('Family favourites')
+  await category.selectOption('games')
+  await page.getByRole('searchbox').fill('Pokémon')
+  await expect(page.locator('.libgrid button')).toHaveCount(2)
+  await page.locator('.libgrid button').first().click()
+  await button('Edit categories').click()
+  await expect(page.getByRole('checkbox',{name:'Games & sports'})).toBeChecked()
+  await page.getByRole('checkbox',{name:'Family favourites'}).check()
+  await button('Save changes').click()
+  await expect(page.locator('.libgrid button').first()).toContainText('Family favourites')
+  await page.reload()
+  await category.selectOption({label:'Family favourites'})
+  await expect(page.locator('.libgrid button')).toHaveCount(1)
+ }finally{await server.close()}
+})
+
+test('replace a built-in picture and customize all four answers',async({page})=>{
+ const server=await makeApp(0,':memory:')
+ server.http.listen(0,'127.0.0.1')
+ await once(server.http,'listening')
+ try{
+  const address=server.http.address()
+  if(!address||typeof address==='string')throw Error('Missing local address')
+  await page.goto('http://127.0.0.1:'+address.port+'/library')
+  await page.getByRole('button',{name:/Pictures/}).click()
+  await page.getByRole('button',{name:/\bLion\b/}).click()
+  const dialog=page.getByRole('dialog')
+  await dialog.getByRole('button',{name:'Edit question'}).click()
+  await expect(dialog.locator('[name=title]')).toHaveValue('Lion')
+  const buffer=await sharp({create:{width:4000,height:2000,channels:3,background:'blue'}}).jpeg().toBuffer()
+  await dialog.locator('input[type=file]').setInputFiles({buffer,name:'wide.jpg',mimeType:'image/jpeg'})
+  await dialog.locator('[name=title]').fill('Blue rectangle')
+  await dialog.getByRole('checkbox').check()
+  const wrong=['Square','Circle','Triangle']
+  for(const [i,answer] of wrong.entries())await dialog.getByPlaceholder('Wrong answer '+(i+1)).fill(answer)
+  await dialog.getByRole('button',{name:'Save changes'}).click()
+  await expect(page.getByRole('status')).toBeVisible()
+  await page.reload()
+  await page.getByRole('button',{name:/Pictures/}).click()
+  await page.getByRole('button',{name:'My questions'}).click()
+  await expect(page.locator('.libgrid button')).toHaveCount(1)
+  await page.getByRole('button',{name:/Blue rectangle/}).click()
+  await expect(dialog.locator('article div')).toHaveText(['Blue rectangle',...wrong])
+  await expect(dialog.locator('.right')).toHaveText('Blue rectangle')
+  const src=await dialog.locator('img').getAttribute('src')
+  const picture=sharp(Buffer.from(src!.split(',')[1],'base64'))
+  const {info}=await picture.trim().toBuffer({resolveWithObject:true})
+  expect([info.width,info.height]).toEqual([432,216])
  }finally{await server.close()}
 })

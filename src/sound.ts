@@ -1,6 +1,7 @@
 import type {Phrase} from './reactions'
 import {babble,sampleRate} from './babble'
-import type { Phase } from "../shared"
+import type { Phase,Lang } from "../shared"
+import {packOn,recording} from './voiceCatalog'
 
 let ctx:AudioContext|undefined, master:GainNode|undefined
 let volume=Number(localStorage.getItem('volume')??.4)
@@ -64,16 +65,39 @@ export function music(phase:Phase|'off'){
 }
 
 let stopVoice:(()=>void)|undefined
+let generation=0
 export function silence(){
+ generation++
  stopVoice?.()
 }
-export function speak(text:string,seconds=3,delay=0){
+export async function speak(lang:Lang,scene:string,text:string,seconds=3,delay=0,pack?:string){
  silence()
- if(!ctx||!master||!volume||ctx.state==='closed'||!text.trim())return
+ if(!ctx||!master||!volume||ctx.state==='closed')return
  const audio=ctx
- const {samples,mouth}=babble(text,seconds)
- const clip=audio.createBuffer(1,samples.length,sampleRate)
- clip.getChannelData(0).set(samples)
+ const token=generation
+ let clip:AudioBuffer|undefined
+ let mouth:{start:number;end:number}[]=[]
+ if(pack??packOn(lang)){
+  try{
+   const blob=await recording(lang,scene,pack)
+   if(blob&&generation===token)clip=await audio.decodeAudioData(await blob.arrayBuffer())
+  }catch{ /* Missing storage or an unsupported codec falls back to babble. */ }
+  if(token!==generation)return
+ }
+ if(clip){
+  const samples=clip.getChannelData(0)
+  const step=Math.ceil(clip.sampleRate*.06)
+  for(let i=0;i<samples.length;i+=step){
+   if(samples.subarray(i,i+step).some(v=>Math.abs(v)>.035))
+    mouth.push({start:i/clip.sampleRate,end:(i+step)/clip.sampleRate})
+  }
+ }else{
+  if(!text.trim())return
+  const speech=babble(text,seconds)
+  mouth=speech.mouth
+  clip=audio.createBuffer(1,speech.samples.length,sampleRate)
+  clip.getChannelData(0).set(speech.samples)
+ }
  const source=audio.createBufferSource(), gain=audio.createGain()
  source.buffer=clip
  source.connect(gain)

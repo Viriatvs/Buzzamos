@@ -1,0 +1,120 @@
+import {useEffect,useState} from 'react'
+import {ArrowLeft,ChevronRight,Mic,Plus,Radio} from 'lucide-react'
+import type {Lang} from '../shared'
+import {Gabriel} from './Art'
+import {PresenterLibrary} from './Presenters'
+import {VoiceSelector} from './VoiceSelector'
+import {scriptText} from './voiceScript'
+import type {Take} from './voicePack'
+import {createPack,languages,total,useCatalog,type Pack} from './voiceCatalog'
+
+export function PackLibrary({ui,setUI,edit}:{ui:Lang;setUI:(lang:Lang)=>void;edit:(pack:Pick<Pack,'name'|'lang'>)=>void}){
+ const {packs,selection,storageMissing,projectMissing}=useCatalog()
+ const [creating,showForm]=useState(false)
+ const [name,setName]=useState('')
+ const [lang,setLang]=useState<Lang|''>('')
+ const [saving,setSaving]=useState(false)
+ const [failed,setFailed]=useState(false)
+ const pt=ui==='pt-PT'
+ const t=(en:string,port:string)=>pt?port:en
+ const [zip,setZip]=useState<File>()
+ const [clips,setClips]=useState<Take[]>([])
+ const [issue,setIssue]=useState('')
+ const [progress,setProgress]=useState('')
+ useEffect(()=>{
+  let current=true
+  setClips([])
+  setIssue('')
+  setProgress('')
+  if(!zip||!lang)return
+  setProgress(zip.name)
+  import('./importVoices').then(({readVoices})=>readVoices(zip,lang,pt,text=>{if(current)setProgress(text)}))
+   .then(rows=>{if(current)setClips(rows)})
+   .catch(err=>{if(current)setIssue(err.code||!err.message?t('Cannot read this ZIP.','Não foi possível ler este ZIP.'):err.message)})
+   .finally(()=>{if(current)setProgress('')})
+  return ()=>{current=false}
+ },[zip,lang,pt])
+ const title=name.trim().normalize('NFC')
+ const duplicate=packs.some(p=>p.lang===lang&&p.name.toLowerCase()===title.toLowerCase())
+ const reserved=['algaraviada','gibberish'].includes(title.toLowerCase())
+ const long=new TextEncoder().encode(title).length>64
+ const invalid=!title||!lang||duplicate||reserved||long||saving||!!zip&&(!clips.length||!!progress||clips[0].lang!==lang)
+ useEffect(()=>{document.documentElement.lang=ui},[ui])
+ return <main className="studio">
+  <div className="studioWrap">
+   <header>
+    <a href="/"><ArrowLeft/> Buzz’a-mos</a>
+    <select aria-label={t('Page language','Idioma da página')} value={ui} onChange={e=>setUI(e.target.value as Lang)}>
+     <option value="en">English</option><option value="pt-PT">Português (Portugal)</option>
+    </select>
+   </header>
+   <div className="studioHero">
+    <div className="studioPortrait"><Gabriel pose="present"/></div>
+    <div><small>BUZZ’A-MOS</small><h1>{t('Presenter settings','Configuração do apresentador')}</h1></div>
+   </div>
+   <PresenterLibrary pt={pt}/>
+   <section className="packSettings">
+    <div><small><Radio/>Gabriel</small>
+     <h2>{t('Voice by language','Voz por idioma')}</h2></div>
+    {languages.map(l=><VoiceSelector key={l} lang={l} pt={pt}/>)}
+   </section>
+   <div className="packsTitle">
+    <h2>{t('Voice packs','Pacotes de voz')}</h2>
+    {!creating&&<button className="primary" onClick={()=>{showForm(true);setName('');setLang('');setFailed(false)}}><Plus/>{t('New voice pack','Novo pacote de voz')}</button>}
+   </div>
+   <p>{t('To use a pack, enable at least one recording for each of the '+total+' situations.','Para usares um pacote, ativa pelo menos uma gravação em cada uma das '+total+' situações.')}</p>
+   {(storageMissing||failed)&&<p role="alert">{t('Browser storage unavailable.','O armazenamento do navegador não está disponível.')}</p>}
+   {projectMissing&&<p role="alert">{t('Could not load project recordings.','Não foi possível carregar as gravações do projeto.')}</p>}
+   {creating&&<form className="newPack" onSubmit={async e=>{
+    e.preventDefault()
+    if(!lang||invalid)return
+    setSaving(true)
+    try{
+     await createPack(lang,title,zip?clips:[])
+     edit({lang,name:title})
+    }catch{setFailed(true)}
+    finally{setSaving(false)}
+   }}>
+    <label>{t('Pack name','Nome do pacote')}
+     <input autoFocus required value={name} onChange={e=>setName(e.target.value)} placeholder={t('e.g. Studio One','Ex. Voz da festa')}/>
+    </label>
+    <label>{t('Pack language','Idioma do pacote')}
+     <select required value={lang} onChange={e=>setLang(e.target.value as Lang)}>
+      <option value="" disabled>{t('Choose a language','Escolhe um idioma')}</option>
+      <option value="pt-PT">Português (PT)</option><option value="en">English (EN)</option>
+     </select>
+    </label>
+    <button className="primary" disabled={invalid}>{t('Create pack','Criar pacote')}</button>
+    <button type="button" disabled={saving} onClick={()=>{setZip(undefined);showForm(false)}}>{t('Cancel','Cancelar')}</button>
+    <div className="zipImport">
+     <label>{t('Import MP3s from ZIP (optional)','Importar MP3 de um ZIP (opcional)')}
+      <input type="file" accept=".zip,application/zip" disabled={saving} onChange={e=>{setClips([]);setZip(e.target.files?.[0])}}/>
+     </label>
+     <a download={'Gabriel-'+(lang||ui)+'.txt'} href={'data:text/plain;charset=utf-8,'+encodeURIComponent('\uFEFF'+scriptText((lang||ui)==='pt-PT'))}>{t('Download recording script','Descarregar guião')} · {(lang||ui)==='pt-PT'?'PT':'EN'}</a>
+     {zip&&<button type="button" disabled={saving} onClick={e=>{
+      const input=e.currentTarget.form!.querySelector<HTMLInputElement>('input[type=file]')!
+      input.value=''
+      setZip(undefined)
+     }}>{t('Remove ZIP','Remover ZIP')}</button>}
+     <p>{t('Use the script filenames. Extra takes end in _2.mp3, _3.mp3, etc.','Usa os nomes do guião. As versões extra terminam em _2.mp3, _3.mp3, etc.')}</p>
+     {zip&&<p role="status">{zip.name} · {!lang?t('Choose a language','Escolhe um idioma'):progress|| (clips.length?clips.length+' MP3 · '+new Set(clips.map(c=>c.scene)).size+' / '+total+t(' situations',' situações'):'')}</p>}
+     {issue&&<p role="alert">{issue}</p>}
+    </div>
+    {(duplicate||reserved||long)&&<p role="alert">{long?t('Choose a shorter name.','Escolhe um nome mais curto.'):t('That name is already in use for this language.','Este nome já está em uso para este idioma.')}</p>}
+   </form>}
+   {!packs.length&&!creating&&<div className="emptyPacks">
+    <Mic/><h3>{t('No voice packs yet','Ainda não há pacotes de voz')}</h3>
+    <p>{t('Create a pack to start recording or uploading phrases.','Cria um pacote para começares a gravar ou a enviar frases.')}</p>
+   </div>}
+   <div className="packCards">{packs.map(p=>
+    <button key={p.lang+p.name} onClick={()=>edit(p)}>
+     <small>{p.lang==='en'?'EN · English':'PT · Português'}</small>
+     <strong>{p.name}</strong>
+     <progress value={p.active.size} max={total}/>
+     <span>{p.active.size} / {total} · {selection[p.lang]===p.name?t('In use','Em uso'):p.complete?t('Ready','Disponível'):t('In progress','Em preparação')}</span>
+     <ChevronRight/>
+    </button>
+   )}</div>
+  </div>
+ </main>
+}

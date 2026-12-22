@@ -1,4 +1,5 @@
-import {useId,type CSSProperties} from 'react'
+import {useContext,useId,type CSSProperties} from 'react'
+import {Presenter,PresenterSprite,type Pose} from './Presenters'
 
 const glyph:Record<string,string[]> = {
  B:['1111110','1100011','1100011','1111110','1111110','1100011','1100011','1100011','1111110'],
@@ -41,8 +42,9 @@ export function Title(){
   </g>
  </svg>
 }
-export function Gabriel({pose='idle',burglar=false}:{pose?:'idle'|'talk'|'present'|'win';burglar?:boolean}){
- return <div aria-label="Gabriel" role="img" className={'gabriel '+pose+(burglar?' burglar':'')}><div/></div>
+export function Gabriel({pose='idle',burglar=false}:{pose?:Pose;burglar?:boolean}){
+ const person=useContext(Presenter)
+ return <PresenterSprite avatar={person?.avatar??'gabriel'} name={person?.name||'Gabriel'} pose={pose} burglar={burglar}/>
 }
 export function Cabinet({face}:{face?:string}){
  return <svg className="cabinet" aria-hidden viewBox="0 0 84 98" shapeRendering="crispEdges">

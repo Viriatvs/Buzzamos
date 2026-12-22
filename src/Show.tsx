@@ -7,6 +7,7 @@ import {ArrowRight,X,Check,Clock3,Home,RotateCcw,Trophy,WifiOff} from 'lucide-re
 import type {Contestant,HostState} from '../shared'
 import type {GameProps} from './Display'
 import {Gabriel,Cabinet} from './Art'
+import {PresenterName} from './Presenters'
 import {modeName} from './Lobby'
 import {cue} from './sound'
 import {BombPlayers,Explosion} from './Bomb'
@@ -26,6 +27,7 @@ function instructions(s:HostState,pt:boolean){
 
 export function gabrielLine(s:HostState,pt:boolean){
  switch(s.phase){
+  case 'category':return categoryPrompt(s,pt)
   case 'intro':return modeName(s.mode,pt)+'. '+instructions(s,pt)
   case 'lobby':return pt?'Lê o código QR!':'Scan to join!'
   case 'bet':return pt?'Escolhe a tua aposta!':'Choose your stake!'
@@ -39,14 +41,40 @@ export function gabrielLine(s:HostState,pt:boolean){
   default:return ''
  }
 }
+function categoryPrompt(s:HostState,pt:boolean){
+ const chooser=s.players.find(p=>p.id===s.chooser)
+ return chooser?chooser.name+(pt?', escolhe a categoria!':', pick a category!'):(pt?'Votem na categoria!':'Vote for a category!')
+}
+function Category({s,pt}:GameProps){
+ const start=useMemo(()=>performance.now(),[s])
+ const [,refresh]=useState(0)
+ useEffect(()=>{
+  const timer=setInterval(()=>refresh(n=>n+1),250)
+  return ()=>clearInterval(timer)
+ },[])
+ return <main className="explain">
+  <div className="explainer"><Gabriel pose="talk"/><label><PresenterName/></label></div>
+  <div className="panel instructions categoryPanel">
+   <div className="eye">{modeName(s.mode,pt)} {s.deadline&&' · '+Math.max(0,Math.ceil((s.deadline-s.serverNow-(performance.now()-start))/1000))+'s'}</div>
+   <h1>{categoryPrompt(s,pt)}</h1>
+   <div className="categoryList">{s.categoryOptions?.map((name,i)=><div key={i}>{name}</div>)}</div>
+   <div className="confirm">{s.chooser?(pt?'Escolhe no telemóvel':'Choose on your phone'):
+    (pt?'Votos':'Votes')+' · '+s.players.filter(p=>p.locked).length+'/'+s.players.length}</div>
+  </div>
+ </main>
+}
 function Intro({s,pt,send}:GameProps){
  const final=s.mode==='final'
  const text=instructions(s,pt)
  return <main className={'explain '+(s.players.length>8?'crowd':'')}>
-  <div className="explainer"><Gabriel pose="talk" burglar={s.mode==='steal'}/><label>GABRIEL</label></div>
+  <div className="explainer"><Gabriel pose="talk" burglar={s.mode==='steal'}/><label><PresenterName/></label></div>
   <div className="panel instructions">
    <div className="eye">{final?(pt?'GRANDE FINAL':'GRAND FINAL'):(pt?'RONDA ':'ROUND ')+s.round+' / '+s.settings.rounds.length}</div>
    <h1>{modeName(s.mode,pt)}</h1>
+   {s.categoryName&&<strong className="categoryResult">
+    {s.categoryDraw==='tie'?(pt?'Empate · Sorteio · ':'Tie · Random pick · '):s.categoryDraw==='timeout'?(pt?'Tempo esgotado · Sorteio · ':'Time up · Random pick · '):''}
+    {s.categoryName}
+   </strong>}
    <p>{text}</p>
    <div className="confirm">{pt?'Carrega em OK no telemóvel':'Press OK on your phone'} · {s.players.filter(p=>p.ok&&!p.out).length}/{s.players.filter(p=>!p.out).length}</div>
    <div className="checks">{s.players.map(p=><div key={p.id} className={p.ok?'done':''}><img alt={p.name} title={p.name} src={p.avatar}/>{!p.connected?<WifiOff/>:p.ok?<Check/>:null}<small>{p.name}</small>{final&&<b>{p.out?(pt?'FIM':'OUT'):(p.bank/1000).toFixed(1)+'s'}</b>}</div>)}</div>
@@ -190,6 +218,7 @@ function Podium({s,pt,send,next}:GameProps&{next?:()=>void}){
 }
 export function Show(props:GameProps&{home:()=>void;next?:()=>void}){
  const {s,pt,send,home}=props
+ if(s.phase==='category')return <Category {...props}/>
  if(s.phase==='intro')return <Intro {...props}/>
  if(s.question||s.phase==="bet"||s.phase==="target")return <Playfield {...props}/>
  if(s.phase==='standings')return <Ranking {...props}/>

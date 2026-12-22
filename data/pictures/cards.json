@@ -490,6 +490,7 @@
   {
     "id": "pic-bicycle",
     "category": "travel",
+    "alsoIn": ["sports"],
     "difficulty": "easy",
     "icon": "bicycle",
     "en": "Bicycle",
@@ -514,6 +515,7 @@
   {
     "id": "pic-sailboat",
     "category": "travel",
+    "alsoIn": ["sports"],
     "difficulty": "easy",
     "icon": "sailboat",
     "en": "Sailboat",
@@ -546,6 +548,7 @@
   {
     "id": "pic-motorcycle",
     "category": "travel",
+    "alsoIn": ["sports"],
     "difficulty": "medium",
     "icon": "motorcycle",
     "en": "Motorcycle",
@@ -562,6 +565,7 @@
   {
     "id": "pic-canoe",
     "category": "travel",
+    "alsoIn": ["sports"],
     "difficulty": "medium",
     "icon": "canoe",
     "en": "Canoe",
@@ -586,6 +590,7 @@
   {
     "id": "pic-skateboard",
     "category": "travel",
+    "alsoIn": ["sports"],
     "difficulty": "medium",
     "icon": "skateboard",
     "en": "Skateboard",
@@ -594,6 +599,7 @@
   {
     "id": "pic-racing-car",
     "category": "travel",
+    "alsoIn": ["sports"],
     "difficulty": "medium",
     "icon": "racing-car",
     "en": "Racing car",
@@ -938,6 +944,7 @@
   {
     "id": "pic-boomerang",
     "category": "objects",
+    "alsoIn": ["sports"],
     "difficulty": "hard",
     "icon": "boomerang",
     "en": "Boomerang",

@@ -1,6 +1,6 @@
 import {imagePool} from './pictures'
-import {pictureMode,social} from '../shared'
-import {socialIds} from './ballots'
+import {inCategory,pictureMode,social,type CategoryLabels} from '../shared'
+import {ballotCategories,socialIds} from './ballots'
 import { readFileSync } from "node:fs"
 import { z } from "zod"
 import { topicsFor, type Lang, type Round, type Settings } from "../shared"
@@ -15,6 +15,7 @@ const translation = z.object({
 const question = z.object({
   id:z.string().min(1),
   category:z.string().min(1),
+  alsoIn:z.array(z.string()).optional(),
   tags:z.array(z.string()).default([]),
   type:z.literal("multiple_choice"),
   difficulty:z.enum(["easy","medium","hard"]),
@@ -22,7 +23,7 @@ const question = z.object({
   correctOptionId:z.string().min(1)
 }).passthrough()
 export type Question = z.infer<typeof question>
-export type Bank = Map<string,Question>
+export type Bank = Map<string,Question> & {customCategories?:CategoryLabels}
 
 export function readBank(path="data/questions/questions.json"):Bank {
   const records = z.array(question).min(1).parse(JSON.parse(readFileSync(path, "utf8")))
@@ -42,17 +43,17 @@ export function readBank(path="data/questions/questions.json"):Bank {
 }
 
 export function matches(q:Question, round:Round) {
-  return (round.category === "all" || (round.category==="custom" && q.id.startsWith("user-")) || q.category === round.category)
+  return (round.category === "all" || (round.category==="custom" && q.id.startsWith("user-")) || inCategory(q,round.category))
       && (!round.topic || q.tags.includes(round.topic))
       && (round.difficulty === "all" || q.difficulty === round.difficulty)
 }
 
 // Draw from each available topic once before returning to a topic. Keep every
 // eligible ID in the list so a more specific round can still reclaim a slot.
-function mixTopics(questions: Question[]) {
+function mixTopics(questions: Question[],category:string) {
   const groups = new Map<string,string[]>()
   for (const q of questions) {
-    const topic = topicsFor(q.category).find(tag=>q.tags.includes(tag)) ?? "other"
+    const topic = topicsFor(category).find(tag=>q.tags.includes(tag)) ?? "other"
     if (!groups.has(topic)) groups.set(topic,[])
     groups.get(topic)!.push(q.id)
   }
@@ -77,11 +78,14 @@ export function plan(bank:Bank, settings:Settings, used:string[], randomize=fals
       const ids=imagePool(round,excluded,bank)
       return randomize?shuffle(ids):ids
     }
-    if(social(round.mode)) return randomize?shuffle(polls):polls
+    if(social(round.mode)){
+      const ids=round.category==='all'?polls:polls.filter(id=>ballotCategories(id).includes(round.category))
+      return randomize?shuffle(ids):ids
+    }
     const matchesRound = remaining.filter(q=>matches(q,round))
     if (randomize && topicsFor(round.category).length && !round.topic) {
       const key=round.category+":"+round.difficulty
-      if (!mixed.has(key)) mixed.set(key,mixTopics(shuffle(matchesRound)))
+      if (!mixed.has(key)) mixed.set(key,mixTopics(shuffle(matchesRound),round.category))
       return mixed.get(key)!
     }
     const ids = matchesRound.map(q=>q.id)

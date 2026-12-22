@@ -2,6 +2,7 @@ import {useEffect,useState} from 'react'
 import {QRCodeSVG} from 'qrcode.react'
 import {Coffee,RotateCcw,Trophy} from 'lucide-react'
 import {Gabriel} from './Art'
+import {PresenterName} from './Presenters'
 import './support.css'
 
 const address='buymeacoffee.com/mauzinni'
@@ -39,7 +40,7 @@ export function Support({pt,back,replay}:{pt:boolean;back:()=>void;replay:()=>vo
    <span aria-hidden="true">♥</span><span aria-hidden="true">♥</span><span aria-hidden="true">♥</span>
   </div>
   <section className="coffeePanel panel">
-   <div className="coffeeIntro"><PixelCup/><div><div className="eye">★ GABRIEL ★</div><h1>{title(pt)}</h1></div></div>
+   <div className="coffeeIntro"><PixelCup/><div><div className="eye">★ <PresenterName/> ★</div><h1>{title(pt)}</h1></div></div>
    <p>{pitch(pt)}</p>
    <a className="coffeeScan" {...external}>
     <QRCodeSVG value={url} size={208} level="M" marginSize={4} fgColor="#18092f" title={address}/>

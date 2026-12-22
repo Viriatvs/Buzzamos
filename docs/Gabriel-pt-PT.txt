@@ -1,0 +1,128 @@
+﻿BUZZ’A-MOS   /   GABRIEL   /   PORTUGUÊS DE PORTUGAL
+Guião de gravação   •   52 situações
+
+Voz de apresentador de concurso. Fala diretamente com quem joga, com energia e um sorriso.
+Grava apenas a segunda frase entre aspas. O primeiro texto identifica a situação.
+Nas apresentações, anuncia o nome da ronda e explica a regra no mesmo ficheiro.
+Mantém as reações breves. Deixa a voz limpa, sem música, efeitos ou silêncios longos.
+
+Entrega um ZIP com pelo menos um MP3 por situação. Substitui X pelo número da versão.
+Exemplo para duas versões da primeira fala
+boas_vindas_teste_de_som_1.mp3   e   boas_vindas_teste_de_som_2.mp3
+Para uma versão única, também podes omitir _1. Não uses a letra X no nome final.
+Nas variantes, podes mudar a entoação ou as palavras, mantendo o sentido e as regras.
+
+────  O PROGRAMA  ────
+
+“Boas-vindas e teste de som”  “Olá! Vamos jogar?”  —  boas_vindas_teste_de_som_X.mp3
+
+“Sala de espera”  “Lê o código para entrar!”  —  sala_de_espera_X.mp3
+
+“Classificação da ronda”  “Vamos ver os resultados!”  —  classificacao_da_ronda_X.mp3
+
+“Vitória”  “Temos um vencedor!”  —  vitoria_X.mp3
+
+“Resultado a solo”  “Acabou o tempo! Aqui está a tua pontuação.”  —  resultado_a_solo_X.mp3
+
+“Convite para um café”  “Gostaste do jogo? Oferece um café ao criador!”  —  convite_para_um_cafe_X.mp3
+
+“Sem perguntas”  “Esgotaram-se as perguntas!”  —  sem_perguntas_X.mp3
+
+
+────  DURANTE O JOGO  ────
+
+“Nova pergunta”  “Aí vem a próxima!”  —  nova_pergunta_X.mp3
+
+“Pergunta com imagem”  “Olhos no ecrã!”  —  pergunta_com_imagem_X.mp3
+
+“À Vista e Imagem à Vista”  “Prepara-te para carregar!”  —  a_vista_e_imagem_a_vista_X.mp3
+
+“Rouba Pontos · ladrão”  “Psst! Olho nos pontos!”  —  rouba_pontos_ladrao_X.mp3
+
+“Bomba a contar”  “Depressa, passa a bomba!”  —  bomba_a_contar_X.mp3
+
+“Pergunta do Banco de Tempo”  “Vence o relógio!”  —  pergunta_do_banco_de_tempo_X.mp3
+
+“Fazer uma aposta”  “Escolhe a tua aposta!”  —  fazer_uma_aposta_X.mp3
+
+“Seguro ou arriscar”  “Sentes-te com sorte?”  —  seguro_ou_arriscar_X.mp3
+
+“Escolher um amigo”  “Quem te pode ajudar?”  —  escolher_um_amigo_X.mp3
+
+“Escolher um escudo”  “Escolhe um rival!”  —  escolher_um_escudo_X.mp3
+
+“Escolher a quem roubar”  “A quem vais roubar pontos?”  —  escolher_a_quem_roubar_X.mp3
+
+“Votar no impostor”  “Quem é o impostor?”  —  votar_no_impostor_X.mp3
+
+
+────  REAÇÕES  ────
+
+“Respostas certas”  “Muito bem!”  —  respostas_certas_X.mp3
+
+“Respostas variadas”  “Alguns acertaram!”  —  respostas_variadas_X.mp3
+
+“Respostas erradas”  “Mais sorte para a próxima!”  —  respostas_erradas_X.mp3
+
+“Sem respostas”  “Acabou o tempo!”  —  sem_respostas_X.mp3
+
+“Explosão”  “Bum!”  —  explosao_X.mp3
+
+“Bomba passada”  “Agora é contigo!”  —  bomba_passada_X.mp3
+
+“Escudo perdido”  “Lá se foi um escudo!”  —  escudo_perdido_X.mp3
+
+“Pontos roubados”  “Apanhei-te!”  —  pontos_roubados_X.mp3
+
+“Roubo falhado”  “Escaparam!”  —  roubo_falhado_X.mp3
+
+“Resultado da maioria”  “Já temos os votos!”  —  resultado_da_maioria_X.mp3
+
+“Impostor revelado”  “Acabou o segredo!”  —  impostor_revelado_X.mp3
+
+
+────  APRESENTAÇÃO DAS RONDAS  ────
+
+“Pontos Visuais”  “Pontos Visuais! Identifica a imagem para ganhar 1 000 pontos.”  —  intro_pontos_visuais_X.mp3
+
+“Contagem Visual”  “Contagem Visual! Identifica a imagem antes que o prémio desça de 1 000 para 200.”  —  intro_contagem_visual_X.mp3
+
+“Imagens em Série”  “Imagens em Série! Acerta em várias imagens seguidas e podes ganhar o dobro dos pontos!”  —  intro_imagens_em_serie_X.mp3
+
+“Soma Pontos”  “Soma Pontos! Escolhe a cor certa. Cada acerto vale 1 000 pontos.”  —  intro_soma_pontos_X.mp3
+
+“Dedo Veloz”  “Dedo Veloz! Responde depressa para ganhar entre 200 e 1 000 pontos.”  —  intro_dedo_veloz_X.mp3
+
+“À Vista”  “À Vista! Prime o vermelho quando aparecer a resposta certa. Uma tentativa. Um erro custa 250 pontos.”  —  intro_a_vista_X.mp3
+
+“Passa a Bomba”  “Passa a Bomba! Acerta para passares a bomba. Se te rebentar nas mãos, perdes até quinhentos pontos!”  —  intro_passa_a_bomba_X.mp3
+
+“Pede Ajuda”  “Pede Ajuda! Escolhe um amigo no telemóvel. Só ele responde. Se acertar, ambos recebem 500.”  —  intro_pede_ajuda_X.mp3
+
+“Escudos”  “Escudos! Três escudos por jogador. O mais rápido a acertar tira um escudo a um rival. Todos os acertos pontuam.”  —  intro_escudos_X.mp3
+
+“Rouba Pontos”  “Rouba Pontos! Prime o vermelho na opção certa. O primeiro a acertar rouba até 200 pontos. Os restantes pontuam por rapidez.”  —  intro_rouba_pontos_X.mp3
+
+“Olha Antes de Saltar”  “Olha Antes de Saltar! As opções aparecem uma a uma. Escolhe uma cor visível quanto antes para ganhar mais.”  —  intro_olha_antes_de_saltar_X.mp3
+
+“Grandes Apostas”  “Grandes Apostas! Aposta até metade dos pontos antes da pergunta. Ganha 1 000 mais a aposta ou perde o valor apostado.”  —  intro_grandes_apostas_X.mp3
+
+“Maioria”  “Maioria! Vota na opção que achas mais popular. Todas as opções mais votadas valem 500.”  —  intro_maioria_X.mp3
+
+“Dobro ou Nada”  “Dobro ou Nada! Arrisca o último ganho ou joga pelo seguro. Um acerto vale 1 000 mais o risco. Se errares, perdes a aposta.”  —  intro_dobro_ou_nada_X.mp3
+
+“Contagem Decrescente”  “Contagem Decrescente! O prémio desce de 1 000 até 200 por etapas. Responde antes da próxima descida!”  —  intro_contagem_decrescente_X.mp3
+
+“O Impostor”  “O Impostor! Responde à pergunta secreta A ou B. Discutam e votem no intruso. Descobre-o para ganhar 500 ou escapa para ganhar 1 000.”  —  intro_o_impostor_X.mp3
+
+“Pixel a Pixel”  “Pixel a Pixel! A imagem ganha nitidez em oito etapas. Escolhe o nome certo o mais cedo possível para ganhar até 1 000 pontos.”  —  intro_pixel_a_pixel_X.mp3
+
+“Zoom Inverso”  “Zoom Inverso! Começa com um pormenor e vê a imagem a afastar-se. Escolhe a cor certa. Quanto mais rápido, melhor.”  —  intro_zoom_inverso_X.mp3
+
+“Imagem à Vista”  “Imagem à Vista! Vê quatro imagens. Prime o VERMELHO quando aparecer a imagem pedida. Uma tentativa. Um erro custa 250 pontos.”  —  intro_imagem_a_vista_X.mp3
+
+“Em Série”  “Em Série! Acerta várias vezes seguidas para ganhares até ao dobro dos pontos. Se falhares, recomeças do zero!”  —  intro_em_serie_X.mp3
+
+“Banco de Tempo”  “Banco de Tempo! Cada cem pontos dão-te um segundo. Cada erro custa três segundos. Ganha quem resistir até ao fim!”  —  intro_banco_de_tempo_X.mp3
+
+“Banco de Tempo a solo”  “Banco de Tempo a solo! Acerta para parares o relógio. Cada erro custa três segundos. Quanto tempo vais aguentar?”  —  intro_banco_de_tempo_a_solo_X.mp3

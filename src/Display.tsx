@@ -1,9 +1,14 @@
 import {CoffeeFooter,Support,supportLine} from './Support'
 import {reactionPicker} from './reactions'
-import {Commentator} from './Commentator'
+import {Commentator,reaction} from './Commentator'
+import {Mic} from 'lucide-react'
+import {situation} from './voicePack'
+import {useCatalog,languages} from './voiceCatalog'
+import {VoiceSelector} from './VoiceSelector'
+import {Presenter,PresenterPicker,usePresenters} from './Presenters'
 import './commentator.css'
 import { createContext,useContext,useState,useRef,useEffect,type ReactNode } from 'react'
-import { WifiOff,UserMinus,LibraryBig,Check,ChevronDown,Globe2,History,Maximize,Minimize,Pause,Play,Settings2,Smartphone,Volume2,VolumeX,X,Monitor,LogOut,RotateCcw } from 'lucide-react'
+import { WifiOff,UserMinus,Check,ChevronDown,Globe2,History,Maximize,Minimize,Pause,Play,Settings2,Smartphone,Volume2,VolumeX,X,Monitor,LogOut,RotateCcw } from 'lucide-react'
 import type {Lang,HostState,Send,HistoryItem} from '../shared'
 import {Title,Scene,Gabriel,Cabinet} from './Art'
 import {cue,music,level,silence,speak} from './sound'
@@ -12,7 +17,7 @@ import {Show,gabrielLine} from './Show'
 
 type Props={host:HostState|null;lang:Lang;setLang:(lang:Lang)=>void;send:Send;connected:boolean;home:()=>void}
 export type GameProps={s:HostState;pt:boolean;send:Send}
-type Modal='history'|'audio'|'setup'|'presets'|'language'|'leave'|null
+type Modal='history'|'audio'|'setup'|'presets'|'language'|'leave'|'voices'|null
 const OfflineControl=createContext<ReactNode>(null)
 function Dialog({close,title,children,wide=false}:{close?:()=>void;title:string;children:ReactNode;wide?:boolean}){
  const offline=useContext(OfflineControl)
@@ -25,7 +30,7 @@ function Dialog({close,title,children,wide=false}:{close?:()=>void;title:string;
    {children}</div>
  </dialog>
 }
-function Home({pt,create,busy}:{pt:boolean;create:()=>void;busy:boolean}){
+function Home({pt,create,busy,people}:{pt:boolean;create:()=>void;busy:boolean;people:ReturnType<typeof usePresenters>}){
  return <main className="home">
   <div className="marquee">
     <Title/>
@@ -35,7 +40,7 @@ function Home({pt,create,busy}:{pt:boolean;create:()=>void;busy:boolean}){
    <button className="arc gold" onClick={create} disabled={busy}><Play fill="currentColor"/>{pt?'Criar sala':'Create room'}</button>
    <button className="arc" onClick={()=>location.assign('/join')}><Smartphone/>{pt?'Entrar na sala':'Join room'}</button>
   </div>
-  <div className="sidekick"><Cabinet/></div><div className="frontman"><Gabriel pose="present"/></div>
+  <div className="sidekick"><Cabinet/></div><div className="frontman"><Gabriel pose="present"/><PresenterPicker pt={pt} {...people}/></div>
  </main>
 }
 export default function Display({host:s,lang,setLang,send,connected,home}:Props){
@@ -45,6 +50,23 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
  const [full,setFull]=useState(!!document.fullscreenElement)
  const [pickReaction]=useState(reactionPicker)
  const [voice,setVoice]=useState(()=>localStorage.getItem('gabrielVoice')!=='off')
+ const people=usePresenters()
+ const person=people.current
+ const speechLang=person?.lang??lang
+ const catalog=useCatalog()
+ const pack=person?catalog.packs.find(p=>p.complete&&p.lang===person.lang&&p.name===person.pack)?.name||'':catalog.selection[lang]
+ const welcome=()=>speak(speechLang,'welcome',pt?'Olá! Vamos jogar?':'Hey there! Ready to play?',3,0,pack)
+ useEffect(()=>{
+  if(s||!voice||!volume||!pack)return
+  const greet=()=>{cleanup();welcome()}
+  function cleanup(){
+   window.removeEventListener('pointerdown',greet)
+   window.removeEventListener('keydown',greet)
+  }
+  window.addEventListener('pointerdown',greet)
+  window.addEventListener('keydown',greet)
+  return cleanup
+ },[s,voice,!!volume,pack,lang,speechLang])
  const [support,setSupport]=useState<{id:string;visible:boolean}>()
  const podium=s?.phase==='podium'?s.phaseId:undefined
  const visited=!!podium&&support?.id===podium
@@ -63,7 +85,7 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
    lastSpeech.current=undefined
    return
   }
-  if(asking){speak(supportLine(pt),5,.4);return}
+  if(asking){speak(speechLang,'support',supportLine(pt),5,.4,pack);return}
   if(visited){silence();return}
   const previousPhase=lastSpeech.current
   lastSpeech.current=s.phase
@@ -72,8 +94,8 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
   if(s.phase==='answer'&&previousPhase==='preview')return
   const duration=s.phase==='intro'?6:s.phase==='reveal'?2.8:s.phase==='preview'?3.4:2.2
   const delay=s.phase==='intro'?.48:s.phase==='podium'?.85:s.phase==='reveal'?.65:.08
-  speak(gabrielLine(s,pt),duration,delay)
- },[s?.phaseId,s?.paused,connected,voice,!!volume,asking,visited])
+  speak(speechLang,situation(s,reaction(s)),gabrielLine(s,pt),duration,delay,pack)
+ },[s?.phaseId,s?.paused,connected,voice,!!volume,asking,visited,lang])
  const [motion,setMotion]=useState(()=>localStorage.getItem('motion')==='low'||matchMedia('(prefers-reduced-motion: reduce)').matches)
  const previous=useRef<HostState|null>(null)
  const creating=useRef(false)
@@ -163,13 +185,15 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
  const control=showOffline?<button className="icon kickOffline" aria-label={kickLabel+' ('+offline.length+')'} title={offline.map(p=>p.name).join(', ')} onClick={()=>manage(true)}>
   <WifiOff/><span>{kickLabel}</span> {offline.length}
  </button>:null
- return <div className={'display '+(showOffline?'hasOffline ':'')+(motion?'low ':'')+(current||'start')}>
+ return <Presenter.Provider value={person}><div className={'display '+(showOffline?'hasOffline ':'')+(motion?'low ':'')+(current||'start')}>
   <Scene party={current==='podium'}/>
   <header className="bar flex items-center justify-between">
-   {!s?<button className="icon language" onClick={()=>setModal('language')}><Globe2/>{pt?'PT':'EN'}<ChevronDown/></button>:
+   {!s?<div className="tools flex items-center">
+    <button className="icon language" onClick={()=>setModal('language')}><Globe2/>{pt?'PT':'EN'}<ChevronDown/></button>
+    {!person&&<button className="icon configure voiceMenu" aria-label={pt?'Pacotes de voz':'Voice packs'} onClick={()=>setModal('voices')}><Mic/><span>{pack||(pt?'Algaraviada':'Gibberish')}</span><ChevronDown/></button>}
+   </div>:
     <div className={'brandline'+(onAir&&(s.mode!=='steal'||motion)?' onAir':'')}>{onAir&&<Commentator s={s} pick={pickReaction} reducedMotion={motion}/>}{!active&&<Title/>}<span>{pt?'SALA':'ROOM'} <b>{s.code}</b></span></div>}
    <div className="tools flex items-center">
-    {!s&&['localhost','127.0.0.1','[::1]'].includes(location.hostname)&&<button className="icon configure" onClick={()=>location.assign('/library')}><LibraryBig/>{pt?'Biblioteca':'Question library'}</button>}
     {control}
     {!s&&tool(<History/>,pt?'Histórico':'Game history',showHistory)}
     {s?.phase==='lobby'&&<button className="icon configure" onClick={()=>setModal('setup')}><Settings2/>{pt?'Configurar':'Game settings'}</button>}
@@ -179,7 +203,7 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
     {s&&s.phase!=='ended'&&tool(<LogOut/>,pt?'Fechar sala':'Close room',end)}
    </div>
   </header>
-  {!s?<Home pt={pt} busy={busy} create={create}/>:s.phase==='lobby'?<Lobby s={s} pt={pt} send={act}/>:asking?
+  {!s?<Home pt={pt} busy={busy} create={create} people={people}/>:s.phase==='lobby'?<Lobby s={s} pt={pt} send={act}/>:asking?
    <Support pt={pt} back={()=>setSupport({id:s.phaseId,visible:false})} replay={()=>hostAction('replay')}/>:
    <Show s={s} pt={pt} send={act} home={home} next={podium&&!visited?()=>setSupport({id:s.phaseId,visible:true}):undefined}/>}
   {(!s||s.phase==='lobby'||(podium&&!asking))&&<CoffeeFooter pt={pt}/>}
@@ -189,14 +213,18 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
   {modal==='language'&&<Dialog title="Language / Idioma" close={close}>
    {(['en','pt-PT'] as const).map(l=><button key={l} className="option" onClick={()=>{setLang(l);close()}}>{l==='en'?'English':'Português (Portugal)'}{lang===l&&<Check/>}</button>)}
   </Dialog>}
+  {modal==='voices'&&<Dialog title={pt?'Pacotes de voz':'Voice packs'} close={close}>
+   {languages.map(l=><VoiceSelector key={l} lang={l} pt={pt}/>)}
+  </Dialog>}
   {modal==='audio'&&<Dialog title={pt?'Som e movimento':'Sound and motion'} close={close}>
    <label className="range">{pt?'Volume':'Volume'} · {Math.round(volume*100)}%<input type="range" min="0" max="1" step=".05" value={volume} onChange={e=>{setVolume(level(+e.target.value));cue('click')}}/></label>
    <button className="option" onClick={()=>{setVolume(level(volume?0:.4));cue('ready')}}>{volume?(pt?'Silenciar':'Mute'):(pt?'Ativar som':'Unmute')}{volume?<Volume2/>:<VolumeX/>}</button>
    <button className="option" aria-pressed={voice} onClick={()=>{
     localStorage.setItem('gabrielVoice',voice?'off':'on')
     setVoice(!voice)
-   }}>{pt?'Voz do Gabriel · Algaraviada':'Gabriel’s voice · Gibberish'}{voice?<Check/>:<VolumeX/>}</button>
-   <button className="option" disabled={!voice||!volume} onClick={()=>speak(pt?'Olá! Vamos jogar?':'Hey there! Ready to play?')}>{pt?'Ouvir o Gabriel':'Preview Gabriel'}<Play/></button>
+   }}>{person?(pt?'Voz de '+person.name:person.name+'’s voice'):(pt?'Voz do Gabriel':'Gabriel’s voice')}{voice?<Check/>:<VolumeX/>}</button>
+   {person?<p>{speechLang==='en'?'EN':'PT'} · {pack||(pt?'Algaraviada':'Gibberish')}</p>:<VoiceSelector lang={lang} pt={pt}/>}
+   <button className="option" disabled={!voice||!volume} onClick={welcome}>{(pt?'Ouvir ':'Preview ')+(person?.name||'Gabriel')}<Play/></button>
    <button className="option" aria-pressed={motion} onClick={()=>{localStorage.setItem('motion',!motion?'low':'full');setMotion(!motion)}}>{pt?'Reduzir movimento':'Reduce motion'}{motion&&<Check/>}</button>
   </Dialog>}
   {modal==='history'&&<Dialog title={pt?'Histórico':'Game history'} close={close}>
@@ -221,5 +249,5 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
     </button>)}
   </Dialog>}
   {(!connected||error)&&<div className="toast" role="alert">{error||(pt?'A ligar ao servidor…':'Connecting to the game server…')}</div>}
- </div>
+ </div></Presenter.Provider>
 }

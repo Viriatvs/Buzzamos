@@ -1,8 +1,9 @@
+import { ballotCategories } from "./ballots"
 import test from "node:test"
 import assert from "node:assert/strict"
 import { input } from "./input"
 import { defaults, topicsFor, type Cmd, type Regular, multiplayerOnly, modes } from "../shared"
-import { plan, readBank } from "./content"
+import { matches, plan, readBank } from "./content"
 import { addPlayer, advance, asHost, asPhone, command, configure, createRoom, mode, nextWake, speedPoints, standings, type Room } from "./engine"
 import { RuleError } from "./config"
 
@@ -18,6 +19,7 @@ const act=(r:Room,cmd:Cmd,player?:number)=>command(r,player===undefined ? null :
 const host=(r:Room)=>asHost(r,bank,"url",r.at)
 const wake=(r:Room)=>{const when=nextWake(r); assert.ok(Number.isFinite(when)); advance(r,when,bank)}
 function open(r:Room) {
+  if(r.phase==="category")wake(r)
   assert.equal(r.phase,"intro")
   for (const [i,p] of r.players.entries()) if (!p.out) act(r,{type:"ok",phaseId:r.phaseId},i)
   assert.equal(r.phase,"preview")
@@ -91,7 +93,7 @@ test("Overlapping narrow and broad filters use unique IDs and preserve final sto
   const settings=defaults("en")
   settings.rounds[1].category="geography"
   settings.rounds[1].difficulty="hard"
-  const hard=[...bank.values()].filter(q=>q.category==="geography" && q.difficulty==="hard")
+  const hard=[...bank.values()].filter(q=>matches(q,settings.rounds[1]))
   settings.rounds[1].count=hard.length
   const p=plan(bank,settings,[])
   assert.equal(p.enough,true)
@@ -222,6 +224,7 @@ test("The exact deadline closes input first, and a late timer never doubles poin
 test("Controller loss permits host skip after grace, screen loss auto-pauses",()=>{
   const r=lobby()
   act(r,{type:"start",phaseId:r.phaseId})
+  wake(r)
   r.players[0].connected=false
   r.players[0].disconnectedAt=r.at
   act(r,{type:"ok",phaseId:r.phaseId},1)
@@ -235,6 +238,22 @@ test("Controller loss permits host skip after grace, screen loss auto-pauses",()
   assert.equal(r.paused,true)
 })
 
+test("Shared categories reuse IDs and cannot reserve the same trivia twice",()=>{
+ const settings=defaults("en")
+ for(const topic of ["lord-of-the-rings","harry-potter"] as const){
+  settings.rounds=settings.rounds.map((r,i)=>({...r,category:i?"nerd":"movies",topic,count:5}))
+  assert.ok(input.safeParse({type:"settings",settings}).success)
+  const result=plan(bank,settings,[],true)
+  assert.deepEqual(result.available,[10,10])
+  assert.equal(result.enough,true)
+  assert.equal(new Set(result.deck.slice(0,10)).size,10)
+  assert.equal(plan(bank,settings,[result.deck[0]]).enough,false)
+ }
+ for(const id of ["nerd-0032","nerd-0058"]){
+  for(const category of ["games","nerd"])assert.ok(matches(bank.get(id)!,{...settings.rounds[0],category,topic:undefined}))
+ }
+})
+
 test("Themed rounds draw independently and each movie and series can fill a ten-question round",()=>{
  const settings=defaults("pt-PT")
  const template=settings.rounds[0]
@@ -243,20 +262,90 @@ test("Themed rounds draw independently and each movie and series can fill a ten-
  assert.ok(mixed.enough)
  for(const [i,r] of settings.rounds.entries()){
   const draw=mixed.deck.slice(i*5,i*5+5).map(id=>bank.get(id)!)
-  assert.ok(draw.every(q=>q.category===r.category))
+  assert.ok(draw.every(q=>matches(q,r)))
   const titles=topicsFor(r.category)
-  if(titles.length)assert.equal(new Set(draw.map(q=>q.tags[0])).size,titles.length)
+  if(titles.length)assert.equal(new Set(draw.map(q=>q.tags[0])).size,Math.min(titles.length,r.count))
  }
- for(const category of ["movies","series"]){
+ for(const category of ["movies","series","nerd"]){
   for(const topic of topicsFor(category)){
    settings.rounds=[{...template,category,topic,count:10}]
    assert.ok(input.safeParse({type:"settings",settings}).success)
    const result=plan(bank,settings,[],true)
    assert.ok(result.enough)
    assert.ok(result.deck.slice(0,10).every(id=>bank.get(id)!.tags.includes(topic)))
-   settings.rounds[0].category="nerd"
+   settings.rounds[0].category="general"
    assert.equal(input.safeParse({type:"settings",settings}).success,false)
   }
  }
 })
 
+
+test("category votes are private, lock once and give the lowest scorer the next pick",()=>{
+ const r=lobby(3)
+ act(r,{type:"start",phaseId:r.phaseId})
+ const vote=(player:number,choice:number)=>act(r,{type:"answer",phaseId:r.phaseId,choice},player)
+ assert.equal(r.phase,"category")
+ const options=host(r).categoryOptions!
+ assert.equal(new Set(options).size,3)
+ vote(0,1)
+ assert.equal(asPhone(r,r.players[0].id,r.at).categoryVote,1)
+ assert.equal(asPhone(r,r.players[1].id,r.at).categoryVote,undefined)
+ assert.throws(()=>vote(0,2),RuleError)
+ assert.throws(()=>vote(1,3),RuleError)
+ assert.equal(host(r).players[0].choice,null)
+ vote(1,2)
+ vote(2,1)
+ assert.equal(host(r).categoryName,options[1])
+ open(r)
+ assert.ok(matches(bank.get(r.current!.id)!,{...r.settings.rounds[0],category:r.selected!.id}))
+ choose(r,0);choose(r,1,false);choose(r,2)
+ wake(r);wake(r)
+ assert.equal(host(r).chooser,r.players[1].id)
+ assert.throws(()=>vote(0,0),RuleError)
+ const next=host(r).categoryOptions!
+ vote(1,2)
+ assert.equal(host(r).categoryName,next[2])
+ open(r)
+ assert.ok(matches(bank.get(r.current!.id)!,{...r.settings.rounds[1],category:r.selected!.id}))
+})
+test("a split first vote resolves to an offered category",()=>{
+ const r=lobby()
+ act(r,{type:"start",phaseId:r.phaseId})
+ const options=host(r).categoryOptions!
+ for(const i of [0,1])act(r,{type:"answer",phaseId:r.phaseId,choice:i},i)
+ assert.equal(host(r).categoryDraw,"tie")
+ assert.ok(options.includes(host(r).categoryName!))
+})
+
+test("category timeout counts received votes and a tied last place has one chooser",()=>{
+ const r=lobby(3)
+ act(r,{type:"start",phaseId:r.phaseId})
+ const options=host(r).categoryOptions!
+ act(r,{type:"answer",phaseId:r.phaseId,choice:2},0)
+ wake(r)
+ assert.equal(host(r).categoryName,options[2])
+ assert.equal(host(r).categoryDraw,undefined)
+ open(r)
+ choose(r,0);choose(r,1,false);choose(r,2,false)
+ wake(r);wake(r)
+ const chooser=host(r).chooser!
+ assert.ok(r.players.slice(1).some(p=>p.id===chooser))
+ assert.deepEqual(r.players.filter(p=>asPhone(r,p.id,r.at).mask?.length).map(p=>p.id),[chooser])
+ const next=host(r).categoryOptions!
+ wake(r)
+ assert.equal(host(r).categoryDraw,"timeout")
+ assert.ok(next.includes(host(r).categoryName!))
+})
+test("a social mix starts with a matching prompt and reserves the next round",()=>{
+ const r=lobby()
+ r.settings.rounds[0]={...r.settings.rounds[0],mode:"majority",count:5}
+ act(r,{type:"start",phaseId:r.phaseId})
+ const options=host(r).categoryOptions!
+ assert.equal(options.length,3)
+ const choice=options.findIndex(name=>name.endsWith("+ mix"))
+ assert.ok(choice>=0)
+ for(const i of [0,1])act(r,{type:"answer",phaseId:r.phaseId,choice},i)
+ assert.ok(ballotCategories(r.deck[0]).includes(r.selected!.id))
+ assert.equal(new Set(r.deck.slice(0,5)).size,5)
+ assert.ok(bank.has(r.deck[5]))
+})

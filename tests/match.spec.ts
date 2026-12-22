@@ -1,6 +1,7 @@
 import { once } from "node:events"
 import { expect, test as base, type Page } from "@playwright/test"
 import { readBank } from "../server/content"
+import { categories, inCategory } from "../shared"
 
 // Browser contexts isolate the controllers' origin storage and Socket.IO sessions.
 const test = base.extend<{ phones: [Page, Page] }>({
@@ -45,6 +46,18 @@ async function join(phone: Page, path: string, name: string, manual?: string) {
   await expect(phone.getByRole("heading", { name })).toBeVisible()
 }
 
+async function pick(tv:Page, phones:Page[], first=true){
+ const options=tv.locator('.categoryList div')
+ await expect(options).toHaveCount(3,{timeout:22000})
+ const label=await options.first().innerText()
+ for(const phone of phones)await expect(phone.locator('.ph-category')).toHaveCount(3)
+ const eligible=await Promise.all(phones.map(p=>p.locator('.ph-category').first().isEnabled()))
+ expect(eligible.filter(Boolean)).toHaveLength(first?phones.length:1)
+ await Promise.all(phones.filter((_,i)=>eligible[i]).map(p=>p.locator('.ph-category').first().tap()))
+ await expect(tv.locator('.categoryResult')).toHaveText(label)
+ return Object.keys(categories).find(id=>categories[id][0]===label)!
+}
+
 async function both(phones: Page[], name: string) {
   await Promise.all(phones.map(phone => button(phone, name).tap()))
 }
@@ -78,13 +91,9 @@ test("TV and two touch controllers complete both rounds, Time Bank, podium and r
   for (const page of [tv, ...phones]) page.on("pageerror", error => errors.push(error.message))
   const code = await openRoom(tv)
   await button(tv, "Game settings").click()
-  await tv.getByLabel(/^Category/).first().selectOption("nerd")
-  await tv.getByLabel(/^Category/).last().selectOption("nerd")
-  await tv.getByLabel(/^Nerd topic/).last().selectOption("harry-potter")
+  await expect(tv.getByLabel(/^Category/)).toHaveCount(0)
   await button(tv, "Save settings").click()
-  await expect(tv.locator(".lineup")).toContainText("Harry Potter")
   const records = [...readBank().values()]
-  const topics = new Set<string>()
   const [ana, rui] = phones
   const start = button(tv, "Start game")
   await expect(start).toBeDisabled()
@@ -102,7 +111,7 @@ test("TV and two touch controllers complete both rounds, Time Bank, podium and r
   await expect(start).toBeDisabled()
   await button(rui, "Ready").tap()
   await start.click()
-
+  let category=await pick(tv,phones)
   await expect(tv.getByRole("heading", { name: "Point Builder" })).toBeVisible()
   await button(ana, "OK").tap()
   await ana.reload()
@@ -117,15 +126,14 @@ test("TV and two touch controllers complete both rounds, Time Bank, podium and r
   const key = (page: Page, i: number) => page.locator(".ph-key").nth(i)
   for (let round = 0; round < 2; round++) {
     if (round === 1) {
+      category=await pick(tv,phones,false)
       await expect(tv.getByRole("heading", { name: "Fastest Finger" })).toBeVisible()
       await both(phones, "OK")
     }
     for (let n = 0; n < 5; n++) {
       const correct = await readQuestion(tv, seen)
       const record = records.find(q=>q.translations.en.prompt===[...seen].at(-1))!
-      expect(record.category).toBe("nerd")
-      if (round===0) topics.add(record.tags[0])
-      else expect(record.tags).toContain("harry-potter")
+      expect(inCategory(record,category)).toBe(true)
       // Give both players a time bank but keep Rui below one wrong-answer penalty.
       await key(ana, correct).tap()
       if (n === 0) {
@@ -137,7 +145,7 @@ test("TV and two touch controllers complete both rounds, Time Bank, podium and r
     }
   }
 
-  expect(topics.size).toBe(5)
+  await pick(tv,phones,false)
   await expect(tv.getByRole("heading", { name: "Time Bank" })).toBeVisible()
   await both(phones, "OK")
   const correct = await readQuestion(tv, seen)
@@ -156,15 +164,9 @@ test("TV and two touch controllers complete both rounds, Time Bank, podium and r
   await button(tv, "Play again").click()
   await expect(tv.locator(".roomCode")).toHaveText(code)
   await expect(start).toBeDisabled()
-  // Mixed Nerd used one Potter question before the dedicated five.
-  // The final can also use one, so only three or four Potter questions remain.
-  await expect(tv.locator(".lineup")).toContainText(/Harry Potter\s*\([34] avail\./)
-  await button(tv, "Game settings").click()
-  await tv.getByLabel(/^Nerd topic/).last().selectOption("videogames")
-  await button(tv, "Save settings").click()
-  await expect(tv.locator(".lineup")).toContainText("Video games")
   await both(phones, "Ready")
   await start.click()
+  await pick(tv,phones)
   await both(phones, "OK")
   await readQuestion(tv, seen)
   expect(seen.size).toBe(12)
@@ -198,6 +200,7 @@ test("team selection, language changes and replacement during a round introducti
     await button(spare, "Substituir comando").tap()
     await expect(phones[0].getByText("Sessão terminada")).toBeVisible()
     await expect(spare.getByText("Luís")).toBeVisible()
+    await pick(tv,[spare,phones[1]])
     await both([spare, phones[1]], "OK")
     await expect(spare.locator(".ph-key:enabled")).toHaveCount(4)
     await button(spare, "A Vermelho").tap()
@@ -248,6 +251,7 @@ test("Gabriel speaks on the display, respects voice settings and stops when paus
  await Promise.all(phones.map((p,i)=>join(p,"/join",["Ana","Rui"][i],code)))
  await both(phones,"Ready")
  await button(tv,"Start game").click()
+ await pick(tv,phones)
  await expect(tv.locator(".gabriel.talk.voiced")).toBeAttached()
  await button(tv,"Pause").click()
  await expect(tv.getByRole("dialog")).toBeVisible()
@@ -256,17 +260,6 @@ test("Gabriel speaks on the display, respects voice settings and stops when paus
  await expect(tv.locator(".gabriel.talk.voiced")).toBeAttached()
 })
 
-test("movie and TV filters save independent titles in the same room",async({page:tv})=>{
- await openRoom(tv)
- await button(tv,"Game settings").click()
- await tv.getByLabel(/^Category/).first().selectOption("movies")
- await tv.getByLabel(/^Movie title/).selectOption("interstellar")
- await tv.getByLabel(/^Category/).last().selectOption("series")
- await tv.getByLabel(/^Series title/).selectOption("alf")
- await button(tv,"Save settings").click()
- await expect(tv.locator(".lineup")).toContainText(/Interstellar\s*\(10 avail\./)
- await expect(tv.locator(".lineup")).toContainText(/ALF\s*\(10 avail\./)
-})
 
 test("Gabriel sneaks in and out at the edges during Point Stealer",async({page:tv,phones},info)=>{
  test.setTimeout(100000)
@@ -297,10 +290,12 @@ test("Gabriel sneaks in and out at the edges during Point Stealer",async({page:t
   await both(phones,'Ready')
   await button(tv,'Start game').click()
   for(let i=0;i<3;i++){
+   await pick(tv,phones,i===0)
    await expect(tv.locator('.instructions .eye')).toContainText('ROUND '+(i+1),{timeout:22000})
    await expect(tv.locator('.burglar')).toHaveCount(0)
    await both(phones,'OK')
   }
+  await pick(tv,phones,false)
   await expect(tv.locator('.explainer .burglar.voiced')).toBeAttached({timeout:22000})
   await tv.screenshot({path:info.outputPath('intro.png')})
   await both(phones,'OK')
@@ -339,6 +334,7 @@ test("Gabriel reads the prompt and reacts only at reveal",async({page:tv,phones}
   await Promise.all(phones.map((p,i)=>join(p,origin+"/join",["Ana","Rui"][i],code)))
   await both(phones,"Ready")
   await button(tv,"Start game").click()
+  await pick(tv,phones)
   await both(phones,"OK")
   const seen=new Set<string>()
   const corner=tv.locator(".commentator")

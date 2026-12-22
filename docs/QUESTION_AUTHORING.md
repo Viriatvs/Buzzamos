@@ -2,7 +2,7 @@
 
 Phase 4 uses text-only multiple choice in Point Builder, Fastest Finger and Time Bank. The same item can appear in any of these modes. One English and European Portuguese pair shares a single ID and counts as one question. Switching languages does not create a fresh question.
 
-The bank contains 420 bilingual questions across 15 categories. Logic and Physics each have 15, Movies has 40 and TV series has 50. The original eight categories each have 25 items. History and Music each have 20, and Nerd has 60. Use mixed filters for longer games. The final takes fresh questions from all categories after the regular rounds. Its length depends on how quickly the players spend their time.
+The bank contains 560 bilingual questions across 15 categories. Counts overlap. Use `alsoIn` for additional category IDs, keeping the same question ID across all its categories. Include a category when knowledge of that subject helps answer the question. A maths problem about dividing a pizza needs no knowledge of food. A question about why dough rises belongs in Food and Science. Run `npm run validate` for the current counts by category and difficulty.
 
 ## Add a batch
 

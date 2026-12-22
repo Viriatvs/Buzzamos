@@ -1,0 +1,41 @@
+.presenterFlag{width:1.45em;height:1em;flex:none;border-radius:2px;box-shadow:0 0 0 1px #ffffff50;vertical-align:middle}
+.display .frontman{bottom:11%}
+.presenterPicker{pointer-events:auto;position:absolute;top:100%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:.45em;padding:.2em;border-radius:2em;background:#1f1049;border:2px solid #9777e2;max-width:31vw}
+.presenterPicker strong{display:flex;align-items:center;min-width:0;gap:.45em}
+.presenterPicker span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.presenterPicker button{display:grid;place-items:center;flex:none;width:2em;height:2em;border-radius:50%;background:#563592;color:#ffdf49}
+.presenterPicker button svg{width:1.35em}
+.avatarGallery{grid-column:1/-1;display:grid;grid-template-columns:30% 1fr;gap:24px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.avatarStage{display:grid;place-items:end center;border-radius:14px;background:linear-gradient(#2c136444,#24063a44),url('/sky.png') center bottom/cover;box-shadow:inset 0 0 0 2px #9777e26b;padding:18px 4px 10px}
+.avatarStage .gabriel{width:min(100%,230px);filter:drop-shadow(0 4px 2px #12062f)}
+.avatarStage .gabriel.talk>div{animation:previewTalk 1.15s steps(1) infinite}
+@keyframes previewTalk{0%,34%,62%,90%{background-position:0 .3%}15%,43%,70%{background-position:var(--talk-x,100%) .3%}}
+.avatarControls{align-self:center;display:grid;gap:10px}
+.avatarChoices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.poseChoices{display:flex;flex-wrap:wrap;gap:8px}
+.studio .avatarChoices button{flex-direction:column;justify-content:center;padding:8px;gap:4px}
+.avatarChoices .gabriel{width:64px;flex-shrink:0;animation:none}
+.studio .poseChoices button{font-size:14px;padding:8px 11px}
+.studio .avatarGallery button[aria-pressed=true]{color:var(--mint);background:#14344b;border-color:var(--mint);box-shadow:inset 0 0 0 1px var(--mint)}
+.studio .profileForm .previewBurglar{display:flex;font-size:15px}
+.studio .previewBurglar input{width:18px;height:18px;accent-color:var(--mint)}
+@media(max-width:720px){
+ .avatarGallery{grid-template-columns:100%;gap:16px}
+ .avatarStage .gabriel{width:156px}
+ .avatarChoices{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){.studio .avatarGallery .gabriel,.studio .avatarGallery .gabriel>div{animation:none}}
+.profileList{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+.profileList button{text-align:left;overflow-wrap:anywhere}
+.profileList .gabriel{width:72px;flex-shrink:0}
+.studio .profileForm{grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr))}
+.profileForm input{max-width:100%}
+.explainer label{overflow-wrap:anywhere}
+@media(max-aspect-ratio:3/4),(max-width:650px){
+ .presenterPicker{font-size:clamp(11px,3vw,16px);max-width:51vw}
+ .display .frontman{right:3%;bottom:14%;width:min(43vw,22vh);height:min(43vw,22vh)}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .presenterPicker{font-size:11px}
+ .display .frontman{bottom:15%}
+}

@@ -75,6 +75,7 @@ test('Randomize draws distinct modes and solo Classic starts with five playable 
   expect(choices.slice(0,3)).not.toContain('steal')
   await page.keyboard.press('Escape')
   await start.click()
+  await phone.locator('.ph-category').first().click()
   await expect(page.locator('.instructions h1')).toHaveText(names[0])
  }finally{await phone.close()}
 })
@@ -121,12 +122,21 @@ test('17 modes in one room with three phones',async({browser,page,baseURL})=>{
   for(const p of phones)await p.evaluate(()=>{
    // Drive only legal on-screen controls, leaving the OK barrier for the test.
    setInterval(()=>{
-    document.querySelector<HTMLButtonElement>('.ph-key:enabled, .picks button:enabled')?.click()
+    document.querySelector<HTMLButtonElement>('.ph-category:enabled, .ph-key:enabled, .picks button:enabled')?.click()
    },100)
   })
   for(const m of sequence){
    await expect(page.locator('.instructions h1')).toHaveText(modes[m][0],{timeout:15000})
    await Promise.all(phones.map(p=>p.locator('.ph-ok').click()))
+   if(['snap','visual','steal'].includes(m)){
+    const grid=phones[0].locator('.ph-grid')
+    await expect(grid.locator('.ph-key')).toHaveCount(1)
+    const red=grid.getByRole('button',{name:'A Red'})
+    await expect(red).toBeVisible()
+    expect(await red.evaluate(button=>button instanceof HTMLButtonElement &&
+      button.offsetWidth===button.parentElement!.clientWidth &&
+      button.offsetHeight===button.parentElement!.clientHeight)).toBe(true)
+   }
   }
   await expect(page.locator('.instructions h1,.results h1')).not.toHaveText(modes[sequence.at(-1)!][0])
   await expect(page.locator('.instructions h1,.results h1')).toBeVisible({timeout:15000})

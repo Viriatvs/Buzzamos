@@ -17,3 +17,8 @@
 .phone .ph-key:disabled:not(.ph-chosen){filter:saturate(.25) brightness(.53)}
 .display .board:has(.reel) .reason{color:#fff071}
 .display .reason small{font-weight:700}
+
+.categoryList {display:grid;gap:1.2vh;margin:2vh auto;width:min(95%,38em)}
+.categoryList div {background:#331965;border:2px solid #ad8aff;border-radius:14px;padding:.4em;font-size:clamp(18px,3.8vh,40px);font-weight:800;overflow-wrap:anywhere}
+.categoryResult {color:#ffe153;font-size:clamp(18px,3vh,36px);overflow-wrap:anywhere}
+.instructions.categoryPanel h1 {font-size:clamp(26px,3.3vw,6vh);overflow-wrap:anywhere}

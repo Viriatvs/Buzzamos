@@ -2,7 +2,7 @@
 .pictureMix small{margin-left:auto;color:white;font-weight:500}
 .photoStage{display:grid;grid-template-columns:37% minmax(0,1fr);gap:2.5vw;margin:0 6%;position:relative;min-height:0;animation:appear .24s ease-out}
 .photoStage .viewer{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:0;position:relative;padding:1em;background:linear-gradient(145deg,#392083,#1c1245 60%);border-color:#b99afe}
-.screenGlass{width:min(27vw,50vh);aspect-ratio:1;position:relative;display:grid;place-items:center;background:radial-gradient(circle,#503993,#241956);box-shadow:0 0 0 .28em #0d0629,inset 0 0 2em #11052e88;overflow:hidden;border-radius:.32em}
+.screenGlass{width:min(27vw,50vh);aspect-ratio:1;position:relative;display:grid;grid-template:100% / 100%;place-items:center;background:radial-gradient(circle,#503993,#241956);box-shadow:0 0 0 .28em #0d0629,inset 0 0 2em #11052e88;overflow:hidden;border-radius:.32em}
 .screenGlass i{width:7%;height:7%;position:absolute;border:solid #78fffa;border-width:.2em 0 0 .2em;top:3%;left:3%}
 .screenGlass i:nth-of-type(2){left:auto;right:3%;transform:rotate(90deg)}
 .screenGlass i:nth-of-type(3){top:auto;bottom:3%;transform:rotate(-90deg)}

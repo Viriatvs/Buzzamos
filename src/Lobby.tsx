@@ -3,7 +3,7 @@ import {QRCodeSVG} from 'qrcode.react'
 import {ArrowUp,ArrowDown,Check,Play,Plus,Shuffle,Trash2,UserRoundPlus,WifiOff,X} from 'lucide-react'
 import type {GameProps} from './Display'
 import {Images,Settings2} from "lucide-react"
-import {pictureSets,pictureMode,modes,social,type Regular,topicsFor,type Round,type Mode} from '../shared'
+import {pictureSets,pictureMode,modes,social,type Regular,type Round,type Mode} from '../shared'
 import {Cabinet} from './Art'
 export function modeName(m:Mode,pt:boolean){
  return m==='final'?(pt?'Banco de Tempo':'Time Bank'):modes[m][pt?1:0]
@@ -76,6 +76,7 @@ export function Setup({s,pt,send,close}:GameProps&{close:()=>void}){
   <button type="button" className="option pictureMix" onClick={()=>update(pictures.map(standardRound))}>
    <Images/> {pt?'Mistura visual':'Picture Mix'} <small>{pt?'Substituir por 3 rondas de imagens':'Replace with 3 picture rounds'}</small>
   </button>
+  <p>{pt?'Na primeira ronda todos votam na categoria. Depois escolhe quem tiver menos pontos.':'Everyone votes on the first category. After that, the player with the fewest points chooses.'}</p>
   {cfg.rounds.map((r,n)=><fieldset key={n}>
    <legend>{pt?'Ronda':'Round'} {n+1}</legend>
    <div className="setupRow">
@@ -87,18 +88,11 @@ export function Setup({s,pt,send,close}:GameProps&{close:()=>void}){
    {r.mode!=='bomb'&&<label>{pt?'Segundos':'Seconds'}<input type="number" min={3} max={60} required value={r.seconds||''} onChange={e=>patch(n,{seconds:+e.target.value})}/></label>}
    </div>
    <div className="setupRow">
-   <label>{pt?'Categoria':'Category'}<select disabled={social(r.mode)} value={r.category} onChange={e=>patch(n,{category:e.target.value,topic:undefined})}>{!social(r.mode)&&<option value="custom">{pt?'As minhas perguntas':'My questions'}</option>}{Object.entries(pictureMode(r.mode)?pictureSets:categories).map(([id,label])=><option value={id} key={id}>{label[pt?1:0]}</option>)}</select></label>
    <label>{pt?'Dificuldade':'Difficulty'}<select disabled={social(r.mode)} value={r.difficulty} onChange={e=>patch(n,{difficulty:e.target.value})}>{['all','easy','medium','hard'].map((c,i)=><option value={c} key={c}>{pt?['Todas','Fácil','Média','Difícil'][i]:c[0].toUpperCase()+c.slice(1)}</option>)}</select></label>
    <button type="button" className="icon" aria-label="Move up" disabled={!n||!validRoundOrder(moved(n,-1))} onClick={()=>update(moved(n,-1))}><ArrowUp/></button>
    <button type="button" className="icon" aria-label="Move down" disabled={n===cfg.rounds.length-1||!validRoundOrder(moved(n,1))} onClick={()=>update(moved(n,1))}><ArrowDown/></button>
    <button type="button" className="icon" aria-label="Remove round" disabled={cfg.rounds.length===1||!validRoundOrder(removed(n))} onClick={()=>update(removed(n))}><Trash2/></button>
    </div>
-   {topicsFor(r.category).length>0&&<div className="setupRow">
-    <label>{r.category==='nerd'?(pt?'Tema Nerd':'Nerd topic'):r.category==='movies'?(pt?'Filme':'Movie title'):(pt?'Série':'Series title')}<select value={r.topic??'all'} onChange={e=>patch(n,{topic:topicsFor(r.category).find(t=>t===e.target.value)})}>
-     <option value="all">{pt?'Misturar todos os temas':'Mix all topics'}</option>
-     {topicsFor(r.category).map(t=><option key={t} value={t}>{topics[t][pt?1:0]}</option>)}
-    </select></label>
-   </div>}
    <p>{modes[r.mode][pt?3:2]} {r.mode==='impostor'?'(3+)':''}</p>
    </fieldset>)}
    <div className="setupRow">
@@ -137,7 +131,7 @@ export function Lobby({s,pt,send}:GameProps){
      {people.map(p=><div key={p.id} className={p.ready?'dancing':''}><Cabinet face={p.avatar}/></div>)}
    </div>}
    </div>
-   <div className="lineup">{s.soloRounds&&<b>{pt?'A solo':'Solo'} · </b>}{rounds.map((r,i)=><span key={i}>{modeName(r.mode,pt)} <b>×{r.count}</b>{r.category!=='all'&&' · '+((r.topic?topics[r.topic]:pictureMode(r.mode)?pictureSets[r.category]:categories[r.category])?.[pt?1:0]??r.category)} <small>({s.available[i]} {pt?'disp.':'avail.'})</small></span>)}<span>★ {modeName('final',pt)}</span></div>
+   <div className="lineup">{s.soloRounds&&<b>{pt?'A solo':'Solo'} · </b>}{rounds.map((r,i)=><span key={i}>{modeName(r.mode,pt)} <b>×{r.count}</b>{r.category!=='all'&&' · '+((r.topic?topics[r.topic]:s.customCategories?.[r.category]??(pictureMode(r.mode)?pictureSets[r.category]:categories[r.category]))?.[pt?1:0]??r.category)} <small>({s.available[i]} {pt?'disp.':'avail.'})</small></span>)}<span>★ {modeName('final',pt)}</span></div>
    <div className="startBox">
     <span role="status">{s.canStart?(pt?'Todos a postos!':'Everyone is ready!'):s.reason}{reserve<15&&<small> · {pt?'Reserva baixa para a final':'Low final reserve'} ({Math.max(0,reserve)})</small>}</span>
     <button className="arc gold" disabled={!s.canStart} onClick={()=>send({type:'start',phaseId:s.phaseId})}><Play fill="currentColor"/>{pt?'Começar':'Start game'}</button>

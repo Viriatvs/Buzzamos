@@ -1,3 +1,7 @@
+.libactions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lib summary{cursor:pointer;color:var(--mint);padding:6px 0}
+.libcategories{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));gap:10px;padding:10px 0;overflow-wrap:anywhere}
+.libcategories label{cursor:pointer}
 .lib{min-height:100vh;color:#f9f6ff;background:linear-gradient(#13083665,#140834 420px),url(/sky.png) center top/100% auto no-repeat,#140834;--mint:#69fbea;--line:#574285;--box:#291553;font:500 16px Outfit,sans-serif}
 .libwrap{width:min(1120px,93%);margin:auto;padding:22px 0 56px}
 .lib :is(button,input,select){border:1px solid var(--line);border-radius:10px;background:#1a0d39;padding:11px 14px;min-width:0}
@@ -28,7 +32,8 @@
 .libgrid svg{flex-shrink:0;color:#ac95d8}
 .libgrid small{color:var(--mint);display:block;margin-bottom:8px;letter-spacing:.045em;text-transform:uppercase;font-size:12px}
 .libgrid strong{font-size:18px}
-.libgrid img,.libupload img{width:76px;height:76px;object-fit:contain}
+.libgrid img{width:76px;height:76px;object-fit:contain}
+.libupload img{width:100%;height:clamp(100px,18vh,180px);object-fit:contain}
 .libgrid.picture span{flex:1}
 .libgrid.picture button{gap:16px}
 .lib footer{margin-top:24px;justify-content:center}
@@ -46,7 +51,7 @@
 .lib form p{margin:0;font-size:14px}
 .lib [role=status]{color:var(--mint)}
 .lib [role=alert]{color:#ffabb8}
-.lib article img{display:block;margin:16px auto}
+.lib article img{display:block;margin:16px auto;width:min(100%,36vh,360px);aspect-ratio:1;object-fit:contain}
 .lib article h2{margin-top:16px}
 .lib article div{background:#180c34;border-radius:8px;margin:6px 0;padding:12px;overflow-wrap:anywhere}
 .lib article .right{color:var(--mint);background:#103443}

@@ -28,6 +28,10 @@ button:disabled{cursor:default}
 .bar{position:absolute;z-index:2;left:3%;right:3%;top:3.7vh;pointer-events:none}
 .bar>*{pointer-events:auto}
 .tools{gap:.75em}
+.voiceMenu span{max-width:14vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.display .voiceSelector{display:flex;align-items:center;justify-content:space-between;margin:1em 0;gap:1em;font-weight:700}
+.display .voiceSelector select{padding:.52em .7em;border:2px solid #8664cd;border-radius:.5em;background:#211046;color:white;width:61%;min-width:0}
+@media(max-width:850px){.display .tools .voiceMenu{padding:0}.voiceMenu span,.voiceMenu svg:last-child{display:none}}
 .display .icon,.display .option{display:inline-flex;align-items:center;justify-content:center;gap:.55em;min-width:2.48em;height:2.48em;color:#fff;background:#231051ed;box-shadow:inset 0 0 0 2px #8664cd,inset 0 -.22em #130b36,0 .16em #120427;border-radius:.42em}
 .display .icon svg{width:1.26em;height:1.26em;stroke-width:2.4}
 .display .language,.display .configure{font-weight:700;padding:0 .85em}
@@ -57,12 +61,19 @@ button:disabled{cursor:default}
 .gabriel{aspect-ratio:1;width:100%;position:relative;image-rendering:pixelated;animation:bob 1.8s steps(5) infinite;transform-origin:center bottom}
 .gabriel>div{position:absolute;inset:.3% 0;background-image:url(/gabriel.png);background-size:200% 201%;background-position:0 .3%}
 .gabriel.burglar>div{background-image:url(/gabriel-burglar.png);background-size:200% 200%}
+/* Keep the speaking frame aligned with the idle pose in each 627px cell. */
+.gabriel[data-avatar=ines]>div{background-image:url(/ines.png);background-size:200% 200%;--talk-x:95.85%}
+.gabriel[data-avatar=ines].burglar>div{background-image:url(/ines-burglar.png);--talk-x:95.7%}
+.gabriel[data-avatar=amadeu]>div{background-image:url(/amadeu.png);background-size:200% 200%}
+.gabriel[data-avatar=amadeu].burglar>div{background-image:url(/amadeu-burglar.png)}
+.gabriel[data-avatar=faisca]>div{background-image:url(/faisca.png);background-size:200% 200%;--talk-x:95.85%}
+.gabriel[data-avatar=faisca].burglar>div{background-image:url(/faisca-burglar.png);--talk-x:94.9%}
 .gabriel.present>div{background-position:0 99.8%;animation:gesture 8s steps(1) infinite}
-.display:not(.low) .gabriel.voiced>div{animation:none;background-position:100% .3%}
+.display:not(.low) .gabriel.voiced>div{animation:none;background-position:var(--talk-x,100%) .3%}
 .gabriel.win>div{background-position:100% 99.8%}
 .gabriel.win{animation:hop .85s steps(9) infinite}
 
-@keyframes gesture{0%,55%,86%{background-position:0 99.8%}60%,72%,81%{background-position:0 .3%}66%,78%{background-position:100% .3%}}
+@keyframes gesture{0%,55%,86%{background-position:0 99.8%}60%,72%,81%{background-position:0 .3%}66%,78%{background-position:var(--talk-x,100%) .3%}}
 @keyframes bob{50%{transform:translateY(-1.6%)}}
 @keyframes hop{50%{transform:translateY(-8%)}}
 .sidekick{left:14%;width:min(14vw,24vh);filter:drop-shadow(0 .3em #170334)}

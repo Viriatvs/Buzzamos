@@ -10,12 +10,19 @@ export const categories:Record<string,[string,string]>={
  history:['History','História'],music:['Music','Música'],nerd:['Nerd','Nerd'],
  logic:['Logic','Lógica'],physics:['Physics','Física'],movies:['Movies','Filmes'],series:['TV series','Séries']
 }
+const filmTopics=["starwars","dune","interstellar","sparta","terminator","jurassic-park","goonies","predator","jaws","disney"] as const
+const fantasyTopics=["lord-of-the-rings","harry-potter"] as const
+const cartoonTopics=["ducktales","he-man","thundercats"] as const
 const topicGroups={
- nerd:["lord-of-the-rings","harry-potter","anime","videogames","books"],
- movies:["starwars","dune","interstellar","sparta"],
- series:["supernatural","friends","himym","bigbang","alf"]
+ nerd:[...fantasyTopics,"anime","videogames","books",...filmTopics,"supernatural","bigbang","alf",...cartoonTopics],
+ movies:[...filmTopics,"gladiator",...fantasyTopics],
+ series:["supernatural","friends","himym","bigbang","alf",...cartoonTopics,"anime"]
 } as const
-export const topicIds=[...topicGroups.nerd,...topicGroups.movies,...topicGroups.series] as const
+export const topicIds=[...topicGroups.nerd,"gladiator","friends","himym"] as const
+export type CategoryLabels=Record<string,[string,string]>
+export function inCategory(q:{category:string;alsoIn?:string[]},category:string){
+ return q.category===category||!!q.alsoIn?.includes(category)
+}
 export type Topic=typeof topicIds[number]
 export function topicsFor(category:string):readonly Topic[]{
  return Object.hasOwn(topicGroups,category)?topicGroups[category as keyof typeof topicGroups]:[]
@@ -26,13 +33,20 @@ export const topics:Record<Topic,[string,string]>={
  anime:['Anime','Anime'],videogames:['Video games','Videojogos'],
  starwars:['Star Wars','Star Wars'],dune:['Dune (2021)','Dune (2021)'],
  interstellar:['Interstellar','Interstellar'],sparta:['300 (Sparta)','300 (Esparta)'],
+ terminator:['The Terminator (1984)','O Exterminador Implacável (1984)'],
+ 'jurassic-park':['Jurassic Park (1993)','Parque Jurássico (1993)'],
+ goonies:['The Goonies','Os Goonies'],predator:['Predator (1987)','Predador (1987)'],
+ jaws:['Jaws','Tubarão'],gladiator:['Gladiator (2000)','Gladiador (2000)'],
+ disney:['Disney movies','Filmes da Disney'],
  supernatural:['Supernatural','Supernatural'],friends:['Friends','Friends'],
  himym:['How I Met Your Mother','How I Met Your Mother'],bigbang:['The Big Bang Theory','The Big Bang Theory'],
- alf:['ALF','ALF']
+ alf:['ALF','ALF'],ducktales:['DuckTales (1987)','DuckTales (1987)'],
+ 'he-man':['He-Man (1983)','He-Man (1983)'],thundercats:['ThunderCats (1985)','ThunderCats (1985)']
 }
 export interface LibraryEntry {
+ alsoIn?:string[]
  id:string; kind:'text'|'picture'|'social'; category:string; difficulty:string; title:string
- answers:string[]; correct:number; detail:string; image?:string; topic?:string
+ answers:string[]; correct:number; detail:string; image?:string; topic?:Topic; customized?:boolean
 }
 export const stealLimit = 200
 export const modes = {
@@ -67,7 +81,7 @@ export const pictureMode=(mode:Mode)=>mode!=='final'&&pictureModes.includes(mode
 export const multiplayerOnly=(mode:Regular)=>social(mode)||mode==='bomb'||mode==='friend'||mode==='hit'||mode==='steal'
 export const reel=(mode:Mode)=>mode==='visual'||mode==='snap'||mode==='steal'
 export type Target={id:string;name:string;avatar:string}
-export type Phase = "bet"|"target"|"vote"|"lobby" | "intro" | "preview" | "answer" | "reveal" | "standings" | "podium" | "exhausted" | "ended"
+export type Phase = "category"|"bet"|"target"|"vote"|"lobby" | "intro" | "preview" | "answer" | "reveal" | "standings" | "podium" | "exhausted" | "ended"
 export interface Round { mode: Regular; count:number; seconds:number; category:string; difficulty:string; topic?:Topic } // undefined topic mixes the category
 export interface Settings { lang: Lang; teams:number; rounds:Round[] } // teams=0 for individual
 export const defaults = (lang:Lang):Settings => ({lang,teams:0,rounds:[{mode:"point",count:5,seconds:12,category:"all",difficulty:"all"},{mode:"speed",count:5,seconds:12,category:"all",difficulty:"all"}]})
@@ -77,9 +91,15 @@ export interface Player {
 export interface Contestant extends Player {
  shields?:number; streak?:number; score:number; rank:number; bank:number; running:boolean; delta:number; choice:number|null
 } // bank remaining ms at serverNow. choice public at reveal only. rank=final rank at podium
-export interface Common {code:string;settings:Settings; phase:Phase; phaseId:string; paused:boolean; mode:Mode; round:number; number:number; serverNow:number; deadline:number|null} // round,number 1-based
-export interface PhoneState extends Common {hasBomb?:boolean; mask?:number[]; targets?:Target[]; letter?:string; me:Player; teamCounts:number[] } // teamCounts[0]=team1
+export interface Common {
+ categoryOptions?:string[]
+ chooser?:string
+ categoryName?:string
+ categoryDraw?:"tie"|"timeout"
+ code:string;settings:Settings; phase:Phase; phaseId:string; paused:boolean; mode:Mode; round:number; number:number; serverNow:number; deadline:number|null} // round,number 1-based
+export interface PhoneState extends Common {categoryVote?:number; hasBomb?:boolean; mask?:number[]; targets?:Target[]; letter?:string; me:Player; teamCounts:number[] } // teamCounts[0]=team1
 export interface HostState extends Common {
+ customCategories?:CategoryLabels
  soloRounds?:Round[]
  bombHolder?:string
  explosion?:{name:string;loss:number}

@@ -21,7 +21,7 @@ const settings = z.object({
     category:z.string().regex(/^[a-z0-9_-]{1,32}$/),
     topic:z.enum(topicIds).optional(),
     difficulty:z.enum(["all","easy","medium","hard"])
-  }).refine(r=>!pictureMode(r.mode)||r.category==="custom"||Object.hasOwn(pictureSets,r.category)).refine(r=>!r.topic || topicsFor(r.category).includes(r.topic))).min(1).max(17)
+  }).refine(r=>!pictureMode(r.mode)||r.category==="custom"||/^cat-[a-f0-9]{16}$/.test(r.category)||Object.hasOwn(pictureSets,r.category)).refine(r=>!r.topic || topicsFor(r.category).includes(r.topic))).min(1).max(17)
 })
 export const input = z.union([
   z.object({type:z.literal("create"),lang,hostToken:token.optional()}),

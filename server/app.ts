@@ -1,4 +1,5 @@
 import {mountLibrary} from './library'
+import {mountGabriel} from './gabriel'
 import { createServer } from "node:http"
 import { resolve } from "node:path"
 import { existsSync } from "node:fs"
@@ -65,10 +66,13 @@ export async function makeApp(port=3000, file?:string) {
 
   const web=express()
   web.disable("x-powered-by")
+  mountGabriel(web,(file??process.env.BUZZ_DB)===':memory:')
   web.get("/health",(_req,res)=>{res.json({ok:true})})
-  mountLibrary(web,bank,file??process.env.BUZZ_DB,()=>{for(const cell of rooms.values())if(cell.room.phase==='lobby')notify(cell)})
+  mountLibrary(web,bank,file??process.env.BUZZ_DB,
+    ()=>{for(const cell of rooms.values())if(cell.room.phase==='lobby')notify(cell)},
+    id=>[...rooms.values()].some(({room})=>["preview","answer","reveal"].includes(room.phase)&&room.current?.images?.includes(id)))
   web.use(express.static(resolve("dist")))
-  web.get(["/","/library","/join","/host","/play","/history","/room","/room/:code"],(_req,res)=>{
+  web.get(["/","/library","/presenter","/gabriel","/join","/host","/play","/history","/room","/room/:code"],(_req,res)=>{
     const index=resolve("dist/index.html")
     if (existsSync(index)) res.sendFile(index)
     else res.status(503).send("Run npm run build first.")

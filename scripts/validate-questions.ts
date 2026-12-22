@@ -27,8 +27,11 @@ function check() {
   const seen = new Map<string, string>()
   const inventory: Record<string, Record<string, number>> = {}
   for (const q of bank.values()) {
-    const group = inventory[q.category] ??= { easy: 0, medium: 0, hard: 0 }
-    group[q.difficulty]++
+    if(q.alsoIn?.includes(q.category))throw Error(q.id+' repeats its main category.')
+    for(const category of [q.category,...q.alsoIn??[]]){
+      const group = inventory[category] ??= { easy: 0, medium: 0, hard: 0 }
+      group[q.difficulty]++
+    }
     for (const [locale, translation] of Object.entries(q.translations)) {
       const where = q.id + ' (' + locale + ')'
       const names = new Set(translation.options.map(o => normalize(o.text)))

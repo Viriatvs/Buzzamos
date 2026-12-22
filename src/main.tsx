@@ -9,9 +9,10 @@ import '@fontsource/press-start-2p/latin-400.css'
 import './styles.css'
 import Display from './Display'
 import {unlock} from './sound'
+import {refreshCatalog} from './voiceCatalog'
 const Phone=React.lazy(()=>import('./Phone'))
 const socket=io({autoConnect:false})
-const route=location.pathname
+const route=location.pathname.replace(/\/$/,'')
 const initialCode=new URLSearchParams(location.search).get('code')?.toUpperCase()||''
 const role=route==='/join'?'phone':'host'
 const tokenKey=(code:string)=>role==='host'?'hostToken':'phone-'+code
@@ -75,4 +76,9 @@ function App(){
  return <Display {...{host,connected,send,home}} lang={currentLang} setLang={value=>{setLang(value);localStorage.setItem('lang',value)}}/>
 }
 const Library=React.lazy(()=>import('./Library'))
-createRoot(document.getElementById('root')!).render(route==='/library'?<Suspense><Library initial={storedLang}/></Suspense>:<App/>)
+const GabrielStudio=React.lazy(()=>import('./GabrielStudio'))
+async function render(){
+ if(role==='host'&&route!=='/library')await refreshCatalog().catch(()=>{})
+ createRoot(document.getElementById('root')!).render(['/presenter','/gabriel'].includes(route)?<Suspense><GabrielStudio initial={storedLang}/></Suspense>:route==='/library'?<Suspense><Library initial={storedLang}/></Suspense>:<App/>)
+}
+void render()

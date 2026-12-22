@@ -16,9 +16,11 @@ function setup(mode:Regular,count=1){
  configure(r,{lang:'en',teams:2,rounds:[...preceding,round]})
  for(let i=0;i<4;i++)addPlayer(r,'p'+i,'avatar',1+Math.floor(i/2),'x'+i).ready=true
  command(r,null,{type:'start',phaseId:r.phaseId},bank,r.at)
+ if(tv(r).phase==='category')step(r)
  for(const _ of preceding){
   for(const p of r.players)command(r,p.id,{type:'ok',phaseId:r.phaseId},bank,r.at)
   for(let i=0;i<4;i++)step(r)
+  if(tv(r).phase==='category')step(r)
   assert.equal(r.phase,'intro')
  }
  for(const p of r.players){p.score=2000;command(r,p.id,{type:'ok',phaseId:r.phaseId},bank,r.at)}
@@ -34,6 +36,7 @@ for(const mode of Object.keys(modes) as Regular[])test(mode+' handles inactivity
  assert.equal(new Set(r.used).size,r.used.length)
  assert.ok(r.players.every(p=>p.score>=0))
  step(r)
+ if(tv(r).phase==='category')step(r)
  assert.equal(r.phase,'intro')
  assert.ok(r.players.every(p=>!p.out))
 })
@@ -247,6 +250,7 @@ test('only the host can kick offline players, including during pause and podium'
  kick(r,r.players[2].id)
  assert.equal(r.phase,'reveal')
  step(r);step(r)
+ if(tv(r).phase==='category')step(r)
  assert.equal(r.phase,'intro')
  kick(r,r.players[1].id)
  assert.equal(r.phase,'podium')
@@ -270,9 +274,11 @@ test('removal releases the last OK barrier and skips undersized impostor rounds'
  kick(r,r.players[0].id)
  assert.equal(r.phase,'standings')
  step(r)
+ if(tv(r).phase==='category')step(r)
  assert.equal(r.phase,'intro')
  const other=setup('point')
  step(other);step(other);step(other);step(other)
+ if(other.phase==='category')step(other)
  assert.equal(other.phase,'intro')
  for(const p of other.players.slice(1))command(other,p.id,{type:'ok',phaseId:other.phaseId},bank,other.at)
  kick(other,other.players[0].id)

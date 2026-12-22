@@ -318,6 +318,7 @@
   grid-template-rows: repeat(2, minmax(0, 1fr));
   min-height: 0;
 }
+.phone .ph-key:only-child { grid-area: 1 / 1 / -1 / -1; }
 .phone .ph-key {
   position: relative;
   background: linear-gradient(130deg, #ffffff1a, transparent 55%), var(--key-ink);
