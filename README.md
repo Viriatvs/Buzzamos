@@ -27,7 +27,9 @@ Choose **New category** in the Library to create a name shared by both languages
 
 Under **Pictures**, open a built-in or uploaded question and choose **Edit question**. Change the picture, prompt or correct answer. Select **Choose the three wrong answers** to write the other choices for Pixel Reveal and Zoom Out. Visual Snap draws its other pictures from the category. Choose **Save changes** to update the existing question and include it in **My questions**.
 
-Back up the `.buzzamos/library` folder along with your database. If you set a custom SQLite path, the library folder sits beside that file. New uploads fit inside a 432 × 432 frame with their original proportions. To upgrade an older 144 × 144 upload, replace it with the original file. Keep your originals separately.
+The local server saves questions, edited answers, categories, pictures and deletions in `data/library/`. These files travel with the game through Git. Deleting a built-in question records its ID here so the original dataset stays intact. The game database and room history remain separate. Earlier versions stored edits beside the database in `.buzzamos/library/`. Keep any old files as a backup and merge missing entries before discarding them.
+
+New uploads fit inside a 432 × 432 frame with their original proportions. To upgrade an older 144 × 144 upload, replace it with the original file. Keep your originals separately.
 
 ## Presenter settings
 
@@ -39,11 +41,15 @@ Open [Gabriel](http://localhost:3000/gabriel) directly in the browser you use fo
 
 Each language starts with **Gibberish**. A green check to the left of a situation means it has a recording. The progress bar counts situations with at least one active recording. Only complete packs can be selected. Choose a different pack for each language in **Voice packs** on the home screen or in the studio. If a selected pack becomes incomplete, that language returns to Gibberish. Older unnamed recordings appear under **Gabriel** for their language.
 
-Personal recordings stay in this browser profile on this site. Use the same address, including the port, to play. Download takes you want to keep before clearing browser data.
+On the local development server at [localhost](http://localhost:3000/gabriel), **Save phrase** and ZIP imports also write mono WAV files to `data/gabriel/`. Each filename carries the pack, language, situation and take ID. Anyone with access to the game can hear these recordings. Production and remote browsers can save personal copies only.
 
-To include a phrase in the distributed game, open the studio on localhost, choose **Add to project** under a saved phrase and confirm. The local server saves a mono WAV copy under `data/gabriel` with the pack name encoded in the filename. These files are served to anyone with access to the game. Include the selected WAV files with the game code in the next Git commit. The studio never pushes to GitHub. **Remove from project** removes the project copy without deleting your browser recording. Previously published copies may remain in Git history.
+For older recordings, open the same browser profile and address you used to record them. Open each pack and choose **Copy active phrases to project** to copy missing active takes. This also retries interrupted imports. **Remove from project** keeps the original in your browser. The Active checkbox changes playback on this browser only. Deleting a shared take on localhost removes both copies after confirmation. Previously published files may remain in Git history.
 
 To make a pack selectable on other displays, include at least one project recording per situation. Gabriel picks a random active take for the selected pack and avoids immediate repeats when possible. Browser choices stay local.
+
+## Sharing local content
+
+Review the changed files with `git status`. Stage new files as well as edits and deletions, commit them and push. For a content-only update, use `git add -A -- data`, review `git diff --cached --stat`, then run `git commit -m "Update game content"` and `git push`. Saving in the app never pushes to GitHub. Restart the game server after pulling new Library files.
 
 ## Picture Mix
 

@@ -5,11 +5,12 @@ import {Gabriel} from './Art'
 import {PresenterLibrary} from './Presenters'
 import {VoiceSelector} from './VoiceSelector'
 import {scriptText} from './voiceScript'
+import {copyPhrases} from './projectVoice'
 import type {Take} from './voicePack'
-import {createPack,languages,total,useCatalog,type Pack} from './voiceCatalog'
+import {catalogChanged,createPack,languages,total,useCatalog,type Pack} from './voiceCatalog'
 
 export function PackLibrary({ui,setUI,edit}:{ui:Lang;setUI:(lang:Lang)=>void;edit:(pack:Pick<Pack,'name'|'lang'>)=>void}){
- const {packs,selection,storageMissing,projectMissing}=useCatalog()
+ const {packs,selection,storageMissing,projectMissing,writable}=useCatalog()
  const [creating,showForm]=useState(false)
  const [name,setName]=useState('')
  const [lang,setLang]=useState<Lang|''>('')
@@ -63,6 +64,7 @@ export function PackLibrary({ui,setUI,edit}:{ui:Lang;setUI:(lang:Lang)=>void;edi
     {!creating&&<button className="primary" onClick={()=>{showForm(true);setName('');setLang('');setFailed(false)}}><Plus/>{t('New voice pack','Novo pacote de voz')}</button>}
    </div>
    <p>{t('To use a pack, enable at least one recording for each of the '+total+' situations.','Para usares um pacote, ativa pelo menos uma gravação em cada uma das '+total+' situações.')}</p>
+   <p>{writable?t('New recordings and ZIP imports are saved in data/gabriel for your next Git commit. Anyone with access to the game can hear them.','As novas gravações e importações ZIP ficam em data/gabriel para o próximo commit. Quem tiver acesso ao jogo pode ouvi-las.'):t('New recordings stay in this browser. Run the updated local server and open localhost to save to the project.','As novas gravações ficam neste navegador. Inicia o servidor local atualizado e abre localhost para guardar no projeto.')}</p>
    {(storageMissing||failed)&&<p role="alert">{t('Browser storage unavailable.','O armazenamento do navegador não está disponível.')}</p>}
    {projectMissing&&<p role="alert">{t('Could not load project recordings.','Não foi possível carregar as gravações do projeto.')}</p>}
    {creating&&<form className="newPack" onSubmit={async e=>{
@@ -71,6 +73,15 @@ export function PackLibrary({ui,setUI,edit}:{ui:Lang;setUI:(lang:Lang)=>void;edi
     setSaving(true)
     try{
      await createPack(lang,title,zip?clips:[])
+     if(zip&&writable){
+      try{await copyPhrases(clips.map(c=>({...c,pack:title})),setProgress)}
+      catch{
+       setIssue(t('The pack is saved in this browser. Open it below and choose “Copy active phrases to project” to retry.','O pacote ficou neste navegador. Abre-o abaixo e escolhe “Copiar frases ativas para o projeto” para tentar novamente.'))
+       setProgress('')
+       return
+      }
+      finally{await catalogChanged()}
+     }
      edit({lang,name:title})
     }catch{setFailed(true)}
     finally{setSaving(false)}

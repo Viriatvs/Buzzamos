@@ -38,6 +38,9 @@
 .packCards span{color:#d7c8f9;font-size:14px}
 .studio progress{accent-color:#59efa3;width:100%;height:10px}
 .packHeading{min-width:0;flex:1;overflow-wrap:anywhere}
+.projectSync{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;padding:14px 18px;margin-bottom:16px;background:#291954;border:1px solid var(--line);border-radius:14px}
+.projectSync p{flex:1 1 300px;margin:0}
+.projectSync strong{color:var(--mint)}
 .applyPack{margin-left:auto}
 .emptyPacks{text-align:center;margin-top:20px;padding:38px 12px}
 .emptyPacks svg{width:34px;height:34px;color:var(--mint);margin-bottom:10px}

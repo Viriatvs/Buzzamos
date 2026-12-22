@@ -1,6 +1,6 @@
 import express from 'express'
 import {randomUUID} from 'node:crypto'
-import {dirname,join} from 'node:path'
+import {join} from 'node:path'
 import {existsSync,mkdirSync,readdirSync,readFileSync,renameSync,unlinkSync,writeFileSync} from 'node:fs'
 import sharp from 'sharp'
 import {z} from 'zod'
@@ -56,8 +56,8 @@ function entries(bank:Bank,lang:Lang){
  }
  return list
 }
-export function mountLibrary(web:express.Express,bank:Bank,file:string|undefined,changed:()=>void,inUse:(id:string)=>boolean,gameActive:()=>boolean){
- const directory=file===':memory:'?null:join(dirname(file||'.buzzamos/data.db'),'library')
+export function mountLibrary(web:express.Express,bank:Bank,contentRoot:string|null,changed:()=>void,inUse:(id:string)=>boolean,gameActive:()=>boolean){
+ const directory=contentRoot&&join(contentRoot,'library')
  const {cards,frames}=pictures(bank)
  function insert({id,data:d,frames:images,titles,translations}:Item){
   const {category,difficulty}=d
@@ -107,7 +107,7 @@ export function mountLibrary(web:express.Express,bank:Bank,file:string|undefined
  function commit(next:Catalog){
   if(directory&&catalogFile){
    mkdirSync(directory,{recursive:true})
-   writeFileSync(catalogFile+'.tmp',JSON.stringify(next))
+   writeFileSync(catalogFile+'.tmp',JSON.stringify(next,null,2)+'\n')
    renameSync(catalogFile+'.tmp',catalogFile)
   }
   catalog=next
@@ -130,7 +130,7 @@ export function mountLibrary(web:express.Express,bank:Bank,file:string|undefined
   }
   next()
  })
- web.get(path,(req,res)=>{res.json(entries(bank,req.query.lang==='pt-PT'?'pt-PT':'en'))})
+ web.get(path,(req,res)=>{res.set('X-Library-Storage',directory?'project':'memory').json(entries(bank,req.query.lang==='pt-PT'?'pt-PT':'en'))})
  web.get(path+'/categories',(_req,res)=>{res.json(catalog.labels)})
  web.delete(path+'/:id',(req,res)=>{
   const id=req.params.id
@@ -231,7 +231,7 @@ export function mountLibrary(web:express.Express,bank:Bank,file:string|undefined
   }else if(directory){
    mkdirSync(directory,{recursive:true})
    const dest=join(directory,item.id+'.json')
-   writeFileSync(dest+'.tmp',JSON.stringify(item),{flag:'wx'})
+   writeFileSync(dest+'.tmp',JSON.stringify(item,null,2)+'\n',{flag:'wx'})
    renameSync(dest+'.tmp',dest)
   }
   insert(item)

@@ -81,7 +81,7 @@ export function projectUrl(c:ProjectTake){
 export async function loadProject(){
  const response=await fetch('/api/gabriel',{signal:AbortSignal.timeout(4000)})
  if(!response.ok)throw Error('Voice library unavailable')
- return await response.json() as ProjectTake[]
+ return {clips:await response.json() as ProjectTake[],writable:response.headers.get('X-Project-Writable')==='1'}
 }
 let database:Promise<IDBDatabase>|undefined
 function open(){

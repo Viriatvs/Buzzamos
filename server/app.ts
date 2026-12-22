@@ -1,7 +1,7 @@
 import {mountLibrary} from './library'
 import {mountGabriel} from './gabriel'
 import { createServer } from "node:http"
-import { resolve } from "node:path"
+import { dirname, resolve } from "node:path"
 import { existsSync } from "node:fs"
 import express from "express"
 import { Server, type Socket } from "socket.io"
@@ -66,10 +66,13 @@ export async function makeApp(port=3000, file?:string) {
 
   const web=express()
   web.disable("x-powered-by")
-  mountGabriel(web,(file??process.env.BUZZ_DB)===':memory:')
+  // The normal server shares authored content through Git. Embedded test servers
+  // use their own temporary directory or memory, never the working tree.
+  const contentRoot=(file??process.env.BUZZ_DB)===':memory:'?null:file?dirname(file):resolve('data')
+  mountGabriel(web,contentRoot)
   web.get("/health",(_req,res)=>{res.json({ok:true})})
   const pendingGames=new Set<Room>()
-  mountLibrary(web,bank,file??process.env.BUZZ_DB,
+  mountLibrary(web,bank,contentRoot,
     ()=>{for(const cell of rooms.values())if(cell.room.phase==='lobby')notify(cell)},
     id=>[...rooms.values()].some(({room})=>["preview","answer","reveal"].includes(room.phase)&&room.current?.images?.includes(id)),
     ()=>pendingGames.size>0||[...rooms.values()].some(({room})=>inPlay(room)))

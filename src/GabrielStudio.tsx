@@ -6,7 +6,7 @@ import {projectUrl,saveTake,situations,type ProjectTake,type Take} from './voice
 import './gabriel.css'
 import {catalogChanged,selectPack,total,useCatalog,type Pack} from './voiceCatalog'
 import {PackLibrary} from './PackLibrary'
-import {editProject} from './projectVoice'
+import {copyPhrases,editProject} from './projectVoice'
 
 function Player({take}:{take:Take}){
  const [url,setUrl]=useState('')
@@ -33,7 +33,7 @@ export default function GabrielStudio({initial}:{initial:Lang}){
 
 function Editor({pack,back}:{pack:Pack;back:()=>void}){
  const {lang,name:packTitle}=pack
- const {selection,projectMissing:unavailable}=useCatalog()
+ const {selection,writable}=useCatalog()
  const pt=lang==='pt-PT'
  const t=(en:string,port:string)=>pt?port:en
  const groups=situations(pt)
@@ -41,7 +41,7 @@ function Editor({pack,back}:{pack:Pack;back:()=>void}){
  const [id,select]=useState('welcome')
  const scene=all.find(s=>s.id===id)!
  const clips=pack.local
- const local=['localhost','127.0.0.1','[::1]'].includes(location.hostname)
+ const [progress,setProgress]=useState('')
  const [draft,setDraft]=useState<Take>()
  const [error,setError]=useState('')
  const [query,search]=useState('')
@@ -53,6 +53,16 @@ function Editor({pack,back}:{pack:Pack;back:()=>void}){
  const locked=busy||seconds!==undefined||!!draft
  const here=clips.filter(c=>c.scene===id)
  const defaults=pack.project.filter(c=>c.scene===id)
+ const projectOnly=defaults.filter(c=>!here.some(x=>x.id===c.id))
+ const pending=clips.filter(c=>c.enabled&&!pack.project.some(p=>p.id===c.id))
+ const projectError=t('Some phrases are saved only in this browser. Check the local server and retry copying them.','Algumas frases só ficaram neste navegador. Verifica o servidor local e tenta copiá-las novamente.')
+ async function copyPack(){
+  setBusy(true)
+  setError('')
+  try{await copyPhrases(pending,setProgress)}
+  catch{setError(projectError)}
+  finally{await catalogChanged();setProgress('');setBusy(false)}
+ }
  async function publish(c:ProjectTake,blob?:Blob){
   if(!confirm(blob?t('Copy the pack name and this phrase to the project? They will be public when pushed to GitHub.','Copiar o nome do pacote e esta frase para o projeto? Ficarão públicos quando forem enviados para o GitHub.'):t('Remove this project copy? Your browser recording will stay.','Remover esta frase do projeto? A gravação no navegador será mantida.')))return
   setBusy(true)
@@ -82,7 +92,13 @@ function Editor({pack,back}:{pack:Pack;back:()=>void}){
   setBusy(true)
   setError('')
   try{
+   if(remove&&writable&&defaults.some(d=>d.id===take.id)){
+    try{await editProject(take)}catch{setError(t('Could not delete the project recording.','Não foi possível apagar a gravação do projeto.'));return}
+   }
    await saveTake(take,remove)
+   if(writable&&draft===take){
+    try{await editProject(take,take.blob)}catch{setError(projectError)}
+   }
    await catalogChanged()
    setDraft(undefined)
   }catch{setError(storageError)}
@@ -153,6 +169,11 @@ function Editor({pack,back}:{pack:Pack;back:()=>void}){
      {selection[lang]===packTitle?t('In use','Em uso'):t('Apply pack','Aplicar pacote')}
     </button>
    </div>
+   <section className="projectSync">
+    <p>{writable?t('Save phrase also writes a WAV file to data/gabriel. These recordings are shared with players and included when you commit the files.','Guardar frase também cria um WAV em data/gabriel. As gravações ficam disponíveis para os jogadores e podem ser incluídas no próximo commit.'):t('Browser storage only. Open the updated server on localhost to save to the project.','Apenas no navegador. Abre o servidor atualizado em localhost para guardar no projeto.')}</p>
+    <strong>{pack.project.length} {t('project recordings','gravações no projeto')}</strong>
+    {writable&&pending.length>0&&<button disabled={locked} onClick={copyPack}><Upload/>{progress||t('Copy active phrases to project','Copiar frases ativas para o projeto')+' ('+pending.length+')'}</button>}
+   </section>
    <div className="studioGrid">
     <nav>
      <label><Search/><input type="search" placeholder={t('Find a situation','Procurar situação')} value={query} onChange={e=>search(e.target.value)}/></label>
@@ -191,20 +212,22 @@ function Editor({pack,back}:{pack:Pack;back:()=>void}){
      </div>}
      <h3>{t('Saved phrases','Frases guardadas')} · {here.length}</h3>
      <p>{pack.active.has(id)?t('The presenter picks an active phrase at random.','O apresentador escolhe uma frase ativa ao acaso.'):t('Save or enable a phrase to complete this situation.','Guarda ou ativa uma frase para completar esta situação.')}</p>
-     {here.map(c=><section className="studioTake" key={c.id}>
+     {here.map(c=>{
+      const shared=defaults.some(d=>d.id===c.id)
+      return <section className="studioTake" key={c.id}>
       <div><strong>{c.name}</strong><span>{c.duration.toFixed(1)}s</span>
        <label><input disabled={locked} type="checkbox" checked={c.enabled} onChange={()=>change({...c,enabled:!c.enabled})}/>{t('Active','Ativa')}</label>
-       <button disabled={locked} aria-label={t('Delete ','Eliminar ')+c.name} onClick={()=>{if(confirm(t('Delete this phrase?','Eliminar esta frase?')))void change(c,true)}}><Trash2/></button>
+       <button disabled={locked} aria-label={t('Delete ','Eliminar ')+c.name} onClick={()=>{if(confirm(shared&&writable?t('Delete this phrase from the browser and project?','Eliminar esta frase do navegador e do projeto?'):t('Delete this browser recording?','Eliminar esta gravação do navegador?')))void change(c,true)}}><Trash2/></button>
       </div>
       <Player take={c}/>
-      {local&&!defaults.some(d=>d.id===c.id)&&<button disabled={locked||unavailable} onClick={()=>publish(c,c.blob)}>{t('Add to project','Adicionar ao projeto')}</button>}
-     </section>)}
+      {writable&&<button disabled={locked} onClick={()=>publish(c,shared?undefined:c.blob)}>{shared?t('Remove from project','Remover do projeto'):t('Add to project','Adicionar ao projeto')}</button>}
+     </section>})}
      <h3>{t('Project recordings','Gravações no projeto')} · {defaults.length}</h3>
-     {local&&<p>{unavailable?t('Restart the local game server to manage project recordings.','Reinicia o servidor local do jogo para gerir as gravações do projeto.'):t('These copies go in data/gabriel for the next GitHub commit. Browser switches only affect your own playback.','Estas cópias ficam em data/gabriel para o próximo envio para o GitHub. Os controlos do navegador só afetam a tua reprodução.')}</p>}
-     {defaults.map((c,i)=><section className="studioTake" key={c.id}>
-      <strong>{here.find(x=>x.id===c.id)?.name??scene.title+' '+(i+1)}</strong>
+     <p>{t('Active switches affect only this browser.','Os controlos de ativação só afetam este navegador.')}</p>
+     {projectOnly.map((c,i)=><section className="studioTake" key={c.id}>
+      <strong>{scene.title+' '+(i+1)}</strong>
       <div className="takeAudio"><audio controls preload="none" src={projectUrl(c)}/></div>
-      {local&&<button disabled={locked} onClick={()=>publish(c)}>{t('Remove from project','Remover do projeto')}</button>}
+      {writable&&<button disabled={locked} onClick={()=>publish(c)}>{t('Remove from project','Remover do projeto')}</button>}
      </section>)}
      <footer>{t('Other recordings stay in this browser. Download your favorites before clearing site data.','As restantes gravações ficam neste navegador. Descarrega as tuas favoritas antes de limpares os dados do site.')}</footer>
     </article>

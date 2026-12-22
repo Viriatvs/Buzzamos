@@ -1,0 +1,46 @@
+{
+  "labels": {},
+  "assignments": {},
+  "edits": {
+    "language-0013": {
+      "id": "language-0013",
+      "data": {
+        "category": "language",
+        "alsoIn": [],
+        "difficulty": "hard",
+        "kind": "text",
+        "title": "Which letter is silent on the English word “knight”?",
+        "answers": [
+          "N",
+          "I",
+          "T",
+          "K"
+        ],
+        "correct": 3,
+        "detail": "Knight sounds just like night."
+      },
+      "translations": {
+        "en": {
+          "title": "Which letter is silent on the English word “knight”?",
+          "answers": [
+            "N",
+            "I",
+            "T",
+            "K"
+          ],
+          "detail": "Knight sounds just like night."
+        },
+        "pt-PT": {
+          "title": "Que letra é muda na palavra inglesa «knight»?",
+          "answers": [
+            "N",
+            "I",
+            "T",
+            "K"
+          ],
+          "detail": "«Knight» e «night» pronunciam-se da mesma forma."
+        }
+      }
+    }
+  }
+}

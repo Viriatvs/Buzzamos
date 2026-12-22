@@ -1,4 +1,4 @@
-import {projectUrl,type ProjectTake} from './voicePack'
+import {projectUrl,type ProjectTake,type Take} from './voicePack'
 
 // Store just the voice samples in a consistent, browser-independent format.
 async function wav(blob:Blob){
@@ -34,4 +34,12 @@ export async function editProject(take:ProjectTake,blob?:Blob){
   method:blob?'PUT':'DELETE',headers:{'X-Gabriel':'1'},body:blob?await wav(blob):undefined
  })
  if(!response.ok)throw Error('Project write failed')
+}
+
+// Decode one at a time so large imported packs don't hold every WAV in memory.
+export async function copyPhrases(clips:Take[],progress?:(text:string)=>void){
+ for(const [index,clip] of clips.entries()){
+  progress?.((index+1)+' / '+clips.length)
+  await editProject(clip,clip.blob)
+ }
 }

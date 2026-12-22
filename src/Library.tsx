@@ -18,6 +18,7 @@ export default function Library({initial}:{initial:Lang}){
  const [contentLang,setContentLang]=useState(initial)
  const shown=selected?.translations[contentLang]
  const [revision,reload]=useState(0)
+ const [storage,setStorage]=useState<string>()
  const [custom,setCustom]=useState<CategoryLabels>({}),[creating,create]=useState(false)
  useEffect(()=>{
   document.documentElement.lang=lang
@@ -25,6 +26,7 @@ export default function Library({initial}:{initial:Lang}){
   async function get<T>(url:string):Promise<T>{
    const r=await fetch(url,{headers,signal:controller.signal})
    if(!r.ok)throw Error()
+   if(url.startsWith('/api/library?'))setStorage(r.headers.get('X-Library-Storage')??'legacy')
    return r.json()
   }
   Promise.all([get<LibraryEntry[]>('/api/library?lang='+lang),get<CategoryLabels>('/api/library/categories')]).then(([rows,labels])=>{
@@ -67,6 +69,8 @@ export default function Library({initial}:{initial:Lang}){
  <header><div><small>★ {items.length} {t('ENTRIES','REGISTOS')}</small><h1>{t('Question library','Biblioteca de perguntas')}</h1></div>
  <div className="libactions">{kind!=='social'&&<button disabled={!!status} onClick={()=>create(true)}><Plus size={18}/>{t('New category','Nova categoria')}</button>}
  <button className="libgold" disabled={!!status} onClick={()=>{notice(false);setContentLang(lang);edit(true)}}><Plus/>{t('Add question','Adicionar pergunta')}</button></div></header>
+ {storage==='project'&&<p>{t('Changes are saved in data/library for your next Git commit.','As alterações ficam em data/library para o próximo commit.')}</p>}
+ {storage==='legacy'&&<p role="alert">{t('Restart the local server before editing to save changes in the project.','Reinicia o servidor local antes de editar para guardar as alterações no projeto.')}</p>}
  <section className="libtabs">{types.map((k,i)=>{const Icon=[Type,Images,Users][i];return <button key={k} aria-pressed={kind===k} onClick={()=>{reset();tab(k)}}><Icon size={18}/>{names[i]} <b>{items.filter(x=>x.kind===k).length}</b></button>})}</section>
  <div className="libfilters">
  <label><Search size={19}/><input aria-label={t('Search','Pesquisar')} type="search" placeholder={t('Search questions and answers','Pesquisar perguntas e respostas')} value={query} onChange={e=>{search(e.target.value);go(0)}}/></label>

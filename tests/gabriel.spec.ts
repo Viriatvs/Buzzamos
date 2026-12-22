@@ -2,7 +2,23 @@ import {situations} from '../src/voicePack'
 import {voiceLines,scriptText} from '../src/voiceScript'
 import {zipSync} from 'fflate'
 import {readFileSync} from 'node:fs'
-import {test,expect,type Page} from '@playwright/test'
+import {test as base,expect,type Page} from '@playwright/test'
+import {once} from 'node:events'
+import {makeApp} from '../server/app'
+
+// Each voice test now creates project files visible to every browser on its server.
+const test=base.extend({
+ baseURL:async({},use,info)=>{
+  const server=await makeApp(0,info.outputPath('studio.db'))
+  server.http.listen(0,'127.0.0.1')
+  await once(server.http,'listening')
+  try{
+   const address=server.http.address()
+   if(!address||typeof address==='string')throw Error('Missing local address')
+   await use('http://127.0.0.1:'+address.port)
+  }finally{await server.close()}
+ }
+})
 
 function tone(seconds:number){
  const rate=16000,size=rate*seconds*2
@@ -52,7 +68,8 @@ test('Gabriel ZIP matches actor scripts, rejects duplicates and imports alternat
  await upload({...files,'boas_vindas_teste_de_som_2.mp3':audio})
  await expect(page.getByRole('status')).toContainText('53 MP3 · 52 / 52')
  await page.getByText('Create pack').click()
- await expect(page.locator('.studioTake')).toHaveCount(2)
+ await expect(page.locator('.studioTake')).toHaveCount(2,{timeout:20000})
+ expect(await (await page.request.get('/api/gabriel')).json()).toHaveLength(53)
  await expect(page.getByText('Aplicar pacote')).toBeEnabled()
  await page.reload()
  await expect(page.getByLabel('Voice · Português').locator('option')).toHaveCount(2)
@@ -232,16 +249,13 @@ test('Gabriel packs persist per language, play alternate takes and fall back whe
  await expect(page.locator('.studioTake')).toHaveCount(1)
 })
 
-test('Gabriel project phrases retain the pack name and incomplete packs stay unavailable',async({page,browser,baseURL})=>{
+test('Gabriel saves project audio automatically and can copy existing browser phrases',async({page,browser,baseURL},info)=>{
  await page.goto('/gabriel')
  await create(page,'São Miguel')
  await page.locator('input[type=file]').setInputFiles({name:'private.wav',mimeType:'audio/wav',buffer:tone(2)})
  await page.getByRole('button',{name:'Save phrase'}).click()
  const add=page.getByRole('button',{name:'Add to project'})
- await expect(add).toBeEnabled()
- expect(await (await page.request.get('/api/gabriel')).json()).toEqual([])
  page.on('dialog',d=>d.accept())
- await add.click()
  const remove=page.getByRole('button',{name:'Remove from project'})
  await expect(remove).toBeVisible()
  const other=await browser.newPage({baseURL})
@@ -249,15 +263,37 @@ test('Gabriel project phrases retain the pack name and incomplete packs stay una
   await other.goto('/gabriel')
   await expect(other.locator('.packCards')).toContainText('São Miguel')
   await expect(other.getByLabel('Voice · English').locator('option')).toHaveCount(1)
-  const file=await page.locator('audio[preload=none]').getAttribute('src')
+  await other.getByRole('button',{name:/São Miguel/}).click()
+  const file=await other.locator('audio[preload=none]').getAttribute('src')
   const bytes=await (await other.request.get(file!)).body()
+  expect(readFileSync(info.outputPath('gabriel',file!.split('/').pop()!)).equals(bytes)).toBe(true)
   expect(bytes.readUInt32LE(24)).toBe(24000)
   expect(bytes.length).toBe(96044)
   expect((await other.request.delete(file!)).status()).toBe(403)
   await remove.click()
   await expect(add).toBeEnabled()
   expect(await (await page.request.get('/api/gabriel')).json()).toEqual([])
+  await page.getByRole('button',{name:/Copy active phrases to project/}).click()
+  await expect(remove).toBeEnabled()
+  expect(await (await page.request.get('/api/gabriel')).json()).toHaveLength(1)
+  await page.getByRole('button',{name:/Delete private/}).click()
+  await expect(page.locator('.studioTake')).toHaveCount(0)
+  expect(await (await page.request.get('/api/gabriel')).json()).toEqual([])
  }finally{await other.close()}
+})
+
+test('a failed project save keeps the browser take available for retry',async({page})=>{
+ await page.goto('/gabriel')
+ await create(page,'Recovery')
+ await page.route('**/api/gabriel/*.wav',route=>route.fulfill({status:503}),{times:1})
+ await page.locator('input[type=file]').setInputFiles({name:'retry.wav',mimeType:'audio/wav',buffer:tone(1)})
+ await page.getByRole('button',{name:'Save phrase'}).click()
+ await expect(page.getByRole('alert')).toContainText('only in this browser')
+ await page.reload()
+ await page.getByRole('button',{name:/Recovery/}).click()
+ await page.getByRole('button',{name:/Copy active phrases to project/}).click()
+ await expect(page.getByRole('button',{name:'Remove from project'})).toBeEnabled()
+ expect(await (await page.request.get('/api/gabriel')).json()).toMatchObject([{pack:'Recovery',scene:'welcome'}])
 })
 
 test('Studio keeps the page language and prevents duplicate names within one language',async({page})=>{
@@ -297,6 +333,7 @@ test('Gabriel records a microphone stream, releases it and saves a Portuguese lo
  await page.getByRole('button',{name:/Parar · 1s/}).click()
  await page.getByRole('button',{name:'Guardar frase'}).click()
  await expect(page.locator('.studioTake audio')).toHaveCount(1)
+ expect(await (await page.request.get('/api/gabriel')).json()).toMatchObject([{lang:'pt-PT',pack:'Marta',scene:'lobby'}])
  expect(await page.evaluate(()=>(window as any).mockVoice.active)).toBe(false)
  await page.reload()
  await expect(page.locator('.studioTake')).toHaveCount(0)

@@ -13,7 +13,7 @@ const selectionKey=(lang:Lang)=>'gabrielSelection-'+lang
 const listKey='gabrielPacks'
 const revisionKey='gabrielRevision'
 const listeners=new Set<()=>void>()
-let snapshot={packs:[] as Pack[],projectMissing:false,storageMissing:false,selection:{en:'','pt-PT':''}}
+let snapshot={packs:[] as Pack[],writable:false,projectMissing:false,storageMissing:false,selection:{en:'','pt-PT':''}}
 const subscribe=(listener:()=>void)=>{
  listeners.add(listener)
  return ()=>{listeners.delete(listener)}
@@ -57,14 +57,14 @@ export async function refreshCatalog(){
  const version=++revision
  const [local,project]=await Promise.all([takes().catch(()=>null),loadProject().catch(()=>null)])
  if(version!==revision)return
- const packs=collect(local??[],project??[])
+ const packs=collect(local??[],project?.clips??[])
  const selection={en:'','pt-PT':''}
  for(const lang of languages){
   const name=localStorage.getItem(selectionKey(lang))
   if(name&&packs.some(p=>p.lang===lang&&p.name===name&&p.complete))selection[lang]=name
   else if(name&&local&&project)localStorage.removeItem(selectionKey(lang))
  }
- snapshot={packs,selection,projectMissing:!project,storageMissing:!local}
+ snapshot={packs,selection,writable:project?.writable??false,projectMissing:!project,storageMissing:!local}
  notify()
 }
 export async function catalogChanged(){

@@ -12,7 +12,6 @@ function describe(file:string){
  if(pack!==undefined&&(!pack.trim()||pack!==pack.trim()||Buffer.from(pack).toString('hex')!==match[4]))return
  return {lang:match[1],scene:match[2],id:match[3],pack}
 }
-const root=resolve('data/gabriel')
 function validWav(b:Buffer){
  return Buffer.isBuffer(b)&&b.length>44&&b.length%2===0&&
   b.toString('latin1',0,4)==='RIFF'&&b.readUInt32LE(4)===b.length-8&&
@@ -22,19 +21,24 @@ function validWav(b:Buffer){
   b.toString('latin1',36,40)==='data'&&b.readUInt32LE(40)===b.length-44
 }
 
-export function mountGabriel(web:express.Express,memory:boolean){
+export function mountGabriel(web:express.Express,contentRoot:string|null){
+ const memory=contentRoot===null
+ const root=resolve(contentRoot??'data','gabriel')
  const scratch=new Map<string,Buffer>()
  const api='/api/gabriel'
- web.get(api,(_req,res)=>{
+ function writable(req:express.Request){
+  return process.env.NODE_ENV!=='production'&&['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress||'')&&
+   /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(req.headers.host||'')
+ }
+ web.get(api,(req,res)=>{
   const files=memory?[...scratch.keys()]:existsSync(root)?readdirSync(root):[]
-  res.set('Cache-Control','no-store').json(files.map(describe).filter(Boolean))
+  res.set('X-Project-Writable',writable(req)?'1':'0').set('Cache-Control','no-store').json(files.map(describe).filter(Boolean))
  })
  web.use('/api/gabriel/:file',(req,res,next)=>{
   if(!describe(req.params.file)){res.sendStatus(400);return}
   if(req.method!=='GET'&&req.method!=='HEAD'){
    const host=req.headers.host||''
-   if(process.env.NODE_ENV==='production'||!['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress||'')||
-    !/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host)||req.headers['x-gabriel']!=='1'||
+   if(!writable(req)||req.headers['x-gabriel']!=='1'||
     !['http://'+host,'https://'+host].includes(req.headers.origin||'')){
     res.sendStatus(403);return
    }
