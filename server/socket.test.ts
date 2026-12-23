@@ -60,6 +60,32 @@ async function until(check:()=>boolean) {
   assert.fail("State change not received")
 }
 
+test("Single-device controls stay with the host and a disconnected game resumes paused",async t=>{
+  const site=await suite()
+  t.after(()=>site.stop())
+  const [host,phone]=await Promise.all([site.client(),site.client()])
+  const created=await host.send({type:"create",solo:true,lang:"en"})
+  const code=created.code!,token=created.token!
+  assert.equal(host.host.joinUrl,"")
+  await phone.send({type:"inspect",code},false)
+  await phone.send({type:"join",code,name:"Guest",team:0,avatar},false)
+  await host.send({type:"start",phaseId:host.host.phaseId})
+  await phone.send({type:"replace",code,name:"You"},false)
+  await phone.send({type:"restore",code,token,role:"phone"},false)
+  await until(()=>host.host.phase==="answer")
+  const phaseId=host.host.phaseId
+  host.sock.disconnect()
+  await sleep(100)
+  const restored=await site.client()
+  await restored.send({type:"restore",code,token,role:"host"})
+  assert.equal(restored.host.paused,true)
+  assert.equal(restored.host.phaseId,phaseId)
+  await restored.send({type:"resume",phaseId})
+  await restored.send({type:"answer",phaseId,choice:0})
+  assert.equal(restored.host.phase,"reveal")
+  await restored.send({type:"end",phaseId:restored.host.phaseId})
+})
+
 test("Live sockets, recovery, isolation, final, private history and replay",{timeout:20_000},async t=>{
   const site=await suite()
   t.after(()=>site.stop())

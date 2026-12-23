@@ -1,5 +1,6 @@
 import {readFileSync} from 'node:fs'
 import {inCategory,pictureSets,type LibraryWording,type Lang,type Round,type Mode} from '../shared'
+import type {Bank} from './content'
 import {shuffle} from './config'
 
 const pack:typeof import('../data/pictures/cards.json')=JSON.parse(readFileSync('data/pictures/cards.json','utf8'))
@@ -25,15 +26,29 @@ export function imagePool(round:Round,excluded:Set<string>,bank:object=pack){
  return [...pictures(bank).cards.values()].filter(c=>!excluded.has(c.id)&&(round.category==='all'||(round.category==='custom'&&c.customized)||inCategory(c,round.category))
   &&(round.difficulty==='all'||round.difficulty===c.difficulty)).map(c=>c.id)
 }
-export function pictureQuestion(id:string,lang:Lang,snap:boolean,bank:object=pack){
- const {cards:byId}=pictures(bank)
+export function pictureQuestion(id:string,lang:Lang,snap:boolean,bank?:Bank){
+ const {cards:byId}=pictures(bank??pack)
  const card=byId.get(id)!
- const others=shuffle([...byId.values()].filter(c=>c.category===card.category&&c!==card))
+ // New categories can start with one picture. Prefer local alternatives, then fill any gaps.
+ const others:Picture[]=[]
+ const seen=new Set([card[lang].toLowerCase()])
+ function addChoices(pool:Picture[]){
+  for(const other of shuffle(pool)){
+   const key=other[lang].toLowerCase()
+   if(seen.has(key))continue
+   seen.add(key)
+   others.push(other)
+   if(others.length===3)break
+  }
+ }
+ const all=[...byId.values()]
+ addChoices(all.filter(c=>c.category===card.category))
+ if(others.length<3)addChoices(all)
  const wording=card.translations?.[lang]
  const wrong=wording?.answers.slice(1)
- const options=shuffle([card,...(!snap&&wrong?.length?wrong.map((label,i)=>({...others[i],en:label,'pt-PT':label})):others.slice(0,3))])
+ const options=shuffle([card,...(!snap&&wrong?.length?wrong.map((label,i)=>({...others[i],en:label,'pt-PT':label})):others)])
  const pt=lang==='pt-PT'
- const group=pictureSets[card.category][pt?1:0]
+ const group=(bank?.customCategories?.[card.category]??pictureSets[card.category])[pt?1:0]
  const text=snap?(pt?'Procura · ':'Find · ')+card[lang]:
    wording?.detail?wording.detail:card.category==='flags'?(pt?'De que país é a bandeira?':'Which country flies this flag?'):
    card.category==='sports'?(pt?'Que desporto é este?':'Which sport is this?'):

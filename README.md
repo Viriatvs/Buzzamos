@@ -1,6 +1,12 @@
 # Buzz’a-mos · First playable game
 
-A party quiz for a TV or laptop and one or more phone browsers. Includes [20 regular modes](docs/GAME_MODES.md), the Time Bank final, replay and private results history. Available in English and European Portuguese.
+A quiz for one browser or a shared screen with phone controllers. Includes [20 regular modes](docs/GAME_MODES.md), the Time Bank final for room games, replay and private results history. Available in English and European Portuguese.
+
+## Play solo
+
+Open the game address on your phone or computer and choose **Play solo**. Pick a category or leave **Random** selected to let the game choose one for the whole run. Press **Start game**. Each of the five games has five questions. Tap or click one of the four answers at the bottom, or use A–D or 1–4 on a keyboard. Choose **Continue** between games and **Play again** on the results screen.
+
+## Play with a shared screen
 
 Create a room and choose Casual, Classic, Pictor'a'ma or Custom. With one player, the lobby previews a solo lineup that replaces multiplayer rounds automatically. Random draws use distinct modes. To repeat a mode, add it manually in Custom.
 
@@ -19,13 +25,13 @@ Use a trusted private network. The local game uses HTTP. Default recovery allows
 
 On the computer running the game, open [Question library](http://localhost:3000/library) directly. The library API accepts local requests only because it includes the answers. Search text, pictures or social prompts and open an entry to see its details.
 
-Choose **Add question**. For text, enter four distinct answers and mark the correct one. For pictures, upload a JPG, PNG or WebP up to 5 MB and 25 megapixels, with the subject near the centre. Give it a short answer name for Visual Snap. Pixel Reveal and Zoom Out also support a custom prompt and three wrong answers. If omitted, the game chooses alternatives from that picture category.
+Choose **Add question**. For text, enter four distinct answers and mark the correct one. For pictures, upload a JPG, PNG or WebP up to 5 MB and 25 megapixels, with the subject near the centre. Give it a short answer name for Visual Snap. Pixel Reveal and Zoom Out also support a custom prompt and three wrong answers. Pictures support every built-in and custom category. Automatic choices come from the main category first, with other pictures filling any gaps.
 
 Your wording is used in both languages. New entries join the selected category automatically. Your questions can appear when players pick a matching category. Use picture modes for uploaded pictures.
 
 Choose **New category** in the Library to create a name shared by both languages. Open an existing text question and select **Edit categories**. For a picture, select **Edit question**. Tick any **Additional categories** and save. Pictures use their main category for automatic alternatives. New categories can appear in the draw when they have enough eligible questions. A question shared across rounds can only be used once per match.
 
-Under **Pictures**, open a built-in or uploaded question and choose **Edit question**. Change the picture, prompt or correct answer. Select **Choose the three wrong answers** to write the other choices for Pixel Reveal and Zoom Out. Visual Snap draws its other pictures from the category. Choose **Save changes** to update the existing question and include it in **My questions**.
+Under **Pictures**, open a built-in or uploaded question and choose **Edit question**. Change the picture, prompt or correct answer. Select **Choose the three wrong answers** to write the other choices for Pixel Reveal and Zoom Out. Visual Snap also prioritises the main category. Choose **Save changes** to update the existing question and include it in **My questions**.
 
 The local server saves questions, edited answers, categories, pictures and deletions in `data/library/`. These files travel with the game through Git. Deleting a built-in question records its ID here so the original dataset stays intact. The game database and room history remain separate. Earlier versions stored edits beside the database in `.buzzamos/library/`. Keep any old files as a backup and merge missing entries before discarding them.
 

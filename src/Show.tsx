@@ -36,7 +36,7 @@ export function gabrielLine(s:HostState,pt:boolean){
   case 'preview':case 'answer':return s.question?.text||''
   case 'reveal':return s.explosion?s.note||'':[s.note,s.question?.explanation].filter(Boolean).join('. ')
   case 'standings':return modeName(s.mode,pt)+(pt?' Classificação!':' Standings!')
-  case 'podium':return (s.players.find(p=>p.rank===1)?.name||'')+(pt?' Vitória!':' wins!')
+  case 'podium':return s.solo?(pt?'Pontuação final!':'Here’s your score!'):(s.players.find(p=>p.rank===1)?.name||'')+(pt?' Vitória!':' wins!')
   case 'exhausted':return pt?'Esgotaram-se as perguntas!':'Out of fresh questions!'
   default:return ''
  }

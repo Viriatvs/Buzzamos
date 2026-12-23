@@ -100,7 +100,7 @@ export default function Library({initial}:{initial:Lang}){
  <small>{title(selected)} · {levelName(selected.difficulty)||'A / B'}</small>
  {selected.image&&<img alt="" src={selected.image}/>}<h2>{shown.title}</h2>
  {shown.answers.map((a,i)=><div key={i} className={i===selected.correct?'right':''}>{i===selected.correct&&<Check size={18}/>}{a}</div>)}
- <p>{shown.detail}</p>{selected.image&&shown.answers.length===1&&<p>{t('Three other choices are drawn from this category.','São escolhidas mais três opções desta categoria.')}</p>}
+ <p>{shown.detail}</p>{selected.image&&shown.answers.length===1&&<p>{t('The game picks three other choices, prioritising this category.','O jogo escolhe mais três opções, dando prioridade a esta categoria.')}</p>}
  <section className="libactions">
  {selected.kind!=='social'&&<button className="libgold" onClick={()=>edit(true)}><Pencil size={18}/>{t('Edit question','Editar pergunta')}</button>}
  <button className="libdelete" onClick={()=>confirmDelete(true)}><Trash2 size={18}/>{t('Delete question','Apagar pergunta')}</button>
@@ -141,9 +141,9 @@ function LanguageTabs({lang,change}:{lang:Lang;change:(lang:Lang)=>void}){
 
 function Editor({initialLang,entry,initialPicture,initialCategory,custom,pt,t,levelName,done}:{initialLang:Lang;entry:LibraryEntry|null;initialPicture:boolean;initialCategory:string;custom:CategoryLabels;pt:boolean;t:(a:string,b:string)=>string;levelName:(s:string)=>string;done:(k:'text'|'picture')=>void}){
  const [pic,switchTo]=useState(initialPicture),[image,preview]=useState('')
- const primary=pic?pictureSets:{...categories,...custom}
+ const primary={...(pic?pictureSets:categories),...custom}
  const [category,choose]=useState(entry?.category??(initialCategory!=='all'&&primary[initialCategory]?initialCategory:pic?'animals':'general'))
- const [extra,setExtra]=useState(entry?.alsoIn??(pic&&custom[initialCategory]?[initialCategory]:[]))
+ const [extra,setExtra]=useState(entry?.alsoIn??[])
  const [lang,change]=useState(initialLang)
  const [drafts,setDrafts]=useState<Partial<Record<Lang,LibraryWording>>>(entry?.translations??{})
  const draft=drafts[lang]??{title:'',detail:'',answers:pic?['']:['','','','']}
@@ -194,10 +194,10 @@ function Editor({initialLang,entry,initialPicture,initialCategory,custom,pt,t,le
  <div className="libpair"><label>{t('Main category','Categoria principal')}<select name="category" value={category} onChange={e=>{choose(e.target.value);setExtra(extra.filter(id=>id!==e.target.value))}}>{Object.entries(primary).filter(([id])=>id!=='all').map(([id,label])=><option key={id} value={id}>{label[+pt]}</option>)}</select></label>
  <label>{t('Difficulty','Dificuldade')}<select name="difficulty" defaultValue={entry?.difficulty}>{levels.map(l=><option key={l} value={l}>{levelName(l)}</option>)}</select></label></div>
  <details open={extra.length>0}><summary>{t('Additional categories','Outras categorias')} ({extra.length})</summary>
- <div className="libcategories">{Object.entries({...primary,...custom}).filter(([id])=>id!=='all'&&id!==category).map(([id,label])=>
+ <div className="libcategories">{Object.entries(primary).filter(([id])=>id!=='all'&&id!==category).map(([id,label])=>
  <label className="librow" key={id}><input type="checkbox" checked={extra.includes(id)} onChange={e=>setExtra(e.target.checked?[...extra,id]:extra.filter(x=>x!==id))}/>{label[+pt]}</label>)}</div></details>
 
- {topicsFor(category).length>0&&<label>{t('Topic','Tema')}<select key={category} name="topic" defaultValue={entry?.topic}><option value="">—</option>{topicsFor(category).map(id=><option key={id} value={id}>{topics[id][+pt]}</option>)}</select></label>}
+ {!pic&&topicsFor(category).length>0&&<label>{t('Topic','Tema')}<select key={category} name="topic" defaultValue={entry?.topic}><option value="">—</option>{topicsFor(category).map(id=><option key={id} value={id}>{topics[id][+pt]}</option>)}</select></label>}
  {pic&&<><label className="libupload">{source?<img alt="" src={source}/>:<ImagePlus/>}{entry?t('Change picture','Alterar imagem'):t('Upload picture','Carregar imagem')}<input type="file" accept="image/png,image/jpeg,image/webp" required={!entry} onChange={e=>{
  const file=e.target.files?.[0];warn('');preview('');setFileReady(!file)
  if(!file)return
@@ -207,14 +207,14 @@ function Editor({initialLang,entry,initialPicture,initialCategory,custom,pt,t,le
  reader.onerror=()=>{if(e.target.files?.[0]===file)warn(badImage)}
  reader.readAsDataURL(file)
  }}/><small>{t('JPG, PNG or WebP · Up to 5 MB and 25 MP','JPG, PNG ou WebP · Até 5 MB e 25 MP')}</small></label>
- <label>{t('Optional prompt for Pixel Reveal and Zoom Out','Pergunta opcional para Pixel a Pixel e Zoom Inverso')}<input name="prompt" lang={lang} value={draft.detail} onChange={e=>update({detail:e.target.value})} maxLength={120}/></label></>}
+ <label>{t('Optional prompt (all modes except Visual Snap)','Pergunta opcional (todos os modos exceto Imagem à Vista)')}<input name="prompt" lang={lang} value={draft.detail} onChange={e=>update({detail:e.target.value})} maxLength={120}/></label></>}
  <label key={+pic}>{pic?t('Picture name / correct answer','Nome da imagem / resposta certa'):t('Question','Pergunta')}<input name="title" lang={lang} value={draft.title} onChange={e=>update({title:e.target.value,...(pic?{answers:[e.target.value,...draft.answers.slice(1)]}:{})})} required={required} maxLength={pic?56:160}/></label>
  {pic?<><label className="librow"><input type="checkbox" checked={manual} onChange={e=>update({answers:e.target.checked?[draft.title,'','','']:[draft.title]})}/>{t('Choose the three wrong answers','Escolher as três respostas erradas')}</label>
- {!manual&&<p>{t('The game picks three answers from this category.','O jogo escolhe três respostas desta categoria.')}</p>}</>:<p>{t('Select the correct answer','Seleciona a resposta certa')}</p>}
+ {!manual&&<p>{t('The game picks three answers from this category first, then from other categories if needed.','O jogo escolhe três respostas desta categoria e recorre a outras se necessário.')}</p>}</>:<p>{t('Select the correct answer','Seleciona a resposta certa')}</p>}
  {(!pic||manual)&&[0,1,2,3].slice(pic?1:0).map(i=><div className="librow" key={i}>{!pic&&<input type="radio" name="correct" aria-label={t('Correct','Certa')+' '+(i+1)} value={i} defaultChecked={entry?.correct===i} required/>}<input required={required} name={'a'+i} lang={lang} value={draft.answers[i]} onChange={e=>update({answers:draft.answers.map((v,j)=>i===j?e.target.value:v)})} placeholder={pic?t('Wrong answer','Resposta errada')+' '+i:t('Answer','Resposta')+' '+(i+1)} maxLength={56}/></div>)}
  {!pic&&<label>{t('Explanation (optional)','Explicação (opcional)')}<input name="detail" lang={lang} value={draft.detail} onChange={e=>update({detail:e.target.value})} maxLength={220}/></label>}
  {!entry&&<p>{t('Leave one language blank to use the same wording in both.','Deixa um idioma em branco para usar o mesmo texto nos dois.')}</p>}
- {pic&&<p>{t('Both languages share the picture. Visual Snap uses pictures from the category.','Os dois idiomas partilham a imagem. Imagem à Vista usa imagens da categoria.')}</p>}
+ {pic&&<p>{t('Both languages share the picture. Visual Snap prioritises pictures from this category.','Os dois idiomas partilham a imagem. Imagem à Vista dá prioridade às imagens desta categoria.')}</p>}
  {error&&<p role="alert">{error}</p>}
  <button className="libgold" disabled={busy||(pic&&(!fileReady||!source))}>{busy?'…':entry?t('Save changes','Guardar alterações'):t('Save question','Guardar pergunta')}</button></fieldset></form>
 }

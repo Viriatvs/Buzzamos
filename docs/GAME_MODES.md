@@ -10,7 +10,13 @@ All three presets use five questions per round (five cycles for Pass the Bomb) a
 
 Random draws always use distinct modes. To repeat a mode, select it manually in Custom.
 
-### Solo play
+### Play solo on one device
+
+Choose **Play solo** on the home screen. **Random** picks one category for all five games. You can also choose any category with at least 25 distinct text questions.
+
+Play Point Builder, Fastest Finger, Countdown, Look Before You Leap and Streak Hunter in order. Each game has five questions with a 12-second answer window. Tap or click an answer or press A–D or 1–4. In Look Before You Leap, each button becomes active when its answer appears. After game five you see your score and correct answer count. Play again starts a fresh draw.
+
+### One player in a shared room
 
 Join with one phone and tap Ready. The host can start immediately. The solo preview replaces Pass the Bomb, Ask a Friend, Hitman, Point Stealer, Majority Rules and The Impostor with unused solo modes. Each replacement keeps the round length and timer and uses mixed categories and difficulties. If all 14 solo modes are in use, the game skips excess multiplayer slots. Manually repeated solo rounds stay in the lineup.
 

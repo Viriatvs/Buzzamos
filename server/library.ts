@@ -4,7 +4,7 @@ import {join} from 'node:path'
 import {existsSync,mkdirSync,readdirSync,readFileSync,renameSync,unlinkSync,writeFileSync} from 'node:fs'
 import sharp from 'sharp'
 import {z} from 'zod'
-import {categories,pictureSets,topicsFor,topicIds,type LibraryEntry,type LibraryWording,type Lang,type CategoryLabels} from '../shared'
+import {categories,pictureSets,starterPictureSets,topicsFor,topicIds,type LibraryEntry,type LibraryWording,type Lang,type CategoryLabels} from '../shared'
 import {type Bank} from './content'
 import {pictures,type Picture} from './pictures'
 import {makeFrames,uploadSide} from './render'
@@ -116,7 +116,7 @@ export function mountLibrary(web:express.Express,bank:Bank,contentRoot:string|nu
  function valid(value:z.infer<typeof membership>,picture=false){
   const ids=[value.category,...value.alsoIn??[]]
   const builtins=picture?pictureSets:categories
-  return (!picture||Object.hasOwn(pictureSets,value.category))&&new Set(ids).size===ids.length&&
+  return new Set(ids).size===ids.length&&
    ids.every(id=>id!=='all'&&(Object.hasOwn(builtins,id)||Object.hasOwn(catalog.labels,id)))
  }
  const path='/api/library'
@@ -139,7 +139,7 @@ export function mountLibrary(web:express.Express,bank:Bank,contentRoot:string|nu
   if(deleted.has(id)||(!card&&!bank.has(id)&&!socialIds.includes(id))){res.sendStatus(404);return}
   // Active games can draw from the entire bank when a new category is chosen.
   if(gameActive()){res.sendStatus(423);return}
-  if(card&&[...cards.values()].filter(c=>c.category===card.category).length<=4){res.sendStatus(409);return}
+  if(card&&Object.hasOwn(starterPictureSets,card.category)&&[...cards.values()].filter(c=>c.category===card.category).length<=4){res.sendStatus(409);return}
   const assignments={...catalog.assignments},edits={...catalog.edits}
   delete assignments[id]
   delete edits[id]
@@ -216,7 +216,7 @@ export function mountLibrary(web:express.Express,bank:Bank,contentRoot:string|nu
    }catch{res.sendStatus(422);return}
    if(previous&&!cards.has(previous.id)){res.sendStatus(404);return}
    if(previous&&inUse(previous.id)){res.sendStatus(423);return}
-   if(previous&&previous.category!==d.category&&[...cards.values()].filter(c=>c.category===previous.category).length<=4){
+   if(previous&&previous.category!==d.category&&Object.hasOwn(starterPictureSets,previous.category)&&[...cards.values()].filter(c=>c.category===previous.category).length<=4){
     res.sendStatus(400);return
    }
   }

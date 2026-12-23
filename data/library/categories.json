@@ -41,6 +41,49 @@
           "detail": "«Knight» e «night» pronunciam-se da mesma forma."
         }
       }
+    },
+    "interstellar-0005": {
+      "id": "interstellar-0005",
+      "data": {
+        "category": "movies",
+        "alsoIn": [
+          "nerd"
+        ],
+        "difficulty": "medium",
+        "kind": "text",
+        "title": "In Interstellar, near which planet is the wormhole located?",
+        "answers": [
+          "Jupiter",
+          "Mars",
+          "Neptune",
+          "Saturn"
+        ],
+        "correct": 3,
+        "detail": "The crew travels to Saturn before entering the wormhole.",
+        "topic": "interstellar"
+      },
+      "translations": {
+        "en": {
+          "title": "In Interstellar, near which planet is the wormhole located?",
+          "answers": [
+            "Jupiter",
+            "Mars",
+            "Neptune",
+            "Saturn"
+          ],
+          "detail": "The crew travels to Saturn before entering the wormhole."
+        },
+        "pt-PT": {
+          "title": "Em Interstellar, perto de que planeta fica o wormhole?",
+          "answers": [
+            "Júpiter",
+            "Marte",
+            "Neptuno",
+            "Saturno"
+          ],
+          "detail": "A equipa viaja até Saturno antes de entrar no wormhole."
+        }
+      }
     }
   }
 }

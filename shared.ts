@@ -1,5 +1,5 @@
 export type Lang = "en" | "pt-PT"
-export const pictureSets:Record<string,[string,string]>={
+export const starterPictureSets:Record<string,[string,string]>={
  all:['All pictures','Todas as imagens'],animals:['Animals','Animais'],food:['Food','Comida'],
  flags:['Flags','Bandeiras'],travel:['Transport','Transportes'],sports:['Sports','Desporto'],objects:['Objects','Objetos']
 }
@@ -11,6 +11,7 @@ export const categories:Record<string,[string,string]>={
  history:['History','História'],music:['Music','Música'],nerd:['Nerd','Nerd'],
  logic:['Logic','Lógica'],physics:['Physics','Física'],movies:['Movies','Filmes'],series:['TV series','Séries']
 }
+export const pictureSets:CategoryLabels={...categories,...starterPictureSets}
 const filmTopics=["starwars","dune","interstellar","sparta","terminator","jurassic-park","goonies","predator","jaws","disney"] as const
 const fantasyTopics=["lord-of-the-rings","harry-potter"] as const
 const cartoonTopics=["ducktales","he-man","thundercats"] as const
@@ -107,6 +108,7 @@ export interface Common {
  code:string;settings:Settings; phase:Phase; phaseId:string; paused:boolean; mode:Mode; round:number; number:number; serverNow:number; deadline:number|null} // round,number 1-based
 export interface PhoneState extends Common {categoryVote?:number; hasBomb?:boolean; mask?:number[]; targets?:Target[]; letter?:string; me:Player; teamCounts:number[] } // teamCounts[0]=team1
 export interface HostState extends Common {
+ solo?:{categories?:CategoryLabels;correct:number}
  customCategories?:CategoryLabels
  previewRounds?:Round[]
  bombHolder?:string
@@ -115,7 +117,7 @@ export interface HostState extends Common {
 } // reason localized start blocker, canSkip = host may continue intro without disconnected. available per round
 export interface HistoryItem { date:string; code:string; players:{name:string;score:number;rank:number;team:number}[] }
 export type Cmd =
- | {type:"create"; lang:Lang; hostToken?:string}
+ | {type:"create"; lang:Lang; hostToken?:string; solo?:boolean}
  | {type:"restore";code:string;token:string; role:"host"|"phone"}
  | {type:"inspect";code:string}
  | {type:"join";code:string;name:string;avatar:string;team:number}
@@ -124,7 +126,8 @@ export type Cmd =
  | {type:"ready";ready:boolean}
  | {type:"select";id:string;phaseId:string}
  | {type:"answer"; choice:number;phaseId:string}
- | {type:"ok"|"skip"|"pause"|"resume"|"start"|"end"|"replay";phaseId:string}
+ | {type:"start";phaseId:string;category?:string}
+ | {type:"ok"|"skip"|"pause"|"resume"|"end"|"replay";phaseId:string}
  | {type:"kick";id:string;offlineOnly?:boolean}
  | {type:"settings";settings:Settings}
  | {type:"history";hostToken:string}

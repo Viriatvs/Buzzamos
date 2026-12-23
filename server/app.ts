@@ -56,6 +56,7 @@ export async function makeApp(port=3000, file?:string) {
   for (const room of await db.load()) {
     room.hostGoneAt=room.at
     for (const p of room.players) {
+      if (room.singleDevice) continue // This player shares the host connection.
       p.disconnectedAt=room.at
       p.connected=false
       if (room.phase==="lobby") p.ready=false
@@ -159,7 +160,10 @@ export async function makeApp(port=3000, file?:string) {
       if (cell.sockets.get(active.id)!==s) return
       const r=structuredClone(cell.room)
       advance(r,now,bank)
-      if (active.id===null) r.hostGoneAt=r.at
+      if (active.id===null) {
+        r.hostGoneAt=r.at
+        if (r.singleDevice && inPlay(r)) r.paused=true
+      }
       else {
         const p=r.players.find(member=>member.id===active.id)
         if (p) {
@@ -180,7 +184,7 @@ export async function makeApp(port=3000, file?:string) {
       let code=freshCode()
       while (rooms.has(code)) code=freshCode()
       const token=cmd.hostToken || secret()
-      const r=createRoom(code,digest(token),cmd.lang,now)
+      const r=createRoom(code,digest(token),cmd.lang,now,cmd.solo)
       const cell=newCell(r)
       rooms.set(code,cell)
       try {
@@ -194,6 +198,8 @@ export async function makeApp(port=3000, file?:string) {
     if (!code) throw denied()
     const cell=rooms.get(code)
     if (!cell) throw missing()
+    // A single-device game has no controller or public room to inspect.
+    if (cell.room.singleDevice && "code" in cmd && !(cmd.type==="restore" && cmd.role==="host")) throw missing()
     if (cmd.type==="inspect") {
       const r=cell.room
       return {ok:true,code,settings:r.settings,teamCounts:teamCounts(r),active:r.phase!=="lobby"}

@@ -96,9 +96,17 @@ test('browse, add and reopen text and picture questions',async({page})=>{
  await dialog.getByRole('button',{name:'Português'}).click()
  await expect(dialog.locator('h2')).toHaveText('Library test question?')
  await page.keyboard.press('Escape')
+ const response=await page.request.post(new URL('/api/library/categories',page.url()).href,{
+  headers:{'X-Library':'1'},data:{name:'Film night'}
+ })
+ expect(response.ok()).toBeTruthy()
+ const custom=(await response.json()).id
+ await page.reload()
  for(const manual of [true,false]){
+  const category=manual?'movies':custom
   await page.getByRole('button',{name:'Add question'}).click()
   await dialog.getByRole('button',{name:'Picture',exact:true}).click()
+  await dialog.locator('[name=category]').selectOption(category)
   const buffer=await sharp({create:{width:128,height:90,channels:3,background:'orange'}}).png().toBuffer()
   await dialog.locator('input[type=file]').setInputFiles({buffer,name:'sample.png',mimeType:'image/png'})
   const label=manual?'Example A':'Example B'
@@ -111,6 +119,7 @@ test('browse, add and reopen text and picture questions',async({page})=>{
   await expect(page.getByRole('status')).toBeVisible()
   await page.reload()
   await page.getByRole('button',{name:/Pictures/}).click()
+  await page.getByLabel('Category',{exact:true}).selectOption(category)
   await page.getByRole('searchbox').fill(label)
   await page.locator('.libgrid button').first().click()
   await expect(dialog.locator('img')).toBeVisible()

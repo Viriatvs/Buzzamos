@@ -1,4 +1,5 @@
 import { ballotCategories } from "./ballots"
+import {pictureQuestion,pictures} from './pictures'
 import test from "node:test"
 import assert from "node:assert/strict"
 import { input } from "./input"
@@ -40,6 +41,76 @@ function final(clocks:number[]) {
   wake(r)
   return r
 }
+
+test("Single device plays five different games in one category, then goes straight to results",()=>{
+  const r=createRoom("X234YZ","host","en",10_000,true)
+  const options=host(r).solo!.categories!
+  assert.ok(options.geography)
+  assert.ok(!options.all)
+  assert.throws(()=>act(r,{type:"settings",settings:defaults("en")}),RuleError)
+  assert.throws(()=>act(r,{type:"start",phaseId:r.phaseId,category:"unknown"}),RuleError)
+  act(r,{type:"start",phaseId:r.phaseId,category:"geography"})
+  assert.equal(host(r).categoryName,"Geography")
+  const played=new Set<string>()
+  for(let round=1;round<=5;round++){
+    assert.equal(r.round,round)
+    if(round>1){
+      assert.equal(host(r).phase,"intro")
+      act(r,{type:"ok",phaseId:r.phaseId})
+    }
+    played.add(mode(r))
+    for(let n=1;n<=5;n++){
+      assert.equal(host(r).phase,"preview")
+      assert.equal(r.number,n)
+      assert.ok(matches(bank.get(r.current!.id)!,r.settings.rounds[0]))
+      assert.equal(host(r).question!.options.length,0)
+      wake(r)
+      assert.equal(host(r).phase,"answer")
+      assert.equal(host(r).question!.options.length,4)
+      assert.equal(host(r).question!.correct,undefined)
+      if(mode(r)==="leap"){
+        assert.throws(()=>act(r,{type:"answer",choice:3,phaseId:r.phaseId}),RuleError)
+        while(host(r).tile!==3)wake(r)
+      }
+      const answer:Cmd={type:"answer",choice:r.current!.correct,phaseId:r.phaseId}
+      if(round===1&&n===1)wake(r) // Timeout
+      else act(r,answer)
+      assert.equal(host(r).phase,"reveal")
+      assert.equal(host(r).question!.correct,answer.choice)
+      assert.throws(()=>act(r,answer),RuleError)
+      wake(r)
+    }
+  }
+  assert.equal(played.size,5)
+  assert.equal(new Set(r.used).size,25)
+  assert.equal(r.deck.length,0)
+  assert.equal(host(r).phase,"podium")
+  assert.equal(host(r).solo!.correct,24)
+  assert.ok(r.players[0].score>0)
+  act(r,{type:"replay",phaseId:r.phaseId})
+  assert.equal(host(r).phase,"lobby")
+  assert.equal(host(r).solo!.correct,0)
+  assert.equal(r.players[0].score,0)
+  act(r,{type:"start",phaseId:r.phaseId})
+  assert.ok(options[r.settings.rounds[0].category])
+  assert.equal(new Set(r.settings.rounds.map(round=>round.category)).size,1)
+})
+
+test("Single device accepts exactly 25 distinct questions including shared categories",()=>{
+  const r=createRoom("X234YZ","host","pt-PT",100,true)
+  const mini:typeof bank=new Map([...bank].slice(0,25).map(([id,q])=>[id,{...q,category:"general",alsoIn:["cat-a"]}]))
+  mini.customCategories={"cat-a":["Custom","Personalizada"]}
+  const lobby=()=>asHost(r,mini,"",r.at)
+  assert.ok(lobby().solo!.categories!["cat-a"])
+  const [id,q]=[...mini][0]
+  mini.delete(id)
+  assert.equal(lobby().canStart,false)
+  assert.throws(()=>command(r,null,{type:"start",phaseId:r.phaseId},mini,r.at),RuleError)
+  mini.set(id,q)
+  command(r,null,{type:"start",category:"cat-a",phaseId:r.phaseId},mini,r.at)
+  assert.equal(lobby().categoryName,"Personalizada")
+  assert.equal(lobby().remaining,24)
+})
 
 test("Solo replaces multiplayer rounds once, keeps manual duplicates and restores settings on replay",()=>{
   const r=lobby(1)
@@ -372,4 +443,20 @@ test("a social mix starts with a matching prompt and reserves the next round",()
  assert.ok(ballotCategories(r.deck[0]).includes(r.selected!.id))
  assert.equal(new Set(r.deck.slice(0,5)).size,5)
  assert.ok(bank.has(r.deck[5]))
+})
+
+test("A first picture in a custom category has four distinct choices in every picture mode",()=>{
+ const library=readBank()
+ const category='cat-1234567890abcdef'
+ library.customCategories={[category]:['Film night','Cinema']}
+ const {cards}=pictures(library)
+ const card={...cards.get('pic-lion')!,category}
+ cards.set(card.id,card)
+ for(const snap of [false,true]){
+  const q=pictureQuestion(card.id,'pt-PT',snap,library)
+  assert.equal(new Set(q.options).size,4)
+  assert.equal(new Set(q.images).size,4)
+  assert.equal(q.images[q.correct],card.id)
+  if(!snap)assert.equal(q.explanation,'Cinema · Leão')
+ }
 })

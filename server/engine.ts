@@ -44,6 +44,7 @@ interface EventRecord {
 interface Special {actor?:string;note?:string;spy?:string;minority?:string;friend?:string;fuse?:number;explosion?:HostState['explosion'];elapsed?:number;votes?:number[];winners?:number[]}
 interface CategoryOption {id:string;name:string;count:number}
 export interface Room {
+  singleDevice?:boolean
   originalSettings?:Settings
   results?:Contestant[]
   special:Special
@@ -72,13 +73,31 @@ export interface Room {
   log:EventRecord[]
 }
 
-export function createRoom(code:string, host:string, lang:Lang, at:number):Room {
-  return {
+// All five games accept the same four answer buttons and use the text bank.
+const soloModes:Regular[]=["point","speed","countdown","leap","streak"]
+const soloCount=5
+function soloCategories(bank:Bank) {
+  const counts=new Map<string,number>()
+  for(const q of bank.values()){
+    for(const id of new Set([q.category,...q.alsoIn??[]])) counts.set(id,(counts.get(id)??0)+1)
+  }
+  return Object.fromEntries(Object.entries({...categories,...bank.customCategories})
+    .filter(([id])=>id!=="all" && (counts.get(id)??0)>=soloCount*soloModes.length))
+}
+
+export function createRoom(code:string, host:string, lang:Lang, at:number, singleDevice=false):Room {
+  const room:Room = {
     special:{},code, host, hostGoneAt:null, gameId:"", startedAt:0, finishedAt:null, settings:defaults(lang),
     tuning: {...rules}, players:[], phase:"lobby", phaseId:randomUUID(),
     round:1, number:0, timer:null, began:at, paused:false, at,
     used:[], deck:[], current:null, log:[],
   }
+  if(singleDevice){
+    room.singleDevice=true
+    room.settings.rounds=soloModes.map(mode=>({mode,count:soloCount,seconds:12,category:"all",difficulty:"all"}))
+    addPlayer(room,tr(lang,"You","Tu"),"/bolt.svg",0,"").ready=true
+  }
+  return room
 }
 
 export const inPlay = (room:Room) => !["lobby","podium","ended","exhausted"].includes(room.phase)
@@ -100,7 +119,7 @@ function resetScores(p:Member) {
 }
 export function addPlayer(r:Room, name:string, avatar:string, team:number, auth:string) {
   const {lang,teams} = r.settings
-  if (r.phase!=="lobby") reject(lang,"Game already started.","O jogo já começou.")
+  if (r.phase!=="lobby" || (r.singleDevice && r.players.length)) reject(lang,"Game already started.","O jogo já começou.")
   if (findByName(r,name)) reject(lang,"That name is taken.","Esse nome já está a ser usado.")
   if (r.players.length >= (teams ? teams*4 : 8)) reject(lang,"Room full.","A sala está cheia.")
   ensureTeam(r,team)
@@ -117,7 +136,7 @@ const roundOrderError=["Point Stealer is available from round 4.","Rouba Pontos 
 
 export function configure(r:Room, settings:Settings) {
   const {teams,lang} = settings
-  if (r.phase!=="lobby") reject(lang,"Settings locked.","Configuração bloqueada.")
+  if (r.phase!=="lobby" || r.singleDevice) reject(lang,"Settings locked.","Configuração bloqueada.")
   if (!validRoundOrder(settings.rounds)) reject(lang,...roundOrderError)
   if (r.players.length > (teams ? teams*4 : 8))
     reject(lang,"Too many players in the room.","Demasiados jogadores na sala.")
@@ -258,7 +277,7 @@ function decideCategory(r:Room,bank:Bank){
 }
 
 function intro(r:Room,bank:Bank){
- delete r.selected
+ if(!r.singleDevice)delete r.selected
  delete r.ballot
  while(mode(r)==='impostor'&&r.players.length<3){
   r.deck.splice(0,activeRound(r).count)
@@ -485,6 +504,11 @@ function transition(r:Room,bank:Bank){
    if(m==='bomb'&&r.special.fuse!==undefined){preview(r,bank,true);return}
    const last=m==='hit'&&new Set(alive(r).map(p=>p.team||p.id)).size<=1
    if(last||r.number>=activeRound(r).count){
+    if(r.singleDevice){
+     if(r.round===r.settings.rounds.length)finish(r)
+     else {r.round++;intro(r,bank)}
+     return
+    }
     if(m==='hit'){
      const stats=new Map<string,{name:string;lives:number;hits:number;ms:number}>()
      for(const p of r.players){
@@ -642,6 +666,10 @@ export function command(r:Room, playerId:string|null, cmd:Cmd, bank:Bank, now:nu
   if ("phaseId" in cmd && cmd.phaseId!==r.phaseId) stale(r)
   if (r.paused && !["resume","end","kick"].includes(cmd.type)) stale(r)
   const lang=r.settings.lang
+  if(r.singleDevice){
+    if(playerId!==null || cmd.type==="kick") stale(r)
+    if(cmd.type==="answer" || cmd.type==="ok") playerId=r.players[0].id
+  }
   if (playerId!==null) {
     const p=r.players.find(member=>member.id===playerId)
     if (!p?.connected) stale(r)
@@ -721,8 +749,15 @@ export function command(r:Room, playerId:string|null, cmd:Cmd, bank:Bank, now:nu
       return
     case "start": {
       if (r.phase!=="lobby") stale(r)
-      const settings=startSettings(r)
-      const schedule=plan(bank,settings,r.used,true)
+      if(r.singleDevice){
+        const options=soloCategories(bank)
+        const id=cmd.category??shuffle(Object.keys(options))[0]
+        if(!Object.hasOwn(options,id)) reject(lang,"Choose an available category.","Escolhe uma categoria disponível.")
+        r.selected={id,name:options[id][lang==="en"?0:1]}
+        for(const round of r.settings.rounds)round.category=id
+      }
+      const settings=r.singleDevice?r.settings:startSettings(r)
+      const schedule=plan(bank,settings,r.used,true,!r.singleDevice)
       const reason=blocker(r,settings,schedule)
       if (reason) reject(lang,reason,reason)
       if(settings!==r.settings){
@@ -735,6 +770,7 @@ export function command(r:Room, playerId:string|null, cmd:Cmd, bank:Bank, now:nu
       r.startedAt=r.at
       shuffle(r.players).forEach((p,index)=>{resetScores(p);p.seedOrder=index})
       intro(r,bank)
+      if(r.singleDevice) preview(r,bank)
       return
     }
     case "replay":
@@ -747,6 +783,11 @@ export function command(r:Room, playerId:string|null, cmd:Cmd, bank:Bank, now:nu
         delete r.originalSettings
       }
       r.players.forEach(resetScores)
+      if(r.singleDevice){
+        r.players[0].ready=true
+        r.used=[]
+        for(const round of r.settings.rounds)round.category="all"
+      }
       r.gameId=""
       r.special={}
       r.log=[]
@@ -797,8 +838,9 @@ export function standings(r:Room):Contestant[] {
   }))
 }
 export function asHost(r:Room,bank:Bank,joinUrl:string,now:number):HostState {
-  const settings=r.phase==="lobby"?startSettings(r):r.settings
-  const inventory=r.phase==="lobby" ? plan(bank,settings,r.used) : null
+  const partyLobby=r.phase==="lobby" && !r.singleDevice
+  const settings=partyLobby?startSettings(r):r.settings
+  const inventory=partyLobby ? plan(bank,settings,r.used) : null
   const reason=inventory ? blocker(r,settings,inventory) : ""
   const state:HostState = {
     customCategories:inventory?bank.customCategories:undefined,
@@ -807,6 +849,13 @@ export function asHost(r:Room,bank:Bank,joinUrl:string,now:number):HostState {
     available:inventory?.available??[],remaining:inventory?.remaining??r.deck.length
   }
   const m=mode(r)
+  if(r.singleDevice){
+    const options=r.phase==="lobby"?soloCategories(bank):undefined
+    state.solo={categories:options,correct:r.players[0].correct}
+    state.joinUrl=""
+    state.canStart=!!options && Object.keys(options).length>0
+    if(options&&!state.canStart)state.reason=say(r,"No category has enough questions.","Nenhuma categoria tem perguntas suficientes.")
+  }
   const special=r.special||{}
   state.actor=r.players.find(p=>p.id===special.actor)?.name
   if(m==='bomb'&&special.fuse!==undefined)state.bombHolder=special.actor

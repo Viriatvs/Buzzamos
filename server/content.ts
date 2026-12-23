@@ -68,7 +68,7 @@ function mixTopics(questions: Question[],category:string) {
 
 // Each constrained slot needs a different ID. Augmenting paths let a more
 // constrained round reclaim a question that an earlier mixed round can spare.
-export function plan(bank:Bank, settings:Settings, used:string[], randomize=false) {
+export function plan(bank:Bank, settings:Settings, used:string[], randomize=false, includeFinal=true) {
   const excluded = new Set(used)
   const remaining = Array.from(bank.values()).filter(q=>!excluded.has(q.id))
   const polls=socialIds.filter(id=>!excluded.has(id)&&!bank.deleted?.has(id))
@@ -111,9 +111,10 @@ export function plan(bank:Bank, settings:Settings, used:string[], randomize=fals
     }
     return false
   }
-  const enough = settings.rounds.reduce((n,r)=>n+(social(r.mode)||pictureMode(r.mode)?0:r.count),0) < remaining.length && slots.every((_,i)=>reserve(i,new Set()))
+  const regularCount = settings.rounds.reduce((n,r)=>n+(social(r.mode)||pictureMode(r.mode)?0:r.count),0)
+  const enough = regularCount + Number(includeFinal) <= remaining.length && slots.every((_,i)=>reserve(i,new Set()))
   const ordered = [...allocation].sort((a,b)=>a[1]-b[1]).map(([id])=>id)
-  const finalPool = remaining.filter(q=>!allocation.has(q.id)).map(q=>q.id)
+  const finalPool = includeFinal ? remaining.filter(q=>!allocation.has(q.id)).map(q=>q.id) : []
   return {
     enough, available:pools.map(p=>p.length), remaining:remaining.length,
     deck: enough ? ordered.concat(randomize ? shuffle(finalPool) : finalPool) : []

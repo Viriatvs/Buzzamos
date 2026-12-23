@@ -14,6 +14,7 @@ import {Title,Scene,Gabriel,Cabinet} from './Art'
 import {cue,music,level,silence,speak} from './sound'
 import {Lobby,Setup,ModePicker} from './Lobby'
 import {Show,gabrielLine} from './Show'
+import {Solo,SoloScore} from './Solo'
 
 type Props={host:HostState|null;lang:Lang;setLang:(lang:Lang)=>void;send:Send;connected:boolean;home:()=>void}
 export type GameProps={s:HostState;pt:boolean;send:Send}
@@ -30,14 +31,15 @@ function Dialog({close,title,children,wide=false}:{close?:()=>void;title:string;
    {children}</div>
  </dialog>
 }
-function Home({pt,create,busy,people}:{pt:boolean;create:()=>void;busy:boolean;people:ReturnType<typeof usePresenters>}){
+function Home({pt,create,busy,people}:{pt:boolean;create:(solo:boolean)=>void;busy:boolean;people:ReturnType<typeof usePresenters>}){
  return <main className="home">
   <div className="marquee">
     <Title/>
     <div className="tag"><span>★</span>{pt?'O QUIZ DA FESTA':'THE PARTY QUIZ SHOW'}<span>★</span></div>
   </div>
   <div className="homeActions">
-   <button className="arc gold" onClick={create} disabled={busy}><Play fill="currentColor"/>{pt?'Criar sala':'Create room'}</button>
+   <button className="arc mint" onClick={()=>create(true)} disabled={busy}><Gamepad2/>{pt?'Jogar a solo':'Play solo'}</button>
+   <button className="arc gold" onClick={()=>create(false)} disabled={busy}><Play fill="currentColor"/>{pt?'Criar sala':'Create room'}</button>
    <button className="arc" onClick={()=>location.assign('/join')}><Smartphone/>{pt?'Entrar na sala':'Join room'}</button>
    <a className="guideLink" href="/modes"><BookOpen aria-hidden/>{pt?'Modos de jogo':'Game modes'}</a>
   </div>
@@ -45,6 +47,7 @@ function Home({pt,create,busy,people}:{pt:boolean;create:()=>void;busy:boolean;p
  </main>
 }
 export default function Display({host:s,lang,setLang,send,connected,home}:Props){
+ const solo=!!s?.solo
  const pt=lang==='pt-PT', [modal,setModal]=useState<Modal>(null), [error,setError]=useState(''), [busy,setBusy]=useState(false)
  const [items,setItems]=useState<HistoryItem[]>([])
  const [volume,setVolume]=useState(level())
@@ -69,7 +72,7 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
   return cleanup
  },[s,voice,!!volume,pack,lang,person])
  const [support,setSupport]=useState<{id:string;visible:boolean}>()
- const podium=s?.phase==='podium'?s.phaseId:undefined
+ const podium=!solo&&s?.phase==='podium'?s.phaseId:undefined
  const visited=!!podium&&support?.id===podium
  const asking=visited&&support?.visible
  const [managing,manage]=useState(false)
@@ -81,7 +84,7 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
  const lastSpeech=useRef<HostState['phase']|undefined>(undefined)
  useEffect(()=>()=>silence(),[])
  useEffect(()=>{
-  if(!s||s.paused||!connected||!voice||!volume){
+  if(!s||s.paused||!connected||!voice||!volume||(solo&&s.phase==='lobby')){
    silence()
    lastSpeech.current=undefined
    return
@@ -109,11 +112,11 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
   if(!result.ok) setError(result.error||'Error')
   return result
  }
- async function create(){
+ async function create(solo:boolean){
    if(busy)return
    setBusy(true);cue('create')
-   creating.current=true
-   const result=await act({type:'create',lang,hostToken:localStorage.getItem('hostToken')||undefined})
+   creating.current=!solo
+   const result=await act({type:'create',lang,solo,hostToken:localStorage.getItem('hostToken')||undefined})
    if(!result.ok)creating.current=false
    setBusy(false)
  }
@@ -178,7 +181,13 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
   return <button className="icon" title={title} aria-label={title} onClick={action}>{icon}</button>
  }
  const hostAction=(type:'pause'|'resume'|'end'|'replay')=>act({type,phaseId:s!.phaseId})
- const end=()=>setModal('leave')
+ const leaveLabel=solo?(pt?'Sair do jogo':'Exit game'):(pt?'Fechar sala':'Close room')
+ const quit=async()=>{if((await hostAction('end')).ok)home()}
+ async function openDialog(dialog:'audio'|'leave'){
+  if(solo&&active&&!s?.paused && !(await hostAction('pause')).ok)return
+  setModal(dialog)
+ }
+ const end=()=>solo&&!active?quit():openDialog('leave')
  const offline=s?.players.filter(p=>!p.connected)??[]
  const showOffline=offline.length>0&&s?.phase!=='ended'
  useEffect(()=>{if(!showOffline)manage(false)},[showOffline])
@@ -186,30 +195,32 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
  const control=showOffline?<button className="icon kickOffline" aria-label={kickLabel+' ('+offline.length+')'} title={offline.map(p=>p.name).join(', ')} onClick={()=>manage(true)}>
   <WifiOff/><span>{kickLabel}</span> {offline.length}
  </button>:null
- return <Presenter.Provider value={person}><div className={'display '+(showOffline?'hasOffline ':'')+(motion?'low ':'')+(current||'start')}>
+ return <Presenter.Provider value={person}><div className={'display '+(solo?'solo ':'')+(showOffline?'hasOffline ':'')+(motion?'low ':'')+(current||'start')}>
   <Scene party={current==='podium'}/>
   <header className="bar flex items-center justify-between">
    {!s?<div className="tools flex items-center">
     <button className="icon language" onClick={()=>setModal('language')}><Globe2/>{pt?'PT':'EN'}<ChevronDown/></button>
-   </div>:
+   </div>:solo?<SoloScore s={s}/>:
     <div className={'brandline'+(onAir&&(s.mode!=='steal'||motion)?' onAir':'')}>{onAir&&<Commentator s={s} pick={pickReaction} reducedMotion={motion}/>}{!active&&<Title/>}<span>{pt?'SALA':'ROOM'} <b>{s.code}</b></span></div>}
    <div className="tools flex items-center">
     {control}
     {!s&&tool(<History/>,pt?'Histórico':'Game history',showHistory)}
-    {s?.phase==='lobby'&&<>
+    {!solo&&s?.phase==='lobby'&&<>
      <button className="icon configure" onClick={()=>setModal('changeMode')}><Gamepad2/>{pt?'Modos de jogo':'Game modes'}</button>
      <button className="icon configure" onClick={()=>setModal('setup')}><Settings2/>{pt?'Configurar':'Game settings'}</button>
     </>}
     {active&&tool(<Pause fill="currentColor"/>,pt?'Pausa':'Pause',()=>hostAction('pause'))}
-    {tool(volume?<Volume2/>:<VolumeX/>,pt?'Som e movimento':'Sound and motion',()=>setModal('audio'))}
+    {tool(volume?<Volume2/>:<VolumeX/>,pt?'Som e movimento':'Sound and motion',()=>openDialog('audio'))}
     {document.fullscreenEnabled&&tool(full?<Minimize/>:<Maximize/>,pt?'Ecrã inteiro':'Fullscreen',toggleFull)}
-    {s&&s.phase!=='ended'&&tool(<LogOut/>,pt?'Fechar sala':'Close room',end)}
+    {s&&s.phase!=='ended'&&tool(<LogOut/>,leaveLabel,end)}
    </div>
   </header>
-  {!s?<Home pt={pt} busy={busy} create={create} people={people}/>:s.phase==='lobby'?<Lobby s={s} pt={pt} send={act}/>:asking?
+  {!s?<Home pt={pt} busy={busy} create={create} people={people}/>:solo?
+   <Solo s={s} pt={pt} send={act} connected={connected} pick={pickReaction} reducedMotion={motion} quit={quit}/>:
+   s.phase==='lobby'?<Lobby s={s} pt={pt} send={act}/>:asking?
    <Support pt={pt} back={()=>setSupport({id:s.phaseId,visible:false})} replay={()=>hostAction('replay')}/>:
    <Show s={s} pt={pt} send={act} home={home} next={podium&&!visited?()=>setSupport({id:s.phaseId,visible:true}):undefined}/>}
-  {(!s||s.phase==='lobby'||(podium&&!asking))&&<CoffeeFooter pt={pt}/>}
+  {(!s||(!solo&&s.phase==='lobby')||(podium&&!asking))&&<CoffeeFooter pt={pt}/>}
   <OfflineControl.Provider value={control}>
   {(modal==='presets'||modal==='changeMode')&&s&&<Dialog wide close={modal==='changeMode'?close:undefined} title={pt?'Escolhe o modo de jogo':'Choose a game mode'}><ModePicker s={s} pt={pt} send={send} custom={()=>setModal('setup')} close={close}/></Dialog>}
   {modal==='setup'&&s&&<Dialog wide title={pt?'Configurar jogo':'Game settings'} close={close}><Setup s={s} pt={pt} send={act} close={close}/></Dialog>}
@@ -233,11 +244,11 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
   </Dialog>}
   {s?.paused&&!modal&&<Dialog title={pt?'Em pausa':'Game paused'}>
     <button className="arc gold" onClick={()=>hostAction('resume')}><Play/>{pt?'Continuar':'Resume'}</button>
-    <button className="option" onClick={end}>{pt?'Fechar sala':'Close room'}<LogOut/></button>
+    <button className="option" onClick={end}>{leaveLabel}<LogOut/></button>
   </Dialog>}
-  {modal==='leave'&&<Dialog close={close} title={pt?'Fechar sala?':'Close this room?'}>
-   <p>{pt?'Todos os jogadores serão desligados.':'This disconnects all the players.'}</p>
-   <button className="arc gold" onClick={async()=>{if((await hostAction('end')).ok)home()}}><LogOut/>{pt?'Fechar sala':'Close room'}</button>
+  {modal==='leave'&&<Dialog close={close} title={solo?(pt?'Sair do jogo?':'Exit game?'):(pt?'Fechar sala?':'Close this room?')}>
+   <p>{solo?(pt?'Vais perder o progresso deste jogo.':'You’ll lose your progress in this game.'):(pt?'Todos os jogadores serão desligados.':'This disconnects all the players.')}</p>
+   <button className="arc gold" onClick={quit}><LogOut/>{leaveLabel}</button>
    <button className="option" onClick={close}>{pt?'Cancelar':'Cancel'}<RotateCcw/></button>
   </Dialog>}
   </OfflineControl.Provider>

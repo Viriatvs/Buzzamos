@@ -47,13 +47,14 @@ button:disabled{cursor:default}
 .tag span{color:var(--gold);font:1.55em/1 sans-serif;animation:shimmer 1.5s steps(2) infinite}
 .tag::before,.tag::after{content:"";width:3.6em;height:.26em;background:var(--ice);box-shadow:0 .19em #321369}
 @keyframes shimmer{50%{color:#fffde0}}
-.homeActions{position:absolute;width:min(28vw,49vh);left:50%;top:54%;transform:translateX(-50%);display:grid;gap:2vh;animation:appear .5s ease-out}
+.homeActions{position:absolute;width:min(28vw,49vh);left:50%;top:50%;transform:translateX(-50%);display:grid;gap:1.55vh;animation:appear .5s ease-out}
 .display .arc{display:inline-flex;justify-content:center;align-items:center;gap:.63em;padding:.6em 1.15em .74em;font-size:1.3em;font-weight:900;letter-spacing:-.02em;color:white;background:linear-gradient(#8b61ff 0 47%,#804bef 47%);border:.16em solid #180a37;border-radius:.39em;box-shadow:0 .19em 0 #150635,inset 0 .16em #c09bff,inset 0 -.23em #5028ad,inset .12em 0 #aa87ff,inset -.12em 0 #693ddc;text-shadow:0 .08em #552598;position:relative;overflow:hidden}
 .display .arc svg{width:1.15em;height:1.15em;stroke-width:2.8}
 .display .arc.gold{color:#271136;background:linear-gradient(#ffeb58 0 47%,#ffda2d 47%);box-shadow:0 .19em 0 #130633,inset 0 .16em #fff89b,inset 0 -.23em #f89712,inset .12em 0 #fff696,inset -.12em 0 #ffb918;text-shadow:0 .06em #fff097}
 .arc.gold:not(:disabled)::after{content:"";position:absolute;background:linear-gradient(90deg,transparent,#fff7,transparent);width:28%;height:140%;top:-20%;left:-60%;transform:skew(-20deg);animation:glint 4.5s infinite}
 @keyframes glint{0%,70%{left:-60%}95%,100%{left:135%}}
-.display .homeActions .arc{font-size:min(2.18vw,3.98vh);width:100%}
+.display .arc.mint{color:#081c36;background:linear-gradient(#65ffe3 0 47%,#31edcf 47%);box-shadow:0 .19em 0 #130633,inset 0 .16em #c1fff4,inset 0 -.23em #119da9,inset .12em 0 #95fff2,inset -.12em 0 #2acbb9;text-shadow:0 .06em #a1ffeb}
+.display .homeActions .arc{font-size:min(2.08vw,3.5vh);width:100%;padding-block:.47em .61em}
 .homeActions .guideLink{display:flex;align-items:center;justify-self:center;gap:.5em;background:#211045;color:var(--ice);border:2px solid currentColor;border-radius:2em;padding:.35em 1em;text-decoration:none;font-size:clamp(14px,2.4vh,24px);font-weight:700;position:relative;z-index:1}
 .guideLink svg{width:1.15em;height:1.15em}
 .guideLink:hover{color:var(--gold)}
@@ -231,8 +232,8 @@ button:disabled{cursor:default}
 @media (max-aspect-ratio: 5/4){
  .marquee{top:23%;width:92vw}
  .tag{font-size:2vw}
- .homeActions{width:40vw;top:49%}
- .display .homeActions .arc{font-size:3.1vw}
+ .homeActions{width:40vw;top:48%}
+ .display .homeActions .arc{font-size:min(3.1vw,3.5vh)}
  .frontman{right:1%;width:34vw;height:34vw}
  .sidekick{left:6%;width:20vw}
  .waiting{inset:15% 3% 6%;font-size:1.6vw}
@@ -248,10 +249,12 @@ button:disabled{cursor:default}
 }
 @media (max-aspect-ratio: 4/5){
  .scene{background-size:auto 100%}
- .marquee{width:99vw;top:23%}
+ .marquee{width:99vw;top:13%}
+ .scene.framed ~ .home .marquee{max-width:96vw}
  .tag{font-size:2.5vw;margin-top:.7em}
- .homeActions{width:72vw;top:44%;gap:2vh}
- .display .homeActions .arc{font-size:5.4vw}
+ .homeActions{width:72vw;top:34%;gap:1.5vh}
+ .display .homeActions .arc{font-size:min(5.4vw,3.1vh)}
+ .display.start .frontman{width:min(43vw,20vh);height:min(43vw,20vh);right:6%}
  .sidekick{width:24vw;bottom:7%;left:10%}
  .frontman{width:46vw;height:46vw;right:4%;bottom:5%}
  .waiting{display:flex;flex-direction:column;inset:11% 3% 4%;font-size:3.3vw}
@@ -372,3 +375,7 @@ button:disabled{cursor:default}
 .hasOffline .gameTitle{margin:0 40vw 0 20vw;font-size:min(1.25vw,2.4vh)}
 @media(max-aspect-ratio:4/3),(max-width:760px){.hasOffline .gameTitle{margin:0 33vw 0 22vw}}
 @media(max-aspect-ratio:4/5){.hasOffline .gameTitle{margin:6vh 0 0;font-size:2.4vw}}
+@media(max-height:520px) and (orientation:landscape){
+ .display.start .frontman{right:7%;width:34vh;height:34vh;bottom:18%}
+ .homeActions{top:48%}
+}

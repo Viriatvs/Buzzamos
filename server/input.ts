@@ -12,19 +12,20 @@ const name = z.string().max(80)
   .refine(s=>!!s && Array.from(s).length<=16 && !/[\p{Cc}\p{Cf}<>]/u.test(s))
 const team = z.number().int().min(0).max(4)
 const phaseId = z.string().uuid()
+const category = z.string().regex(/^[a-z0-9_-]{1,32}$/)
 const settings = z.object({
   lang, teams:team.refine(n=>n!==1),
   rounds:z.array(z.object({
     mode:z.enum(Object.keys(modes) as [Regular,...Regular[]]),
     count:z.number().int().min(1).max(20),
     seconds:z.number().int().min(3).max(60),
-    category:z.string().regex(/^[a-z0-9_-]{1,32}$/),
+    category,
     topic:z.enum(topicIds).optional(),
     difficulty:z.enum(["all","easy","medium","hard"])
   }).refine(r=>!pictureMode(r.mode)||r.category==="custom"||/^cat-[a-f0-9]{16}$/.test(r.category)||Object.hasOwn(pictureSets,r.category)).refine(r=>!r.topic || topicsFor(r.category).includes(r.topic))).min(1).max(17)
 })
 export const input = z.union([
-  z.object({type:z.literal("create"),lang,hostToken:token.optional()}),
+  z.object({type:z.literal("create"),lang,hostToken:token.optional(),solo:z.boolean().optional()}),
   z.object({type:z.literal("restore"),code,token,role:z.enum(["host","phone"])}),
   z.object({type:z.literal("inspect"),code}),
   z.object({type:z.literal("join"),code,name,team,avatar:z.string().min(32).max(175000)}),
@@ -33,7 +34,8 @@ export const input = z.union([
   z.object({type:z.literal("team"),team}),
   z.object({type:z.literal("select"),id:z.string().uuid(),phaseId}),
   z.object({type:z.literal("answer"),choice:z.number().int().min(0).max(3),phaseId}),
-  z.object({type:z.enum(["ok","skip","pause","resume","start","end","replay"]),phaseId}),
+  z.object({type:z.literal("start"),phaseId,category:category.optional()}),
+  z.object({type:z.enum(["ok","skip","pause","resume","end","replay"]),phaseId}),
   z.object({type:z.literal("kick"),id:z.string().uuid(),offlineOnly:z.boolean().optional()}),
   z.object({type:z.literal("settings"),settings}),
   z.object({type:z.literal("history"),hostToken:token}),

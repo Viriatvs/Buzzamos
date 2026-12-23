@@ -21,7 +21,7 @@ export default function ModeGuide({pt}:{pt:boolean}){
  return <main className="modeGuide">
   {back}
   <h1>{t('Game modes','Modos de jogo')}</h1>
-  <p>{t('Choose a format when you create a room. Every game ends with Time Bank.','Escolhe o formato ao criar a sala. Todos os jogos terminam com Banco de Tempo.')}</p>
+  <p>{t('Choose Play solo to play five games in one category on this device. For a shared screen, create a room and pick a format below. Room games end with Time Bank.','Escolhe Jogar a solo para jogar cinco jogos de uma categoria neste dispositivo. Para partilhar o ecrã, cria uma sala e escolhe um dos formatos abaixo. Os jogos em sala terminam com Banco de Tempo.')}</p>
   <div className="guidePresets">
    {presets.map(({Icon,title,text})=><article key={title}>
     <Icon aria-hidden/><h2>{title}</h2><p>{text}</p>
@@ -29,7 +29,7 @@ export default function ModeGuide({pt}:{pt:boolean}){
   </div>
   <section className="guideFinal">
    <h2><Trophy aria-hidden/>{t('Grand final','Grande final')} · {modeName('final',pt)}</h2>
-   <p>{t('Every 100 points gives you one second. A correct answer stops your clock for that question. A mistake costs three extra seconds. The last player with time left wins. Playing solo? Keep answering until time runs out.','Cada 100 pontos valem um segundo. Um acerto para o relógio nessa pergunta. Um erro custa mais três segundos. Ganha o último jogador com tempo. A solo, continua a responder até o tempo acabar.')}</p>
+   <p>{t('Every 100 points gives you one second. A correct answer stops your clock for that question. A mistake costs three extra seconds. The last player with time left wins. In a one-player room, keep answering until time runs out.','Cada 100 pontos valem um segundo. Um acerto para o relógio nessa pergunta. Um erro custa mais três segundos. Ganha o último jogador com tempo. Numa sala com um jogador, continua a responder até o tempo acabar.')}</p>
   </section>
   {groups.map(({title,items})=><section key={title}>
    <h2>{title}</h2>
