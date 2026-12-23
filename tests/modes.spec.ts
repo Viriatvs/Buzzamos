@@ -1,6 +1,33 @@
 import {test, expect} from '@playwright/test'
 import {modes,pictureModes,type Regular} from '../shared'
 
+test('Reopen game modes without losing the room or players',async({page,browser,baseURL})=>{
+ const button=(name:string|RegExp)=>page.getByRole('button',{name})
+ await page.goto('/')
+ await button('Create room').click()
+ await button(/^Pictor/).click()
+ const code=await page.locator('.roomCode').innerText()
+ const phone=await browser.newPage({baseURL})
+ try{
+  await phone.goto('/join?code='+code)
+  await phone.locator('#phone-name').fill('Rita')
+  await phone.getByRole('button',{name:'Join room'}).click()
+  await expect(button('Remove Rita')).toBeVisible()
+  await button('Game modes').click()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.lineup > span')).toHaveCount(7)
+  await button('Game modes').click()
+  await button(/^Casual/).click()
+  await expect(page.locator('.lineup > span')).toHaveText([/Point Builder/,/Fastest Finger/,/Time Bank/])
+  await expect(page.locator('.roomCode')).toHaveText(code)
+  await phone.getByRole('button',{name:'Ready'}).click()
+  await expect(button('Start game')).toBeEnabled()
+  await button('Game settings').click()
+  await expect(page.locator('fieldset')).toHaveCount(2)
+  await expect(button(/Picture Mix/)).toHaveCount(0)
+ }finally{await phone.close()}
+})
+
 for(const preset of ['Casual','Classic',"Pictor'a'ma"]){
  test(preset+' configures the waiting room and survives reload',async({page})=>{
   await page.goto('/')

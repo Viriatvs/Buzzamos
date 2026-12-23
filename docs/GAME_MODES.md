@@ -41,7 +41,7 @@ Choose **Game settings → Mode** for each round. The default pair is Point Buil
 | Zoom Out | Zoom Inverso | The view widens from a close-up. Tap the matching color for 200 to 1,000 speed points. |
 | Visual Snap | Imagem à Vista | Watch four pictures and tap red once when the target appears. Speed scoring starts when the target appears. A wrong buzz costs up to 250 points. |
 
-**Picture Mix** in Custom schedules Pixel Reveal, Zoom Out and Visual Snap. All six picture modes share 120 targets across six categories. Other pictures from the same category may reappear as incorrect choices.
+Choose **Game modes** in the lobby to switch to **Pictor'a'ma** or use **Game settings** to add individual picture rounds. All six picture modes share 120 targets across six categories. Other pictures from the same category may reappear as incorrect choices.
 
 ### Timing and scoring
 

@@ -8,9 +8,8 @@ import {Cabinet} from './Art'
 export function modeName(m:Mode,pt:boolean){
  return m==='final'?(pt?'Banco de Tempo':'Time Bank'):modes[m][pt?1:0]
 }
-import {categories,topics,modeAllowed,validRoundOrder,pictureModes} from '../shared'
+import {defaults,categories,topics,modeAllowed,validRoundOrder,pictureModes} from '../shared'
 const availableModes=Object.keys(modes) as Regular[]
-const pictures:Regular[]=['pixel','zoom','visual']
 const standardRound=(mode:Regular):Round=>({mode,count:5,seconds:12,category:'all',difficulty:'all'})
 function classicRounds(){
  const pool=availableModes.filter(m=>m!=='bomb'&&m!=='steal')
@@ -29,7 +28,7 @@ export function ModePicker({s,pt,send,custom,close}:GameProps&{custom:()=>void;c
  }
  const name=(m:Mode)=>modeName(m,pt)
  const options=[
-  {label:'Casual',icon:Play,description:[name('point'),name('speed'),name('final')].join(' → '),select:()=>choose(s.settings.rounds)},
+  {label:'Casual',icon:Play,description:[name('point'),name('speed'),name('final')].join(' → '),select:()=>choose(defaults(s.settings.lang).rounds)},
   {label:pt?'Clássico':'Classic',icon:Shuffle,description:pt?'3 rondas aleatórias → Passa a Bomba ou Rouba Pontos → 1 ronda aleatória → Banco de Tempo':'3 random rounds → Pass the Bomb or Point Stealer → 1 random round → Time Bank',select:()=>choose(classicRounds())},
   {label:"Pictor'a'ma",icon:Images,description:(pt?'6 rondas de imagens diferentes':'6 different picture rounds')+' → '+name('final'),select:()=>choose(pictureModes.map(standardRound))},
   {label:pt?'Personalizado':'Custom',icon:Settings2,description:pt?'Escolhe os modos, as rondas e o tempo de resposta.':'Choose your modes, rounds and time limits.',select:custom}
@@ -83,9 +82,6 @@ export function Setup({s,pt,send,close}:GameProps&{close:()=>void}){
    <label>{pt?'Idioma':'Language'}<select value={cfg.lang} onChange={e=>change({...cfg,lang:e.target.value==='en'?'en':'pt-PT'})}><option value="en">English</option><option value="pt-PT">Português (Portugal)</option></select></label>
    <label>{pt?'Jogadores':'Players'}<select value={cfg.teams} onChange={e=>change({...cfg,teams:+e.target.value})}><option value={0}>{pt?'Individual':'Free-for-all'} · 1–8</option>{[2,3,4].map(t=><option key={t} value={t}>{t} {pt?'equipas':'teams'} · {t}–{t*4}</option>)}</select></label>
   </div>
-  <button type="button" className="option pictureMix" onClick={()=>update(pictures.map(standardRound))}>
-   <Images/> {pt?'Mistura visual':'Picture Mix'} <small>{pt?'Substituir por 3 rondas de imagens':'Replace with 3 picture rounds'}</small>
-  </button>
   <p>{pt?'Na primeira ronda todos votam na categoria. Depois escolhe quem tiver menos pontos.':'Everyone votes on the first category. After that, the player with the fewest points chooses.'}</p>
   {cfg.rounds.map((r,n)=><fieldset key={n}>
    <legend>{pt?'Ronda':'Round'} {n+1}</legend>

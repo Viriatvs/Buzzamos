@@ -5,16 +5,25 @@ import {languages,useCatalog} from './voiceCatalog'
 import {silence} from './sound'
 import './presenters.css'
 
-const avatars={gabriel:'Gabriel',ines:'Inês',amadeu:'Amadeu',faisca:'Faísca'} as const
+const avatars={gabriel:'Gabriel',ines:'Nad',amadeu:'Amadeu',faisca:'Faísca',bruno:'Hugo'} as const
 type Avatar=keyof typeof avatars
 export type Pose='idle'|'talk'|'present'|'win'
-type Profile={name:string;avatar:Avatar;lang:Lang;pack:string}
+type Profile={name:string;avatar:Avatar;voices:Partial<Record<Lang,string>>}
 const key='buzzamosPresenters'
 const chosen='selectedPresenter'
 function profiles():Profile[]{
  // Older profiles have a data URL. Keep the name and voice and use the original animated host.
- const rows:Profile[]=JSON.parse(localStorage.getItem(key)||'[]')
- return rows.map(p=>Object.hasOwn(avatars,p.avatar)?p:{...p,avatar:'gabriel'})
+ const rows:(Profile & {lang?:Lang;pack?:string})[]=JSON.parse(localStorage.getItem(key)||'[]')
+ return rows.map(({name,avatar,voices,lang,pack})=>({
+  name,avatar:Object.hasOwn(avatars,avatar)?avatar:'gabriel',
+  voices:voices??(lang&&pack?{[lang]:pack}:{})
+ }))
+}
+function availablePresenters(){
+ const saved=profiles()
+ const defaults=(Object.keys(avatars) as Avatar[]).filter(id=>id!=='gabriel'&&
+  !saved.some(p=>p.name.toLowerCase()===avatars[id].toLowerCase()))
+ return [...saved,...defaults.map(avatar=>({name:avatars[avatar],avatar,voices:{} as Profile['voices']}))]
 }
 export function PresenterSprite({avatar,name,pose,burglar=false}:{avatar:Avatar;name?:string;pose:Pose;burglar?:boolean}){
  return <div aria-label={name} aria-hidden={!name} role={name?'img':undefined}
@@ -25,7 +34,7 @@ export function PresenterName(){
  return <>{(useContext(Presenter)?.name||'Gabriel').toUpperCase()}</>
 }
 export function usePresenters(){
- const [list]=useState(profiles)
+ const [list]=useState(availablePresenters)
  const [name,setName]=useState(()=>localStorage.getItem(chosen))
  const index=list.findIndex(p=>p.name===name)+1
  const current=list[index-1]??null
@@ -51,7 +60,7 @@ export function PresenterPicker({pt,cycle,empty}:{pt:boolean;cycle:(n:number)=>v
  const person=useContext(Presenter)
  return <div className="presenterPicker">
   <button disabled={empty} aria-label={pt?'Apresentador anterior':'Previous presenter'} onClick={()=>cycle(-1)}><ChevronLeft/></button>
-  <strong aria-live="polite"><Flag lang={person?.lang??(pt?'pt-PT':'en')}/><span>{person?.name||'Gabriel'}</span></strong>
+  <strong aria-live="polite"><Flag lang={pt?'pt-PT':'en'}/><span>{person?.name||'Gabriel'}</span></strong>
   <button disabled={empty} aria-label={pt?'Apresentador seguinte':'Next presenter'} onClick={()=>cycle(1)}><ChevronRight/></button>
  </div>
 }
@@ -88,29 +97,27 @@ export function PresenterLibrary({pt}:{pt:boolean}){
  const [editing,edit]=useState<number>()
  const [avatar,setAvatar]=useState<Avatar|''>('')
  const [name,setName]=useState('')
- const [voice,setVoice]=useState('')
+ const [voices,setVoices]=useState<Profile['voices']>({})
  const [error,setError]=useState('')
  const t=(en:string,port:string)=>pt?port:en
- const speech=t('Gibberish','Algaraviada')
- const options=languages.flatMap(lang=>['',...packs.filter(p=>p.lang===lang&&p.complete).map(p=>p.name)].map(pack=>({lang,pack})))
- const selected=options.find(o=>JSON.stringify(o)===voice)
+ const automatic=t('Automatic voice','Voz automática')
  const duplicate=[{name:'Gabriel'},...list.filter((_,i)=>i!==editing)].some(p=>p.name.toLowerCase()===name.trim().toLowerCase())
  function start(i:number){
   const p=list[i]
   setName(p?.name||'');setAvatar(p?.avatar||'');setError('')
-  setVoice(p?JSON.stringify({lang:p.lang,pack:p.pack}):'')
+  setVoices(p?.voices??{})
   edit(i)
  }
  return <section className="presenterLibrary">
   <div className="packsTitle"><h2>{t('Presenters','Apresentadores')}</h2>
    {editing===undefined&&<button className="primary" onClick={()=>start(list.length)}><Plus/>{t('New presenter','Novo apresentador')}</button>}
   </div>
-  <p>{t('Saved in this browser. Each presenter speaks one language.','Guardados neste navegador. Cada apresentador fala um só idioma.')}</p>
+  <p>{t('Saved in this browser. The host follows the game language.','Guardados neste navegador. O apresentador segue o idioma do jogo.')}</p>
   {editing!==undefined&&<form className="newPack profileForm" onSubmit={e=>{
    e.preventDefault()
-   if(!selected||!avatar||!name.trim()||duplicate)return
+   if(!avatar||!name.trim()||duplicate)return
    const next=list.slice()
-   next[editing]={...selected,name:name.trim(),avatar}
+   next[editing]={voices,name:name.trim(),avatar}
    try{
     localStorage.setItem(key,JSON.stringify(next))
     if(list[editing]?.name===localStorage.getItem(chosen))localStorage.setItem(chosen,name.trim())
@@ -119,16 +126,18 @@ export function PresenterLibrary({pt}:{pt:boolean}){
   }}>
    <AvatarGallery pt={pt} avatar={avatar} choose={setAvatar}/>
    <label>{t('Presenter name','Nome do apresentador')}<input maxLength={24} required value={name} onChange={e=>setName(e.target.value)}/></label>
-   <label>{t('Voice pack','Pacote de voz')}<select required value={selected?voice:''} onChange={e=>setVoice(e.target.value)}>
-    <option value="" disabled>{t('Choose a voice','Escolhe uma voz')}</option>
-    {options.map(o=><option key={JSON.stringify(o)} value={JSON.stringify(o)}>{o.lang==='en'?'EN':'PT'} · {o.pack||speech}</option>)}
-   </select></label>
-   <button className="primary" disabled={!selected||!avatar||!name.trim()||duplicate}>{t('Save presenter','Guardar apresentador')}</button>
+   {languages.map(lang=><label key={lang}>{t('Voice pack','Pacote de voz')} · {lang==='en'?'EN':'PT'}
+    <select value={voices[lang]||''} onChange={e=>setVoices({...voices,[lang]:e.target.value})}>
+     <option value="">{automatic}</option>
+     {packs.filter(p=>p.lang===lang&&p.complete).map(p=><option key={p.name}>{p.name}</option>)}
+    </select>
+   </label>)}
+   <button className="primary" disabled={!avatar||!name.trim()||duplicate}>{t('Save presenter','Guardar apresentador')}</button>
    <button type="button" onClick={()=>edit(undefined)}>{t('Cancel','Cancelar')}</button>
    {(error||duplicate)&&<p role="alert">{error||t('Name already used','Nome já utilizado')}</p>}
   </form>}
   <div className="profileList">{list.map((p,i)=><button key={p.name} disabled={editing!==undefined} onClick={()=>start(i)}>
-   <PresenterSprite avatar={p.avatar} pose="present"/><span><b>{p.name}</b><br/><Flag lang={p.lang}/> {p.pack||speech}</span>
+   <PresenterSprite avatar={p.avatar} pose="present"/><span><b>{p.name}</b><br/>{languages.map(lang=><span key={lang}><Flag lang={lang}/> {p.voices[lang]||automatic}<br/></span>)}</span>
   </button>)}</div>
  </section>
 }

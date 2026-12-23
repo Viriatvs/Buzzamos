@@ -33,13 +33,13 @@ New uploads fit inside a 432 × 432 frame with their original proportions. To up
 
 ## Presenter settings
 
-Open [Presenter settings](http://localhost:3000/presenter) directly on your display. Choose **New presenter**, select an animated avatar and specify a name and a single language voice pack. Preview the poses and Point Stealer disguise before saving. Older profiles with uploaded images use Gabriel's animations until you choose another avatar. The arrows below the presenter on the home screen switch profiles before room creation. The flag identifies the spoken language. Game text follows the room language. Profiles and selection stay in the display browser.
+Open [Presenter settings](http://localhost:3000/presenter) directly on your display. Choose **New presenter**, select an animated avatar and specify a name and optional English and Portuguese voice packs. Preview the poses and Point Stealer disguise before saving. Older profiles with uploaded images use Gabriel's animations until you choose another avatar. The arrows below the presenter on the home screen switch profiles before room creation. The EN/PT menu controls the page, the host’s speech and the flag. Switching languages keeps the same host. Profiles and selection stay in the display browser.
 
 Download the [Portuguese recording script](docs/Gabriel-pt-PT.txt) or [English recording script](docs/Gabriel-en.txt). In **New voice pack**, select the script language and attach a ZIP of MP3s. Replace X with 1, 2, 3 and so on. A file without a number counts as take 1. Subfolders are supported. Each clip can be up to 60 seconds and 20 MB. The archive can contain up to 1,000 clips and 200 MB compressed or expanded. Partial packs can be completed in the studio.
 
 Open [Gabriel](http://localhost:3000/gabriel) directly in the browser you use for the game display. Choose **New voice pack**, give it a name and choose English or Portuguese. Open a situation, record with the microphone or upload audio, then preview and name your take and choose **Save phrase**. Microphone recording needs localhost or HTTPS and browser permission. Use short phrases because a change of scene can cut off playback. The limit is 60 seconds and 20 MB per take.
 
-Each language starts with **Gibberish**. A green check to the left of a situation means it has a recording. The progress bar counts situations with at least one active recording. Only complete packs can be selected. Choose a different pack for each language in **Voice packs** on the home screen or in the studio. If a selected pack becomes incomplete, that language returns to Gibberish. Older unnamed recordings appear under **Gabriel** for their language.
+Choose the default voice pack for each language in the studio. A green check marks recorded situations, and the progress bar counts situations with an active recording. Only complete packs can be selected. A host uses its assigned pack or a matching host name in the selected language, then the language default. Without a usable recording, the game tries an installed voice in that language, then falls back to animated gibberish. Older unnamed recordings appear under **Gabriel** for their language.
 
 On the local development server at [localhost](http://localhost:3000/gabriel), **Save phrase** and ZIP imports also write mono WAV files to `data/gabriel/`. Each filename carries the pack, language, situation and take ID. Anyone with access to the game can hear these recordings. Production and remote browsers can save personal copies only.
 
@@ -51,9 +51,9 @@ To make a pack selectable on other displays, include at least one project record
 
 Review the changed files with `git status`. Stage new files as well as edits and deletions, commit them and push. For a content-only update, use `git add -A -- data`, review `git diff --cached --stat`, then run `git commit -m "Update game content"` and `git push`. Saving in the app never pushes to GitHub. Restart the game server after pulling new Library files.
 
-## Picture Mix
+## Picture rounds
 
-Choose **Game settings → Picture Mix → Save settings** to replace the regular rounds with Pixel Reveal, Zoom Out and Visual Snap. Each has five questions with 12 seconds per question. Time Bank follows as usual. You can also add any picture round individually under **Mode**.
+In the lobby, open **Game modes** to change the lineup without leaving the room. Choose **Pictor'a'ma** for six picture rounds followed by Time Bank. You can also add individual picture rounds under **Game settings → Mode**.
 
 The TV shows the clues. Use the four colors on your phone for the first two rounds and the red buzzer for Visual Snap. The 120 [Twemoji illustrations](data/pictures/ATTRIBUTION.md) are bundled locally and cover animals, food, flags, transport, sports and objects.
 

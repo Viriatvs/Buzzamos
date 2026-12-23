@@ -1,9 +1,9 @@
 import {CoffeeFooter,Support,supportLine} from './Support'
 import {reactionPicker} from './reactions'
 import {Commentator,reaction} from './Commentator'
-import {BookOpen,Mic} from 'lucide-react'
+import {BookOpen,Gamepad2} from 'lucide-react'
 import {situation} from './voicePack'
-import {useCatalog,languages} from './voiceCatalog'
+import {useCatalog} from './voiceCatalog'
 import {VoiceSelector} from './VoiceSelector'
 import {Presenter,PresenterPicker,usePresenters} from './Presenters'
 import './commentator.css'
@@ -17,7 +17,7 @@ import {Show,gabrielLine} from './Show'
 
 type Props={host:HostState|null;lang:Lang;setLang:(lang:Lang)=>void;send:Send;connected:boolean;home:()=>void}
 export type GameProps={s:HostState;pt:boolean;send:Send}
-type Modal='history'|'audio'|'setup'|'presets'|'language'|'leave'|'voices'|null
+type Modal='history'|'audio'|'setup'|'presets'|'changeMode'|'language'|'leave'|null
 const OfflineControl=createContext<ReactNode>(null)
 function Dialog({close,title,children,wide=false}:{close?:()=>void;title:string;children:ReactNode;wide?:boolean}){
  const offline=useContext(OfflineControl)
@@ -53,10 +53,10 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
  const [voice,setVoice]=useState(()=>localStorage.getItem('gabrielVoice')!=='off')
  const people=usePresenters()
  const person=people.current
- const speechLang=person?.lang??lang
  const catalog=useCatalog()
- const pack=person?catalog.packs.find(p=>p.complete&&p.lang===person.lang&&p.name===person.pack)?.name||'':catalog.selection[lang]
- const welcome=()=>speak(speechLang,'welcome',pt?'Olá! Vamos jogar?':'Hey there! Ready to play?',3,0,pack)
+ const requested=person?.voices[lang]||person?.name
+ const pack=catalog.packs.find(p=>p.complete&&p.lang===lang&&p.name===requested)?.name||catalog.selection[lang]
+ const welcome=()=>speak(lang,'welcome',pt?'Olá! Vamos jogar?':'Hey there! Ready to play?',3,0,pack)
  useEffect(()=>{
   if(s||!voice||!volume||!pack)return
   const greet=()=>{cleanup();welcome()}
@@ -67,7 +67,7 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
   window.addEventListener('pointerdown',greet)
   window.addEventListener('keydown',greet)
   return cleanup
- },[s,voice,!!volume,pack,lang,speechLang])
+ },[s,voice,!!volume,pack,lang,person])
  const [support,setSupport]=useState<{id:string;visible:boolean}>()
  const podium=s?.phase==='podium'?s.phaseId:undefined
  const visited=!!podium&&support?.id===podium
@@ -86,7 +86,7 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
    lastSpeech.current=undefined
    return
   }
-  if(asking){speak(speechLang,'support',supportLine(pt),5,.4,pack);return}
+  if(asking){speak(lang,'support',supportLine(pt),5,.4,pack);return}
   if(visited){silence();return}
   const previousPhase=lastSpeech.current
   lastSpeech.current=s.phase
@@ -95,7 +95,7 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
   if(s.phase==='answer'&&previousPhase==='preview')return
   const duration=s.phase==='intro'?6:s.phase==='reveal'?2.8:s.phase==='preview'?3.4:2.2
   const delay=s.phase==='intro'?.48:s.phase==='podium'?.85:s.phase==='reveal'?.65:.08
-  speak(speechLang,situation(s,reaction(s)),gabrielLine(s,pt),duration,delay,pack)
+  speak(lang,situation(s,reaction(s)),gabrielLine(s,pt),duration,delay,pack)
  },[s?.phaseId,s?.paused,connected,voice,!!volume,asking,visited,lang])
  const [motion,setMotion]=useState(()=>localStorage.getItem('motion')==='low'||matchMedia('(prefers-reduced-motion: reduce)').matches)
  const previous=useRef<HostState|null>(null)
@@ -191,13 +191,15 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
   <header className="bar flex items-center justify-between">
    {!s?<div className="tools flex items-center">
     <button className="icon language" onClick={()=>setModal('language')}><Globe2/>{pt?'PT':'EN'}<ChevronDown/></button>
-    {!person&&<button className="icon configure voiceMenu" aria-label={pt?'Pacotes de voz':'Voice packs'} onClick={()=>setModal('voices')}><Mic/><span>{pack||(pt?'Algaraviada':'Gibberish')}</span><ChevronDown/></button>}
    </div>:
     <div className={'brandline'+(onAir&&(s.mode!=='steal'||motion)?' onAir':'')}>{onAir&&<Commentator s={s} pick={pickReaction} reducedMotion={motion}/>}{!active&&<Title/>}<span>{pt?'SALA':'ROOM'} <b>{s.code}</b></span></div>}
    <div className="tools flex items-center">
     {control}
     {!s&&tool(<History/>,pt?'Histórico':'Game history',showHistory)}
-    {s?.phase==='lobby'&&<button className="icon configure" onClick={()=>setModal('setup')}><Settings2/>{pt?'Configurar':'Game settings'}</button>}
+    {s?.phase==='lobby'&&<>
+     <button className="icon configure" onClick={()=>setModal('changeMode')}><Gamepad2/>{pt?'Modos de jogo':'Game modes'}</button>
+     <button className="icon configure" onClick={()=>setModal('setup')}><Settings2/>{pt?'Configurar':'Game settings'}</button>
+    </>}
     {active&&tool(<Pause fill="currentColor"/>,pt?'Pausa':'Pause',()=>hostAction('pause'))}
     {tool(volume?<Volume2/>:<VolumeX/>,pt?'Som e movimento':'Sound and motion',()=>setModal('audio'))}
     {document.fullscreenEnabled&&tool(full?<Minimize/>:<Maximize/>,pt?'Ecrã inteiro':'Fullscreen',toggleFull)}
@@ -209,13 +211,10 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
    <Show s={s} pt={pt} send={act} home={home} next={podium&&!visited?()=>setSupport({id:s.phaseId,visible:true}):undefined}/>}
   {(!s||s.phase==='lobby'||(podium&&!asking))&&<CoffeeFooter pt={pt}/>}
   <OfflineControl.Provider value={control}>
-  {modal==='presets'&&s&&<Dialog wide title={pt?'Escolhe o modo de jogo':'Choose a game mode'}><ModePicker s={s} pt={pt} send={send} custom={()=>setModal('setup')} close={close}/></Dialog>}
+  {(modal==='presets'||modal==='changeMode')&&s&&<Dialog wide close={modal==='changeMode'?close:undefined} title={pt?'Escolhe o modo de jogo':'Choose a game mode'}><ModePicker s={s} pt={pt} send={send} custom={()=>setModal('setup')} close={close}/></Dialog>}
   {modal==='setup'&&s&&<Dialog wide title={pt?'Configurar jogo':'Game settings'} close={close}><Setup s={s} pt={pt} send={act} close={close}/></Dialog>}
   {modal==='language'&&<Dialog title="Language / Idioma" close={close}>
-   {(['en','pt-PT'] as const).map(l=><button key={l} className="option" onClick={()=>{setLang(l);close()}}>{l==='en'?'English':'Português (Portugal)'}{lang===l&&<Check/>}</button>)}
-  </Dialog>}
-  {modal==='voices'&&<Dialog title={pt?'Pacotes de voz':'Voice packs'} close={close}>
-   {languages.map(l=><VoiceSelector key={l} lang={l} pt={pt}/>)}
+   {(['en','pt-PT'] as const).map(l=><button key={l} className="option" onClick={()=>{silence();setLang(l);close()}}>{l==='en'?'English':'Português (Portugal)'}{lang===l&&<Check/>}</button>)}
   </Dialog>}
   {modal==='audio'&&<Dialog title={pt?'Som e movimento':'Sound and motion'} close={close}>
    <label className="range">{pt?'Volume':'Volume'} · {Math.round(volume*100)}%<input type="range" min="0" max="1" step=".05" value={volume} onChange={e=>{setVolume(level(+e.target.value));cue('click')}}/></label>
@@ -224,7 +223,7 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
     localStorage.setItem('gabrielVoice',voice?'off':'on')
     setVoice(!voice)
    }}>{person?(pt?'Voz de '+person.name:person.name+'’s voice'):(pt?'Voz do Gabriel':'Gabriel’s voice')}{voice?<Check/>:<VolumeX/>}</button>
-   {person?<p>{speechLang==='en'?'EN':'PT'} · {pack||(pt?'Algaraviada':'Gibberish')}</p>:<VoiceSelector lang={lang} pt={pt}/>}
+   {person?<p>{lang==='en'?'EN':'PT'} · {pack||(pt?'Voz automática':'Automatic voice')}</p>:<VoiceSelector lang={lang} pt={pt}/>}
    <button className="option" disabled={!voice||!volume} onClick={welcome}>{(pt?'Ouvir ':'Preview ')+(person?.name||'Gabriel')}<Play/></button>
    <button className="option" aria-pressed={motion} onClick={()=>{localStorage.setItem('motion',!motion?'low':'full');setMotion(!motion)}}>{pt?'Reduzir movimento':'Reduce motion'}{motion&&<Check/>}</button>
   </Dialog>}

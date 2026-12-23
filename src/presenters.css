@@ -11,7 +11,7 @@
 .avatarStage .gabriel.talk>div{animation:previewTalk 1.15s steps(1) infinite}
 @keyframes previewTalk{0%,34%,62%,90%{background-position:0 .3%}15%,43%,70%{background-position:var(--talk-x,100%) .3%}}
 .avatarControls{align-self:center;display:grid;gap:10px}
-.avatarChoices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.avatarChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}
 .poseChoices{display:flex;flex-wrap:wrap;gap:8px}
 .studio .avatarChoices button{flex-direction:column;justify-content:center;padding:8px;gap:4px}
 .avatarChoices .gabriel{width:64px;flex-shrink:0;animation:none}

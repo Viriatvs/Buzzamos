@@ -11,7 +11,7 @@ export function VoiceSelector({lang,pt}:{lang:Lang;pt:boolean}){
    silence()
    selectPack(lang,e.target.value)
   }}>
-   <option value="">{pt?'Algaraviada':'Gibberish'}</option>
+   <option value="">{pt?'Voz automática':'Automatic voice'}</option>
    {packs.filter(p=>p.lang===lang&&p.complete).map(p=><option key={p.name} value={p.name}>{p.name}</option>)}
   </select>
  </label>
