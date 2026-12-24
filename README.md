@@ -21,6 +21,26 @@ Create a room and choose Casual, Classic, Pictor'a'ma or Custom. With one player
 
 Use a trusted private network. The local game uses HTTP. Default recovery allows someone with the room code and player name to take over that controller during play. To require the existing browser token, set `BUZZ_RECOVERY=token` before starting. TV controls stay separate.
 
+## Local administration
+
+Double-click **Start Buzzamos.cmd** and open [Admin](http://localhost:3000/admin) on the same PC. You can also use the **Admin** link beside the language selector on the local game screen. If you have an older server running, stop it first and run `npm.cmd run play` to rebuild and restart.
+
+- [Host](http://localhost:3000/host) manages presenters and recordings. Local bookmarks for `/gabriel` and `/presenter` redirect here.
+- [Library](http://localhost:3000/library) manages questions, answers, pictures and categories.
+- [Import](http://localhost:3000/import) downloads the offline Creator and reviews incoming ZIP files.
+
+Use the localhost address even on the host PC. The Wi-Fi address is for playing. Production, Docker and Render disable the editor pages and writes, including requests from loopback. The Docker build only builds the game. Keep `dist-admin/` out of public static hosting. The game reads the committed host settings, questions and recordings. Players can hear shared recordings and anyone with repository access can read the committed content.
+
+## Share Buzzamos Creator
+
+1. On the host, open [Import](http://localhost:3000/import) from Admin and choose **Download Creator**. Send `Buzzamos-Creator.zip` to your friend. The ZIP contains the offline editor, instructions and an empty package. The game, existing answers and recordings stay on your computer.
+2. Your friend extracts the entire folder, opens `Creator.html` in a desktop browser, clicks **Open folder** and selects the extracted folder. Allow editing when prompted. They enter a name and contributor, add text or picture questions and optionally open the voice studio. Each package can include one English or European Portuguese voice pack. Use **My packages** to create another.
+3. Use **Save to folder** and wait for confirmation, then zip the whole folder and send it back. Alternatively, **Save New Zip File** produces the same layout without needing folder access. **Load Previous Zip** reopens the downloaded copy. The files include even inactive recordings. Remove private media before sharing. Browser drafts are a convenience, so always keep a folder or ZIP backup.
+4. On the local development server, open **Import** and choose the returned ZIP, or put it in `imports/` and refresh the page. Finish any games before applying changes. Review the counts and questions, then choose **Import package**. Questions and generated picture frames are saved in `data/library/`. Active takes are saved in `data/gabriel/`. A partial voice pack becomes selectable after all situations have at least one active take.
+5. To update a contribution, reopen the previous folder or ZIP in Creator, edit and save again. The package ID survives renaming. Each save increments its revision. **Replace previous version** overwrites that package's local edits and removes questions and recordings missing from the new revision. Unrelated packages and shared categories stay in place. The same or older revision is rejected. Starting a new package creates a different ID.
+
+The ZIP limit is 200 MB, with up to 1,000 questions and 1,000 audio takes. Creator accepts recordings up to 60 seconds and 20 MB each. Use **Upload audio** if microphone access is unavailable. The Library picture limits below also apply. Build the distributable with `npm run build` or regenerate only `dist-admin/Buzzamos-Creator.zip` with `npm run build:creator`.
+
 ## Question library
 
 On the computer running the game, open [Question library](http://localhost:3000/library) directly. The library API accepts local requests only because it includes the answers. Search text, pictures or social prompts and open an entry to see its details.
@@ -37,19 +57,21 @@ The local server saves questions, edited answers, categories, pictures and delet
 
 New uploads fit inside a 432 × 432 frame with their original proportions. To upgrade an older 144 × 144 upload, replace it with the original file. Keep your originals separately.
 
-## Presenter settings
+## Host
 
-Open [Presenter settings](http://localhost:3000/presenter) directly on your display. Choose **New presenter**, select an animated avatar and specify a name and optional English and Portuguese voice packs. Preview the poses and Point Stealer disguise before saving. Older profiles with uploaded images use Gabriel's animations until you choose another avatar. The arrows below the presenter on the home screen switch profiles before room creation. The EN/PT menu controls the page, the host’s speech and the flag. Switching languages keeps the same host. Profiles and selection stay in the display browser.
+Open [Host](http://localhost:3000/host). Choose **New presenter**, select an animated avatar and specify a name and optional English and Portuguese voice packs. Preview the poses and Point Stealer disguise, then choose **Save presenter**. The server writes the profile to `data/host.json`. To include a profile marked **Browser only**, open it in the original browser and save it again.
+
+Choose **Default presenter** and click **Save defaults**. Include `data/host.json` and the matching recordings in your Git commit. The arrows below the presenter on the home screen switch between hosts. A robot icon indicates gibberish. A flag shows the language of a recorded pack. Changing the page language keeps the same presenter and voice.
 
 Download the [Portuguese recording script](docs/Gabriel-pt-PT.txt) or [English recording script](docs/Gabriel-en.txt). In **New voice pack**, select the script language and attach a ZIP of MP3s. Replace X with 1, 2, 3 and so on. A file without a number counts as take 1. Subfolders are supported. Each clip can be up to 60 seconds and 20 MB. The archive can contain up to 1,000 clips and 200 MB compressed or expanded. Partial packs can be completed in the studio.
 
-Open [Gabriel](http://localhost:3000/gabriel) directly in the browser you use for the game display. Choose **New voice pack**, give it a name and choose English or Portuguese. Open a situation, record with the microphone or upload audio, then preview and name your take and choose **Save phrase**. Microphone recording needs localhost or HTTPS and browser permission. Use short phrases because a change of scene can cut off playback. The limit is 60 seconds and 20 MB per take.
+On the Host page, choose **New voice pack**, give it a name and choose English or Portuguese. Open a situation, record with the microphone or upload audio, then preview and name your take and choose **Save phrase**. Microphone recording needs localhost or HTTPS and browser permission. Use short phrases because a change of scene can cut off playback. The limit is 60 seconds and 20 MB per take.
 
-Choose the default voice pack for each language in the studio. A green check marks recorded situations, and the progress bar counts situations with an active recording. Only complete packs can be selected. A host uses its assigned pack or a matching host name in the selected language, then the language default. Without a usable recording, the game tries an installed voice in that language, then falls back to animated gibberish. Older unnamed recordings appear under **Gabriel** for their language.
+A green check marks recorded situations. Once every situation has an active take, assign the pack to a presenter. The home screen shows one entry per assigned language with the presenter’s name, avatar and language flag. Unassigned packs and profiles without a complete pack stay in the studio. The five built-in hosts remain available with gibberish.
 
-On the local development server at [localhost](http://localhost:3000/gabriel), **Save phrase** and ZIP imports also write mono WAV files to `data/gabriel/`. Each filename carries the pack, language, situation and take ID. Anyone with access to the game can hear these recordings. Production and remote browsers can save personal copies only.
+**Save phrase** and ZIP imports also write mono WAV files to `data/gabriel/`. Each filename carries the pack, language, situation and take ID. Anyone with access to the game can hear these recordings.
 
-For older recordings, open the same browser profile and address you used to record them. Open each pack and choose **Copy active phrases to project** to copy missing active takes. This also retries interrupted imports. **Remove from project** keeps the original in your browser. The Active checkbox changes playback on this browser only. Deleting a shared take on localhost removes both copies after confirmation. Previously published files may remain in Git history.
+For older recordings, open the same browser profile and address you used to record them. On the pack card or in the editor, click **Add all to project**. This copies all missing active takes, including alternate recordings. After an interruption, click again to resume. **Remove from project** keeps the original in your browser. The Active checkbox changes playback on this browser only. Deleting a shared take on localhost removes both copies after confirmation. Previously published files may remain in Git history.
 
 To make a pack selectable on other displays, include at least one project recording per situation. Gabriel picks a random active take for the selected pack and avoids immediate repeats when possible. Browser choices stay local.
 
@@ -102,7 +124,7 @@ npm.cmd run validate
 npm.cmd run play
 ~~~
 
-`npm.cmd run play` builds then starts the server. `npm.cmd start` serves an existing build. For frontend editing use `npm.cmd run dev` with the server already running on port 3000. Use the production build for TV testing and LAN matches.
+`npm.cmd run play` builds then starts the server. `npm.cmd start` serves an existing build. For frontend editing use `npm.cmd run dev` on localhost with the server already running on port 3000. For a public deployment, use `npm run build:game` and set `NODE_ENV=production` when starting the server.
 
 ~~~powershell
 npm.cmd run check

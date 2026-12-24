@@ -1,5 +1,7 @@
 node_modules/
 dist/
+dist-admin/
+data/host.json.tmp
 .buzzamos/
 .env
 test-results/
@@ -7,3 +9,4 @@ playwright-report/
 *.log
 screenshots/
 data/library/*.tmp
+imports/*.zip

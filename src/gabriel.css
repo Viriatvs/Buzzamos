@@ -1,7 +1,7 @@
 .studio{min-height:100dvh;color:#fff;background:linear-gradient(#130833a6,#110832ef 75%),url(/sky.png) center/cover fixed,#140832;padding:22px 4vw 50px;--mint:#72f9e3;--line:#57418d}
 .studioWrap{max-width:1080px;margin:auto}
 .studio :is(header,.studioHero,.studioActions,.takeAudio,.studioTake>div),.studio :is(a,button,label){display:flex;align-items:center;gap:10px}
-.studio header{justify-content:space-between}
+.studio header{justify-content:space-between;flex-wrap:wrap}
 .studio :is(button,select),.studioDraft input{background:#352264;color:white;border:1px solid #765ba9;padding:10px 15px;border-radius:10px;font-weight:700}
 .studio button:enabled:hover,.studio a:hover{filter:brightness(1.25);color:var(--mint)}
 .studio button:disabled{opacity:.55}
@@ -18,7 +18,10 @@
 .studio button.primary:hover{color:#211034}
 .packSettings,.newPack,.emptyPacks{background:#1c1043f5;border:1px solid var(--line);border-radius:18px;padding:24px}
 .packSettings,.newPack{display:grid;grid-template-columns:1.2fr 1fr 1fr;align-items:end;gap:20px}
-.packSettings small{display:flex;align-items:center;gap:8px}
+.packSettings{margin-top:18px}
+.saveDefaults{grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.saveDefaults p{flex:1 1 270px;margin:0}
+.saveDefaults small{text-transform:none;letter-spacing:normal}
 .packSettings h2,.packsTitle h2{margin:4px 0;font-size:clamp(23px,2.4vw,32px)}
 .studio .voiceSelector,.studio .newPack label{display:grid;min-width:0;font-weight:700}
 .voiceSelector select,.newPack :is(input,select){min-width:0;width:100%}
@@ -32,8 +35,12 @@
 .zipImport p{width:100%;white-space:pre-line;overflow-wrap:anywhere;margin:0}
 .packsTitle{margin-top:32px;display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;align-items:center}
 .packCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px;margin-top:20px}
-.studio .packCards button{display:grid;position:relative;text-align:left;background:#251650;padding:23px 42px 23px 23px;border-radius:16px;min-width:0}
-.packCards svg{position:absolute;right:14px;top:44%}
+.packCards article{min-width:0;background:#251650;border-radius:16px}
+.packSync{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.packCards .packSync{padding:16px 20px;border-top:1px solid var(--line)}
+.packSync .synced{display:flex;gap:6px;align-items:center;color:var(--mint)}
+.studio .packCards .openPack{width:100%;display:grid;position:relative;text-align:left;background:#251650;padding:23px 42px 23px 23px;border-radius:16px;min-width:0}
+.openPack svg{position:absolute;right:14px;top:44%}
 .packCards strong{overflow-wrap:anywhere;font-size:24px}
 .packCards span{color:#d7c8f9;font-size:14px}
 .studio progress{accent-color:#59efa3;width:100%;height:10px}

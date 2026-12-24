@@ -3,24 +3,21 @@ import {randomUUID} from 'node:crypto'
 import {join} from 'node:path'
 import {existsSync,mkdirSync,readdirSync,readFileSync,renameSync,unlinkSync,writeFileSync} from 'node:fs'
 import sharp from 'sharp'
-import {z} from 'zod'
-import {categories,pictureSets,starterPictureSets,topicsFor,topicIds,type LibraryEntry,type LibraryWording,type Lang,type CategoryLabels} from '../shared'
+import type {z} from 'zod'
+import {mountImports,type Catalog,type Item} from './imports'
+import {localAdmin} from './localAdmin'
+import {fields,membership,categoryName,translated,validAnswers,validCategories,reservedCategories} from '../contributions'
+import {starterPictureSets,topicsFor,topicIds,type LibraryEntry,type LibraryWording,type Lang} from '../shared'
 import {type Bank} from './content'
 import {pictures,type Picture} from './pictures'
 import {makeFrames,uploadSide} from './render'
 import {socialIds,ballot,ballotCategories} from './ballots'
 
-const label=z.string().trim().min(1).max(56)
-const membership=z.object({category:z.string(),alsoIn:z.array(z.string()).optional()})
-const base=membership.extend({difficulty:z.enum(['easy','medium','hard'])})
-const fields=z.discriminatedUnion('kind',[
- base.extend({kind:z.literal('text'),title:z.string().trim().min(1).max(160),answers:z.array(label).length(4),correct:z.number().int().min(0).max(3),detail:z.string().trim().max(220),topic:z.enum(topicIds).optional()}),
- base.extend({kind:z.literal('picture'),title:label,prompt:z.string().trim().max(120),wrong:z.array(label).length(3).optional()})
-])
-type Item={translations?:Record<Lang,LibraryWording>;id:string;data:z.infer<typeof fields>;frames?:string[];titles?:Record<Lang,string>}
 async function uploadFrames(image:unknown){
  if(typeof image!=='string')throw Error('Missing picture')
- const bytes=Buffer.from(image,'base64')
+ return imageFrames(Buffer.from(image,'base64'))
+}
+async function imageFrames(bytes:Buffer){
  if(bytes.length>5*1024*1024)throw Error('Picture too large')
  const img=sharp(bytes,{limitInputPixels:25000000,failOn:'error'})
  const meta=await img.metadata()
@@ -87,7 +84,6 @@ export function mountLibrary(web:express.Express,bank:Bank,contentRoot:string|nu
   }
  }
  // Keep category edits separate from the bilingual originals and user question files.
- type Catalog={deleted?:string[];edits?:Record<string,Item>;labels:CategoryLabels;assignments:Record<string,z.infer<typeof membership>>}
  const catalogFile=directory&&join(directory,'categories.json')
  let catalog:Catalog=catalogFile&&existsSync(catalogFile)?JSON.parse(readFileSync(catalogFile,'utf8')):{labels:{},assignments:{}}
  bank.customCategories=catalog.labels
@@ -114,22 +110,17 @@ export function mountLibrary(web:express.Express,bank:Bank,contentRoot:string|nu
   bank.customCategories=next.labels
  }
  function valid(value:z.infer<typeof membership>,picture=false){
-  const ids=[value.category,...value.alsoIn??[]]
-  const builtins=picture?pictureSets:categories
-  return new Set(ids).size===ids.length&&
-   ids.every(id=>id!=='all'&&(Object.hasOwn(builtins,id)||Object.hasOwn(catalog.labels,id)))
+  return validCategories(value,catalog.labels,picture)
  }
  const path='/api/library'
  web.use(path,(req,res,next)=>{
   res.set('Cache-Control','no-store')
-  const host=req.headers.host
-  if(!['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress||'')||
-    !/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host||'')||
-    req.headers['x-library']!=='1'||(req.headers.origin&&req.headers.origin!=='http://'+host&&req.headers.origin!=='https://'+host)){
+  if(!localAdmin(req)||req.headers['x-library']!=='1'){
    res.sendStatus(403);return
   }
   next()
  })
+ mountImports(web,{bank,contentRoot,gameActive,imageFrames,catalog:()=>catalog,commit,remove,insert,changed})
  web.get(path,(req,res)=>{res.set('X-Library-Storage',directory?'project':'memory').json(entries(bank,req.query.lang==='pt-PT'?'pt-PT':'en'))})
  web.get(path+'/categories',(_req,res)=>{res.json(catalog.labels)})
  web.delete(path+'/:id',(req,res)=>{
@@ -154,12 +145,10 @@ export function mountLibrary(web:express.Express,bank:Bank,contentRoot:string|nu
   res.sendStatus(204)
  })
  web.post(path+'/categories',express.json(),(req,res)=>{
-  const parsed=z.string().trim().min(1).max(40).regex(/^[^\p{Cc}\p{Cf}<>]+$/u).safeParse(req.body?.name)
+  const parsed=categoryName.safeParse(req.body?.name)
   if(!parsed.success){res.sendStatus(400);return}
-  const name=parsed.data.replace(/\s+/gu,' ')
-  const taken=[...Object.values(categories),...Object.values(pictureSets),...Object.values(catalog.labels),
-   ['My questions','As minhas perguntas','All categories','Todas as categorias']]
-  if(taken.flat().some(n=>n.toLowerCase()===name.toLowerCase())){res.sendStatus(409);return}
+  const name=parsed.data
+  if(reservedCategories.includes(name.toLowerCase())||Object.values(catalog.labels).flat().some(n=>n.toLowerCase()===name.toLowerCase())){res.sendStatus(409);return}
   const id='cat-'+randomUUID().replaceAll('-','').slice(0,16)
   commit({...catalog,labels:{...catalog.labels,[id]:[name,name]}})
   changed()
@@ -192,10 +181,7 @@ export function mountLibrary(web:express.Express,bank:Bank,contentRoot:string|nu
   const item:Item={id:previous?.id??existingText?.id??'user-'+Date.now()+'-'+randomUUID(),data:d}
   const localized=req.body.translations
   if(localized!==undefined){
-   const wording=d.kind==='text'
-    ?z.object({title:z.string().trim().min(1).max(160),answers:z.array(label).length(4),detail:z.string().trim().max(220)})
-    :z.object({title:label,answers:z.array(label).min(1).max(4),detail:z.string().trim().max(120)})
-   const result=z.object({en:wording,'pt-PT':wording}).safeParse(localized)
+   const result=translated(d.kind==='text').safeParse(localized)
    if(!result.success){res.sendStatus(400);return}
    item.translations=result.data
   }else if(d.kind==='picture'){
@@ -206,10 +192,7 @@ export function mountLibrary(web:express.Express,bank:Bank,contentRoot:string|nu
    })
   }
   const versions=item.translations?Object.values(item.translations):[d as LibraryWording]
-  for(const {title,answers} of versions){
-   if((d.kind==='picture'&&(answers[0]!==title||![1,4].includes(answers.length)))||
-    new Set(answers.map(s=>s.toLowerCase())).size!==answers.length){res.sendStatus(400);return}
-  }
+  if(versions.some(v=>!validAnswers(v,d.kind==='picture'))){res.sendStatus(400);return}
   if(d.kind==='picture'){
    try{
     item.frames=previous&&req.body.image===undefined?frames[previous.id]:await uploadFrames(req.body.image)

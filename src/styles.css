@@ -33,6 +33,7 @@ button:disabled{cursor:default}
 .display .icon,.display .option{display:inline-flex;align-items:center;justify-content:center;gap:.55em;min-width:2.48em;height:2.48em;color:#fff;background:#231051ed;box-shadow:inset 0 0 0 2px #8664cd,inset 0 -.22em #130b36,0 .16em #120427;border-radius:.42em}
 .display .icon svg{width:1.26em;height:1.26em;stroke-width:2.4}
 .display .language,.display .configure{font-weight:700;padding:0 .85em}
+.display a.configure{text-decoration:none}
 .display .language svg:last-child{width:.9em}
 .brandline{display:flex;align-items:center;gap:1.4em}
 .brandline .wordmark{width:13em}

@@ -1,4 +1,5 @@
 import {pictureMode,modes,type Lang,type HostState,type Regular} from '../shared'
+import type {HostSettings} from '../hostSettings'
 
 export function situations(pt:boolean){
  const t=(en:string,ptText:string)=>pt?ptText:en
@@ -79,9 +80,10 @@ export function projectUrl(c:ProjectTake){
  return '/api/gabriel/'+[c.lang,c.scene,c.id].join('.')+suffix+'.wav'
 }
 export async function loadProject(){
- const response=await fetch('/api/gabriel',{signal:AbortSignal.timeout(4000)})
+ const response=await fetch('/api/voices',{signal:AbortSignal.timeout(4000)})
  if(!response.ok)throw Error('Voice library unavailable')
- return {clips:await response.json() as ProjectTake[],writable:response.headers.get('X-Project-Writable')==='1'}
+ const catalog=await response.json() as {clips:ProjectTake[];host:HostSettings}
+ return {...catalog,writable:response.headers.get('X-Project-Writable')==='1'}
 }
 let database:Promise<IDBDatabase>|undefined
 function open(){

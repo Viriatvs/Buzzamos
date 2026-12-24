@@ -7,8 +7,10 @@
     "node": ">=22.13"
   },
   "scripts": {
-    "dev": "vite --host",
-    "build": "vite build",
+    "dev": "vite",
+    "build": "npm run build:game && vite build --mode admin && npm run build:creator",
+    "build:game": "vite build",
+    "build:creator": "tsx scripts/build-creator.ts",
     "start": "tsx server/index.ts",
     "play": "npm run build && npm start",
     "check": "tsc --noEmit",

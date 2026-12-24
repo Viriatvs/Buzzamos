@@ -2,17 +2,19 @@ import express from 'express'
 import {existsSync,mkdirSync,readFileSync,readdirSync,unlinkSync,writeFileSync} from 'node:fs'
 import {resolve} from 'node:path'
 import {situations} from '../src/voicePack'
+import {localAdmin} from './localAdmin'
+import {mountHost} from './host'
 
 const scenes=new Set(situations(false).flatMap(group=>group.items.map(item=>item.id)))
 const pattern=/^(en|pt-PT)\.([a-zA-Z-]+)\.([0-9]{1,10}(?:-[0-9]{1,10}){3})(?:\.((?:[0-9a-f]{2}){1,64}))?\.wav$/
-function describe(file:string){
+export function describe(file:string){
  const match=pattern.exec(file)
  if(!match||!scenes.has(match[2]))return
  const pack=match[4]?Buffer.from(match[4],'hex').toString('utf8'):undefined
  if(pack!==undefined&&(!pack.trim()||pack!==pack.trim()||Buffer.from(pack).toString('hex')!==match[4]))return
  return {lang:match[1],scene:match[2],id:match[3],pack}
 }
-function validWav(b:Buffer){
+export function validWav(b:Buffer){
  return Buffer.isBuffer(b)&&b.length>44&&b.length%2===0&&
   b.toString('latin1',0,4)==='RIFF'&&b.readUInt32LE(4)===b.length-8&&
   b.toString('latin1',8,16)==='WAVEfmt '&&b.readUInt32LE(16)===16&&
@@ -25,24 +27,21 @@ export function mountGabriel(web:express.Express,contentRoot:string|null){
  const memory=contentRoot===null
  const root=resolve(contentRoot??'data','gabriel')
  const scratch=new Map<string,Buffer>()
- const api='/api/gabriel'
- function writable(req:express.Request){
-  return process.env.NODE_ENV!=='production'&&['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress||'')&&
-   /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(req.headers.host||'')
- }
- web.get(api,(req,res)=>{
+ const host=mountHost(web,contentRoot)
+ web.get(['/api/gabriel','/api/voices'],(req,res)=>{
   const files=memory?[...scratch.keys()]:existsSync(root)?readdirSync(root):[]
-  res.set('X-Project-Writable',writable(req)?'1':'0').set('Cache-Control','no-store').json(files.map(describe).filter(Boolean))
+  const clips=files.map(describe).filter(Boolean)
+  res.set('X-Project-Writable',localAdmin(req)?'1':'0').set('Cache-Control','no-store')
+  // Keep the original clip list compatible with older displays.
+  res.json(req.path==='/api/gabriel'?clips:{clips,host:host()})
  })
  web.use('/api/gabriel/:file',(req,res,next)=>{
-  if(!describe(req.params.file)){res.sendStatus(400);return}
   if(req.method!=='GET'&&req.method!=='HEAD'){
-   const host=req.headers.host||''
-   if(!writable(req)||req.headers['x-gabriel']!=='1'||
-    !['http://'+host,'https://'+host].includes(req.headers.origin||'')){
+   if(!localAdmin(req)||req.headers['x-gabriel']!=='1'||!req.headers.origin){
     res.sendStatus(403);return
    }
   }
+  if(!describe(req.params.file)){res.sendStatus(400);return}
   next()
  })
  web.get('/api/gabriel/:file',(req,res)=>{

@@ -6,7 +6,7 @@ COPY prisma ./prisma
 RUN npm ci --no-audit --no-fund && ./node_modules/.bin/prisma generate
 
 COPY . .
-RUN npm run validate && npm run build
+RUN npm run validate && npm run build:game
 RUN install -d -o node -g node -m 700 /app/.buzzamos
 ENV NODE_ENV=production
 USER node

@@ -1,7 +1,7 @@
 import {projectUrl,type ProjectTake,type Take} from './voicePack'
 
 // Store just the voice samples in a consistent, browser-independent format.
-async function wav(blob:Blob){
+export async function wav(blob:Blob){
  const rate=24000
  const decoded=await new OfflineAudioContext(1,1,rate).decodeAudioData(await blob.arrayBuffer())
  const context=new OfflineAudioContext(1,decoded.length,rate)

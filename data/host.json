@@ -1,0 +1,16 @@
+{
+  "profiles": [
+    {
+      "name": "Manelli",
+      "avatar": "gabriel",
+      "voices": {
+        "pt-PT": "Jorge"
+      }
+    }
+  ],
+  "presenter": "Gabriel",
+  "voices": {
+    "en": "",
+    "pt-PT": ""
+  }
+}

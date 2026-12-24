@@ -1,5 +1,7 @@
 node_modules
 dist
+dist-admin
+imports
 .buzzamos
 .env
 .env.*

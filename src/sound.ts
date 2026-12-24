@@ -1,7 +1,7 @@
 import type {Phrase} from './reactions'
 import {babble,sampleRate} from './babble'
 import type { Phase,Lang } from "../shared"
-import {packOn,recording} from './voiceCatalog'
+import {recording} from './voiceCatalog'
 
 let ctx:AudioContext|undefined, master:GainNode|undefined
 let volume=Number(localStorage.getItem('volume')??.4)
@@ -71,35 +71,6 @@ export function silence(){
  generation++
  stopVoice?.()
 }
-// Load installed voices early. Some browsers populate the list asynchronously.
-window.speechSynthesis?.getVoices()
-function deviceSpeech(lang:Lang,text:string,delay:number){
- const synth=window.speechSynthesis
- if(!synth||!window.SpeechSynthesisUtterance)return false
- const locale=lang==='en'?'en-US':'pt-PT'
- const voices=synth.getVoices().filter(v=>v.localService&&v.lang.split(/[-_]/)[0]===locale.slice(0,2))
- const exact=voices.filter(v=>v.lang===locale)
- const choices=exact.length?exact:voices
- if(!choices.length)return false
- const sprite=document.querySelector<HTMLElement>('.display .gabriel')
- const index=Math.max(0,['gabriel','ines','amadeu','faisca','bruno'].indexOf(sprite?.dataset.avatar||''))
- const line=new SpeechSynthesisUtterance(text)
- line.voice=choices[index%choices.length]
- line.lang=line.voice.lang
- line.pitch=[1,1.15,.85,1.25,.95][index]
- line.volume=volume
- const timer=setTimeout(()=>synth.speak(line),delay*1000)
- line.onstart=()=>sprite?.classList.add('voiced')
- function cleanup(){
-  clearTimeout(timer)
-  line.onstart=line.onend=line.onerror=null
-  sprite?.classList.remove('voiced')
-  stopVoice=undefined
- }
- line.onend=line.onerror=cleanup
- stopVoice=()=>{cleanup();synth.cancel()}
- return true
-}
 export async function speak(lang:Lang,scene:string,text:string,seconds=3,delay=0,pack?:string){
  silence()
  if(!ctx||!master||!volume||ctx.state==='closed')return
@@ -107,11 +78,11 @@ export async function speak(lang:Lang,scene:string,text:string,seconds=3,delay=0
  const token=generation
  let clip:AudioBuffer|undefined
  let mouth:{start:number;end:number}[]=[]
- if(pack??packOn(lang)){
+ if(pack){
   try{
    const blob=await recording(lang,scene,pack)
    if(blob&&generation===token)clip=await audio.decodeAudioData(await blob.arrayBuffer())
-  }catch{ /* Missing storage or an unsupported codec falls back to the device voice. */ }
+  }catch{ /* Missing storage or an unsupported codec falls back to gibberish. */ }
   if(token!==generation)return
  }
  if(clip){
@@ -123,7 +94,6 @@ export async function speak(lang:Lang,scene:string,text:string,seconds=3,delay=0
   }
  }else{
   if(!text.trim())return
-  if(deviceSpeech(lang,text,delay))return
   const speech=babble(text,seconds)
   mouth=speech.mouth
   clip=audio.createBuffer(1,speech.samples.length,sampleRate)

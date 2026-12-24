@@ -4,7 +4,6 @@ import {Commentator,reaction} from './Commentator'
 import {BookOpen,Gamepad2} from 'lucide-react'
 import {situation} from './voicePack'
 import {useCatalog} from './voiceCatalog'
-import {VoiceSelector} from './VoiceSelector'
 import {Presenter,PresenterPicker,usePresenters} from './Presenters'
 import './commentator.css'
 import { createContext,useContext,useState,useRef,useEffect,type ReactNode } from 'react'
@@ -57,20 +56,12 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
  const people=usePresenters()
  const person=people.current
  const catalog=useCatalog()
- const requested=person?.voices[lang]||person?.name
- const pack=catalog.packs.find(p=>p.complete&&p.lang===lang&&p.name===requested)?.name||catalog.selection[lang]
- const welcome=()=>speak(lang,'welcome',pt?'Olá! Vamos jogar?':'Hey there! Ready to play?',3,0,pack)
- useEffect(()=>{
-  if(s||!voice||!volume||!pack)return
-  const greet=()=>{cleanup();welcome()}
-  function cleanup(){
-   window.removeEventListener('pointerdown',greet)
-   window.removeEventListener('keydown',greet)
-  }
-  window.addEventListener('pointerdown',greet)
-  window.addEventListener('keydown',greet)
-  return cleanup
- },[s,voice,!!volume,pack,lang,person])
+ const speechLang=person.lang??'en'
+ const spokenPT=speechLang==='pt-PT'
+ const pack=person.pack??''
+ const welcome=()=>speak(speechLang,'welcome',spokenPT?'Olá! Vamos jogar?':'Hey there! Ready to play?',3,0,pack)
+ const lastPresenter=useRef(person.id)
+ const greeted=useRef(false)
  const [support,setSupport]=useState<{id:string;visible:boolean}>()
  const podium=!solo&&s?.phase==='podium'?s.phaseId:undefined
  const visited=!!podium&&support?.id===podium
@@ -89,7 +80,7 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
    lastSpeech.current=undefined
    return
   }
-  if(asking){speak(lang,'support',supportLine(pt),5,.4,pack);return}
+  if(asking){speak(speechLang,'support',supportLine(spokenPT),5,.4,pack);return}
   if(visited){silence();return}
   const previousPhase=lastSpeech.current
   lastSpeech.current=s.phase
@@ -98,8 +89,33 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
   if(s.phase==='answer'&&previousPhase==='preview')return
   const duration=s.phase==='intro'?6:s.phase==='reveal'?2.8:s.phase==='preview'?3.4:2.2
   const delay=s.phase==='intro'?.48:s.phase==='podium'?.85:s.phase==='reveal'?.65:.08
-  speak(lang,situation(s,reaction(s)),gabrielLine(s,pt),duration,delay,pack)
- },[s?.phaseId,s?.paused,connected,voice,!!volume,asking,visited,lang])
+  speak(speechLang,situation(s,reaction(s)),gabrielLine(s,spokenPT),duration,delay,pack)
+ },[s?.phaseId,s?.paused,connected,voice,!!volume,asking,visited,speechLang,pack])
+ useEffect(()=>{
+  const changed=lastPresenter.current!==person.id
+  lastPresenter.current=person.id
+  if(s||!voice||!volume)return
+  if(changed){
+   greeted.current=true
+   void welcome()
+   return
+  }
+  // A saved voice can greet on first interaction, unless that action changes hosts.
+  if(greeted.current||!pack)return
+  function greet(event:Event){
+   if(event.target instanceof Element&&event.target.closest('.presenterPicker'))return
+   cleanup()
+   greeted.current=true
+   void welcome()
+  }
+  function cleanup(){
+   window.removeEventListener('pointerdown',greet)
+   window.removeEventListener('keydown',greet)
+  }
+  window.addEventListener('pointerdown',greet)
+  window.addEventListener('keydown',greet)
+  return cleanup
+ },[person.id,s,voice,!!volume,pack,speechLang])
  const [motion,setMotion]=useState(()=>localStorage.getItem('motion')==='low'||matchMedia('(prefers-reduced-motion: reduce)').matches)
  const previous=useRef<HostState|null>(null)
  const creating=useRef(false)
@@ -200,6 +216,7 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
   <header className="bar flex items-center justify-between">
    {!s?<div className="tools flex items-center">
     <button className="icon language" onClick={()=>setModal('language')}><Globe2/>{pt?'PT':'EN'}<ChevronDown/></button>
+    {catalog.writable&&<a className="icon configure" href="/admin"><Settings2/>Admin</a>}
    </div>:solo?<SoloScore s={s}/>:
     <div className={'brandline'+(onAir&&(s.mode!=='steal'||motion)?' onAir':'')}>{onAir&&<Commentator s={s} pick={pickReaction} reducedMotion={motion}/>}{!active&&<Title/>}<span>{pt?'SALA':'ROOM'} <b>{s.code}</b></span></div>}
    <div className="tools flex items-center">
@@ -234,7 +251,6 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
     localStorage.setItem('gabrielVoice',voice?'off':'on')
     setVoice(!voice)
    }}>{person?(pt?'Voz de '+person.name:person.name+'’s voice'):(pt?'Voz do Gabriel':'Gabriel’s voice')}{voice?<Check/>:<VolumeX/>}</button>
-   {person?<p>{lang==='en'?'EN':'PT'} · {pack||(pt?'Voz automática':'Automatic voice')}</p>:<VoiceSelector lang={lang} pt={pt}/>}
    <button className="option" disabled={!voice||!volume} onClick={welcome}>{(pt?'Ouvir ':'Preview ')+(person?.name||'Gabriel')}<Play/></button>
    <button className="option" aria-pressed={motion} onClick={()=>{localStorage.setItem('motion',!motion?'low':'full');setMotion(!motion)}}>{pt?'Reduzir movimento':'Reduce motion'}{motion&&<Check/>}</button>
   </Dialog>}

@@ -12,7 +12,13 @@ if not exist "node_modules\.bin\tsx.cmd" (
   call npm.cmd ci
   if errorlevel 1 goto failed
 )
-if not exist "dist\index.html" (
+if not exist "dist-admin\Buzzamos-Creator.zip" (
+  call npm.cmd run build
+  if errorlevel 1 goto failed
+) else if not exist "dist-admin\admin.html" (
+  call npm.cmd run build
+  if errorlevel 1 goto failed
+) else if not exist "dist\index.html" (
   call npm.cmd run build
   if errorlevel 1 goto failed
 )

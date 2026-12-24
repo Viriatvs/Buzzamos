@@ -11,6 +11,7 @@ The standalone server reads process environment variables. Set them in the shell
 | Variable | Behavior |
 |---|---|
 | `PORT` | HTTP and Socket.IO use port 3000 by default. In Compose, this changes the published host port. |
+| `NODE_ENV` | Set to `production` on a deployed server to disable local administration. The Docker image sets this automatically. |
 | `PUBLIC_URL` | Optional browser origin, e.g. `http://192.168.1.25:3000`. Use the address reachable from the phones. Set this explicitly for a reverse proxy or multiple network adapters. |
 | `BUZZ_DB` | Optional standalone SQLite file path, taking priority over PostgreSQL. `:memory:` discards everything on exit and is for tests. |
 | `DATABASE_URL` | Selects PostgreSQL when `BUZZ_DB` is absent. Compose constructs this value using the private service name. |
@@ -24,7 +25,7 @@ Use the repository Dockerfile, one web service instance and the default Docker c
 
 For durable room and match data, set `DATABASE_URL` in the web service environment to the internal connection URL of a Render Postgres database in the same region and leave `BUZZ_DB` unset. Startup runs migrations and stops on migration failure. Redis is optional.
 
-Without a database URL the container starts with SQLite under `/app/.buzzamos`. Render's default filesystem is temporary. Restarts and redeploys can erase rooms and scores. For persistent SQLite, mount a writable persistent disk at `/app/.buzzamos`. Custom library files also live in that directory by default, even with Postgres. Library access remains local to the host.
+Without a database URL the container starts with SQLite under `/app/.buzzamos`. Render's default filesystem is temporary. Restarts and redeploys can erase rooms and scores. For persistent SQLite, mount a writable persistent disk at `/app/.buzzamos`. The image reads committed content from `data/library/`, `data/host.json` and `data/gabriel/`. Use [Admin](http://localhost:3000/admin) on your local PC to edit these files, then commit and push them. The Docker build omits the admin bundle and Creator ZIP. Production blocks the admin routes and editing APIs.
 
 ## PostgreSQL and Redis with Docker Compose
 

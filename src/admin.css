@@ -1,0 +1,28 @@
+.admin .libwrap{max-width:980px}
+.admin header{margin:clamp(48px,12vh,130px) 0 0;align-items:end;gap:0}
+.admin header small{display:flex;align-items:center;gap:10px;font-size:clamp(8px,1vw,11px)}
+.admin h1{font-size:clamp(50px,7vw,84px);margin:14px 0 26px}
+.adminCast{display:flex;align-items:end;width:42%;max-width:400px;justify-content:center}
+.adminCast .gabriel{width:34%;flex:none;filter:drop-shadow(0 3px 1px #130a30)}
+.adminCast .present{width:43%;z-index:1;margin:0 -6%}
+.adminLinks{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;position:relative;z-index:2}
+.adminLinks a{--accent:#ffde45;flex-direction:column;align-items:stretch;gap:14px;padding:26px;
+ background:linear-gradient(135deg,#352261,#1d103f);border:1px solid #7356a9;border-top:4px solid var(--accent);
+ border-radius:18px;box-shadow:0 6px #0e0528;transition:transform .15s}
+.adminLinks a:nth-child(2){--accent:var(--mint)}
+.adminLinks a:nth-child(3){--accent:#ffa2d5}
+.adminLinks a:hover{transform:translateY(-3px);border-color:var(--accent);color:white}
+.adminLinks svg{color:var(--accent)}
+.adminLinks strong{display:flex;align-items:center;justify-content:space-between;font-size:30px}
+.adminLinks span{color:#d8cfef;font-weight:500;line-height:1.45;font-size:17px}
+@media(max-width:720px){
+ .adminLinks{grid-template-columns:1fr;gap:14px}
+ .adminLinks a{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 16px;padding:18px}
+ .adminLinks a>svg{grid-row:span 2}
+ .adminLinks strong{font-size:24px}
+ .adminLinks span{font-size:15px}
+ .admin header{margin-top:42px}
+ .admin h1{margin-bottom:14px}
+ .adminCast{width:42%;margin-left:auto}
+ .admin header>div:first-child{width:58%}
+}

@@ -1,5 +1,6 @@
 import {mountLibrary} from './library'
 import {mountGabriel} from './gabriel'
+import {adminPages,localAdmin,oldHostPages} from './localAdmin'
 import { createServer } from "node:http"
 import { dirname, resolve } from "node:path"
 import { existsSync } from "node:fs"
@@ -77,8 +78,21 @@ export async function makeApp(port=3000, file?:string) {
     ()=>{for(const cell of rooms.values())if(cell.room.phase==='lobby')notify(cell)},
     id=>[...rooms.values()].some(({room})=>["preview","answer","reveal"].includes(room.phase)&&room.current?.images?.includes(id)),
     ()=>pendingGames.size>0||[...rooms.values()].some(({room})=>inPlay(room)))
+  const requireLocal:express.RequestHandler=(req,res,next)=>{
+    res.set("Cache-Control","no-store")
+    if(!localAdmin(req)){res.sendStatus(404);return}
+    next()
+  }
+  web.get(oldHostPages,requireLocal,(_req,res)=>res.redirect("/host"))
+  web.get(adminPages,requireLocal,(_req,res)=>{
+    const index=resolve("dist-admin/admin.html")
+    if(existsSync(index))res.sendFile(index)
+    else res.status(503).send("Run npm run build to install the local tools.")
+  })
+  web.use("/admin-assets",requireLocal,express.static(resolve("dist-admin/admin-assets")))
+  web.get("/Buzzamos-Creator.zip",requireLocal,(_req,res)=>res.sendFile(resolve("dist-admin/Buzzamos-Creator.zip")))
   web.use(express.static(resolve("dist")))
-  web.get(["/","/modes","/library","/presenter","/gabriel","/join","/host","/play","/history","/room","/room/:code"],(_req,res)=>{
+  web.get(["/","/modes","/join","/play","/history","/room","/room/:code"],(_req,res)=>{
     const index=resolve("dist/index.html")
     if (existsSync(index)) res.sendFile(index)
     else res.status(503).send("Run npm run build first.")

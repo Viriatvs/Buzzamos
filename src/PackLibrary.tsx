@@ -1,16 +1,48 @@
 import {useEffect,useState} from 'react'
-import {ArrowLeft,ChevronRight,Mic,Plus,Radio} from 'lucide-react'
+import {ArrowLeft,ChevronRight,Mic,Plus,Save} from 'lucide-react'
 import type {Lang} from '../shared'
 import {Gabriel} from './Art'
-import {PresenterLibrary} from './Presenters'
-import {VoiceSelector} from './VoiceSelector'
+import {defaultChoice,presenterChoices,PresenterLibrary} from './Presenters'
 import {scriptText} from './voiceScript'
+import {PackSync} from './PackSync'
 import {copyPhrases} from './projectVoice'
 import type {Take} from './voicePack'
-import {catalogChanged,createPack,languages,total,useCatalog,type Pack} from './voiceCatalog'
+import {catalogChanged,createPack,saveHost,total,useCatalog,type Pack} from './voiceCatalog'
+
+function HostDefaults({pt}:{pt:boolean}){
+ const {host,packs,writable}=useCatalog()
+ const choices=presenterChoices(host.profiles,packs)
+ const [presenter,choose]=useState('')
+ const current=choices.find(p=>p.id===presenter)??defaultChoice(choices,host)
+ const [status,setStatus]=useState<'saving'|'saved'|'error'>()
+ const t=(en:string,port:string)=>pt?port:en
+ useEffect(()=>choose(''),[host])
+ return <section className="packSettings">
+  <label className="voiceSelector">{t('Default presenter','Apresentador predefinido')}
+   <select value={current.id} onChange={e=>{choose(e.target.value);setStatus(undefined)}}>
+    {choices.map(p=><option key={p.id} value={p.id}>{p.name} · {p.lang??t('Gibberish','Algaraviada')}</option>)}
+   </select>
+  </label>
+  <div className="saveDefaults">
+   <p>{t('New displays start with these settings. Include the recordings in your commit.','Os novos ecrãs usam estas definições. Inclui as gravações no commit.')}</p>
+   <button className="primary" disabled={!writable||status==='saving'} onClick={async()=>{
+    setStatus('saving')
+    try{
+     const voices={en:'','pt-PT':''}
+     if(current.lang)voices[current.lang]=current.pack??''
+     await saveHost({...host,presenter:current.name,voices})
+     localStorage.removeItem('selectedPresenter')
+     setStatus('saved')
+    }catch{setStatus('error')}
+   }}><Save/>{t('Save defaults','Guardar predefinições')}</button>
+   {status==='saved'&&<small role="status">{t('Saved to data/host.json','Guardado em data/host.json')}</small>}
+   {status==='error'&&<p role="alert">{t('Could not save defaults.','Não foi possível guardar as predefinições.')}</p>}
+  </div>
+ </section>
+}
 
 export function PackLibrary({ui,setUI,edit}:{ui:Lang;setUI:(lang:Lang)=>void;edit:(pack:Pick<Pack,'name'|'lang'>)=>void}){
- const {packs,selection,storageMissing,projectMissing,writable}=useCatalog()
+ const {packs,storageMissing,projectMissing,writable}=useCatalog()
  const [creating,showForm]=useState(false)
  const [name,setName]=useState('')
  const [lang,setLang]=useState<Lang|''>('')
@@ -44,21 +76,19 @@ export function PackLibrary({ui,setUI,edit}:{ui:Lang;setUI:(lang:Lang)=>void;edi
  return <main className="studio">
   <div className="studioWrap">
    <header>
-    <a href="/"><ArrowLeft/> Buzz’a-mos</a>
+    <a href="/admin"><ArrowLeft/> Admin</a>
+    <a href="/">Buzz’a-mos</a>
+    <a href="/import">{t('Import','Importar')}</a>
     <select aria-label={t('Page language','Idioma da página')} value={ui} onChange={e=>setUI(e.target.value as Lang)}>
      <option value="en">English</option><option value="pt-PT">Português (Portugal)</option>
     </select>
    </header>
    <div className="studioHero">
     <div className="studioPortrait"><Gabriel pose="present"/></div>
-    <div><small>BUZZ’A-MOS</small><h1>{t('Presenter settings','Configuração do apresentador')}</h1></div>
+    <div><small>BUZZ’A-MOS</small><h1>{t('Host','Apresentador')}</h1></div>
    </div>
    <PresenterLibrary pt={pt}/>
-   <section className="packSettings">
-    <div><small><Radio/>Gabriel</small>
-     <h2>{t('Voice by language','Voz por idioma')}</h2></div>
-    {languages.map(l=><VoiceSelector key={l} lang={l} pt={pt}/>)}
-   </section>
+   <HostDefaults pt={pt}/>
    <div className="packsTitle">
     <h2>{t('Voice packs','Pacotes de voz')}</h2>
     {!creating&&<button className="primary" onClick={()=>{showForm(true);setName('');setLang('');setFailed(false)}}><Plus/>{t('New voice pack','Novo pacote de voz')}</button>}
@@ -76,7 +106,7 @@ export function PackLibrary({ui,setUI,edit}:{ui:Lang;setUI:(lang:Lang)=>void;edi
      if(zip&&writable){
       try{await copyPhrases(clips.map(c=>({...c,pack:title})),setProgress)}
       catch{
-       setIssue(t('The pack is saved in this browser. Open it below and choose “Copy active phrases to project” to retry.','O pacote ficou neste navegador. Abre-o abaixo e escolhe “Copiar frases ativas para o projeto” para tentar novamente.'))
+       setIssue(t('The pack is saved in this browser. Open it below and choose “Add all to project” to retry.','O pacote ficou neste navegador. Abre-o abaixo e escolhe “Adicionar tudo ao projeto” para tentar novamente.'))
        setProgress('')
        return
       }
@@ -118,13 +148,16 @@ export function PackLibrary({ui,setUI,edit}:{ui:Lang;setUI:(lang:Lang)=>void;edi
     <p>{t('Create a pack to start recording or uploading phrases.','Cria um pacote para começares a gravar ou a enviar frases.')}</p>
    </div>}
    <div className="packCards">{packs.map(p=>
-    <button key={p.lang+p.name} onClick={()=>edit(p)}>
+    <article key={p.lang+p.name}>
+    <button className="openPack" disabled={saving} onClick={()=>edit(p)}>
      <small>{p.lang==='en'?'EN · English':'PT · Português'}</small>
      <strong>{p.name}</strong>
      <progress value={p.active.size} max={total}/>
-     <span>{p.active.size} / {total} · {selection[p.lang]===p.name?t('In use','Em uso'):p.complete?t('Ready','Disponível'):t('In progress','Em preparação')}</span>
+     <span>{p.active.size} / {total} · {p.complete?t('Ready','Disponível'):t('In progress','Em preparação')}</span>
      <ChevronRight/>
     </button>
+    {writable&&<PackSync pack={p} pt={pt} locked={saving} setBusy={setSaving} refresh={catalogChanged}/>}
+    </article>
    )}</div>
   </div>
  </main>

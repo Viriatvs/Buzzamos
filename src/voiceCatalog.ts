@@ -1,5 +1,6 @@
 import {useSyncExternalStore} from 'react'
 import type {Lang} from '../shared'
+import {defaultHost,type HostSettings} from '../hostSettings'
 import {loadProject,packName,projectUrl,situations,takes,saveTakes,type ProjectTake,type Take} from './voicePack'
 
 export const languages:Lang[]=['pt-PT','en']
@@ -9,11 +10,10 @@ type Identity={lang:Lang;name:string}
 export type Pack=Identity & {
  local:Take[]; project:ProjectTake[]; recorded:Set<string>; active:Set<string>; complete:boolean
 }
-const selectionKey=(lang:Lang)=>'gabrielSelection-'+lang
 const listKey='gabrielPacks'
 const revisionKey='gabrielRevision'
 const listeners=new Set<()=>void>()
-let snapshot={packs:[] as Pack[],writable:false,projectMissing:false,storageMissing:false,selection:{en:'','pt-PT':''}}
+let snapshot={host:defaultHost,packs:[] as Pack[],writable:false,projectMissing:false,storageMissing:false}
 const subscribe=(listener:()=>void)=>{
  listeners.add(listener)
  return ()=>{listeners.delete(listener)}
@@ -24,7 +24,10 @@ function notify(){
 }
 
 function drafts():Identity[]{
- return JSON.parse(localStorage.getItem(listKey)||'[]')
+ try{
+  const rows:Identity[]=JSON.parse(localStorage.getItem(listKey)||'[]')
+  return rows.filter(p=>languages.includes(p?.lang)&&typeof p.name==='string')
+ }catch{return []}
 }
 function collect(local:Take[],project:ProjectTake[]){
  const packs:Pack[]=[]
@@ -58,36 +61,33 @@ export async function refreshCatalog(){
  const [local,project]=await Promise.all([takes().catch(()=>null),loadProject().catch(()=>null)])
  if(version!==revision)return
  const packs=collect(local??[],project?.clips??[])
- const selection={en:'','pt-PT':''}
- for(const lang of languages){
-  const name=localStorage.getItem(selectionKey(lang))
-  if(name&&packs.some(p=>p.lang===lang&&p.name===name&&p.complete))selection[lang]=name
-  else if(name&&local&&project)localStorage.removeItem(selectionKey(lang))
- }
- snapshot={packs,selection,writable:project?.writable??false,projectMissing:!project,storageMissing:!local}
+ const host=project?.host??defaultHost
+ snapshot={host,packs,writable:project?.writable??false,projectMissing:!project,storageMissing:!local}
  notify()
+}
+export async function saveHost(host:HostSettings){
+ const response=await fetch('/api/host',{
+  method:'PUT',headers:{'Content-Type':'application/json','X-Host':'1'},body:JSON.stringify(host)
+ })
+ if(!response.ok)throw Error('Host settings could not be saved')
+ snapshot={...snapshot,host}
+ notify()
+ localStorage.setItem(revisionKey,String(Date.now()))
 }
 export async function catalogChanged(){
  await refreshCatalog()
  localStorage.setItem(revisionKey,String(Date.now()))
 }
 window.addEventListener('storage',e=>{
- if(e.key===revisionKey||!e.key||e.key.startsWith('gabrielSelection-'))void refreshCatalog()
+ if(e.key===revisionKey||!e.key)void refreshCatalog()
 })
 export async function createPack(lang:Lang,name:string,clips:Take[]=[]){
  if(clips.length)await saveTakes(clips.map(c=>({...c,pack:name})))
  localStorage.setItem(listKey,JSON.stringify([...drafts(),{lang,name}]))
  await catalogChanged()
 }
-export function selectPack(lang:Lang,name:string){
- if(name&&!snapshot.packs.some(p=>p.lang===lang&&p.name===name&&p.complete))return
- localStorage.setItem(selectionKey(lang),name)
- snapshot={...snapshot,selection:{...snapshot.selection,[lang]:name}}
- notify()
-}
-export const packOn=(lang:Lang)=>!!snapshot.selection[lang]
 const previous=new Map<string,string>()
-export async function recording(lang:Lang,scene:string,name=snapshot.selection[lang]){
+export async function recording(lang:Lang,scene:string,name:string){
  const pack=snapshot.packs.find(p=>p.lang===lang&&p.complete&&p.name===name)
  if(!pack)return
  const local=pack.local.filter(c=>c.scene===scene)

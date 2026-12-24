@@ -1,12 +1,10 @@
 import {useEffect,useRef,useState} from 'react'
 import {ArrowLeft,CheckCircle2,Circle,Download,Mic,Search,Square,Trash2,Upload} from 'lucide-react'
-import type {Lang} from '../shared'
-import {Gabriel} from './Art'
 import {projectUrl,saveTake,situations,type ProjectTake,type Take} from './voicePack'
 import './gabriel.css'
-import {catalogChanged,selectPack,total,useCatalog,type Pack} from './voiceCatalog'
-import {PackLibrary} from './PackLibrary'
-import {copyPhrases,editProject} from './projectVoice'
+import type {Pack} from './voiceCatalog'
+import {PackSync} from './PackSync'
+import {editProject} from './projectVoice'
 
 function Player({take}:{take:Take}){
  const [url,setUrl]=useState('')
@@ -23,25 +21,20 @@ function Player({take}:{take:Take}){
  </div>
 }
 
-export default function GabrielStudio({initial}:{initial:Lang}){
- const {packs}=useCatalog()
- const [ui,setUI]=useState(initial)
- const [editing,edit]=useState<Pick<Pack,'lang'|'name'>>()
- const pack=packs.find(p=>p.lang===editing?.lang&&p.name===editing.name)
- return pack?<Editor pack={pack} back={()=>edit(undefined)}/>:<PackLibrary ui={ui} setUI={setUI} edit={edit}/>
-}
-
-function Editor({pack,back}:{pack:Pack;back:()=>void}){
+export function VoiceEditor({pack,back,project,portable}:{pack:Pack;back:()=>void;
+ project?:{writable:boolean;refresh:()=>Promise<void>;portrait:(burglar:boolean)=>React.ReactNode}
+ portable?:(take:Take,remove:boolean)=>Promise<void>
+}){
  const {lang,name:packTitle}=pack
- const {selection,writable}=useCatalog()
+ const writable=!!project?.writable
  const pt=lang==='pt-PT'
  const t=(en:string,port:string)=>pt?port:en
  const groups=situations(pt)
  const all=groups.flatMap(g=>g.items)
+ const total=all.length
  const [id,select]=useState('welcome')
  const scene=all.find(s=>s.id===id)!
  const clips=pack.local
- const [progress,setProgress]=useState('')
  const [draft,setDraft]=useState<Take>()
  const [error,setError]=useState('')
  const [query,search]=useState('')
@@ -54,22 +47,14 @@ function Editor({pack,back}:{pack:Pack;back:()=>void}){
  const here=clips.filter(c=>c.scene===id)
  const defaults=pack.project.filter(c=>c.scene===id)
  const projectOnly=defaults.filter(c=>!here.some(x=>x.id===c.id))
- const pending=clips.filter(c=>c.enabled&&!pack.project.some(p=>p.id===c.id))
  const projectError=t('Some phrases are saved only in this browser. Check the local server and retry copying them.','Algumas frases só ficaram neste navegador. Verifica o servidor local e tenta copiá-las novamente.')
- async function copyPack(){
-  setBusy(true)
-  setError('')
-  try{await copyPhrases(pending,setProgress)}
-  catch{setError(projectError)}
-  finally{await catalogChanged();setProgress('');setBusy(false)}
- }
  async function publish(c:ProjectTake,blob?:Blob){
   if(!confirm(blob?t('Copy the pack name and this phrase to the project? They will be public when pushed to GitHub.','Copiar o nome do pacote e esta frase para o projeto? Ficarão públicos quando forem enviados para o GitHub.'):t('Remove this project copy? Your browser recording will stay.','Remover esta frase do projeto? A gravação no navegador será mantida.')))return
   setBusy(true)
   setError('')
   try{
    await editProject(c,blob)
-   await catalogChanged()
+   await project?.refresh()
   }catch{setError(t('Could not update the project. Use localhost with the latest game server.','Não foi possível atualizar o projeto. Usa o localhost com o servidor atualizado.'))}
   finally{setBusy(false)}
  }
@@ -95,13 +80,14 @@ function Editor({pack,back}:{pack:Pack;back:()=>void}){
    if(remove&&writable&&defaults.some(d=>d.id===take.id)){
     try{await editProject(take)}catch{setError(t('Could not delete the project recording.','Não foi possível apagar a gravação do projeto.'));return}
    }
-   await saveTake(take,remove)
+   if(portable)await portable(take,remove)
+   else await saveTake(take,remove)
    if(writable&&draft===take){
     try{await editProject(take,take.blob)}catch{setError(projectError)}
    }
-   await catalogChanged()
+   await project?.refresh()
    setDraft(undefined)
-  }catch{setError(storageError)}
+  }catch(err){setError(portable&&err instanceof Error?err.message:storageError)}
   finally{setBusy(false)}
  }
  async function prepare(blob:Blob,name:string){
@@ -112,8 +98,8 @@ function Editor({pack,back}:{pack:Pack;back:()=>void}){
    const context=new AudioContext()
    try{
     const audio=await context.decodeAudioData(await blob.arrayBuffer())
-    if(audio.duration>61||!audio.duration)throw Error()
-    setDraft({id:Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'),lang,pack:packTitle,scene:id,name,blob,enabled:true,duration:audio.duration})
+    if(audio.duration>(portable?60:61)||!audio.duration)throw Error()
+    setDraft({id:portable?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'),lang,pack:packTitle,scene:id,name,blob,enabled:true,duration:audio.duration})
    }finally{void context.close()}
   }catch{setError(t('Choose a playable audio file up to 60 seconds and 20 MB.','Escolhe um ficheiro de áudio válido até 60 segundos e 20 MB.'))}
   finally{setBusy(false)}
@@ -156,24 +142,20 @@ function Editor({pack,back}:{pack:Pack;back:()=>void}){
  return <main className="studio">
   <div className="studioWrap">
    <header>
-    <button disabled={locked} onClick={back}><ArrowLeft/>{t('Voice packs','Pacotes de voz')}</button>
+    <button disabled={locked} onClick={back}><ArrowLeft/>{portable?t('Back to package','Voltar ao pacote'):t('Voice packs','Pacotes de voz')}</button>
     <strong>{pt?'Português · PT':'English · EN'}</strong>
    </header>
    <div className="studioHero">
-    <div className="studioPortrait"><Gabriel pose="present" burglar={['burglar','steal','escaped','stolen','intro-steal'].includes(id)}/></div>
-    <div className="packHeading"><small>{t('Presenter settings','Configuração do apresentador')}</small><h1>{packTitle}</h1>
+    {project&&<div className="studioPortrait">{project.portrait(['burglar','steal','escaped','stolen','intro-steal'].includes(id))}</div>}
+    <div className="packHeading"><small>{project?t('Host','Apresentador'):'Buzzamos Creator'}</small><h1>{packTitle}</h1>
      <p>{pack.active.size} / {total} {t('situations with active phrases','situações com frases ativas')}</p>
      <progress value={pack.active.size} max={total}/>
     </div>
-    <button className="primary applyPack" disabled={locked||!pack.complete||selection[lang]===packTitle} onClick={()=>selectPack(lang,packTitle)}>
-     {selection[lang]===packTitle?t('In use','Em uso'):t('Apply pack','Aplicar pacote')}
-    </button>
    </div>
-   <section className="projectSync">
+   {project&&<section className="projectSync">
     <p>{writable?t('Save phrase also writes a WAV file to data/gabriel. These recordings are shared with players and included when you commit the files.','Guardar frase também cria um WAV em data/gabriel. As gravações ficam disponíveis para os jogadores e podem ser incluídas no próximo commit.'):t('Browser storage only. Open the updated server on localhost to save to the project.','Apenas no navegador. Abre o servidor atualizado em localhost para guardar no projeto.')}</p>
-    <strong>{pack.project.length} {t('project recordings','gravações no projeto')}</strong>
-    {writable&&pending.length>0&&<button disabled={locked} onClick={copyPack}><Upload/>{progress||t('Copy active phrases to project','Copiar frases ativas para o projeto')+' ('+pending.length+')'}</button>}
-   </section>
+    {writable&&<PackSync pack={pack} pt={pt} locked={locked} setBusy={setBusy} refresh={project.refresh}/>}
+   </section>}
    <div className="studioGrid">
     <nav>
      <label><Search/><input type="search" placeholder={t('Find a situation','Procurar situação')} value={query} onChange={e=>search(e.target.value)}/></label>
@@ -217,19 +199,19 @@ function Editor({pack,back}:{pack:Pack;back:()=>void}){
       return <section className="studioTake" key={c.id}>
       <div><strong>{c.name}</strong><span>{c.duration.toFixed(1)}s</span>
        <label><input disabled={locked} type="checkbox" checked={c.enabled} onChange={()=>change({...c,enabled:!c.enabled})}/>{t('Active','Ativa')}</label>
-       <button disabled={locked} aria-label={t('Delete ','Eliminar ')+c.name} onClick={()=>{if(confirm(shared&&writable?t('Delete this phrase from the browser and project?','Eliminar esta frase do navegador e do projeto?'):t('Delete this browser recording?','Eliminar esta gravação do navegador?')))void change(c,true)}}><Trash2/></button>
+       <button disabled={locked} aria-label={t('Delete ','Eliminar ')+c.name} onClick={()=>{if(confirm(shared&&writable?t('Delete this phrase from the browser and project?','Eliminar esta frase do navegador e do projeto?'):portable?t('Remove this recording from the package?','Remover esta gravação do pacote?'):t('Delete this browser recording?','Eliminar esta gravação do navegador?')))void change(c,true)}}><Trash2/></button>
       </div>
       <Player take={c}/>
       {writable&&<button disabled={locked} onClick={()=>publish(c,shared?undefined:c.blob)}>{shared?t('Remove from project','Remover do projeto'):t('Add to project','Adicionar ao projeto')}</button>}
      </section>})}
-     <h3>{t('Project recordings','Gravações no projeto')} · {defaults.length}</h3>
+     {project&&<><h3>{t('Project recordings','Gravações no projeto')} · {defaults.length}</h3>
      <p>{t('Active switches affect only this browser.','Os controlos de ativação só afetam este navegador.')}</p>
      {projectOnly.map((c,i)=><section className="studioTake" key={c.id}>
       <strong>{scene.title+' '+(i+1)}</strong>
       <div className="takeAudio"><audio controls preload="none" src={projectUrl(c)}/></div>
       {writable&&<button disabled={locked} onClick={()=>publish(c)}>{t('Remove from project','Remover do projeto')}</button>}
      </section>)}
-     <footer>{t('Other recordings stay in this browser. Download your favorites before clearing site data.','As restantes gravações ficam neste navegador. Descarrega as tuas favoritas antes de limpares os dados do site.')}</footer>
+     <footer>{t('Other recordings stay in this browser. Download your favorites before clearing site data.','As restantes gravações ficam neste navegador. Descarrega as tuas favoritas antes de limpares os dados do site.')}</footer></>}
     </article>
    </div>
   </div>

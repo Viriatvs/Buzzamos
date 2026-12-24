@@ -1,51 +1,67 @@
 import {createContext,useContext,useState} from 'react'
-import {ChevronLeft,ChevronRight,Plus} from 'lucide-react'
+import {ChevronLeft,ChevronRight,Plus,Bot} from 'lucide-react'
 import type {Lang} from '../shared'
-import {languages,useCatalog} from './voiceCatalog'
+import {languages,saveHost,useCatalog,type Pack} from './voiceCatalog'
+import {avatars,type Avatar,type Profile,type HostSettings} from '../hostSettings'
 import {silence} from './sound'
 import './presenters.css'
 
-const avatars={gabriel:'Gabriel',ines:'Nad',amadeu:'Amadeu',faisca:'Faísca',bruno:'Hugo'} as const
-type Avatar=keyof typeof avatars
 export type Pose='idle'|'talk'|'present'|'win'
-type Profile={name:string;avatar:Avatar;voices:Partial<Record<Lang,string>>}
 const key='buzzamosPresenters'
 const chosen='selectedPresenter'
-function profiles():Profile[]{
+function browserProfiles():Profile[]{
  // Older profiles have a data URL. Keep the name and voice and use the original animated host.
- const rows:(Profile & {lang?:Lang;pack?:string})[]=JSON.parse(localStorage.getItem(key)||'[]')
- return rows.map(({name,avatar,voices,lang,pack})=>({
-  name,avatar:Object.hasOwn(avatars,avatar)?avatar:'gabriel',
-  voices:voices??(lang&&pack?{[lang]:pack}:{})
- }))
+ try{
+  const rows:(Profile & {lang?:Lang;pack?:string})[]=JSON.parse(localStorage.getItem(key)||'[]')
+  return rows.filter(p=>typeof p?.name==='string').map(({name,avatar,voices,lang,pack})=>({
+   name,avatar:Object.hasOwn(avatars,avatar)?avatar:'gabriel',
+   voices:voices??(lang&&pack?{[lang]:pack}:{})
+  }))
+ }catch{return []}
 }
-function availablePresenters(){
- const saved=profiles()
- const defaults=(Object.keys(avatars) as Avatar[]).filter(id=>id!=='gabriel'&&
-  !saved.some(p=>p.name.toLowerCase()===avatars[id].toLowerCase()))
- return [...saved,...defaults.map(avatar=>({name:avatars[avatar],avatar,voices:{} as Profile['voices']}))]
+function profiles(project:Profile[]){
+ return [...project,...browserProfiles().filter(p=>!project.some(q=>q.name.toLowerCase()===p.name.toLowerCase()))]
+}
+type Choice={id:string;name:string;avatar:Avatar;lang?:Lang;pack?:string}
+const profileId=(name:string,lang:Lang)=>JSON.stringify(['profile',name,lang])
+export function presenterChoices(saved:Profile[],packs:Pack[]){
+ const robots:Choice[]=(Object.keys(avatars) as Avatar[]).map(avatar=>({
+  id:avatars[avatar],name:avatars[avatar],avatar
+ }))
+ const ready=new Set(packs.filter(p=>p.complete).map(p=>p.lang+':'+p.name))
+ const voiced:Choice[]=[]
+ for(const {name,avatar,voices} of saved){
+  for(const lang of languages){
+   const pack=voices[lang]
+   if(pack&&ready.has(lang+':'+pack))voiced.push({id:profileId(name,lang),name,avatar,lang,pack})
+  }
+ }
+ return [robots[0],...voiced,...robots.slice(1)]
+}
+export function defaultChoice(list:Choice[],host:HostSettings){
+ const matches=list.filter(p=>p.name===host.presenter)
+ return matches.find(p=>p.lang&&host.voices[p.lang]===p.pack)??matches[0]??list[0]
 }
 export function PresenterSprite({avatar,name,pose,burglar=false}:{avatar:Avatar;name?:string;pose:Pose;burglar?:boolean}){
  return <div aria-label={name} aria-hidden={!name} role={name?'img':undefined}
   className={'gabriel '+pose+(burglar?' burglar':'')} data-avatar={avatar}><div/></div>
 }
-export const Presenter=createContext<Profile|null>(null)
+export const Presenter=createContext<Choice|null>(null)
 export function PresenterName(){
  return <>{(useContext(Presenter)?.name||'Gabriel').toUpperCase()}</>
 }
 export function usePresenters(){
- const [list]=useState(availablePresenters)
- const [name,setName]=useState(()=>localStorage.getItem(chosen))
- const index=list.findIndex(p=>p.name===name)+1
- const current=list[index-1]??null
+ const {host,packs}=useCatalog()
+ const list=presenterChoices(profiles(host.profiles),packs)
+ const [id,setId]=useState(()=>localStorage.getItem(chosen))
+ const current=list.find(p=>p.id===id)??defaultChoice(list,host)
  function cycle(step:number){
-  const next=(index+step+list.length+1)%(list.length+1)
+  const next=list[(list.indexOf(current)+step+list.length)%list.length]
   silence()
-  const value=list[next-1]?.name||''
-  localStorage.setItem(chosen,value)
-  setName(value)
+  localStorage.setItem(chosen,next.id)
+  setId(next.id)
  }
- return {current,cycle,empty:!list.length}
+ return {current,cycle,empty:list.length<2}
 }
 function Flag({lang}:{lang:Lang}){
  const pt=lang==='pt-PT'
@@ -60,7 +76,7 @@ export function PresenterPicker({pt,cycle,empty}:{pt:boolean;cycle:(n:number)=>v
  const person=useContext(Presenter)
  return <div className="presenterPicker">
   <button disabled={empty} aria-label={pt?'Apresentador anterior':'Previous presenter'} onClick={()=>cycle(-1)}><ChevronLeft/></button>
-  <strong aria-live="polite"><Flag lang={pt?'pt-PT':'en'}/><span>{person?.name||'Gabriel'}</span></strong>
+  <strong aria-live="polite">{person?.lang?<Flag lang={person.lang}/>:<Bot className="presenterFlag" role="img" aria-label={pt?'Algaraviada':'Gibberish'}/>}<span>{person?.name||'Gabriel'}</span></strong>
   <button disabled={empty} aria-label={pt?'Apresentador seguinte':'Next presenter'} onClick={()=>cycle(1)}><ChevronRight/></button>
  </div>
 }
@@ -92,15 +108,16 @@ function AvatarGallery({pt,avatar,choose}:{pt:boolean;avatar:Avatar|'';choose:(a
  </div>
 }
 export function PresenterLibrary({pt}:{pt:boolean}){
- const {packs}=useCatalog()
- const [list,update]=useState(profiles)
+ const {packs,host,writable}=useCatalog()
+ const list=profiles(host.profiles)
+ const [saving,setSaving]=useState(false)
  const [editing,edit]=useState<number>()
  const [avatar,setAvatar]=useState<Avatar|''>('')
  const [name,setName]=useState('')
  const [voices,setVoices]=useState<Profile['voices']>({})
  const [error,setError]=useState('')
  const t=(en:string,port:string)=>pt?port:en
- const automatic=t('Automatic voice','Voz automática')
+ const automatic=t('No pack','Sem pacote')
  const duplicate=[{name:'Gabriel'},...list.filter((_,i)=>i!==editing)].some(p=>p.name.toLowerCase()===name.trim().toLowerCase())
  function start(i:number){
   const p=list[i]
@@ -112,17 +129,25 @@ export function PresenterLibrary({pt}:{pt:boolean}){
   <div className="packsTitle"><h2>{t('Presenters','Apresentadores')}</h2>
    {editing===undefined&&<button className="primary" onClick={()=>start(list.length)}><Plus/>{t('New presenter','Novo apresentador')}</button>}
   </div>
-  <p>{t('Saved in this browser. The host follows the game language.','Guardados neste navegador. O apresentador segue o idioma do jogo.')}</p>
-  {editing!==undefined&&<form className="newPack profileForm" onSubmit={e=>{
+  <p>{t('Assign a complete voice pack to appear on the home screen. Each linked language shows the presenter’s name and its flag.','Associa um pacote de voz completo para o apresentador aparecer no menu principal. Cada idioma associado mostra o nome do apresentador e a respetiva bandeira.')}</p>
+  {editing!==undefined&&<form className="newPack profileForm" onSubmit={async e=>{
    e.preventDefault()
-   if(!avatar||!name.trim()||duplicate)return
-   const next=list.slice()
-   next[editing]={voices,name:name.trim(),avatar}
+   if(!avatar||!name.trim()||duplicate||saving||!writable)return
+   const previous=list[editing]?.name
+   const next=host.profiles.slice()
+   next[Math.min(editing,next.length)]={voices,name:name.trim(),avatar}
+   setSaving(true)
    try{
-    localStorage.setItem(key,JSON.stringify(next))
-    if(list[editing]?.name===localStorage.getItem(chosen))localStorage.setItem(chosen,name.trim())
-    update(next);edit(undefined)
-   }catch{setError(t('Not enough browser storage.','Espaço insuficiente no navegador.'))}
+    await saveHost({...host,profiles:next,presenter:host.presenter===previous?name.trim():host.presenter})
+    if(previous){
+     localStorage.setItem(key,JSON.stringify(browserProfiles().filter(p=>p.name!==previous)))
+     for(const lang of languages){
+      if(localStorage.getItem(chosen)===profileId(previous,lang))localStorage.setItem(chosen,profileId(name.trim(),lang))
+     }
+    }
+    edit(undefined)
+   }catch{setError(t('Could not save this presenter to the project.','Não foi possível guardar o apresentador no projeto.'))}
+   finally{setSaving(false)}
   }}>
    <AvatarGallery pt={pt} avatar={avatar} choose={setAvatar}/>
    <label>{t('Presenter name','Nome do apresentador')}<input maxLength={24} required value={name} onChange={e=>setName(e.target.value)}/></label>
@@ -132,12 +157,13 @@ export function PresenterLibrary({pt}:{pt:boolean}){
      {packs.filter(p=>p.lang===lang&&p.complete).map(p=><option key={p.name}>{p.name}</option>)}
     </select>
    </label>)}
-   <button className="primary" disabled={!avatar||!name.trim()||duplicate}>{t('Save presenter','Guardar apresentador')}</button>
-   <button type="button" onClick={()=>edit(undefined)}>{t('Cancel','Cancelar')}</button>
+   <button className="primary" disabled={!avatar||!name.trim()||duplicate||!writable||saving}>{t('Save presenter','Guardar apresentador')}</button>
+   <button type="button" disabled={saving} onClick={()=>edit(undefined)}>{t('Cancel','Cancelar')}</button>
    {(error||duplicate)&&<p role="alert">{error||t('Name already used','Nome já utilizado')}</p>}
   </form>}
   <div className="profileList">{list.map((p,i)=><button key={p.name} disabled={editing!==undefined} onClick={()=>start(i)}>
-   <PresenterSprite avatar={p.avatar} pose="present"/><span><b>{p.name}</b><br/>{languages.map(lang=><span key={lang}><Flag lang={lang}/> {p.voices[lang]||automatic}<br/></span>)}</span>
+   <PresenterSprite avatar={p.avatar} pose="present"/><span><b>{p.name}</b><br/>{languages.map(lang=><span key={lang}><Flag lang={lang}/> {p.voices[lang]||automatic}<br/></span>)}
+   {i>=host.profiles.length&&<small>{t('Browser only','Apenas no navegador')}</small>}</span>
   </button>)}</div>
  </section>
 }
