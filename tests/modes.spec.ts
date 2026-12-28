@@ -86,7 +86,7 @@ for(const via of ['manual removal','automatic replacement']){
   const save=page.getByRole('button',{name:'Save settings'})
   const rows=page.locator('fieldset')
   await settings.click()
-  for(const [i,mode] of ['impostor','speed','point','steal','streak'].entries())
+  for(const [i,mode] of ['impostor','speed','point','steal','majority'].entries())
    await rows.nth(i).getByLabel('Mode').selectOption(mode)
   await save.click()
   const phones=await Promise.all([0,1].map(()=>browser.newPage({baseURL})))
@@ -100,7 +100,7 @@ for(const via of ['manual removal','automatic replacement']){
    const start=page.getByRole('button',{name:'Start game'})
    await expect(start).toBeEnabled()
    await expect(page.locator('.lineup')).toContainText('2 players')
-   await expect(page.locator('.lineup')).not.toContainText('The Impostor')
+   await expect(page.locator('.lineup')).not.toContainText(/The Impostor|Majority Rules/)
    await expect(page.locator('.lineup > span')).toHaveCount(6)
    if(via==='manual removal'){
     await settings.click()
@@ -148,7 +148,7 @@ test('Randomize draws distinct modes and solo Classic starts with five playable 
  }finally{await phone.close()}
 })
 
-test('17 modes in one room with three phones',async({browser,page,baseURL})=>{
+test('17 modes in one room with three phones',async({browser,page,baseURL},info)=>{
  test.setTimeout(180000)
  const errors:string[]=[]
  const phones=await Promise.all([0,1,2].map(()=>browser.newPage({viewport:{width:375,height:720},baseURL})))
@@ -165,7 +165,10 @@ test('17 modes in one room with three phones',async({browser,page,baseURL})=>{
    const row=page.locator('fieldset').nth(index)
    await row.locator('select').first().selectOption(m)
    if(m==='bomb')await expect(row.getByLabel('Seconds')).toHaveCount(0)
-   await row.locator('input').first().fill('1')
+   if(m==='hit'){
+    await expect(row.getByLabel('Question cap')).toHaveValue('8')
+    await expect(row.getByLabel('Question cap')).toHaveAttribute('min','8')
+   }else await row.locator('input').first().fill('1')
   }
   await page.getByRole('button',{name:'Save settings'}).click()
   await Promise.all(phones.map(async(p,i)=>{
@@ -190,20 +193,36 @@ test('17 modes in one room with three phones',async({browser,page,baseURL})=>{
   for(const p of phones)await p.evaluate(()=>{
    // Drive only legal on-screen controls, leaving the OK barrier for the test.
    setInterval(()=>{
-    document.querySelector<HTMLButtonElement>('.ph-category:enabled, .ph-key:enabled, .picks button:enabled')?.click()
+    const button=document.querySelector<HTMLButtonElement>('.ph-category:enabled, .ph-key:enabled, .picks button:enabled')
+    if(!button?.matches('.ph-key')||!document.body.hasAttribute('data-wait-for-buzz'))button?.click()
    },100)
   })
   for(const m of sequence){
    await expect(page.locator('.instructions h1')).toHaveText(modes[m][0],{timeout:15000})
+   if(m==='steal')await Promise.all(phones.map(p=>p.evaluate(()=>document.body.setAttribute('data-wait-for-buzz',''))))
    await Promise.all(phones.map(p=>p.locator('.ph-ok').click()))
+   if(m==='hit'){
+    await expect(page.locator('.playerName .shields svg')).toHaveCount(6)
+    await page.locator('.contestants').screenshot({path:info.outputPath('shields.png')})
+   }
    if(['snap','visual','steal'].includes(m)){
     const grid=phones[0].locator('.ph-grid')
     await expect(grid.locator('.ph-key')).toHaveCount(1)
     const red=grid.getByRole('button',{name:'A Red'})
     await expect(red).toBeVisible()
+    if(m==='visual'){
+     await expect(phones[0].locator('.ph-locked')).toHaveText('Answer locked')
+     await expect(red).toBeDisabled()
+    }
+    if(m==='snap'){
+     await expect(red.locator('#snap-answer')).toHaveText(/\S/)
+     await expect(red).toBeDisabled()
+     await expect(phones[0].locator('.ph-locked')).toHaveText('Answer locked')
+    }
     expect(await red.evaluate(button=>button instanceof HTMLButtonElement &&
       button.offsetWidth===button.parentElement!.clientWidth &&
       button.offsetHeight===button.parentElement!.clientHeight)).toBe(true)
+    if(m==='steal')await Promise.all(phones.map(p=>p.evaluate(()=>document.body.removeAttribute('data-wait-for-buzz'))))
    }
   }
   await expect(page.locator('.instructions h1,.results h1')).not.toHaveText(modes[sequence.at(-1)!][0])

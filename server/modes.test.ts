@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {addPlayer,createRoom,configure,command,advance,asPhone,asHost,nextWake,type Room} from './engine'
+import {input} from './input'
 import {readBank} from './content'
 import {defaultGame,modes,standardRound,type GameConfig,type Regular} from '../shared'
 import {changes} from './views'
@@ -28,6 +29,52 @@ function setup(mode:Regular,count=1,games:GameConfig={}){
  for(const p of r.players){p.score=2000;command(r,p.id,{type:'ok',phaseId:r.phaseId},bank,r.at)}
  return r
 }
+test('Each mode uses its own configured award without changing winner or transfer rules',()=>{
+ for(const mode of Object.keys(modes) as Regular[]){
+  const points=350
+  const r=setup(mode,mode==='hit'?8:1,{[mode]:{...defaultGame(mode),points}})
+  if(mode==='friend')choose(r,0,1)
+  if(mode==='stakes'||mode==='double')for(let i=0;i<4;i++)press(r,i,0)
+  step(r)
+  assert.equal(tv(r).modePoints,points,mode)
+  const q=r.current!
+  if(mode==='bomb'){
+   const i=r.players.findIndex(p=>p.id===r.special.actor)
+   press(r,i,q.correct)
+   assert.equal(r.players[i].delta,points,mode)
+   continue
+  }
+  if(mode==='friend'){
+   press(r,1,q.correct)
+   assert.deepEqual(r.players.map(p=>p.delta),[points,points,0,0])
+   continue
+  }
+  if(mode==='impostor'){
+   const spy=r.players.findIndex(p=>p.id===r.special.spy)
+   for(let i=0;i<4;i++)press(r,i,0)
+   for(let i=0;i<4;i++)choose(r,i,i===spy?(spy+1)%4:spy)
+   assert.equal(r.players[(spy+1)%4].delta,points)
+   continue
+  }
+  if(q.order)q.correct=q.order[0]
+  if(mode==='countdown'||mode==='photoCountdown'){
+   assert.equal(tv(r).prize,points)
+   step(r)
+  }
+  for(let i=0;i<4&&r.phase==='answer';i++)press(r,i,q.order||mode==='majority'?0:q.correct)
+  if(mode==='steal')choose(r,0,2)
+  if(r.phase==='answer')advance(r,r.timer!,bank)
+  assert.equal(r.players[0].delta,mode==='countdown'?315:mode==='photoCountdown'?280:points,mode)
+  if(mode==='steal')assert.equal(r.players[2].delta,-points)
+  if(mode==='photoPoint')assert.equal(r.players[1].delta,0)
+ }
+})
+test('Zero points is an explicit setting',()=>{
+ const r=setup('point',1,{point:{...defaultGame('point'),points:0}})
+ step(r)
+ for(let i=0;i<4;i++)press(r,i,r.current!.correct)
+ assert.ok(r.players.every(p=>p.delta===0&&p.correct===1))
+})
 test('configured windows, visible options and locks stay in sync through pause and early reveal',()=>{
  const point={...defaultGame('point'),seconds:8,previewMs:1250,intervalMs:600,revealMs:7200}
  const r=setup('point',1,{point})
@@ -72,14 +119,17 @@ test('Bomb uses a random default fuse and accepts a custom range',()=>{
  const custom=setup('bomb',1,{bomb:{...defaultGame('bomb'),fuseMinSeconds:7,fuseMaxSeconds:7}})
  assert.equal(custom.special.fuse!-custom.at,7000)
 })
-test('Passing choices mix extra distractors, keep rotating and include the target',()=>{
+test('Passing choices use only four options and show the target at least three times',()=>{
  for(const mode of ['snap','visual','steal'] as const){
   const r=setup(mode)
   step(r)
-  assert.equal(r.timer!-r.at,mode==='steal'?12000:20000)
+  assert.equal(r.timer!-r.at,30000)
   const q=r.current!,order=q.order!
-  assert.ok(new Set(order).size>4)
-  assert.ok(order.includes(q.correct))
+  assert.equal(q.options.length,4)
+  assert.deepEqual(new Set(order),new Set([0,1,2,3]))
+  assert.ok(order.filter(i=>i===q.correct).length>=3)
+  if(mode==='visual')assert.equal(q.images!.length,4)
+  else assert.deepEqual(new Set(q.options),new Set(bank.get(q.id)!.translations.en.options.map(o=>o.text)))
   for(const [index,choice] of order.entries()){
    assert.equal(r.at-r.began,index*900)
    assert.notEqual(choice,order[index-1])
@@ -88,6 +138,19 @@ test('Passing choices mix extra distractors, keep rotating and include the targe
    step(r)
   }
   assert.equal(r.phase,'reveal')
+ }
+})
+test('Short saved timers and slow intervals still allow three distinct chances',()=>{
+ for(const intervalMs of [2000,5000,7500]){
+  const snap={...defaultGame('snap'),seconds:20,intervalMs}
+  const r=setup('snap',1,{snap})
+  step(r)
+  assert.equal(r.timer!-r.at,30000)
+  const q=r.current!,order=q.order!
+  assert.equal(order.length,intervalMs===2000?15:6)
+  assert.ok(order.filter(i=>i===q.correct).length>=3)
+  assert.ok(order.every((choice,i)=>choice!==order[i-1]))
+  assert.equal(new Set(order).size,4)
  }
 })
 test('custom reel intervals control scoring and do not replace picture or prize updates',()=>{
@@ -159,14 +222,52 @@ test('Point Stealer is rejected in rounds 1–3 and accepted from round 4',()=>{
  configure(r,{...r.settings,rounds:[point,point,point,steal,steal]})
  assert.equal(r.settings.rounds[3].mode,'steal')
 })
-test('Point Stealer transfers exactly 200 when the target has enough points',()=>{
+test('Point Stealer stops at the first correct buzz, including simultaneous presses',()=>{
  const r=setup('steal')
  step(r)
  r.current!.correct=r.current!.order![0]
+ const {phaseId,at}=r
+ press(r,1,0)
+ assert.equal(r.phase,'target')
+ assert.equal(r.at,at)
+ assert.equal(r.special.actor,r.players[1].id)
+ for(const i of [0,2,3]){
+  assert.throws(()=>command(r,r.players[i].id,{type:'answer',choice:0,phaseId},bank,at))
+  assert.deepEqual(phone(r,i).targets,[])
+  assert.deepEqual(phone(r,i).mask,[])
+ }
+ choose(r,1,2)
+ assert.equal(r.phase,'reveal')
+ assert.deepEqual(r.players.map(p=>p.delta),[0,200,-200,0])
+ assert.deepEqual(r.players.map(p=>p.score),[2000,2200,1800,2000])
+})
+test('Point Stealer closes without a transfer when everyone misses',()=>{
+ const r=setup('steal')
+ step(r)
+ r.current!.correct=r.current!.order![1]
  for(const i of [0,1,2,3])press(r,i,0)
+ assert.equal(r.phase,'reveal')
+ assert.ok(r.players.every(p=>p.delta===0))
+})
+test('Snap locks the first answer privately until the next question',()=>{
+ const r=setup('snap',2)
+ step(r)
+ const answer=tv(r).question!.options[0]
+ const before=tv(r)
+ press(r,0,0)
+ assert.deepEqual(tv(r),before)
+ assert.equal(phone(r,0).snapAnswer,answer)
+ assert.equal(phone(r,1).snapAnswer,undefined)
+ assert.deepEqual(phone(r,0).mask,[])
+ step(r)
+ assert.notEqual(tv(r).question!.options[0],answer)
+ assert.throws(()=>press(r,0,0))
+ assert.equal(phone(r,0).snapAnswer,answer)
  advance(r,r.timer!,bank)
- choose(r,0,2)
- assert.deepEqual(r.players.map(p=>p.delta),[200,1000,800,1000])
+ assert.equal(phone(r,0).snapAnswer,answer)
+ step(r);step(r)
+ assert.equal(phone(r,0).snapAnswer,undefined)
+ assert.deepEqual(phone(r,0).mask,[0])
 })
 test('buzzer timing, single lock and steal cap',()=>{
  for(const mode of ['snap','steal'] as const){
@@ -176,20 +277,29 @@ test('buzzer timing, single lock and steal cap',()=>{
   assert.throws(()=>press(r,0,1))
   press(r,0,0)
   assert.throws(()=>press(r,0,0))
-  step(r)
-  for(const i of [1,2,3])press(r,i,0)
+  assert.deepEqual(phone(r,0).mask,[])
+  assert.equal(phone(r,0).me.locked,true)
+  assert.deepEqual(phone(r,1).mask,[0])
   assert.equal(r.phase,'answer')
   assert.ok(tv(r).players.every(p=>!p.locked&&p.choice===null))
   assert.equal(tv(r).question!.options.length,1)
-  advance(r,r.timer!,bank)
+  step(r)
+  press(r,1,0)
   if(mode==='steal'){
+   assert.equal(r.phase,'target')
    assert.throws(()=>choose(r,1,0))
    r.players[2].score=123
    choose(r,1,2)
    assert.equal(r.players[1].score,2123)
    assert.equal(r.players[2].score,0)
-  }else assert.equal(r.players[0].score,1750)
-  assert.equal(r.players[3].score,3000)
+   assert.equal(r.players[3].score,2000)
+  }else{
+   for(const i of [2,3])press(r,i,0)
+   assert.equal(r.phase,'answer')
+   advance(r,r.timer!,bank)
+   assert.equal(r.players[0].score,1750)
+   assert.equal(r.players[3].score,3000)
+  }
  }
 })
 test('bets reserve once and timeout forfeits',()=>{
@@ -214,9 +324,17 @@ test('friend, shields and team protection',()=>{
  assert.throws(()=>press(r,0,0))
  press(r,1,r.current!.correct)
  assert.deepEqual(r.players.map(p=>p.delta),[500,500,0,0])
- const h=setup('hit',2);step(h)
+ const round=standardRound('hit')
+ assert.equal(round.count,8)
+ const valid=(count:number)=>input.safeParse({type:'settings',settings:{lang:'en',teams:0,rounds:[{...round,count}]}}).success
+ assert.ok(valid(8)&&valid(20)&&!valid(7))
+ const h=setup('hit',round.count);step(h)
  assert.equal(h.players[3].shields,2)
- for(const i of [1,0,2,3])press(h,i,h.current!.correct)
+ press(h,1,h.current!.correct)
+ advance(h,h.at+500,bank)
+ for(const i of [0,3])press(h,i,h.current!.correct)
+ press(h,2,(h.current!.correct+1)%4)
+ assert.deepEqual(h.players.map(p=>p.delta),[100,100,0,100])
  assert.throws(()=>choose(h,1,0))
  choose(h,1,3)
  assert.equal(h.players[3].shields,1)
@@ -224,12 +342,47 @@ test('friend, shields and team protection',()=>{
  for(const i of [1,0,2,3])press(h,i,h.current!.correct)
  choose(h,1,3)
  assert.equal(h.players[3].out,true)
+ assert.equal(tv(h).players[3].shields,0)
+ assert.equal(h.players[3].score,2200)
+ step(h);step(h)
+ assert.deepEqual(phone(h,3).mask,[])
+ assert.throws(()=>press(h,3,h.current!.correct))
+ for(const i of [1,0,2])press(h,i,h.current!.correct)
+ assert.throws(()=>choose(h,1,3))
+ choose(h,1,2)
+ step(h);step(h)
+ for(const i of [1,0,2])press(h,i,h.current!.correct)
+ choose(h,1,2)
+ step(h)
+ assert.equal(h.phase,'standings')
+})
+test('Leap reveals the prompt and all answers together and unlocks all colors at once',()=>{
+ for(const intervalMs of [0,750]){
+  const r=setup('leap',1,{leap:{...defaultGame('leap'),intervalMs}})
+  const q=r.current!
+  q.text='Which city is this?'
+  q.options=['São Paulo','Lisboa','Porto','Barcelona']
+  assert.deepEqual(phone(r,0).mask,[])
+  assert.throws(()=>press(r,0,3))
+  for(let n=1;n<=5;n++){
+   const fragment=(s:string)=>n===5?s:s.slice(0,Math.ceil(s.length*n/5))+'…'
+   assert.equal(tv(r).question!.text,fragment(q.text))
+   assert.deepEqual(tv(r).question!.options,q.options.map(fragment))
+   assert.equal(tv(r).question!.correct,undefined)
+   if(n===2){
+    assert.deepEqual(phone(r,0).mask,[0,1,2,3])
+    press(r,0,3)
+    assert.throws(()=>press(r,0,1))
+   }
+   if(n>=2&&n<5)assert.equal(nextWake(r)-r.at,intervalMs||3000)
+   if(n<5)step(r)
+  }
+  advance(r,r.timer!,bank)
+  assert.deepEqual(tv(r).question!.options,q.options)
+ }
 })
 test('timed reveals and streak multiplier',()=>{
- const l=setup('leap');step(l)
- assert.throws(()=>press(l,0,2))
- step(l);step(l);press(l,0,2)
- const c=setup('countdown');step(c)
+ const c=setup('photoCountdown');step(c)
  assert.equal(nextWake(c,true),c.timer)
  step(c)
  assert.equal(tv(c).prize,800);press(c,1,c.current!.correct)
@@ -239,6 +392,39 @@ test('timed reveals and streak multiplier',()=>{
   step(s);press(s,0,s.current!.correct);step(s)
   assert.equal(s.players[0].delta,1000+n*250);step(s)
  }
+})
+test('Countdown pays 600 less 60 per second, excluding pauses and never going negative',()=>{
+ const c=setup('countdown')
+ step(c)
+ const correct=c.current!.correct
+ assert.equal(tv(c).prize,600)
+ assert.equal(nextWake(c,true),c.timer)
+ assert.equal(nextWake(c),c.began+1000)
+ advance(c,c.began+999,bank)
+ press(c,0,correct)
+ command(c,null,{type:'pause',phaseId:c.phaseId},bank,c.at)
+ command(c,null,{type:'resume',phaseId:c.phaseId},bank,c.at+6000)
+ step(c)
+ assert.equal(tv(c).prize,540)
+ press(c,1,correct)
+ advance(c,c.began+9999,bank)
+ assert.equal(tv(c).prize,60)
+ press(c,2,correct)
+ advance(c,c.began+11000,bank)
+ assert.equal(tv(c).prize,0)
+ press(c,3,correct)
+ assert.deepEqual(c.players.map(p=>p.delta),[600,540,60,0])
+})
+test('Picture Points pays only the first correct player, including a same-time tie',()=>{
+ const r=setup('photoPoint')
+ step(r)
+ const right=r.current!.correct
+ press(r,0,(right+1)%4)
+ press(r,2,right)
+ press(r,1,right)
+ advance(r,r.at+100,bank)
+ press(r,3,right)
+ assert.deepEqual(r.players.map(p=>p.delta),[0,0,1000,0])
 })
 test('vote tie, hidden assignment and detection',()=>{
  const m=setup('majority');step(m)

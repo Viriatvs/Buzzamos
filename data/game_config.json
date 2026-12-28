@@ -18,5 +18,25 @@
       "en": "Identify pictures in a row to multiply speed points up to ×2.",
       "pt-PT": "Identifica imagens seguidas para multiplicar os pontos de rapidez até ×2."
     }
+  },
+  "visual": {
+    "seconds": 30,
+    "previewMs": 2000,
+    "intervalMs": 2000,
+    "revealMs": 4500,
+    "explanation": {
+      "en": "Buzz RED when the target appears. One chance. A wrong buzz costs 250.",
+      "pt-PT": "Prime o VERMELHO quando aparecer a imagem pedida. Uma tentativa. Um erro custa 250 pontos."
+    }
+  },
+  "snap": {
+    "seconds": 30,
+    "previewMs": 2200,
+    "intervalMs": 2000,
+    "revealMs": 4500,
+    "explanation": {
+      "en": "Tap red when the correct tile appears. One chance. A miss costs 250 points.",
+      "pt-PT": "Prime o vermelho quando aparecer a resposta certa. Uma tentativa. Um erro custa 250 pontos."
+    }
   }
 }

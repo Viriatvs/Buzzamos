@@ -17,6 +17,10 @@
 .gameTimes,.gameTexts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
 .gameConfig form label:not(.librow){font-weight:700;color:#f5efff;font-size:16px;gap:7px}
 .gameConfig section small{display:block;color:#cebee9;font-size:14px;line-height:1.35;font-weight:500;margin-top:6px}
+.gamePoints{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap}
+.gamePoints label{display:grid;width:min(200px,100%)}
+.gameConfig .gamePoints input{color:var(--mint);font-size:21px;font-variant-numeric:tabular-nums;min-width:0}
+.gamePoints p{flex:1 1 270px;color:#ded6fa}
 .gameTime{position:relative}
 .gameTime span{position:absolute;right:36px;top:50%;transform:translateY(-50%);color:#cdbfe8;font-size:16px;pointer-events:none}
 .gameConfig .gameTime input{font-size:21px;font-variant-numeric:tabular-nums;color:var(--mint);color-scheme:dark}

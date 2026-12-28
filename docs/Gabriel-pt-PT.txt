@@ -87,7 +87,7 @@ Nas variantes, podes mudar a entoação ou as palavras, mantendo o sentido e as 
 
 ────  APRESENTAÇÃO DAS RONDAS  ────
 
-“Pontos Visuais”  “Pontos Visuais! Identifica a imagem para ganhar 1 000 pontos.”  —  intro_pontos_visuais_X.mp3
+“Pontos Visuais”  “Pontos Visuais! Só o primeiro jogador a identificar corretamente a imagem ganha 1 000 pontos.”  —  intro_pontos_visuais_X.mp3
 
 “Contagem Visual”  “Contagem Visual! Identifica a imagem antes que o prémio desça de 1 000 para 200.”  —  intro_contagem_visual_X.mp3
 
@@ -103,11 +103,11 @@ Nas variantes, podes mudar a entoação ou as palavras, mantendo o sentido e as 
 
 “Pede Ajuda”  “Pede Ajuda! Escolhe um amigo no telemóvel. Só ele responde. Se acertar, ambos recebem 500.”  —  intro_pede_ajuda_X.mp3
 
-“Escudos”  “Escudos! Duas vidas por jogador. Dois golpes e estás fora. O mais rápido a acertar tira um escudo a um rival. Todos os acertos pontuam.”  —  intro_escudos_X.mp3
+“Escudos”  “Escudos! Cada resposta certa vale 100 pontos. O mais rápido a acertar atira uma tarte a um rival. Cada tarte tira um escudo. Se perderes os dois, ficas de fora até à próxima ronda.”  —  intro_escudos_X.mp3
 
-“Rouba Pontos”  “Rouba Pontos! Prime o vermelho na opção certa. O primeiro a acertar rouba até 200 pontos. Os restantes pontuam por rapidez.”  —  intro_rouba_pontos_X.mp3
+“Rouba Pontos”  “Rouba Pontos! Prime o vermelho uma única vez. O primeiro acerto termina a pergunta. Só quem acertou primeiro rouba até 200 pontos a um rival.”  —  intro_rouba_pontos_X.mp3
 
-“Olha Antes de Saltar”  “Olha Antes de Saltar! As opções aparecem uma a uma. Escolhe uma cor visível quanto antes para ganhar mais.”  —  intro_olha_antes_de_saltar_X.mp3
+“Olha Antes de Saltar”  “Olha Antes de Saltar! A pergunta e as quatro respostas aparecem aos poucos. Quanto mais depressa acertares, mais pontos ganhas.”  —  intro_olha_antes_de_saltar_X.mp3
 
 “Grandes Apostas”  “Grandes Apostas! Aposta até metade dos pontos antes da pergunta. Ganha 1 000 mais a aposta ou perde o valor apostado.”  —  intro_grandes_apostas_X.mp3
 
@@ -115,7 +115,7 @@ Nas variantes, podes mudar a entoação ou as palavras, mantendo o sentido e as 
 
 “Dobro ou Nada”  “Dobro ou Nada! Arrisca o último ganho ou joga pelo seguro. Um acerto vale 1 000 mais o risco. Se errares, perdes a aposta.”  —  intro_dobro_ou_nada_X.mp3
 
-“Contagem Decrescente”  “Contagem Decrescente! O prémio desce de 1 000 até 200 por etapas. Responde antes da próxima descida!”  —  intro_contagem_decrescente_X.mp3
+“Contagem Decrescente”  “Contagem Decrescente! O prémio começa nos 600 pontos e desce 60 por segundo. Acerta antes que chegue a zero!”  —  intro_contagem_decrescente_X.mp3
 
 “O Impostor”  “O Impostor! Responde à pergunta secreta A ou B. Discutam e votem no intruso. Descobre-o para ganhar 500 ou escapa para ganhar 1 000.”  —  intro_o_impostor_X.mp3
 

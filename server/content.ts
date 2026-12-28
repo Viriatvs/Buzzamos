@@ -136,20 +136,7 @@ export function prepareQuestion(bank:Bank,id:string,mode:Mode,lang:Lang){
  if(pictureMode(mode))return pictureQuestion(id,lang,mode==='visual',bank)
  const q=bank.get(id)
  if(!q)return ballot(id,lang,mode==='impostor')
- const prepared=prepare(q,lang)
- if(mode==='snap'||mode==='steal'){
-  const key=(value:string)=>value.trim().toLowerCase()
-  const seen=new Set(prepared.options.map(key))
-  const candidates=[...bank.values()].filter(other=>other!==q&&!bank.deleted?.has(other.id))
-  for(const other of shuffle(candidates)){
-   const extra=shuffle(other.translations[lang].options).find(o=>!seen.has(key(o.text)))
-   if(!extra)continue
-   seen.add(key(extra.text))
-   prepared.options.push(extra.text)
-   if(prepared.options.length===8)break
-  }
- }
- return prepared
+ return prepare(q,lang)
 }
 
 export function prepare(q:Question, lang:Lang) {

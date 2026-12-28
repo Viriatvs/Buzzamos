@@ -319,6 +319,16 @@
   min-height: 0;
 }
 .phone .ph-key:only-child { grid-area: 1 / 1 / -1 / -1; }
+.phone #snap-answer {
+  max-width: 90%;
+  max-height: 85%;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  touch-action: pan-y;
+  color: #30061c;
+  font-size: clamp(18px, min(7vw, 8vh), 40px);
+  line-height: 1.15;
+}
 .phone .ph-key {
   position: relative;
   background: linear-gradient(130deg, #ffffff1a, transparent 55%), var(--key-ink);

@@ -191,7 +191,13 @@ button:disabled{cursor:default}
 .person.locked,.person.hit{border-color:var(--ice);background:#073947}
 .person.hit img{animation:hop .65s steps(6) infinite}
 .person.out{opacity:.72;filter:grayscale(1)}
-.person svg{position:absolute;top:-.55em;right:-.2em;padding:.13em;border-radius:50%;color:#0b2836;background:var(--ice);stroke-width:3;width:1.35em;height:1.35em}
+.person .playerName{display:flex;align-items:center;gap:.28em}
+.person .shields{display:flex;gap:.08em;flex:none;color:#ffe36a;filter:drop-shadow(0 .08em #100c38)}
+.person .shields svg{width:1em;height:1.1em}
+.person .shields .spent{color:#8e88a8}
+.person:has(.shields){max-width:15em}
+.large .person .shields{font-size:.84em}
+.person>svg{position:absolute;top:-.55em;right:-.2em;padding:.13em;border-radius:50%;color:#0b2836;background:var(--ice);stroke-width:3;width:1.35em;height:1.35em}
 .person strong{position:absolute;left:50%;bottom:96%;font-weight:900;color:#89ffbe;font-size:1.35em;-webkit-text-stroke:.08em #260638;paint-order:stroke;animation:score 1s ease-out both}
 @keyframes score{0%{opacity:0;transform:translateY(60%)}50%{transform:translateY(-20%)}}
 .person>i{position:absolute;bottom:0;left:0;height:.25em;background:#6beef2}

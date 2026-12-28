@@ -313,6 +313,27 @@ test("Gabriel sneaks in and out at the edges during Point Stealer",async({page:t
   await button(tv,'Reduce motion').click()
   await expect(peek).toHaveCount(0)
   await expect(tv.locator('.commentator .burglar')).toBeVisible()
+  const prompt=await tv.locator('.stealBoard .prompt').innerText()
+  const correct=answers.get(prompt.trim())
+  expect(correct).toBeTruthy()
+  const nextTile=async(right:boolean)=>{
+   const previous=await tv.locator('.reel b').textContent()
+   await tv.waitForFunction(({previous,correct,right})=>{
+    const current=document.querySelector('.stealBoard .reel b')?.textContent
+    return current&&current!==previous&&(current===correct)===right
+   },{previous,correct,right},{timeout:22000})
+  }
+  await nextTile(false)
+  const red=phones[0].locator('.ph-key')
+  await red.tap()
+  await expect(red).toBeDisabled()
+  await expect(phones[0].locator('.ph-locked')).toBeVisible()
+  await expect(phones[1].locator('.ph-key')).toBeEnabled()
+  await nextTile(true)
+  await phones[1].locator('.ph-key').tap()
+  await expect(phones[1].locator('.picks button')).toBeVisible({timeout:2000})
+  await expect(tv.locator('.display.target')).toBeVisible()
+  await expect(phones[0].locator('.picks button')).toHaveCount(0)
  }finally{await server.close()}
 })
 

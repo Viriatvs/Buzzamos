@@ -1,9 +1,9 @@
 import {inCategory,categories,pictureSets,pictureMode,modes,multiplayerOnly,standardRound,optionInterval,gameTiming,type GameConfig} from '../shared'
 import {digest} from './config'
 import {pictureFrame} from './pictures'
-import {reelOrder,optionIndex,pictureStep,questionPrompt,countdownPrize} from '../shared'
+import {minQuestions,minSeconds,reelOrder,optionIndex,pictureStep,revealText,countdownPrize,picturePrize} from '../shared'
 import {matches,type Rotation} from './content'
-import {debugCount,pictureModes,reel,social,stealLimit,validRoundOrder,type Regular} from '../shared'
+import {debugCount,pictureModes,reel,social,defaultPoints,answerPoints,validRoundOrder,type Regular} from '../shared'
 import {randomInt, randomUUID } from "node:crypto"
 import { defaults, type Cmd, type Contestant, type HostState, type Lang, type Mode, type Phase, type PhoneState, type Player, type Settings } from "../shared"
 import { plan, prepare, prepareQuestion, type Bank } from "./content"
@@ -166,7 +166,7 @@ export function configure(r:Room, settings:Settings) {
 // The random lobby ID keeps replacements stable across updates, reloads and Start.
 function startSettings(r:Room):Settings {
   const solo=r.players.length===1
-  const incompatible=(mode:Regular)=>solo?multiplayerOnly(mode):mode==='impostor'
+  const incompatible=(mode:Regular)=>solo?multiplayerOnly(mode):social(mode)
   if(!solo&&(r.players.length!==2||!r.settings.rounds.some(x=>incompatible(x.mode))))return r.settings
   const taken=new Set(r.settings.rounds.map(round=>round.mode))
   // Classic reserves Bomb and Point Stealer for its special fourth round.
@@ -178,11 +178,12 @@ function startSettings(r:Room):Settings {
   let repeat=0
   const rounds=r.settings.rounds.flatMap(round=>{
     if(!incompatible(round.mode))return [round]
-    const replacement=unused.pop()??(solo?undefined:pool[repeat++%pool.length])
+    const replacement=unused.pop()??(solo?undefined:!taken.has('bomb')?{mode:'bomb' as const}:pool[repeat++%pool.length])
     if(!replacement)return []
+    taken.add(replacement.mode)
     const next=standardRound(replacement.mode,r.games)
-    if(round.mode!=='bomb'&&round.seconds!==standardRound(round.mode,r.games).seconds)next.seconds=round.seconds
-    return [{...next,count:round.count}]
+    if(round.mode!=='bomb'&&round.seconds!==standardRound(round.mode,r.games).seconds)next.seconds=Math.max(minSeconds(next.mode),round.seconds)
+    return [{...next,count:Math.max(minQuestions(next.mode),round.count)}]
   })
   return {...r.settings,teams:solo?0:r.settings.teams,rounds}
 }
@@ -232,12 +233,13 @@ const isCountdown=(m:Mode)=>m==='countdown'||m==='photoCountdown'
 const isStreak=(m:Mode)=>m==='streak'||m==='photoStreak'
 const running=(r:Room,p:Member)=>r.phase==="answer"&&mode(r)==="final"&&!p.out&&p.pick?.choice!==r.current?.correct
 const game=(r:Room)=>r.games?.[mode(r)]
+const modePoints=(r:Room)=>game(r)?.points??defaultPoints(mode(r))
 const bankSpeedPercent=(r:Room)=>r.games?.final?.bankSpeedPercent??gameTiming.bankSpeedPercent
 function duration(r:Room) {
  const m=mode(r),config=game(r)
  if(m==='final')return config?config.seconds*1000:r.tuning.finalQuestionMs
  if(m==='bomb')return config?.seconds?config.seconds*1000:Infinity
- return r.tuning.regularMs||activeRound(r).seconds*1000
+ return r.tuning.regularMs||Math.max(minSeconds(m),activeRound(r).seconds)*1000
 }
 function openAnswers(r:Room){
  const ms=duration(r)
@@ -249,10 +251,7 @@ function showQuestion(r:Room){
  if(delay)enter(r,'preview',delay)
  else openAnswers(r)
 }
-export function speedPoints(elapsed:number, durationMs:number, tuning=rules) {
- const fraction=Math.max(0,Math.min(1,1-elapsed/durationMs))
- return Math.round(tuning.speedMin+(tuning.speedMax-tuning.speedMin)*fraction)
-}
+export {speedPoints} from '../shared'
 const say=(r:Room,en:string,pt:string)=>tr(r.settings.lang,en,pt)
 function lowest(r:Room){
  const eligible=alive(r)
@@ -320,9 +319,9 @@ function decideCategory(r:Room,bank:Bank){
 function intro(r:Room,bank:Bank){
  if(!r.singleDevice)delete r.selected
  delete r.ballot
- // Only The Impostor needs a third voter. They leave before the next round.
- if(r.debug&&mode(r)==='impostor')r.players.push(member(say(r,'Guest CPU','CPU extra'),'/cpu.svg',0,''))
- while(mode(r)==='impostor'&&r.players.length<3){
+ // Both voting modes need a third player in debug games.
+ if(r.debug&&social(mode(r)))r.players.push(member(say(r,'Guest CPU','CPU extra'),'/cpu.svg',0,''))
+ while(social(mode(r))&&r.players.length<3){
   r.deck.splice(0,activeRound(r).count)
   r.round++
  }
@@ -355,7 +354,7 @@ function tile(r:Room){
  return order[Math.min(order.length-1,Math.floor(elapsed/gap))]
 }
 function prize(r:Room){
- return countdownPrize(r.at-r.began,duration(r))
+ return mode(r)==='countdown'?countdownPrize(r.at-r.began,modePoints(r)):picturePrize(r.at-r.began,duration(r),modePoints(r))
 }
 function mask(r:Room,p:Member){
  if(p.out||p.locked||r.paused)return []
@@ -364,6 +363,7 @@ function mask(r:Room,p:Member){
  if(r.phase==='bet')return m==='double'?[0,1]:[0,1,2,3]
  if(r.phase!=='answer'||((m==='bomb'||m==='friend')&&p.id!==r.special.actor))return []
  if(reel(m))return [0]
+ if(m==='leap')return [0,1,2,3]
  return [0,1,2,3].slice(0,tile(r)+1)
 }
 function clearLocks(r:Room){for(const p of r.players){p.locked=false;p.target=undefined}}
@@ -417,7 +417,7 @@ function preview(r:Room,bank:Bank,extra=false){
   }
   r.lastCorrectColor=q.correct
  }
- if(reel(m))r.current.order=reelOrder(r.current,Math.floor(duration(r)/interval(r)),shuffle)
+ if(reel(m))r.current.order=reelOrder(r.current,Math.floor(duration(r)/interval(r)),randomInt)
  r.deck.splice(index,1)
  r.used.push(id)
  clearLocks(r)
@@ -468,9 +468,9 @@ function select(r:Room){
  if(m==='hit'){
   b.shields!--
   if(!b.shields)b.out=true
-  r.special.note=auto+a.name+' → '+b.name+' −1 🛡'
+  r.special.note=auto+a.name+' → '+b.name+say(r,' −1 shield',' −1 escudo')
  }else{
-  const n=Math.min(stealLimit,b.score)
+  const n=Math.min(modePoints(r),b.score)
   award(a,n);award(b,-n)
   r.special.note=auto+b.name+' → '+a.name+' · '+n+' pts'
  }
@@ -479,8 +479,9 @@ function select(r:Room){
 function expire(r:Room){
  const p=r.players.find(x=>x.id===r.special.actor)!
  const inReveal=r.phase==='reveal'
+ const balance=p.score
  award(p,-r.tuning.bonus)
- const loss=Math.abs(p.delta)
+ const loss=balance-p.score
  r.special.explosion={name:p.name,loss}
  delete r.special.fuse
  r.special.note=say(r,'Boom! ','Bum! ')+p.name+(loss?' −'+loss:' 0')+' pts'
@@ -492,14 +493,15 @@ function voteResult(r:Room){
  const spy=r.players.find(p=>p.id===r.special.spy)!
  const top=Math.max(...counts)
  const caught=top>0&&counts.indexOf(top)===counts.lastIndexOf(top)&&r.players[counts.indexOf(top)]===spy
- for(const p of r.players)if(p.target===spy.id)award(p,r.tuning.bonus)
- if(!caught&&spy.pick)award(spy,r.tuning.regularPoints)
+ for(const p of r.players)if(p.target===spy.id)award(p,modePoints(r))
+ if(!caught&&spy.pick)award(spy,2*modePoints(r))
  r.current!.explanation=spy.name+' ('+r.special.minority+') '+(caught?say(r,'was caught!','foi apanhado!'):say(r,'escaped!','escapou!'))
  r.special.note=say(r,'Impostor · ','Impostor · ')+spy.name
  settle(r)
 }
 function resolve(r:Room){
  const m=mode(r),q=r.current!,sp=r.special,t=r.tuning
+ const points=modePoints(r)
  sp.elapsed=r.at-r.began
  if(social(m)){
   const counts=q.options.map((_,i)=>r.players.filter(p=>p.pick?.choice===i).length)
@@ -511,32 +513,28 @@ function resolve(r:Room){
   }
   const max=Math.max(...counts)
   sp.winners=counts.flatMap((n,i)=>n&&n===max?[i]:[])
-  for(const p of r.players)if(p.pick&&sp.winners.includes(p.pick.choice))award(p,t.bonus)
-  q.explanation=max?say(r,'Most popular choices earn 500 points.','As opções mais votadas valem 500 pontos.'):say(r,'No votes.','Sem votos.')
+  for(const p of r.players)if(p.pick&&sp.winners.includes(p.pick.choice))award(p,points)
+  q.explanation=max?say(r,'Most popular choices earn '+points+' points.','As opções mais votadas valem '+points+' pontos.'):say(r,'No votes.','Sem votos.')
  }else if(m!=='final'){
   const correct=alive(r).filter(p=>p.pick?.choice===q.correct).sort((a,b)=>a.pick!.elapsed-b.pick!.elapsed||a.order!-b.order!)
   for(const p of alive(r)){
    const hit=correct.includes(p)
    const elapsed=p.pick?.elapsed??sp.elapsed
    const gap=reel(m)?interval(r):0
-   const speed=speedPoints(gap?elapsed%gap:elapsed,gap||duration(r),t)
+   const base=answerPoints(m,points,elapsed,duration(r),gap)
    if(hit){p.correct++;p.responseMs+=elapsed;p.roundHits!++;p.roundMs!+=elapsed}
    if(isStreak(m))p.streak=hit?(p.streak||0)+1:0
-   const countdown=()=>1000-200*Math.floor(5*elapsed/duration(r))
-   const streak=()=>Math.round(speed*Math.min(2,.75+p.streak!*.25))
-   const calc:Record<Regular,()=>number>={
-    point:()=>t.regularPoints,speed:()=>speed,leap:()=>speed,hit:()=>speed,
-    pixel:()=>speed,zoom:()=>speed,visual:()=>speed,snap:()=>speed,steal:()=>p===correct[0]?0:speed,
-    stakes:()=>t.regularPoints+p.stake!,double:()=>t.regularPoints+p.stake!,
-    countdown,streak,photoPoint:()=>t.regularPoints,photoCountdown:countdown,photoStreak:streak,
-    bomb:()=>0,friend:()=>t.bonus,majority:()=>0,impostor:()=>0
-   }
-   award(p,hit?calc[m]():(m==='snap'||m==='visual')&&p.pick?-t.miss:-(p.stake||0))
+   let reward=base
+   if(isStreak(m))reward=Math.round(base*Math.min(2,.75+p.streak!*.25))
+   if(m==='stakes'||m==='double')reward+=p.stake!
+   // Point Stealer transfers the actual amount only after a target is selected.
+   if(m==='steal'||(m==='photoPoint'&&p!==correct[0]))reward=0
+   award(p,hit?reward:(m==='snap'||m==='visual')&&p.pick?-t.miss:-(p.stake||0))
    p.previous=Math.max(0,p.delta)
   }
   if(m==='friend'&&correct.length){
    const friend=r.players.find(p=>p.id===sp.friend)!
-   if(friend?.connected)award(friend,t.bonus)
+   if(friend?.connected)award(friend,points)
   }
   if(m==='bomb'&&correct.length){
    const holder=correct[0]
@@ -555,7 +553,12 @@ function resolve(r:Room){
  settle(r)
 }
 function checkAnswered(r:Room){
- if(reel(mode(r)))return
+ const m=mode(r)
+ if(m==='snap'||m==='visual')return
+ if(m==='steal'&&alive(r).some(p=>p.pick?.choice===r.current!.correct)){
+  resolve(r)
+  return
+ }
  if(gameOver(r)||!alive(r).some(p=>mask(r,p).length))resolve(r)
 }
 function transition(r:Room,bank:Bank){
@@ -578,7 +581,7 @@ function transition(r:Room,bank:Bank){
    const last=m==='hit'&&new Set(alive(r).map(p=>p.team||p.id)).size<=1
    if(last||r.number>=activeRound(r).count){
     if(r.singleDevice){
-     if(r.debug&&m==='impostor')r.players.pop()
+     if(r.debug&&social(m))r.players.pop()
      if(!r.debug&&r.round===r.settings.rounds.length)finish(r)
      else {r.round++;intro(r,bank)}
      return
@@ -615,12 +618,14 @@ function displayDeadline(r:Room) {
   return r.hostGoneAt===null || !inPlay(r) ? Infinity : r.hostGoneAt+r.tuning.screenGraceMs
 }
 function due(r:Room,localPrize=false) {
-  const steps=mode(r)==='pixel'||mode(r)==='zoom'?8:!localPrize&&isCountdown(mode(r))?5:1
+  const steps=mode(r)==='pixel'||mode(r)==='zoom'?8:!localPrize&&mode(r)==='photoCountdown'?5:1
+  const drop=!localPrize&&r.phase==='answer'&&mode(r)==='countdown'&&prize(r)>0
+    ?r.began+(Math.floor((r.at-r.began)/1000)+1)*1000:Infinity
   const edge=r.phase==='answer'&&steps>1?r.began+Math.ceil((Math.floor((r.at-r.began)*steps/duration(r))+1)*duration(r)/steps):Infinity
   const gap=r.phase==='answer'?interval(r):0
   const next=gap?Math.floor((r.at-r.began)/gap)+1:Infinity
   const nextChoice=next<(r.current?.order?.length??4)?r.began+next*gap:Infinity
-  return Math.min(r.debug?.botAt??Infinity,r.special?.fuse??Infinity,edge,nextChoice,r.timer??Infinity,displayDeadline(r),...r.players.filter(p=>running(r,p)).map(p=>r.at+Math.ceil(Math.round(p.bank*100)/bankSpeedPercent(r))))
+  return Math.min(r.debug?.botAt??Infinity,r.special?.fuse??Infinity,drop,edge,nextChoice,r.timer??Infinity,displayDeadline(r),...r.players.filter(p=>running(r,p)).map(p=>r.at+Math.ceil(Math.round(p.bank*100)/bankSpeedPercent(r))))
 }
 
 export function nextWake(r:Room,localPrize=false) {
@@ -697,7 +702,7 @@ function removePlayer(r:Room,id:string,bank:Bank,offlineOnly=false){
   return
  }
  if(r.phase==='standings')return
- if(m==='impostor'&&r.players.length<3){
+ if(social(m)&&r.players.length<3){
   // Drop only the unused slots belonging to this round.
   r.deck.splice(0,activeRound(r).count-r.number)
   r.special={note:say(r,'Round skipped · needs three players','Ronda ignorada · requer três jogadores')}
@@ -738,7 +743,7 @@ function removePlayer(r:Room,id:string,bank:Bank,offlineOnly=false){
  }else if(r.phase==='answer'){
   // The host can remove a player while paused. Check locks, not the disabled phone inputs.
   const waiting=alive(r).some(p=>!p.locked&&(!(m==='friend'||m==='bomb')||p.id===sp.actor))
-  if((!waiting&&!reel(m))||(m==='hit'&&alive(r).length<=1))resolve(r)
+  if((!waiting&&m!=='snap'&&m!=='visual')||(m==='hit'&&alive(r).length<=1))resolve(r)
  }
 }
 function playComputers(r:Room,bank:Bank){
@@ -922,6 +927,7 @@ export function asPhone(r:Room,id:string,now:number):PhoneState {
   const letter=mode(r)==='impostor'&&['preview','answer'].includes(r.phase)?
     (id===r.special.spy?r.special.minority:r.special.minority==='A'?'B':'A'):undefined
   return {...common(r,now),me:asPlayer(p),categoryVote:r.phase==='category'?r.ballot?.votes[id]:undefined,teamCounts:teamCounts(r),mask:mask(r,p),letter,
+    snapAnswer:mode(r)==='snap'&&p.pick&&(r.phase==='answer'||r.phase==='reveal')?r.current?.options[p.pick.choice]:undefined,
     hasBomb:mode(r)==='bomb'&&r.special.fuse!==undefined&&id===r.special.actor,
     targets:targets(r,p).map(({id,name,avatar})=>({id,name,avatar}))}
 }
@@ -943,7 +949,7 @@ export function asHost(r:Room,bank:Bank,joinUrl:string,now:number):HostState {
   const state:HostState = {
     bankSpeedPercent:mode(r)==='final'?bankSpeedPercent(r):undefined,
     games:partyLobby?r.games:undefined,
-    gameExplanation:game(r)?.explanation,
+    modePoints:modePoints(r),gameExplanation:game(r)?.explanation,
     durationMs:r.timer===null?undefined:r.timer-r.began,
     customCategories:inventory?bank.customCategories:undefined,
     ...common(r,now),players:standings(r),results:r.results,joinUrl,reason,canStart:!!inventory&&!reason,canSkip:canSkip(r),
@@ -980,8 +986,10 @@ export function asHost(r:Room,bank:Bank,joinUrl:string,now:number):HostState {
       state.picture=pictureFrame(r.current,m,step,r.phase==='reveal',r.settings.lang,bank)
     }
     const shown=state.tile
-    const prompt=r.phase==='reveal'?text:questionPrompt(m,text,shown??-1)
-    const visible=r.phase==='preview'||m==='visual'?[]:
+    const stage=r.phase==='reveal'?3:shown??-1
+    const prompt=revealText(m,text,stage)
+    const visible=m==='leap'?options.map(o=>revealText(m,o,stage)):
+      r.phase==='preview'||m==='visual'?[]:
       reel(m)?[options[r.phase==='reveal'?correct:tile(r)]]:
       options.map((o,i)=>shown===undefined||i<=shown?o:'')
     state.question={text:prompt,options:visible,...(r.phase==='reveal'?{correct,explanation}:{})}

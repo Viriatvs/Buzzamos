@@ -261,10 +261,9 @@ function Keypad({ state, connected, pt, send }: {
   const [error, setError] = useState("")
   const busy = useRef(false)
   const playing = phase==="answer" || phase==="bet"
-  const locked = playing && (me.locked || press?.accepted)
+  const {snapAnswer} = state
+  const locked = snapAnswer !== undefined || (playing && (me.locked || press?.accepted))
   const active = connected && playing && !!state.mask?.length && !paused && !locked && !press
-  const quiet = reel(state.mode) && phase==="answer"
-  const showLive = quiet ? connected && !paused && !me.out : active
   const colours = pt ? ["Vermelho", "Azul", "Verde", "Amarelo"] : ["Red", "Blue", "Green", "Yellow"]
 
   async function answer(choice: number) {
@@ -276,7 +275,7 @@ function Keypad({ state, connected, pt, send }: {
       const ack = await send({ type: "answer", phaseId, choice })
       if (ack.ok) {
         setPress({ index: choice, accepted: true })
-        if (!quiet) vibrate()
+        if (!reel(state.mode)) vibrate()
         return
       }
       setError(ack.error || "")
@@ -288,21 +287,22 @@ function Keypad({ state, connected, pt, send }: {
   const status =
     !connected ? <><WifiOff /> {pt ? "A restabelecer ligação…" : "Reconnecting…"}</> :
     paused ? <><Pause /> {pt ? "Em pausa" : "Game paused"}</> :
-    quiet && !error ? <><Gamepad2 />{pt ? "Olha para a TV" : "Watch the TV"}</> :
     locked ? <><LockKeyhole /> {pt ? "Resposta registada" : "Answer locked"}</> :
     press ? <><LoaderCircle className="ph-spinner" />{pt ? "A enviar…" : "Sending…"}</> :
     error ? <>{error}</> :
+    active && reel(state.mode) ? <><Gamepad2 />{pt ? "Olha para a TV" : "Watch the TV"}</> :
     active ? <><Gamepad2 />{pt ? "Responde agora!" : "Answer now!"}</> :
     phase === "preview" ? <><Tv />{pt ? "Prepara-te" : "Get ready"}</> :
     <><Tv />{pt ? "Olha para a TV" : "Watch the TV"}</>
   return <div className="ph-remote">
-    <div role="status" className={"ph-state" + (showLive ? " ph-live" : !quiet && locked ? " ph-locked" : "")}>
+    <div role="status" className={"ph-state" + (active ? " ph-live" : locked ? " ph-locked" : "")}>
       {state.letter && <b>{pt?"Pergunta":"Prompt"} {state.letter} · </b>}{status}
     </div>
     <div className="ph-grid">
       {(reel(state.mode) ? colours.slice(0, 1) : colours).map((col, i) => <button key={i} type="button"
-          className={"ph-key ph-key-" + i + (!quiet && i === press?.index ? " ph-chosen" : "")}
-          disabled={!showLive||(!quiet&&!state.mask?.includes(i))} aria-label={"ABCD"[i] + " " + col}
+          className={"ph-key ph-key-" + i + (state.mode!=="visual" && state.mode!=="steal" && (snapAnswer !== undefined || i === press?.index) ? " ph-chosen" : "")}
+          aria-describedby={snapAnswer ? "snap-answer" : undefined}
+          disabled={!active||!state.mask?.includes(i)} aria-label={"ABCD"[i] + " " + col}
           onPointerDown={event => {
             if (event.isPrimary && event.button === 0) void answer(i)
           }}
@@ -310,9 +310,11 @@ function Keypad({ state, connected, pt, send }: {
             // Keyboard and assistive-technology activation without a pointer.
             if (event.detail === 0) void answer(i)
           }}>
+        {snapAnswer ? <strong id="snap-answer" aria-live="polite">{snapAnswer}</strong> : <>
         <span>{"ABCD"[i]}</span>
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d={keySymbols[i]} /></svg>
-        {!quiet && locked && press?.index === i && <Check size={26} strokeWidth={4} />}
+        {locked && press?.index === i && (reel(state.mode) ? <LockKeyhole size={26}/> : <Check size={26} strokeWidth={4} />)}
+        </>}
       </button>)}
     </div>
   </div>

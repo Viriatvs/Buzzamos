@@ -3,7 +3,7 @@ import {QRCodeSVG} from 'qrcode.react'
 import {ArrowUp,ArrowDown,Check,Play,Plus,Shuffle,Trash2,UserRoundPlus,WifiOff,X} from 'lucide-react'
 import type {GameProps} from './Display'
 import {Images,Settings2} from "lucide-react"
-import {pictureSets,pictureMode,modes,modeName,social,standardRound,type GameConfig,type Regular,type Round,type Mode} from '../shared'
+import {minQuestions,minSeconds,pictureSets,pictureMode,modes,modeName,social,standardRound,type GameConfig,type Regular,type Round,type Mode} from '../shared'
 import {Cabinet} from './Art'
 import {defaults,categories,topics,modeAllowed,validRoundOrder,pictureModes} from '../shared'
 const availableModes=Object.keys(modes) as Regular[]
@@ -45,7 +45,7 @@ function randomRounds(count:number,games?:GameConfig){
   const choices=pool.filter(m=>modeAllowed(m,index))
   const mode=choices[Math.floor(Math.random()*choices.length)]
   pool.splice(pool.indexOf(mode),1)
-  return {...standardRound(mode,games),count:3+Math.floor(Math.random()*3)}
+  return {...standardRound(mode,games),count:Math.max(minQuestions(mode),3+Math.floor(Math.random()*3))}
  })
 }
 function removeRound(rounds:Round[],index:number){
@@ -84,12 +84,12 @@ export function Setup({s,pt,send,close}:GameProps&{close:()=>void}){
    <div className="setupRow">
    <label>{pt?'Modo':'Mode'}<select value={r.mode} onChange={e=>{
     const mode=e.target.value as Regular
-    patch(n,{mode,seconds:standardRound(mode,s.games).seconds,count:mode==='hit'?20:r.mode==='hit'?5:r.count,...(social(mode)||pictureMode(mode)!==pictureMode(r.mode)?{category:'all',topic:undefined,difficulty:'all'}:{})})
+    patch(n,{mode,seconds:standardRound(mode,s.games).seconds,count:mode==='hit'||r.mode==='hit'?standardRound(mode,s.games).count:r.count,...(social(mode)||pictureMode(mode)!==pictureMode(r.mode)?{category:'all',topic:undefined,difficulty:'all'}:{})})
    }}>{availableModes.map(m=><option key={m} value={m} disabled={!modeAllowed(m,n)}>
     {pictureMode(m)?'🖼️':'📄'} {modeName(m,pt)}{!modeAllowed(m,n)&&(pt?' (ronda 4+)':' (round 4+)')}
    </option>)}</select></label>
-   <label>{r.mode==='hit'?(pt?'Limite':'Question cap'):r.mode==='bomb'?(pt?'Ciclos':'Cycles'):pt?'Perguntas':'Questions'}<input type="number" min={1} max={20} required value={r.count||''} onChange={e=>patch(n,{count:+e.target.value})}/></label>
-   {r.mode!=='bomb'&&<label>{pt?'Segundos':'Seconds'}<input type="number" min={3} max={60} required value={r.seconds||''} onChange={e=>patch(n,{seconds:+e.target.value})}/></label>}
+   <label>{r.mode==='hit'?(pt?'Limite':'Question cap'):r.mode==='bomb'?(pt?'Ciclos':'Cycles'):pt?'Perguntas':'Questions'}<input type="number" min={minQuestions(r.mode)} max={20} required value={r.count||''} onChange={e=>patch(n,{count:+e.target.value})}/></label>
+   {r.mode!=='bomb'&&<label>{pt?'Segundos':'Seconds'}<input type="number" min={minSeconds(r.mode)} max={60} required value={r.seconds||''} onChange={e=>patch(n,{seconds:+e.target.value})}/></label>}
    </div>
    <div className="setupRow">
    <label>{pt?'Dificuldade':'Difficulty'}<select disabled={social(r.mode)} value={r.difficulty} onChange={e=>patch(n,{difficulty:e.target.value})}>{['all','easy','medium','hard'].map((c,i)=><option value={c} key={c}>{pt?['Todas','Fácil','Média','Difícil'][i]:c[0].toUpperCase()+c.slice(1)}</option>)}</select></label>
@@ -97,7 +97,7 @@ export function Setup({s,pt,send,close}:GameProps&{close:()=>void}){
    <button type="button" className="icon" aria-label="Move down" disabled={n===cfg.rounds.length-1||!validRoundOrder(moved(n,1))} onClick={()=>update(moved(n,1))}><ArrowDown/></button>
    <button type="button" className="icon" aria-label="Remove round" disabled={cfg.rounds.length===1||!validRoundOrder(removed(n))} onClick={()=>update(removed(n))}><Trash2/></button>
    </div>
-   <p>{s.games?.[r.mode]?.explanation[cfg.lang]??modes[r.mode][cfg.lang==='pt-PT'?3:2]} {r.mode==='impostor'?'(3+)':''}</p>
+   <p>{s.games?.[r.mode]?.explanation[cfg.lang]??modes[r.mode][cfg.lang==='pt-PT'?3:2]} {social(r.mode)?'(3+)':''}</p>
    </fieldset>)}
    <div className="setupRow">
     <button className="option" type="button" disabled={cfg.rounds.length>=17} onClick={()=>update([...cfg.rounds,standardRound('point',s.games)])}><Plus/>{pt?'Adicionar ronda':'Add round'}</button>

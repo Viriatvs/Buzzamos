@@ -106,6 +106,37 @@ test('Game config persists bilingual settings per mode and applies them to new r
  }finally{await server.close()}
 })
 
+test('Points are saved per mode and automatic explanations respect custom text',async({page},info)=>{
+ const server=await start(info.outputPath('points.db'))
+ try{
+  await page.goto(server.origin+'/game_config')
+  await page.getByRole('button',{name:'PT',exact:true}).click()
+  const game=page.getByRole('combobox',{name:'Jogo',exact:true})
+  const points=page.getByRole('spinbutton',{name:'Pontos',exact:true})
+  const save=page.getByRole('button',{name:'Guardar alterações'})
+  await expect(points).toHaveValue('1000')
+  await game.selectOption('hit')
+  await expect(points).toHaveValue('100')
+  await page.getByRole('textbox',{name:'English'}).fill('Earn points for a correct answer.')
+  await points.fill('375')
+  await expect(page.getByRole('textbox',{name:'Português (Portugal)'})).toHaveValue(/375/)
+  await expect(page.getByRole('textbox',{name:'English'})).toHaveValue('Earn points for a correct answer.')
+  await save.click()
+  await expect(page.getByRole('status')).toContainText('Guardado')
+  await page.reload()
+  await expect(points).toHaveValue('1000')
+  await game.selectOption('hit')
+  await expect(points).toHaveValue('375')
+  await page.screenshot({path:info.outputPath('points.png'),fullPage:true})
+  await page.getByRole('button',{name:'Repor predefinições'}).click()
+  await expect(points).toHaveValue('100')
+  await save.click()
+  await expect(page.getByRole('status')).toContainText('Guardado')
+  await game.selectOption('final')
+  await expect(points).toHaveCount(0)
+ }finally{await server.close()}
+})
+
 test('Game config saves fuse limits and Time Bank speed',async({page},info)=>{
  const server=await start(info.outputPath('timing.db'))
  try{
@@ -113,7 +144,8 @@ test('Game config saves fuse limits and Time Bank speed',async({page},info)=>{
   const game=page.getByRole('combobox',{name:'Game',exact:true})
   const save=page.getByRole('button',{name:'Save changes'})
   await game.selectOption('snap')
-  await expect(page.getByLabel('Time per question')).toHaveValue('20')
+  await expect(page.getByLabel('Time per question')).toHaveValue('30')
+  await expect(page.getByLabel('Time per question')).toHaveAttribute('min','30')
   await expect(page.getByLabel('Time between options')).toHaveValue('0.9')
   await game.selectOption('bomb')
   const min=page.getByLabel('Minimum fuse'),max=page.getByLabel('Maximum fuse')
@@ -205,6 +237,48 @@ test('Preview uses unsaved timings for one question and preserves the draft with
  expect(writes).toEqual([])
 })
 
+test('Countdown preview animates the prize each second down to zero',async({page})=>{
+ await page.clock.install({time:new Date('2026-01-01T10:00:00Z')})
+ await page.goto('/game_config')
+ await page.getByRole('combobox',{name:'Game',exact:true}).selectOption('countdown')
+ await page.getByLabel('Points',{exact:true}).fill('800')
+ await page.getByLabel('Delay before options').fill('0')
+ await page.clock.pauseAt(new Date('2026-01-01T10:01:00Z'))
+ await page.getByRole('button',{name:'Preview',exact:true}).click()
+ const prize=page.locator('.countdownPrize b')
+ await expect(prize).toHaveText('800 pts')
+ await page.clock.runFor(1000)
+ await expect(prize).toHaveText('720 pts')
+ await expect(prize).toHaveCSS('animation-name','prizeDrop')
+ await page.clock.runFor(9250)
+ await expect(prize).toHaveText('0 pts')
+})
+
+test('Leap preview reveals all answers in sync and accepts D at the first opportunity',async({page})=>{
+ await page.clock.install({time:new Date('2026-01-01T10:00:00Z')})
+ await page.goto('/game_config')
+ await page.getByRole('combobox',{name:'Game',exact:true}).selectOption('leap')
+ await page.getByRole('spinbutton',{name:'Reading time',exact:true}).fill('1')
+ await page.getByLabel('Time between stages').fill('0.5')
+ await page.clock.pauseAt(new Date('2026-01-01T10:01:00Z'))
+ const response=page.waitForResponse(r=>r.url().endsWith('/api/game_config/sample/leap?lang=en'))
+ await page.getByRole('button',{name:'Preview',exact:true}).click()
+ const sample=await (await response).json()
+ const dialog=page.getByRole('dialog')
+ const buttons=dialog.locator('button.choice')
+ const texts=dialog.locator('.sampleBoard h3,button.choice b')
+ const full=[sample.text,...sample.options]
+ const partial=(step:number)=>full.map(s=>Array.from(s).slice(0,Math.ceil(Array.from(s).length*step/5)).join('')+'…')
+ await expect(texts).toHaveText(partial(1))
+ await expect(buttons.last()).toBeDisabled()
+ await page.clock.runFor(1000)
+ await expect(texts).toHaveText(partial(2))
+ await expect(dialog.locator('button.choice:enabled')).toHaveCount(4)
+ await buttons.last().click()
+ await expect(texts).toHaveText(full)
+ await expect(buttons.last()).toHaveClass(/selected/)
+})
+
 test('Portuguese preview supports picture reels, progressive frames and mobile controls',async({page},info)=>{
  await page.setViewportSize({width:360,height:740})
  await page.goto('/game_config')
@@ -236,10 +310,16 @@ test('Game config rejects unknown modes, invalid times, missing translations and
  expect((await request.get('/api/game_config/sample/unknown?lang=en',{headers})).status()).toBe(400)
  expect((await request.get('/api/game_config/sample/speed?lang=xx',{headers})).status()).toBe(400)
  expect((await request.get('/api/game_config/sample/point?lang=en')).status()).toBe(403)
+ for(const id of ['snap','visual','steal'] as const){
+  const config=defaultGame(id)
+  for(const patch of [{seconds:29},{intervalMs:5001}]){
+   expect((await request.put('/api/game_config/'+id,{headers,data:{...config,...patch}})).status()).toBe(400)
+  }
+ }
  const data=defaultGame('point')
  expect((await request.put(path,{data})).status()).toBe(403)
  expect((await request.put('/api/game_config/unknown',{headers,data})).status()).toBe(400)
- for(const patch of [{seconds:0},{seconds:61},{previewMs:-1},{revealMs:0},{intervalMs:3001},{explanation:{en:' '}}]){
+ for(const patch of [{points:-1},{points:0.5},{points:100001},{seconds:0},{seconds:61},{previewMs:-1},{revealMs:0},{intervalMs:3001},{explanation:{en:' '}}]){
   expect((await request.put(path,{headers,data:{...data,...patch}})).status()).toBe(400)
  }
 })

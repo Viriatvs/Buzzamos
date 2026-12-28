@@ -21,7 +21,10 @@ test('one browser can play five games, see the score and play again',async({page
   for(let n=1;n<=5;n++){
    await expect(page.locator('.display.answer .soloMeta span')).toHaveText('Question '+n+'/5')
    await expect(answers(page)).toHaveCount(4)
-   if(n===1)await page.keyboard.press('a')
+   if(game===4&&n===1){
+    await expect(answers(page).last()).toBeEnabled()
+    await page.keyboard.press('d')
+   }else if(n===1)await page.keyboard.press('a')
    else if(n===2)await page.keyboard.press('1')
    else await answers(page).first().click()
    await expect(page.locator('.display.reveal .soloButtons .correct')).toHaveCount(1)

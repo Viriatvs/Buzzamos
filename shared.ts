@@ -59,7 +59,7 @@ export interface LibraryEntry {
 }
 export const stealLimit = 200
 export const modes = {
- photoPoint:['Picture Points','Pontos Visuais','Identify the picture for 1,000 points.','Identifica a imagem para ganhar 1 000 pontos.'],
+ photoPoint:['Picture Points','Pontos Visuais','Only the first player to identify the picture correctly earns 1,000 points.','Só o primeiro jogador a identificar corretamente a imagem ganha 1 000 pontos.'],
  photoCountdown:['Picture Countdown','Contagem Visual','Identify the picture before the prize drops from 1,000 to 200.','Identifica a imagem antes que o prémio desça de 1 000 para 200.'],
  photoStreak:['Picture Streak','Imagens em Série','Identify pictures in a row to multiply speed points up to ×2.','Identifica imagens seguidas para multiplicar os pontos de rapidez até ×2.'],
  point:['Point Builder','Soma Pontos','Match the color. Each correct answer earns 1,000 points.','Escolhe a cor certa. Cada acerto vale 1 000 pontos.'],
@@ -67,13 +67,13 @@ export const modes = {
  snap:['Snap','À Vista','Tap red when the correct tile appears. One chance. A miss costs 250 points.','Prime o vermelho quando aparecer a resposta certa. Uma tentativa. Um erro custa 250 pontos.'],
  bomb:['Pass the Bomb','Passa a Bomba','Only the holder answers. Get it right to pass to the next player. Miss and try another question. No points earned. If it blows, you lose up to 500 points!','Só quem tem a bomba responde. Se acertares, passa ao próximo jogador. Se errares, tentas outra pergunta. Ninguém ganha pontos. Se rebentar contigo, perdes até 500!'],
  friend:['Ask a Friend','Pede Ajuda','Pick a friend on your phone. Only they answer. Both earn 500 if correct.','Escolhe um amigo no telemóvel. Só ele responde. Se acertar, ambos recebem 500.'],
- hit:['Hitman','Escudos','Two lives each. Two hits knock you out. Fastest correct player removes a rival’s shield. All correct answers score. Last survivor wins.','Duas vidas por jogador. Dois golpes e estás fora. O mais rápido a acertar tira um escudo a um rival. Todos os acertos pontuam.'],
- steal:['Point Stealer','Rouba Pontos',`Buzz red on the right tile. First correct steals up to ${stealLimit} points from a rival. Others score for speed.`,`Prime o vermelho na opção certa. O primeiro a acertar rouba até ${stealLimit} pontos. Os restantes pontuam por rapidez.`],
- leap:['Look Before You Leap','Olha Antes de Saltar','Choices appear one by one. Lock a visible color early for more points.','As opções aparecem uma a uma. Escolhe uma cor visível quanto antes para ganhar mais.'],
+ hit:['Hitman','Escudos','Each correct answer earns 100 points. The fastest correct player throws a pie at a rival. Each pie costs one shield. Lose both shields and you’re out until the next round.','Cada resposta certa vale 100 pontos. O mais rápido a acertar atira uma tarte a um rival. Cada tarte tira um escudo. Se perderes os dois, ficas de fora até à próxima ronda.'],
+ steal:['Point Stealer','Rouba Pontos',`Buzz once on the right tile. The first correct buzz ends the question. Only that player steals up to ${stealLimit} points from a rival.`,`Prime o vermelho uma única vez. O primeiro acerto termina a pergunta. Só quem acertou primeiro rouba até ${stealLimit} pontos a um rival.`],
+ leap:['Look Before You Leap','Olha Antes de Saltar','The question and all four answers appear a little at a time. Answer correctly sooner to earn more points.','A pergunta e as quatro respostas aparecem aos poucos. Quanto mais depressa acertares, mais pontos ganhas.'],
  stakes:['High Stakes','Grandes Apostas','Stake up to half your score before the question. Win 1,000 plus your stake or lose the stake.','Aposta até metade dos pontos antes da pergunta. Ganha 1 000 mais a aposta ou perde o valor apostado.'],
  majority:['Majority Rules','Maioria','Vote for the option you expect to win. Every joint favourite pays 500.','Vota na opção que achas mais popular. Todas as opções mais votadas valem 500.'],
  double:['Double or Nothing','Dobro ou Nada','Risk your last gain or play safe. A correct answer pays 1,000 plus the risk. A miss loses the risk.','Arrisca o último ganho ou joga pelo seguro. Um acerto vale 1 000 mais o risco. Se errares, perdes a aposta.'],
- countdown:['Countdown','Contagem Decrescente','The prize falls in steps from 1,000 to 200. Answer before the next drop!','O prémio desce de 1 000 até 200 por etapas. Responde antes da próxima descida!'],
+ countdown:['Countdown','Contagem Decrescente','The prize starts at 600 points and drops by 60 each second. Answer correctly before it reaches zero!','O prémio começa nos 600 pontos e desce 60 por segundo. Acerta antes que chegue a zero!'],
  impostor:['The Impostor','O Impostor','Answer your secret prompt A or B. Discuss, then vote for the odd player. Find them for 500. Escape for 1,000.','Responde à pergunta secreta A ou B. Discutam e votem no intruso. Descobre-o para ganhar 500 ou escapa para ganhar 1 000.'],
  pixel:['Pixel Reveal','Pixel a Pixel','A blocky picture sharpens in eight steps. Pick its name early to earn up to 1,000 points.','A imagem ganha nitidez em oito etapas. Escolhe o nome certo o mais cedo possível para ganhar até 1 000 pontos.'],
  zoom:['Zoom Out','Zoom Inverso','Start close and watch the view widen. Match the picture to a color. Faster answers earn more.','Começa com um pormenor e vê a imagem a afastar-se. Escolhe a cor certa. Quanto mais rápido, melhor.'],
@@ -101,8 +101,25 @@ export function modeGroups(pt:boolean){
   {title:pt?'Rondas multijogador':'Multiplayer rounds',items:regularModes.filter(multiplayerOnly)}
  ]
 }
+export const minQuestions=(mode:Mode)=>mode==='hit'?8:1
+export const minSeconds=(mode:Mode)=>reel(mode)?30:3
+// Three separate target appearances and one of each other option.
+export const minSlots=(mode:Mode)=>reel(mode)?6:4
 export const gameTiming={fuseMinSeconds:20,fuseMaxSeconds:60,bankSpeedPercent:125,reelMs:900,seconds:12,previewMs:2200,revealMs:4500,bombRevealMs:1800}
+export const maxModePoints=100000
+export const initialPrize=600
+export function defaultPoints(mode:Mode):number{
+ switch(mode){
+  case 'final':case 'bomb':return 0
+  case 'steal':return stealLimit
+  case 'hit':return 100
+  case 'countdown':return initialPrize
+  case 'majority':case 'friend':case 'impostor':return 500
+  default:return 1000
+ }
+}
 export type ModeConfig={
+ points?:number
  seconds:number
  previewMs:number
  fuseMinSeconds?:number
@@ -114,6 +131,29 @@ export type ModeConfig={
 }
 export type GameConfig=Partial<Record<Mode,ModeConfig>>
 export const maxExplanation=400
+// Only regenerate built-in descriptions. An editor's own wording stays intact.
+export function pointsExplanation(mode:Mode,points:number,lang:Lang){
+ if(mode==='final')return defaultGame(mode).explanation[lang]
+ const pt=lang==='pt-PT'
+ const text=modes[mode][pt?3:2]
+ if(points===defaultPoints(mode))return text
+ const format=(n:number)=>n.toLocaleString('en-US').replaceAll(',',pt?' ':',')
+ const value=format(points)
+ switch(mode){
+  case 'countdown':return pt?
+   `O prémio começa nos ${value} pontos e desce 10% do valor inicial por segundo até zero.`:
+   `The prize starts at ${value} points and drops by 10% of its starting value each second until zero.`
+  case 'bomb':return pt?
+   `Acerta para ganhar ${value} pontos e passar a bomba. Se errares, tentas outra pergunta. Se a bomba explodir contigo, perdes até 500 pontos.`:
+   `Answer correctly to earn ${value} points and pass the bomb. A miss means another question. If it explodes on you, lose up to 500 points.`
+  case 'snap':case 'visual':case 'leap':case 'zoom':case 'streak':case 'photoStreak':
+   return text+(pt?' Prémio base até ':' Base prize up to ')+value+(pt?' pontos.':' points.')
+  case 'speed':case 'photoCountdown':
+   return text.replace(/1[ ,]000|200/g,n=>n==='200'?format(Math.round(points/5)):value)
+  case 'impostor':return text.replace(/1[ ,]000|500/g,n=>n==='500'?value:format(2*points))
+  default:return text.replace(/1[ ,]000|500|200|100/,value)
+ }
+}
 export function defaultGame(mode:Mode):ModeConfig{
  const explanation=mode==='final'?{
   en:'Every 100 points gives you one second. A correct answer stops your clock for that question. A mistake costs ten extra seconds. The last player with time left wins. In a one-player room, keep answering until time runs out.',
@@ -121,40 +161,65 @@ export function defaultGame(mode:Mode):ModeConfig{
  }:{en:modes[mode][2],'pt-PT':modes[mode][3]}
  const {seconds,previewMs,revealMs,bombRevealMs}=gameTiming
  return {
+  ...(mode==='final'?{}:{points:defaultPoints(mode)}),
   ...(mode==='bomb'?{fuseMinSeconds:gameTiming.fuseMinSeconds,fuseMaxSeconds:gameTiming.fuseMaxSeconds}:{}),
   ...(mode==='final'?{bankSpeedPercent:gameTiming.bankSpeedPercent}:{}),
-  seconds:mode==='bomb'?0:mode==='snap'||mode==='visual'?20:seconds,previewMs,intervalMs:reel(mode)?gameTiming.reelMs:0,revealMs:mode==='bomb'?bombRevealMs:revealMs,explanation}
+  seconds:mode==='bomb'?0:reel(mode)?minSeconds(mode):seconds,previewMs,intervalMs:reel(mode)?gameTiming.reelMs:0,revealMs:mode==='bomb'?bombRevealMs:revealMs,explanation}
 }
-// Shuffle complete passes, keeping the target in even the shortest window.
-export function reelOrder(q:SampleQuestion,slots:number,shuffle:(items:number[])=>number[]){
- const pool=shuffle(q.options.map((_,i)=>i).filter(i=>i!==q.correct)).slice(0,slots-1)
- pool.push(q.correct)
+// Draw each tile independently among choices that still allow a valid finish.
+export function reelOrder(q:SampleQuestion,slots:number,draw:(max:number)=>number){
+ const choices=q.options.map((_,i)=>i)
+ const needed=choices.map(i=>i===q.correct?3:1)
  const order:number[]=[]
- while(order.length<slots){
-  const pass=shuffle(pool)
-  if(pass[0]===order.at(-1))pass.push(pass.shift()!)
-  order.push(...pass)
+ for(let left=slots;left>0;left--){
+  const required=needed.reduce((sum,n)=>sum+n,0)
+  const eligible=choices.filter(i=>{
+   if(i===order.at(-1)||(!needed[i]&&required===left))return false
+   // Leave enough intervening slots to separate repeated appearances.
+   return needed.every((n,j)=>i===j?n-1<=Math.floor((left-1)/2):n<=Math.ceil((left-1)/2))
+  })
+  const next=eligible[draw(eligible.length)]
+  if(needed[next])needed[next]--
+  order.push(next)
  }
- return order.slice(0,slots)
+ return order
 }
-// A shorter custom round must still leave time for all four choices.
 export function optionInterval(mode:Mode,durationMs:number,intervalMs=0){
- if(reel(mode))return Math.min(intervalMs||gameTiming.reelMs,durationMs/4)
+ if(reel(mode))return Math.min(intervalMs||gameTiming.reelMs,Math.floor(durationMs/minSlots(mode)))
  if(!intervalMs)return mode==='leap'?durationMs/4:0
  return Math.min(intervalMs,durationMs/4)
 }
 export function optionIndex(elapsed:number,gap:number){
  return gap?Math.min(3,Math.floor(elapsed/gap)):3
 }
-export function questionPrompt(mode:Mode,text:string,shown:number){
+export function revealText(mode:Mode,text:string,shown:number){
  if(mode!=='leap'||shown===3)return text
- return text.slice(0,Math.ceil(text.length*(shown+2)/5))+'…'
+ const characters=Array.from(text)
+ return characters.slice(0,Math.ceil(characters.length*(shown+2)/5)).join('')+'…'
 }
 export function pictureStep(mode:Mode,elapsed:number,duration:number,tile:number){
  return mode==='visual'?tile:mode==='pixel'||mode==='zoom'?Math.min(7,Math.floor(elapsed*8/duration)):7
 }
-export function countdownPrize(elapsed:number,duration:number){
- return 1000-200*Math.min(4,Math.floor(elapsed*5/duration))
+export function countdownPrize(elapsed:number,points=initialPrize){
+ return Math.round(points*Math.max(0,10-Math.floor(elapsed/1000))/10)
+}
+export function picturePrize(elapsed:number,duration:number,points=1000){
+ return Math.round(points*(5-Math.min(4,Math.floor(elapsed*5/duration)))/5)
+}
+export function speedPoints(elapsed:number,duration:number,points=1000){
+ const fraction=Math.max(0,Math.min(1,1-elapsed/duration))
+ return Math.round(points*(1+4*fraction)/5)
+}
+// Amount before wagers, streaks and multiplayer eligibility are applied.
+export function answerPoints(mode:Mode,points:number,elapsed:number,duration:number,gap:number){
+ switch(mode){
+  case 'countdown':return countdownPrize(elapsed,points)
+  case 'photoCountdown':return picturePrize(elapsed,duration,points)
+  case 'visual':case 'snap':return speedPoints(elapsed%gap,gap,points)
+  case 'speed':case 'leap':case 'pixel':case 'zoom':case 'streak':case 'photoStreak':
+   return speedPoints(elapsed,duration,points)
+  default:return points
+ }
 }
 export interface SampleQuestion {
  text:string; options:string[]; correct:number; explanation:string
@@ -165,7 +230,7 @@ export type Phase = "category"|"bet"|"target"|"vote"|"lobby" | "intro" | "previe
 export interface Round { mode: Regular; count:number; seconds:number; category:string; difficulty:string; topic?:Topic } // undefined topic mixes the category
 export interface Settings { lang: Lang; teams:number; rounds:Round[] } // teams=0 for individual
 export const standardRound=(mode:Regular,games?:GameConfig):Round=>({
- mode,count:5,seconds:games?.[mode]?.seconds||defaultGame(mode).seconds||gameTiming.seconds,category:'all',difficulty:'all'
+ mode,count:Math.max(5,minQuestions(mode)),seconds:Math.max(minSeconds(mode),games?.[mode]?.seconds||defaultGame(mode).seconds||gameTiming.seconds),category:'all',difficulty:'all'
 })
 export const defaults = (lang:Lang,games?:GameConfig):Settings => ({lang,teams:0,rounds:[standardRound('point',games),standardRound('speed',games)]})
 export interface Player {
@@ -180,11 +245,12 @@ export interface Common {
  categoryName?:string
  categoryDraw?:"tie"|"timeout"
  code:string;settings:Settings; phase:Phase; phaseId:string; paused:boolean; mode:Mode; round:number; number:number; serverNow:number; deadline:number|null} // round,number 1-based
-export interface PhoneState extends Common {categoryVote?:number; hasBomb?:boolean; mask?:number[]; targets?:Target[]; letter?:string; me:Player; teamCounts:number[] } // teamCounts[0]=team1
+export interface PhoneState extends Common {snapAnswer?:string; categoryVote?:number; hasBomb?:boolean; mask?:number[]; targets?:Target[]; letter?:string; me:Player; teamCounts:number[] } // teamCounts[0]=team1
 export interface HostState extends Common {
  debug?:Pick<PhoneState,'mask'|'targets'|'letter'>
  games?:GameConfig
  bankSpeedPercent?:number
+ modePoints?:number
  gameExplanation?:Record<Lang,string>
  durationMs?:number
  solo?:{categories?:CategoryLabels;correct:number}

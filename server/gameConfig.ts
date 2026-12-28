@@ -2,7 +2,7 @@ import express from 'express'
 import {existsSync,mkdirSync,readFileSync,renameSync,writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {z} from 'zod'
-import {defaultGame,maxExplanation,modes,standardRound,pictureMode,type GameConfig,type Mode,type SampleQuestion} from '../shared'
+import {defaultPoints,maxModePoints,minSeconds,minSlots,reel,defaultGame,maxExplanation,modes,standardRound,pictureMode,type GameConfig,type Mode,type SampleQuestion} from '../shared'
 import {plan,prepareQuestion,type Bank} from './content'
 import {pictureFrame} from './pictures'
 import {localAdmin} from './localAdmin'
@@ -11,6 +11,7 @@ const mode=z.enum(['final',...Object.keys(modes)] as [Mode,...Mode[]])
 const text=z.string().trim().min(1).max(maxExplanation)
 const ms=z.number().int().min(0).max(30000)
 const game=z.object({
+ points:z.number().int().min(0).max(maxModePoints).optional(),
  seconds:z.number().int().min(0).max(60),
  fuseMinSeconds:z.number().int().min(1).max(600).optional(),
  fuseMaxSeconds:z.number().int().min(1).max(600).optional(),
@@ -18,17 +19,28 @@ const game=z.object({
  previewMs:ms,intervalMs:ms,revealMs:ms.min(500),
  explanation:z.object({en:text,'pt-PT':text}).strict()
 }).strict()
-const settings=z.record(mode,game).refine(config=>Object.entries(config).every(([id,g])=>
+const stored=z.record(mode,game)
+const settings=stored.refine(config=>Object.entries(config).every(([id,g])=>
+ (id!=='final'||g.points===undefined)&&
  (g.bankSpeedPercent===undefined||id==='final')&&
  (g.fuseMinSeconds===undefined&&g.fuseMaxSeconds===undefined||
   id==='bomb'&&g.fuseMinSeconds!==undefined&&g.fuseMaxSeconds!==undefined&&g.fuseMinSeconds<=g.fuseMaxSeconds)&&
- (g.seconds>=3||id==='bomb'&&g.seconds===0)&&
- (!g.seconds||g.intervalMs*4<=g.seconds*1000)
+ (g.seconds>=minSeconds(id as Mode)||id==='bomb'&&g.seconds===0)&&
+ (!g.seconds||g.intervalMs*minSlots(id as Mode)<=g.seconds*1000)
 ))
 
 export function mountGameConfig(web:express.Express,root:string|null,bank:Bank){
  const file=root&&join(root,'game_config.json')
- let config:GameConfig=file&&existsSync(file)?settings.parse(JSON.parse(readFileSync(file,'utf8'))):{}
+ const saved=file&&existsSync(file)?stored.parse(JSON.parse(readFileSync(file,'utf8'))):{}
+ // Upgrade older room defaults without discarding custom wording or delays.
+ for(const id of Object.keys(saved) as Mode[]){
+  const g=saved[id]!
+  if(id!=='final')g.points??=defaultPoints(id)
+  if(!reel(id))continue
+  g.seconds=Math.max(g.seconds,minSeconds(id))
+  g.intervalMs=Math.min(g.intervalMs,Math.floor(g.seconds*1000/minSlots(id)))
+ }
+ let config:GameConfig=settings.parse(saved)
  // The public guide needs only the wording. The editor and all writes stay local.
  web.get('/api/modes',(_req,res)=>{
   res.set('Cache-Control','no-store').json(Object.fromEntries(
@@ -54,7 +66,7 @@ export function mountGameConfig(web:express.Express,root:string|null,bank:Bank){
   const [id]=plan(bank,{lang,teams:0,rounds:[round]},[],true,0).deck
   if(!id){res.sendStatus(404);return}
   const q=prepareQuestion(bank,id,m,lang)
-  if(q.options.length<4){res.sendStatus(404);return}
+  if(q.options.length!==4){res.sendStatus(404);return}
   const {text,options,correct,explanation}=q
   const sample:SampleQuestion={text,options,correct,explanation}
   if(pictureMode(m)){

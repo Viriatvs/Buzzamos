@@ -30,6 +30,7 @@
 .debug .photoSide button.choice{padding:.5em .4em;text-align:center}
 .debug button.punch{background-color:#ff4665;touch-action:manipulation}
 .debug button.choice:disabled{opacity:1;filter:none}
+.debug .stealBoard button.choice:disabled,.debug button.punch:disabled{filter:grayscale(.7) brightness(.65);cursor:default}
 .debug button.choice.hiddenTile{filter:grayscale(1) brightness(.46)}
 .debug button.choice:enabled:hover{outline:.12em solid white}
 .debug .reason:has(.debugTarget){font-size:min(1.6vw,2.4vh)}

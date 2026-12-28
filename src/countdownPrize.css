@@ -1,0 +1,36 @@
+.countdownPrize {
+ display:inline-grid;
+ position:relative;
+ vertical-align:middle;
+ overflow:hidden;
+ background:#251340;
+ border:2px solid currentColor;
+ border-radius:.45em;
+ padding:.1em .75em .24em;
+ min-width:6em;
+ text-align:center;
+ line-height:1.15;
+ font-size:1.2em;
+ font-weight:900;
+ font-variant-numeric:tabular-nums;
+}
+.display .countdownPrize,.sampleFeedback .countdownPrize {color:#ffe363}
+.display .countdownPrize[data-empty=true],.sampleFeedback .countdownPrize[data-empty=true] {color:#ff95ae}
+.countdownPrize i {
+ position:absolute;
+ inset:auto 0 0;
+ height:.16em;
+ background:currentColor;
+ transform-origin:left;
+ transition:transform .32s ease-out;
+}
+.countdownPrize b {animation:prizeDrop .32s ease-out}
+@keyframes prizeDrop {
+ from {transform:translateY(-105%);opacity:.2}
+ 65% {transform:translateY(8%)}
+ to {transform:translateY(0);opacity:1}
+}
+@media (prefers-reduced-motion:reduce) {
+ .countdownPrize b {animation:none}
+ .countdownPrize i {transition:none}
+}

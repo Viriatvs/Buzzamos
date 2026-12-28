@@ -1,6 +1,7 @@
+import {CountdownPrize} from './CountdownPrize'
 import {useEffect,useRef,useState} from 'react'
 import {Check,CheckCircle2,Pause,Play,RotateCcw,X} from 'lucide-react'
-import {reelOrder,countdownPrize,modeName,optionIndex,optionInterval,pictureStep,questionPrompt,reel,social,
+import {answerPoints,defaultPoints,reelOrder,countdownPrize,picturePrize,modeName,optionIndex,optionInterval,pictureStep,revealText,reel,social,
  type Mode,type ModeConfig,type SampleQuestion} from '../shared'
 import './gamePreview.css'
 
@@ -51,6 +52,7 @@ function Sample({mode,config,pt,close,sample:q}:Props&{sample:SampleQuestion}){
  const [paused,setPaused]=useState(false)
  const [pick,setPick]=useState<{index:number;at:number}>()
  const {previewMs,seconds,intervalMs,revealMs}=config
+ const points=config.points??defaultPoints(mode)
  const limit=seconds?seconds*1000:Infinity
  const gap=optionInterval(mode,limit,intervalMs)
  const answerEnd=pick?.at??previewMs+limit
@@ -58,20 +60,13 @@ function Sample({mode,config,pt,close,sample:q}:Props&{sample:SampleQuestion}){
  const done=phase==='done',open=phase==='answer',reveal=phase==='reveal'
  const answerTime=Math.max(0,elapsed-previewMs)
  const buzz=reel(mode)
- const [order]=useState(()=>buzz?reelOrder(q,Math.floor(limit/gap),items=>{
-  const copy=[...items]
-  for(let i=copy.length-1;i>0;i--){
-   const j=Math.floor(Math.random()*(i+1))
-   ;[copy[i],copy[j]]=[copy[j],copy[i]]
-  }
-  return copy
- }):[])
+ const [order]=useState(()=>buzz?reelOrder(q,Math.floor(limit/gap),max=>Math.floor(Math.random()*max)):[])
  const tile=buzz?order[Math.min(order.length-1,Math.floor(answerTime/gap))]:optionIndex(answerTime,gap)
  const visual=mode==='visual'
  const step=reveal?(visual?q.correct:7):pictureStep(mode,answerTime,limit,tile)
  const frame=q.frames?.[q.frames.length===1?0:step]
  const shown=reveal?3:open?tile:-1
- const prize=(mode==='countdown'||mode==='photoCountdown')&&open?countdownPrize(answerTime,limit):null
+ const prize=mode==='countdown'?<CountdownPrize value={countdownPrize(answerTime,points)} maximum={points}/>:mode==='photoCountdown'?<strong>{picturePrize(answerTime,limit,points)} pts</strong>:null
 
  useEffect(()=>{
   if(paused||done)return
@@ -91,7 +86,7 @@ function Sample({mode,config,pt,close,sample:q}:Props&{sample:SampleQuestion}){
  }
  function answer(index:number){
   const at=performance.now()-start
-  if(!open||paused||pick||at>=answerEnd||index>tile)return
+  if(!open||paused||pick||at>=answerEnd||(mode!=='leap'&&index>tile))return
   setPick({index,at})
   setElapsed(at)
  }
@@ -106,7 +101,8 @@ function Sample({mode,config,pt,close,sample:q}:Props&{sample:SampleQuestion}){
   if(reveal){
    if(social(mode))return pick?t('Vote recorded. The result depends on the other players.','Voto registado. O resultado depende dos outros jogadores.'):t('No vote recorded.','Sem voto registado.')
    const result=!pick?t('Time’s up!','Tempo esgotado!'):pick.index===q.correct?t('Correct!','Certo!'):t('Incorrect.','Resposta errada.')
-   return <><strong>{result}</strong> {q.explanation}</>
+   const reward=pick?.index===q.correct&&mode!=='final'?answerPoints(mode,points,pick.at-previewMs,limit,gap):undefined
+   return <><strong>{result}{reward!==undefined&&<> · {mode==='steal'?t('Up to ','Até '):'+'}{reward} pts</>}</strong> {q.explanation}</>
   }
   if(paused)return t('Paused','Em pausa')
   if(!open)return t('Get ready…','Prepara-te…')
@@ -114,7 +110,7 @@ function Sample({mode,config,pt,close,sample:q}:Props&{sample:SampleQuestion}){
   if(mode==='bomb')return t('Choose an answer. The bomb fuse is off in preview.','Escolhe uma resposta. O rastilho está desligado na pré-visualização.')
   if(mode==='impostor')return t('Answer prompt A. Group voting is skipped in preview.','Responde à pergunta A. A pré-visualização não inclui a votação em grupo.')
   if(mode==='majority')return t('Vote for the most popular choice.','Vota na opção mais popular.')
-  return <>{prize&&<strong>{prize} pts · </strong>}{t('Choose an answer or let the timer run out.','Escolhe uma resposta ou espera que o tempo acabe.')}</>
+  return <>{prize} {t('Choose an answer or let the timer run out.','Escolhe uma resposta ou espera que o tempo acabe.')}</>
  }
  return <div data-phase={phase}>
   <div className="sampleStages">
@@ -137,7 +133,7 @@ function Sample({mode,config,pt,close,sample:q}:Props&{sample:SampleQuestion}){
      <small>Twemoji · Twitter &amp; contributors · CC BY 4.0</small>
     </div>}
     <div className="sampleBoard">
-     <h3>{questionPrompt(mode,q.text,shown)}</h3>
+     <h3>{revealText(mode,q.text,shown)}</h3>
      {buzz&&!reveal?<div className="sampleBuzz">
       {open&&<button disabled={paused} className="choice c0" onClick={()=>answer(tile)}>
        <span>▲</span><b>{visual?t('Buzz','Responder'):q.options[tile]}</b>
@@ -146,10 +142,10 @@ function Sample({mode,config,pt,close,sample:q}:Props&{sample:SampleQuestion}){
       <div className={'sampleChoices'+(reveal&&!social(mode)?' solved':'')}>
        {q.options.map((option,i)=>{
         const correct=reveal&&q.correct===i,selected=pick?.index===i
-        return i>shown?<div key={i} className="sampleSlot" aria-hidden/>:
+        return mode!=='leap'&&i>shown?<div key={i} className="sampleSlot" aria-hidden/>:
          <button key={i} disabled={!open||paused} onClick={()=>answer(i)}
           className={'choice c'+i+(correct?' correct':'')+(selected?' selected':'')}>
-          <span>{'ABCD'[i]}</span><b>{option}</b>
+          <span>{'ABCD'[i]}</span><b>{revealText(mode,option,shown)}</b>
           {correct||selected&&social(mode)?<Check/>:selected?<X/>:null}
          </button>
        })}

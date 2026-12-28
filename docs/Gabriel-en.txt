@@ -85,7 +85,7 @@ For extra takes, vary the delivery or wording while preserving the rules.
 
 ────  ROUND INTRODUCTIONS  ────
 
-“Picture Points”  “Picture Points! Identify the picture for 1,000 points.”  —  intro_picture_points_X.mp3
+“Picture Points”  “Picture Points! Only the first player to identify the picture correctly earns 1,000 points.”  —  intro_picture_points_X.mp3
 
 “Picture Countdown”  “Picture Countdown! Identify the picture before the prize drops from 1,000 to 200.”  —  intro_picture_countdown_X.mp3
 
@@ -101,11 +101,11 @@ For extra takes, vary the delivery or wording while preserving the rules.
 
 “Ask a Friend”  “Ask a Friend! Pick a friend on your phone. Only they answer. Both earn 500 if correct.”  —  intro_ask_a_friend_X.mp3
 
-“Hitman”  “Hitman! Two lives each. Two hits knock you out. Fastest correct player removes a rival’s shield. All correct answers score. Last survivor wins.”  —  intro_hitman_X.mp3
+“Hitman”  “Hitman! Each correct answer earns 100 points. The fastest correct player throws a pie at a rival. Each pie costs one shield. Lose both shields and you’re out until the next round.”  —  intro_hitman_X.mp3
 
-“Point Stealer”  “Point Stealer! Buzz red on the right tile. First correct steals up to 200 points from a rival. Others score for speed.”  —  intro_point_stealer_X.mp3
+“Point Stealer”  “Point Stealer! Buzz once on the right tile. The first correct buzz ends the question. Only that player steals up to 200 points from a rival.”  —  intro_point_stealer_X.mp3
 
-“Look Before You Leap”  “Look Before You Leap! Choices appear one by one. Lock a visible color early for more points.”  —  intro_look_before_you_leap_X.mp3
+“Look Before You Leap”  “Look Before You Leap! The question and all four answers appear a little at a time. Answer correctly sooner to earn more points.”  —  intro_look_before_you_leap_X.mp3
 
 “High Stakes”  “High Stakes! Stake up to half your score before the question. Win 1,000 plus your stake or lose the stake.”  —  intro_high_stakes_X.mp3
 
@@ -113,7 +113,7 @@ For extra takes, vary the delivery or wording while preserving the rules.
 
 “Double or Nothing”  “Double or Nothing! Risk your last gain or play safe. A correct answer pays 1,000 plus the risk. A miss loses the risk.”  —  intro_double_or_nothing_X.mp3
 
-“Countdown”  “Countdown! The prize falls in steps from 1,000 to 200. Answer before the next drop!”  —  intro_countdown_X.mp3
+“Countdown”  “Countdown! The prize starts at 600 points and drops by 60 each second. Answer correctly before it reaches zero!”  —  intro_countdown_X.mp3
 
 “The Impostor”  “The Impostor! Answer your secret prompt A or B. Discuss, then vote for the odd player. Find them for 500. Escape for 1,000.”  —  intro_the_impostor_X.mp3
 

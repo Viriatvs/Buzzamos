@@ -71,8 +71,9 @@ test("Debug runs exactly two questions in every mode and pauses computer turns",
     const events=r.log.filter(e=>e.mode===mode)
     assert.deepEqual(events.map(e=>e.number),[1,2],mode)
     for(const e of events){
-      assert.equal(e.answers.length,mode==="impostor"?3:2)
-      assert.equal(e.answers.filter(a=>a.choice!==null).length,["friend","bomb"].includes(mode)?1:e.answers.length,mode)
+      assert.equal(e.answers.length,mode==="impostor"||mode==="majority"?3:2)
+      const firstBuzzWins=mode==='steal'&&e.answers[0].correct
+      assert.equal(e.answers.filter(a=>a.choice!==null).length,firstBuzzWins||["friend","bomb"].includes(mode)?1:e.answers.length,mode)
     }
   }
   assert.equal(new Set(r.used).size,42)
@@ -106,7 +107,7 @@ test("Single device plays five different games in one category, then goes straig
       assert.equal(host(r).phase,"preview")
       assert.equal(r.number,n)
       assert.ok(matches(bank.get(r.current!.id)!,r.settings.rounds[0]))
-      assert.equal(host(r).question!.options.length,0)
+      assert.equal(host(r).question!.options.length,mode(r)==='leap'?4:0)
       wake(r)
       assert.equal(host(r).phase,"answer")
       assert.equal(host(r).question!.options.length,4)
@@ -115,10 +116,7 @@ test("Single device plays five different games in one category, then goes straig
       assert.notEqual(current.correct,previousColor)
       previousColor=current.correct
       assert.equal(current.options[current.correct],source.translations.en.options.find(o=>o.id===source.correctOptionId)!.text)
-      if(mode(r)==="leap"){
-        assert.throws(()=>act(r,{type:"answer",choice:3,phaseId:r.phaseId}),RuleError)
-        while(host(r).tile!==3)wake(r)
-      }
+      if(mode(r)==='leap')assert.ok(host(r).question!.options.every(o=>o.endsWith('…')))
       const answer:Cmd={type:"answer",choice:r.current!.correct,phaseId:r.phaseId}
       if(round===1&&n===1)wake(r) // Timeout
       else act(r,answer)
@@ -180,9 +178,9 @@ test("Solo replaces multiplayer rounds once, keeps manual duplicates and restore
   act(r,{type:'replay',phaseId:r.phaseId})
   assert.deepEqual(r.settings.rounds.map(x=>x.mode),list)
 })
-test("Two players get stable Impostor replacements without changing teams or the saved lineup",()=>{
+test("Two players get stable Majority and Impostor replacements without changing teams or the saved lineup",()=>{
   const r=lobby(2,2)
-  const list:Regular[]=['impostor','speed','point','steal','impostor']
+  const list:Regular[]=['impostor','speed','point','steal','majority']
   r.settings.rounds=list.map(mode=>({...r.settings.rounds[0],mode}))
   const preview=host(r)
   assert.ok(preview.canStart)
@@ -191,7 +189,7 @@ test("Two players get stable Impostor replacements without changing teams or the
   assert.equal(rounds.length,list.length)
   assert.equal(new Set(rounds.map(x=>x.mode)).size,list.length)
   assert.deepEqual(rounds.slice(1,4),r.settings.rounds.slice(1,4))
-  assert.ok(!rounds.some(x=>x.mode==='impostor'||x.mode==='bomb'))
+  assert.ok(!rounds.some(x=>x.mode==='impostor'||x.mode==='majority'||x.mode==='bomb'))
   const third=addPlayer(r,'Third','image',1,'third')
   assert.equal(host(r).previewRounds,undefined)
   assert.equal(host(r).settings.rounds[0].mode,'impostor')
@@ -493,14 +491,14 @@ test("category timeout counts received votes and a tied last place has one choos
  assert.ok(next.includes(host(r).categoryName!))
 })
 test("a social mix starts with a matching prompt and reserves the next round",()=>{
- const r=lobby()
+ const r=lobby(3)
  r.settings.rounds[0]={...r.settings.rounds[0],mode:"majority",count:5}
  act(r,{type:"start",phaseId:r.phaseId})
  const options=host(r).categoryOptions!
  assert.equal(options.length,3)
  const choice=options.findIndex(name=>name.endsWith("+ mix"))
  assert.ok(choice>=0)
- for(const i of [0,1])act(r,{type:"answer",phaseId:r.phaseId,choice},i)
+ for(const i of [0,1,2])act(r,{type:"answer",phaseId:r.phaseId,choice},i)
  assert.ok(ballotCategories(r.deck[0]).includes(r.selected!.id))
  assert.equal(new Set(r.deck.slice(0,5)).size,5)
  assert.ok(bank.has(r.deck[5]))
@@ -522,7 +520,7 @@ for(const [category,photos] of [
     assert.equal(q.options[q.correct],title)
     assert.equal(q.images[q.correct],id)
     if(mode==='visual'){
-     assert.equal(new Set(q.options).size,8)
+     assert.equal(new Set(q.options).size,4)
      assert.deepEqual(q.images.map(i=>pictures(bank).cards.get(i)![lang]),q.options)
     }else{
      assert.deepEqual(new Set(q.options),new Set([title,...wrong]))
@@ -542,8 +540,8 @@ test("A first picture in a custom category has four distinct choices in every pi
  cards.set(card.id,card)
  for(const snap of [false,true]){
   const q=pictureQuestion(card.id,'pt-PT',snap,library)
-  assert.equal(new Set(q.options).size,snap?8:4)
-  assert.equal(new Set(q.images).size,snap?8:4)
+  assert.equal(new Set(q.options).size,4)
+  assert.equal(new Set(q.images).size,4)
   assert.equal(q.images[q.correct],card.id)
   if(!snap)assert.equal(q.explanation,'Cinema · Leão')
  }

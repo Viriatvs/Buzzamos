@@ -1,5 +1,5 @@
 import {ArrowLeft, Images, Play, Settings2, Shuffle, Trophy} from 'lucide-react'
-import {defaultGame,modeGroups,modeName,type Mode,type Lang} from '../shared'
+import {social,defaultGame,modeGroups,modeName,type Mode,type Lang} from '../shared'
 import './modeGuide.css'
 
 export default function ModeGuide({pt,explanations}:{pt:boolean;explanations:Partial<Record<Mode,Record<Lang,string>>>}){
@@ -31,7 +31,7 @@ export default function ModeGuide({pt,explanations}:{pt:boolean;explanations:Par
     <h3>{modeName(m,pt)}</h3>
     <p>{explanation(m)}</p>
     {m==='steal'&&<small>{t('Round 4 or later','A partir da 4.ª ronda')}</small>}
-    {m==='impostor'&&<small>{t('At least 3 players','Mínimo de 3 jogadores')}</small>}
+    {social(m)&&<small>{t('At least 3 players','Mínimo de 3 jogadores')}</small>}
    </article>)}</div>
   </section>)}
   {back}

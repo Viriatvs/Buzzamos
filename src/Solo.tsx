@@ -1,3 +1,4 @@
+import {CountdownPrize} from './CountdownPrize'
 import {useEffect,useMemo,useRef,useState,type ComponentProps} from 'react'
 import {Check,ChevronDown,Clock3,Home,Play,RotateCcw,Shuffle,Star,X} from 'lucide-react'
 import {countdownPrize,debugCount,modes,modeName,type HostState} from '../shared'
@@ -61,14 +62,14 @@ function Prize({s}:{s:HostState}){
   let timer:number
   function update(){
    const elapsed=Math.max(0,performance.now()-start)
-   setValue(countdownPrize(elapsed,duration))
-   const next=Math.floor(elapsed*5/duration)+1
-   if(next<5)timer=window.setTimeout(update,Math.ceil(next*duration/5-elapsed))
+   const current=countdownPrize(elapsed,s.modePoints)
+   setValue(current)
+   if(current>0&&elapsed<duration)timer=window.setTimeout(update,Math.ceil(1000-elapsed%1000))
   }
   update()
   return ()=>clearTimeout(timer)
  },[s])
- return <>{value} pts</>
+ return value===undefined?null:<CountdownPrize value={value} maximum={s.modePoints}/>
 }
 
 function Question({s,pt,send,pick,reducedMotion,connected}:Props){
@@ -80,7 +81,7 @@ function Question({s,pt,send,pick,reducedMotion,connected}:Props){
  function hint(){
   if(reveal)return q.explanation
   if(s.mode==='point'&&!s.gameExplanation)return pt?'Cada acerto vale 1 000 pontos.':'Each correct answer earns 1,000 points.'
-  if(s.prize)return <Prize s={s}/>
+  if(s.prize!==undefined)return <Prize s={s}/>
   if(s.mode==='streak'&&player.streak)return '×'+Math.min(2,1+player.streak*.25)+(pt?' no próximo acerto':' on your next hit')
   return s.gameExplanation?.[s.settings.lang]??modes[round.mode][pt?3:2]
  }

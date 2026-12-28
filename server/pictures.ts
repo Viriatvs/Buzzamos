@@ -52,7 +52,7 @@ export function pictureQuestion(id:string,lang:Lang,snap:boolean,bank?:Bank){
  const {cards:byId}=pictures(bank??pack)
  const card=byId.get(id)!
  // New categories can start with one picture. Prefer local alternatives, then fill any gaps.
- const limit=snap?7:3
+ const limit=3
  const others:Picture[]=[]
  const seen=new Set([card[lang].toLowerCase()])
  function addChoices(pool:Picture[]){

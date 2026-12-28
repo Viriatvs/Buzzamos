@@ -54,7 +54,7 @@
 @keyframes badgePop{0%{transform:scale(0) rotate(-35deg)}60%{transform:scale(1.3) rotate(12deg)}100%{transform:scale(1)}}
 @keyframes victoryPose{0%,100%{background-position:100% 99.8%}}
 @keyframes splitPose{0%{background-position:0 .3%}32%,100%{background-position:100% 99.8%}}
-.person.miss svg{background:#ff88a5;color:#400b33}
+.person.miss>svg{background:#ff88a5;color:#400b33}
 @media(max-aspect-ratio:5/4){.display .brandline.onAir{gap:.65em}.brandline.onAir>span{font-size:1.35vw}}
 @media(max-aspect-ratio:4/5){.commentator{width:13vw;top:-1.6vh}.display .brandline.onAir{padding-left:15vw}.brandline.onAir>span{font-size:2vw}}
 
