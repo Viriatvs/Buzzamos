@@ -1,5 +1,6 @@
 import {capacity} from './capacity'
 import {mountMonitor} from './monitor'
+import {clientAddress} from './clientAddress'
 import {pictures} from './pictures'
 import {ballot,socialIds} from './ballots'
 import {mountLibrary} from './library'
@@ -293,7 +294,7 @@ export async function makeApp(port=3000, file?:string, admission={create:60,look
     cell.actions=batch
   }
   async function handle(s:Socket,cmd:Cmd,now:number):Promise<Reply> {
-    const ip=s.handshake.address
+    const ip=clientAddress(s.request)
     if (cmd.type==="history") return {ok:true,history:await db.history(digest(cmd.hostToken))}
     if (cmd.type==="create") {
       throttle("create:"+ip,admission.create,60_000)

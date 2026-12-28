@@ -1,0 +1,20 @@
+# Use together with docker-compose.yml (Compose 2.24.4+).
+services:
+  game:
+    ports: !reset []
+    environment:
+      PUBLIC_URL: https://buzzamos.party
+      BUZZ_ADMIN_PASSWORD: "${BUZZ_ADMIN_PASSWORD:?Set a private monitor password in .env}"
+      BUZZ_PRIVATE_NGINX: "1"
+  nginx:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    depends_on:
+      game:
+        condition: service_healthy
+    ports:
+      - "443:443"
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/nginx.conf:ro
+      - /etc/buzzamos/tls:/etc/buzzamos/tls:ro
+    networks: [default]

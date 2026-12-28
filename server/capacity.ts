@@ -9,11 +9,12 @@ function setting(name:string,fallback:number,min:number,max:number){
   return n
 }
 export function capacitySettings(){
-  const memory=process.constrainedMemory()||totalmem()
+  // Some Linux cgroups report an unlimited sentinel instead of zero.
+  const memory=Math.min(process.constrainedMemory()||Infinity,totalmem())
   return {
     rooms:setting('BUZZ_MAX_ROOMS',100,1,10000),
     cpu:setting('BUZZ_CPU_PERCENT',90,1,100),
-    memory:setting('BUZZ_MEMORY_MB',Math.max(1,Math.floor(memory/1048576*.85)),1,1000000),
+    memory:setting('BUZZ_MEMORY_MB',Math.min(1000000,Math.max(1,Math.floor(memory/1048576*.85))),1,1000000),
     lag:setting('BUZZ_LOOP_MS',200,1,60000),
     response:setting('BUZZ_RESPONSE_MS',1000,1,60000),
     absent:setting('BUZZ_ABSENT_SECONDS',600,1,86400)*1000,

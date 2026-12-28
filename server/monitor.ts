@@ -2,6 +2,7 @@ import express from 'express'
 import {createHash,timingSafeEqual} from 'node:crypto'
 import {resolve} from 'node:path'
 import {localAdmin} from './localAdmin'
+import {clientAddress} from './clientAddress'
 import type {Capacity} from './capacity'
 
 const path='/admin/capacity'
@@ -25,7 +26,7 @@ export function mountMonitor(web:express.Express,gate:Capacity,counts:()=>{playe
       'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'})
     if(!localAdmin(req)&&!online(req)){res.sendStatus(404);return}
     if(!expected){res.status(503).send('Set BUZZ_ADMIN_PASSWORD (at least 16 characters) and restart the server.');return}
-    const now=Date.now(),ip=req.socket.remoteAddress||''
+    const now=Date.now(),ip=clientAddress(req)
     const old=attempts.get(ip)
     if(old&&old.until>now&&old.failures>=10){res.set('Retry-After','60').sendStatus(429);return}
     if(!timingSafeEqual(hash(req.headers.authorization||''),expected)){

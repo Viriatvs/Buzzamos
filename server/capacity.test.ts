@@ -1,3 +1,4 @@
+import {clientAddress} from './clientAddress'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {once} from 'node:events'
@@ -103,4 +104,20 @@ test('restore keeps the room, abandoned hosts and idle lobbies release slots',as
   const afterIdle=c.timeout(7000).emitWithAck('cmd',create)
   assert.equal(await queued,1)
   assert.ok((await afterIdle).ok)
+})
+
+test('player addresses require explicit private proxy mode and a valid forwarded IP',t=>{
+  const original=process.env
+  t.after(()=>{process.env=original})
+  process.env={...original,BUZZ_CONTAINER:'1',BUZZ_PRIVATE_NGINX:'0'}
+  const req={socket:{remoteAddress:'172.20.0.2'},headers:{
+    host:'buzzamos.party','x-forwarded-proto':'https','x-real-ip':'203.0.113.8'
+  }} as unknown as import('node:http').IncomingMessage
+  assert.equal(clientAddress(req),'172.20.0.2')
+  process.env.BUZZ_PRIVATE_NGINX='1'
+  assert.equal(clientAddress(req),'203.0.113.8')
+  req.headers['x-real-ip']='2001:db8::8'
+  assert.equal(clientAddress(req),'2001:db8::8')
+  req.headers['x-real-ip']='203.0.113.8, 203.0.113.9'
+  assert.equal(clientAddress(req),'172.20.0.2')
 })
