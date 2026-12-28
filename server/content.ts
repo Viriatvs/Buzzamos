@@ -125,7 +125,7 @@ export function plan(bank:Bank, settings:Settings, used:string[], randomize=fals
   const regularCount = settings.rounds.reduce((n,r)=>n+(social(r.mode)||pictureMode(r.mode)?0:r.count),0)
   const enough = regularCount + finalReserve <= remaining.length && slots.every((_,i)=>reserve(i,new Set()))
   const ordered = [...allocation].sort((a,b)=>a[1]-b[1]).map(([id])=>id)
-  const finalPool = finalReserve ? remaining.filter(q=>!allocation.has(q.id)).map(q=>q.id) : []
+  const finalPool = finalReserve || settings.rounds.some(r=>r.mode==='bomb') ? remaining.filter(q=>!allocation.has(q.id)).map(q=>q.id) : []
   return {
     enough, available:pools.map(p=>p.length), remaining:remaining.length,
     deck: enough ? ordered.concat(randomize ? prioritize(shuffle(finalPool)) : finalPool) : []

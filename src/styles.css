@@ -195,6 +195,41 @@ button:disabled{cursor:default}
 .person .shields{display:flex;gap:.08em;flex:none;color:#ffe36a;filter:drop-shadow(0 .08em #100c38)}
 .person .shields svg{width:1em;height:1.1em}
 .person .shields .spent{color:#8e88a8}
+.display.low .shieldBreak{display:none}
+.strip .person:has(.shieldBreak):not(.low *){
+ z-index:2;filter:none;opacity:1;animation:shieldImpact .85s ease-out
+}
+.person .shields svg:has(.shieldBreak){overflow:visible}
+.shieldBreak,.shieldBreak>*{transform-origin:10px 11px}
+.shieldBreak{animation:shieldBurst .85s steps(14) both}
+.shieldLeft{animation:shieldSplit .62s .23s steps(10) both}
+.shieldRight{--drift:10px;--spin:42deg;animation:shieldSplit .62s .23s steps(10) both}
+.shieldSparks{animation:shieldScatter .4s .2s steps(7) both}
+@keyframes shieldImpact{
+ 25%{border-color:#fff49c;box-shadow:0 0 1.2em #ff9933,inset 0 0 1em #ff993377}
+}
+@keyframes shieldBurst{
+ 0%{transform:translateY(0) scale(1)}
+ 27%{transform:translateY(-32px) scale(2.8);filter:brightness(1.8)}
+ 46%{transform:translateY(-36px) scale(2.6);filter:brightness(1)}
+ 68%{opacity:1}
+ 100%{transform:translateY(-22px) scale(2);opacity:0}
+}
+@keyframes shieldSplit{
+ to{transform:translateX(var(--drift,-10px)) rotate(var(--spin,-42deg))}
+}
+@keyframes shieldScatter{
+ from{transform:scale(.6);opacity:0}
+ 25%{opacity:1}
+ to{transform:scale(1.9);opacity:0}
+}
+@media(prefers-reduced-motion:reduce){
+ .shieldBreak{animation:shieldFade .35s both}
+ .shieldBreak>*{animation:none}
+ .shieldSparks{display:none}
+ .strip .person:has(.shieldBreak){animation:none}
+}
+@keyframes shieldFade{to{opacity:0}}
 .person:has(.shields){max-width:15em}
 .large .person .shields{font-size:.84em}
 .person>svg{position:absolute;top:-.55em;right:-.2em;padding:.13em;border-radius:50%;color:#0b2836;background:var(--ice);stroke-width:3;width:1.35em;height:1.35em}

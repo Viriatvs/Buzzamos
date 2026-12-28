@@ -1,4 +1,4 @@
-import {inCategory,categories,pictureSets,pictureMode,modes,multiplayerOnly,standardRound,optionInterval,gameTiming,type GameConfig} from '../shared'
+import {defaultDeduction,activeModes,inCategory,categories,pictureSets,pictureMode,modes,multiplayerOnly,standardRound,optionInterval,gameTiming,type GameConfig} from '../shared'
 import {digest} from './config'
 import {pictureFrame} from './pictures'
 import {minQuestions,minSeconds,reelOrder,optionIndex,pictureStep,revealText,countdownPrize,picturePrize} from '../shared'
@@ -81,13 +81,16 @@ export interface Room {
 // All five games accept the same four answer buttons and use the text bank.
 const soloModes:Regular[]=["point","speed","countdown","leap","streak"]
 const soloCount=5
-function soloCategories(bank:Bank) {
+function finalReserve(r:Room){
+ return r.games?.final?.active===false?0:r.debug?debugCount:r.singleDevice?0:1
+}
+function soloCategories(bank:Bank,count:number) {
   const counts=new Map<string,number>()
   for(const q of bank.values()){
     for(const id of new Set([q.category,...q.alsoIn??[]])) counts.set(id,(counts.get(id)??0)+1)
   }
   return Object.fromEntries(Object.entries({...categories,...bank.customCategories})
-    .filter(([id])=>id!=="all" && (counts.get(id)??0)>=soloCount*soloModes.length))
+    .filter(([id])=>id!=="all" && (counts.get(id)??0)>=soloCount*count))
 }
 
 export function createRoom(code:string, host:string, lang:Lang, at:number, singleDevice:boolean|'debug'=false, games:GameConfig={}):Room {
@@ -102,13 +105,14 @@ export function createRoom(code:string, host:string, lang:Lang, at:number, singl
     if(singleDevice==='debug'){
       room.debug={}
       const regular=(Object.keys(modes) as Regular[]).filter(m=>!pictureMode(m))
-      room.settings.rounds=[...regular,...pictureModes].map(mode=>({...standardRound(mode,games),count:debugCount}))
+      room.settings.rounds=[...regular,...pictureModes].filter(m=>games[m]?.active!==false).map(mode=>({...standardRound(mode,games),count:debugCount}))
       addPlayer(room,tr(lang,"Computer","Computador"),"/cpu.svg",0,"").ready=true
     }else{
-      room.settings.rounds=soloModes.map(mode=>({...standardRound(mode,games),count:soloCount}))
+      room.settings.rounds=soloModes.filter(m=>games[m]?.active!==false).map(mode=>({...standardRound(mode,games),count:soloCount}))
     }
     room.singleDevice=true
   }
+  if(!room.settings.rounds.length)reject(lang,'No active modes available for this game.','Não há modos ativos disponíveis para este jogo.')
   return room
 }
 
@@ -152,6 +156,7 @@ const roundOrderError=["Point Stealer is available from round 4.","Rouba Pontos 
 export function configure(r:Room, settings:Settings) {
   const {teams,lang} = settings
   if (r.phase!=="lobby" || r.singleDevice) reject(lang,"Settings locked.","Configuração bloqueada.")
+  if (settings.rounds.some(x=>r.games?.[x.mode]?.active===false)) reject(lang,'This mode is inactive.','Este modo está inativo.')
   if (!validRoundOrder(settings.rounds)) reject(lang,...roundOrderError)
   if (r.players.length > (teams ? teams*4 : 8))
     reject(lang,"Too many players in the room.","Demasiados jogadores na sala.")
@@ -170,7 +175,7 @@ function startSettings(r:Room):Settings {
   if(!solo&&(r.players.length!==2||!r.settings.rounds.some(x=>incompatible(x.mode))))return r.settings
   const taken=new Set(r.settings.rounds.map(round=>round.mode))
   // Classic reserves Bomb and Point Stealer for its special fourth round.
-  const pool=(Object.keys(modes) as Regular[])
+  const pool=activeModes(r.games)
     .filter(m=>!incompatible(m)&&m!=='bomb'&&m!=='steal')
     .map(mode=>({mode,key:digest(r.phaseId+mode)}))
     .sort((a,b)=>a.key.localeCompare(b.key))
@@ -178,7 +183,7 @@ function startSettings(r:Room):Settings {
   let repeat=0
   const rounds=r.settings.rounds.flatMap(round=>{
     if(!incompatible(round.mode))return [round]
-    const replacement=unused.pop()??(solo?undefined:!taken.has('bomb')?{mode:'bomb' as const}:pool[repeat++%pool.length])
+    const replacement=unused.pop()??(solo?undefined:!taken.has('bomb')&&r.games?.bomb?.active!==false?{mode:'bomb' as const}:pool[repeat++%pool.length])
     if(!replacement)return []
     taken.add(replacement.mode)
     const next=standardRound(replacement.mode,r.games)
@@ -191,6 +196,7 @@ function startSettings(r:Room):Settings {
 function blocker(r:Room, settings:Settings, inventory:ReturnType<typeof plan>) {
   const {lang, teams} = settings
   if (!validRoundOrder(settings.rounds)) return tr(lang,...roundOrderError)
+  if (!settings.rounds.length&&!finalReserve(r))return tr(lang,'Choose an active mode for this player count.','Escolhe um modo ativo para este número de jogadores.')
   if (!inventory.enough) return tr(lang,"Not enough distinct questions. Shorten the rounds or broaden filters.","Faltam perguntas diferentes. Reduz as rondas ou alarga os filtros.")
   if (!r.players.length) return tr(lang,"Waiting for a player","À espera de um jogador")
   if (teams && r.players.length>1){
@@ -233,7 +239,9 @@ const isCountdown=(m:Mode)=>m==='countdown'||m==='photoCountdown'
 const isStreak=(m:Mode)=>m==='streak'||m==='photoStreak'
 const running=(r:Room,p:Member)=>r.phase==="answer"&&mode(r)==="final"&&!p.out&&p.pick?.choice!==r.current?.correct
 const game=(r:Room)=>r.games?.[mode(r)]
+const modeDeduction=(r:Room)=>game(r)?.deduction??defaultDeduction(mode(r))
 const modePoints=(r:Room)=>game(r)?.points??defaultPoints(mode(r))
+const bankPenaltyMs=(r:Room)=>(r.games?.final?.wrongAnswerSeconds??r.tuning.penaltyMs/1000)*1000
 const bankSpeedPercent=(r:Room)=>r.games?.final?.bankSpeedPercent??gameTiming.bankSpeedPercent
 function duration(r:Room) {
  const m=mode(r),config=game(r)
@@ -264,7 +272,7 @@ function categoryPlan(r:Room,bank:Bank,category:string,count:number,randomize=fa
  const round=activeRound(r)
  const rounds=[{...round,category,count}]
  if(count<round.count)rounds.push({...round,count:round.count-count})
- return plan(bank,{...r.settings,rounds:[...rounds,...r.settings.rounds.slice(r.round)]},r.used,randomize,1,r.rotation)
+ return plan(bank,{...r.settings,rounds:[...rounds,...r.settings.rounds.slice(r.round)]},r.used,randomize,finalReserve(r),r.rotation)
 }
 
 function offerCategories(r:Room,bank:Bank){
@@ -325,6 +333,7 @@ function intro(r:Room,bank:Bank){
   r.deck.splice(0,activeRound(r).count)
   r.round++
  }
+ if(mode(r)==='final'&&!finalReserve(r)){finish(r);return}
  enter(r,'intro',r.debug?r.tuning.standingsMs:undefined)
  r.current=null
  r.number=0
@@ -333,9 +342,10 @@ function intro(r:Room,bank:Bank){
   Object.assign(p,{out:false,ok:false,locked:false,pick:null,delta:0,streak:0,stake:0,previous:0,roundHits:0,roundMs:0,shields:r.tuning.shields})
   if(r.debug&&p!==r.players[0])p.ok=true
   if(mode(r)==='final'){
-   p.bank=Math.round(p.score*r.tuning.msPerPoint)
+   const rate=r.games?.final?.pointsPerSecond
+   p.bank=Math.round(rate===undefined?p.score*r.tuning.msPerPoint:p.score*1000/rate)
    // Give both players enough time to play both questions, even at zero points.
-   if(r.debug)p.bank=Math.max(p.bank,debugCount*(duration(r)*bankSpeedPercent(r)/100+r.tuning.penaltyMs))
+   if(r.debug)p.bank=Math.max(p.bank,debugCount*(duration(r)*bankSpeedPercent(r)/100+bankPenaltyMs(r)))
    if(!p.bank)eliminate(r,p)
   }
  }
@@ -480,7 +490,7 @@ function expire(r:Room){
  const p=r.players.find(x=>x.id===r.special.actor)!
  const inReveal=r.phase==='reveal'
  const balance=p.score
- award(p,-r.tuning.bonus)
+ award(p,-modeDeduction(r))
  const loss=balance-p.score
  r.special.explosion={name:p.name,loss}
  delete r.special.fuse
@@ -493,8 +503,8 @@ function voteResult(r:Room){
  const spy=r.players.find(p=>p.id===r.special.spy)!
  const top=Math.max(...counts)
  const caught=top>0&&counts.indexOf(top)===counts.lastIndexOf(top)&&r.players[counts.indexOf(top)]===spy
- for(const p of r.players)if(p.target===spy.id)award(p,modePoints(r))
- if(!caught&&spy.pick)award(spy,2*modePoints(r))
+ for(const p of r.players)if(p!==spy&&p.target)award(p,p.target===spy.id?modePoints(r):-modeDeduction(r))
+ if(spy.pick)award(spy,caught?-modeDeduction(r):2*modePoints(r))
  r.current!.explanation=spy.name+' ('+r.special.minority+') '+(caught?say(r,'was caught!','foi apanhado!'):say(r,'escaped!','escapou!'))
  r.special.note=say(r,'Impostor · ','Impostor · ')+spy.name
  settle(r)
@@ -513,7 +523,7 @@ function resolve(r:Room){
   }
   const max=Math.max(...counts)
   sp.winners=counts.flatMap((n,i)=>n&&n===max?[i]:[])
-  for(const p of r.players)if(p.pick&&sp.winners.includes(p.pick.choice))award(p,points)
+  for(const p of r.players)if(p.pick)award(p,sp.winners.includes(p.pick.choice)?points:-modeDeduction(r))
   q.explanation=max?say(r,'Most popular choices earn '+points+' points.','As opções mais votadas valem '+points+' pontos.'):say(r,'No votes.','Sem votos.')
  }else if(m!=='final'){
   const correct=alive(r).filter(p=>p.pick?.choice===q.correct).sort((a,b)=>a.pick!.elapsed-b.pick!.elapsed||a.order!-b.order!)
@@ -529,7 +539,8 @@ function resolve(r:Room){
    if(m==='stakes'||m==='double')reward+=p.stake!
    // Point Stealer transfers the actual amount only after a target is selected.
    if(m==='steal'||(m==='photoPoint'&&p!==correct[0]))reward=0
-   award(p,hit?reward:(m==='snap'||m==='visual')&&p.pick?-t.miss:-(p.stake||0))
+   const deduction=p.pick&&m!=='bomb'?modeDeduction(r):0
+   award(p,hit?reward:-(p.stake||0)-deduction)
    p.previous=Math.max(0,p.delta)
   }
   if(m==='friend'&&correct.length){
@@ -582,7 +593,7 @@ function transition(r:Room,bank:Bank){
    if(last||r.number>=activeRound(r).count){
     if(r.singleDevice){
      if(r.debug&&social(m))r.players.pop()
-     if(!r.debug&&r.round===r.settings.rounds.length)finish(r)
+     if(!finalReserve(r)&&r.round===r.settings.rounds.length)finish(r)
      else {r.round++;intro(r,bank)}
      return
     }
@@ -602,7 +613,9 @@ function transition(r:Room,bank:Bank){
    }else preview(r,bank)
    return
   }
-  case 'standings':r.round++;intro(r,bank)
+  case 'standings':
+   if(!finalReserve(r)&&r.round===r.settings.rounds.length)finish(r)
+   else {r.round++;intro(r,bank)}
  }
 }
 function disconnectedDeadline(r:Room) {
@@ -813,7 +826,7 @@ function applyCommand(r:Room,playerId:string|null,cmd:Cmd,bank:Bank,now:number) 
         p.pick={choice:reel(mode(r))?tile(r):cmd.choice,elapsed:r.at-r.began}
         p.locked=true
         if (mode(r)==="final" && cmd.choice!==r.current?.correct) {
-          p.bank-=r.tuning.penaltyMs
+          p.bank-=bankPenaltyMs(r)
           if (p.bank<=0) eliminate(r,p)
         }
         checkAnswered(r)
@@ -847,14 +860,14 @@ function applyCommand(r:Room,playerId:string|null,cmd:Cmd,bank:Bank,now:number) 
     case "start": {
       if (r.phase!=="lobby") stale(r)
       if(r.singleDevice&&!r.debug){
-        const options=soloCategories(bank)
+        const options=soloCategories(bank,r.settings.rounds.length)
         const id=cmd.category??shuffle(Object.keys(options))[0]
         if(!Object.hasOwn(options,id)) reject(lang,"Choose an available category.","Escolhe uma categoria disponível.")
         r.selected={id,name:options[id][lang==="en"?0:1]}
         for(const round of r.settings.rounds)round.category=id
       }
       const settings=r.singleDevice?r.settings:startSettings(r)
-      const reserve=r.debug?debugCount:r.singleDevice?0:1
+      const reserve=finalReserve(r)
       // Retain room exclusions while feasible, then allow ranked reuse on replay.
       if(r.used.length&&!plan(bank,settings,r.used,false,reserve).enough)r.used=[]
       const schedule=plan(bank,settings,r.used,true,reserve,r.rotation)
@@ -932,7 +945,7 @@ export function asPhone(r:Room,id:string,now:number):PhoneState {
     targets:targets(r,p).map(({id,name,avatar})=>({id,name,avatar}))}
 }
 export function standings(r:Room):Contestant[] {
-  const ranking = r.phase==="podium" ? (r.debug?(a:Member,b:Member)=>b.bank-a.bank||finalRanking(a,b):finalRanking) : regularRanking
+  const ranking = r.phase==="podium" && mode(r)==='final' ? (r.debug?(a:Member,b:Member)=>b.bank-a.bank||finalRanking(a,b):finalRanking) : regularRanking
   return r.players.map(p=>({
     ...asPlayer(p),locked:reel(mode(r))?false:p.locked,shields:mode(r)==='hit'?p.shields:undefined,streak:isStreak(mode(r))?p.streak:undefined,score:p.score,delta:p.delta,bank:p.bank,
     running:!r.paused && running(r,p),
@@ -943,13 +956,15 @@ export function standings(r:Room):Contestant[] {
 export function asHost(r:Room,bank:Bank,joinUrl:string,now:number):HostState {
   const partyLobby=r.phase==="lobby" && !r.singleDevice
   const settings=partyLobby?startSettings(r):r.settings
-  let inventory=partyLobby || (r.debug&&r.phase==='lobby') ? plan(bank,settings,r.used,false,r.debug?debugCount:1) : null
-  if(inventory&&!inventory.enough&&r.used.length)inventory=plan(bank,settings,[],false,r.debug?debugCount:1)
+  let inventory=partyLobby || (r.debug&&r.phase==='lobby') ? plan(bank,settings,r.used,false,finalReserve(r)) : null
+  if(inventory&&!inventory.enough&&r.used.length)inventory=plan(bank,settings,[],false,finalReserve(r))
   const reason=inventory ? blocker(r,settings,inventory) : ""
   const state:HostState = {
+    pointsPerSecond:mode(r)==='final'?game(r)?.pointsPerSecond??gameTiming.pointsPerSecond:undefined,
+    wrongAnswerSeconds:mode(r)==='final'?bankPenaltyMs(r)/1000:undefined,
     bankSpeedPercent:mode(r)==='final'?bankSpeedPercent(r):undefined,
-    games:partyLobby?r.games:undefined,
-    modePoints:modePoints(r),gameExplanation:game(r)?.explanation,
+    games:partyLobby||r.debug&&r.phase==='lobby'?r.games:undefined,
+    modePoints:modePoints(r),modeDeduction:modeDeduction(r),gameExplanation:game(r)?.explanation,
     durationMs:r.timer===null?undefined:r.timer-r.began,
     customCategories:inventory?bank.customCategories:undefined,
     ...common(r,now),players:standings(r),results:r.results,joinUrl,reason,canStart:!!inventory&&!reason,canSkip:canSkip(r),
@@ -962,7 +977,7 @@ export function asHost(r:Room,bank:Bank,joinUrl:string,now:number):HostState {
     state.debug={mask,targets,letter}
     state.joinUrl=""
   }else if(r.singleDevice){
-    const options=r.phase==="lobby"?soloCategories(bank):undefined
+    const options=r.phase==="lobby"?soloCategories(bank,r.settings.rounds.length):undefined
     state.solo={categories:options,correct:r.players[0].correct}
     state.joinUrl=""
     state.canStart=!!options && Object.keys(options).length>0

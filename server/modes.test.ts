@@ -69,6 +69,30 @@ test('Each mode uses its own configured award without changing winner or transfe
   if(mode==='photoPoint')assert.equal(r.players[1].delta,0)
  }
 })
+test('Inactive modes are excluded from new games and rejected by the host settings',()=>{
+ const games={point:{...defaultGame('point'),active:false}}
+ for(const device of [false,true,'debug'] as const){
+  const room=createRoom('ABCDEF','h','en',1000,device,games)
+  assert.ok(room.settings.rounds.every(round=>round.mode!=='point'))
+  if(!device)assert.throws(()=>configure(room,{...room.settings,rounds:[standardRound('point')]}),/inactive/)
+ }
+})
+test('Configured deductions apply to wrong answers only and games can end on points',()=>{
+ const r=setup('point',1,{point:{...defaultGame('point'),points:350,deduction:125},final:{...defaultGame('final'),active:false}})
+ step(r)
+ const right=r.current!.correct
+ for(const p of r.players)p.score=200
+ r.players[2].score=50
+ press(r,0,right)
+ press(r,1,(right+1)%4)
+ press(r,2,(right+1)%4)
+ advance(r,r.timer!,bank)
+ assert.deepEqual(r.players.map(p=>p.score),[550,75,0,200])
+ step(r)
+ step(r)
+ assert.equal(r.phase,'podium')
+ assert.equal(tv(r).players[0].rank,1)
+})
 test('Zero points is an explicit setting',()=>{
  const r=setup('point',1,{point:{...defaultGame('point'),points:0}})
  step(r)

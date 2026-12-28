@@ -145,7 +145,7 @@ export function Solo(props:Props){
   <section className="panel soloCard">
    <div className="eye">{s.debug?'★ DEBUG ★':intro?(pt?'JOGO ':'GAME ')+s.round+'/'+rounds.length:done?(pt?'RESULTADO FINAL':'FINAL SCORE'):'★ SOLO ★'}</div>
    {s.debug?<><h1>{pt?'Tu contra o computador':'You vs. Computer'}</h1>
-    <p>{rounds.length+1} {pt?'modos':'modes'} · {debugCount} {pt?'perguntas por modo':'questions each'}</p>
+    <p>{rounds.length+(s.games?.final?.active===false?0:1)} {pt?'modos':'modes'} · {debugCount} {pt?'perguntas por modo':'questions each'}</p>
     <p>{pt?'Escolhe no ecrã ou usa A–D ou 1–4. O computador responde ao acaso.':'Click an option or press A–D or 1–4. The computer picks at random.'}</p>
     {s.reason&&<p role="alert">{s.reason}</p>}
    </>:setup?<><h1><label htmlFor="soloCategory">{pt?'Escolhe uma categoria':'Choose a category'}</label></h1>

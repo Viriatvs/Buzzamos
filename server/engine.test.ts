@@ -33,8 +33,9 @@ function open(r:Room) {
 function choose(r:Room,i:number,good=true) {
   act(r,{type:"answer",phaseId:r.phaseId,choice:(r.current!.correct+(good?0:1))%4},i)
 }
-function final(clocks:number[]) {
+function final(clocks:number[],games?:Room['games']) {
   const r=lobby(clocks.length)
+  if(games)r.games=games
   r.settings.rounds.length=1
   act(r,{type:"start",phaseId:r.phaseId})
   open(r)
@@ -301,6 +302,19 @@ test("Full match with secret answers, stale inputs, fixed and speed points, fina
   r.players.forEach(p=>{p.ready=true})
   act(r,{type:"start",phaseId:r.phaseId})
   assert.ok(r.deck.every(id=>!prior.includes(id)))
+})
+test("Time Bank converts points proportionally and charges the configured seconds once",()=>{
+  for(const penalty of [0,3,20]){
+    const r=final([20,15],{final:{...defaultGame('final'),pointsPerSecond:400,wrongAnswerSeconds:penalty}})
+    assert.deepEqual(r.players.map(p=>p.bank),[5000,3750])
+    open(r)
+    assert.equal(host(r).pointsPerSecond,400)
+    assert.equal(host(r).wrongAnswerSeconds,penalty)
+    choose(r,0)
+    choose(r,1,false)
+    assert.deepEqual(r.players.map(p=>p.bank),[5000,Math.max(0,3750-penalty*1000)])
+    assert.equal(r.players[1].out,penalty===20)
+  }
 })
 test("Custom Time Bank speed changes clock drain and exact expiry, not the penalty",()=>{
   const r=final([20,20])

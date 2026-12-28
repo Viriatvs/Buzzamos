@@ -105,7 +105,7 @@ export const minQuestions=(mode:Mode)=>mode==='hit'?8:1
 export const minSeconds=(mode:Mode)=>reel(mode)?30:3
 // Three separate target appearances and one of each other option.
 export const minSlots=(mode:Mode)=>reel(mode)?6:4
-export const gameTiming={fuseMinSeconds:20,fuseMaxSeconds:60,bankSpeedPercent:125,reelMs:900,seconds:12,previewMs:2200,revealMs:4500,bombRevealMs:1800}
+export const gameTiming={fuseMinSeconds:20,fuseMaxSeconds:60,bankSpeedPercent:125,pointsPerSecond:100,wrongAnswerSeconds:10,reelMs:900,seconds:12,previewMs:2200,revealMs:4500,bombRevealMs:1800}
 export const maxModePoints=100000
 export const initialPrize=600
 export function defaultPoints(mode:Mode):number{
@@ -118,13 +118,19 @@ export function defaultPoints(mode:Mode):number{
   default:return 1000
  }
 }
+export const defaultDeduction=(m:Mode)=>m==='bomb'?500:m==='snap'||m==='visual'?250:0
+export const activeModes=(games?:GameConfig)=>regularModes.filter(m=>games?.[m]?.active!==false)
 export type ModeConfig={
+ active?:boolean
+ deduction?:number
  points?:number
  seconds:number
  previewMs:number
  fuseMinSeconds?:number
  fuseMaxSeconds?:number
  bankSpeedPercent?:number
+ pointsPerSecond?:number
+ wrongAnswerSeconds?:number
  intervalMs:number
  revealMs:number
  explanation:Record<Lang,string>
@@ -132,7 +138,17 @@ export type ModeConfig={
 export type GameConfig=Partial<Record<Mode,ModeConfig>>
 export const maxExplanation=400
 // Only regenerate built-in descriptions. An editor's own wording stays intact.
-export function pointsExplanation(mode:Mode,points:number,lang:Lang){
+export function pointsExplanation(mode:Mode,points:number,lang:Lang,deduction=defaultDeduction(mode)){
+ const text=rewardExplanation(mode,points,lang)
+ if(deduction===defaultDeduction(mode)||mode==='final')return text
+ const value=deduction.toLocaleString('en-US').replaceAll(',',lang==='en'?',':' ')
+ if(mode==='bomb')return text.replace(/500(?= points[!.]?$| pontos\.$|!$)/,()=>value)
+ if(mode==='snap'||mode==='visual')return text.replace('250',value)
+ if(mode==='impostor')return text+(lang==='en'?` A wrong vote or getting caught costs ${value} points.`:` Um voto errado ou ser apanhado custa ${value} pontos.`)
+ const vote=social(mode)
+ return text+(lang==='en'?` A wrong ${vote?'vote':'answer'} costs ${value} points.`:` ${vote?'Um voto errado':'Uma resposta errada'} custa ${value} pontos.`)
+}
+function rewardExplanation(mode:Mode,points:number,lang:Lang){
  if(mode==='final')return defaultGame(mode).explanation[lang]
  const pt=lang==='pt-PT'
  const text=modes[mode][pt?3:2]
@@ -154,10 +170,20 @@ export function pointsExplanation(mode:Mode,points:number,lang:Lang){
   default:return text.replace(/1[ ,]000|500|200|100/,value)
  }
 }
+export function bankExplanation(rate:number,penalty:number,lang:Lang){
+ const en=lang==='en'
+ const conversion=rate===1?(en?'Each point gives':'Cada ponto vale'):(en?`Every ${rate} points gives`:`Cada ${rate} pontos valem`)
+ const cost=penalty===10?(en?'A mistake costs ten extra seconds.':'Um erro custa mais dez segundos.'):
+  penalty===0?(en?'A mistake costs no extra time.':'Um erro não custa tempo extra.'):
+  en?`A mistake costs ${penalty} extra second${penalty===1?'':'s'}.`:`Um erro custa mais ${penalty} segundo${penalty===1?'':'s'}.`
+ return en?
+  `${conversion} you one second. A correct answer stops your clock for that question. ${cost} The last player with time left wins. In a one-player room, keep answering until time runs out.`:
+  `${conversion} um segundo. Um acerto para o relógio nessa pergunta. ${cost} Ganha o último jogador com tempo. Numa sala com um jogador, continua a responder até o tempo acabar.`
+}
 export function defaultGame(mode:Mode):ModeConfig{
  const explanation=mode==='final'?{
-  en:'Every 100 points gives you one second. A correct answer stops your clock for that question. A mistake costs ten extra seconds. The last player with time left wins. In a one-player room, keep answering until time runs out.',
-  'pt-PT':'Cada 100 pontos valem um segundo. Um acerto para o relógio nessa pergunta. Um erro custa mais dez segundos. Ganha o último jogador com tempo. Numa sala com um jogador, continua a responder até o tempo acabar.'
+  en:bankExplanation(gameTiming.pointsPerSecond,gameTiming.wrongAnswerSeconds,'en'),
+  'pt-PT':bankExplanation(gameTiming.pointsPerSecond,gameTiming.wrongAnswerSeconds,'pt-PT')
  }:{en:modes[mode][2],'pt-PT':modes[mode][3]}
  const {seconds,previewMs,revealMs,bombRevealMs}=gameTiming
  return {
@@ -232,7 +258,12 @@ export interface Settings { lang: Lang; teams:number; rounds:Round[] } // teams=
 export const standardRound=(mode:Regular,games?:GameConfig):Round=>({
  mode,count:Math.max(5,minQuestions(mode)),seconds:Math.max(minSeconds(mode),games?.[mode]?.seconds||defaultGame(mode).seconds||gameTiming.seconds),category:'all',difficulty:'all'
 })
-export const defaults = (lang:Lang,games?:GameConfig):Settings => ({lang,teams:0,rounds:[standardRound('point',games),standardRound('speed',games)]})
+export const defaults = (lang:Lang,games?:GameConfig):Settings => {
+ const pool=activeModes(games).filter(m=>modeAllowed(m,0))
+ const casual=pool.filter(m=>m==='point'||m==='speed')
+ const rounds=(casual.length?casual:pool.slice(0,2)).map(m=>standardRound(m,games))
+ return {lang,teams:0,rounds}
+}
 export interface Player {
  id:string; name:string; avatar:string; team:number; connected:boolean; ready:boolean; ok:boolean; locked:boolean; out:boolean
 } // png data url; team=0 unassigned, teams 1..4
@@ -250,7 +281,10 @@ export interface HostState extends Common {
  debug?:Pick<PhoneState,'mask'|'targets'|'letter'>
  games?:GameConfig
  bankSpeedPercent?:number
+ pointsPerSecond?:number
+ wrongAnswerSeconds?:number
  modePoints?:number
+ modeDeduction?:number
  gameExplanation?:Record<Lang,string>
  durationMs?:number
  solo?:{categories?:CategoryLabels;correct:number}

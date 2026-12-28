@@ -1,7 +1,7 @@
 import {CountdownPrize} from './CountdownPrize'
 import {useEffect,useRef,useState} from 'react'
 import {Check,CheckCircle2,Pause,Play,RotateCcw,X} from 'lucide-react'
-import {answerPoints,defaultPoints,reelOrder,countdownPrize,picturePrize,modeName,optionIndex,optionInterval,pictureStep,revealText,reel,social,
+import {gameTiming,answerPoints,defaultDeduction,defaultPoints,reelOrder,countdownPrize,picturePrize,modeName,optionIndex,optionInterval,pictureStep,revealText,reel,social,
  type Mode,type ModeConfig,type SampleQuestion} from '../shared'
 import './gamePreview.css'
 
@@ -102,7 +102,9 @@ function Sample({mode,config,pt,close,sample:q}:Props&{sample:SampleQuestion}){
    if(social(mode))return pick?t('Vote recorded. The result depends on the other players.','Voto registado. O resultado depende dos outros jogadores.'):t('No vote recorded.','Sem voto registado.')
    const result=!pick?t('Time’s up!','Tempo esgotado!'):pick.index===q.correct?t('Correct!','Certo!'):t('Incorrect.','Resposta errada.')
    const reward=pick?.index===q.correct&&mode!=='final'?answerPoints(mode,points,pick.at-previewMs,limit,gap):undefined
-   return <><strong>{result}{reward!==undefined&&<> · {mode==='steal'?t('Up to ','Até '):'+'}{reward} pts</>}</strong> {q.explanation}</>
+   const penalty=mode==='final'?config.wrongAnswerSeconds??gameTiming.wrongAnswerSeconds:config.deduction??defaultDeduction(mode)
+   const loss=pick&&pick.index!==q.correct&&mode!=='bomb'?penalty:0
+   return <><strong>{result}{loss>0&&<> · −{loss}{mode==='final'?'s':' pts'}</>}{reward!==undefined&&<> · {mode==='steal'?t('Up to ','Até '):'+'}{reward} pts</>}</strong> {q.explanation}</>
   }
   if(paused)return t('Paused','Em pausa')
   if(!open)return t('Get ready…','Prepara-te…')

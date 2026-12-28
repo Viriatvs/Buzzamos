@@ -1,6 +1,6 @@
 import {CountdownPrize} from './CountdownPrize'
 import {outcome} from './Commentator'
-import {countdownPrize,picturePrize,debugCount,pictureMode,modes,modeName,reel} from '../shared'
+import {gameTiming,countdownPrize,picturePrize,debugCount,pictureMode,modes,modeName,reel} from '../shared'
 import {useAnswerKeys} from './Solo'
 import './modes.css'
 import './pictures.css'
@@ -21,7 +21,10 @@ function Teams({s,pt}:Pick<GameProps,'s'|'pt'>){
  return <div className="teams">{teamResults(s,pt).map(t=><span key={t.name}>{t.name} <b>{t.score}</b></span>)}</div>
 }
 function instructions(s:HostState,pt:boolean){
- if(s.debug&&s.mode==='final')return pt?'Acerta para parar o relógio. Cada erro custa mais dez segundos. Ganha quem tiver mais tempo após duas perguntas.':'A correct answer stops your clock. A miss costs ten extra seconds. Most time left after two questions wins.'
+ if(s.debug&&s.mode==='final'){
+  const penalty=s.wrongAnswerSeconds??gameTiming.wrongAnswerSeconds
+  return pt?`Acerta para parar o relógio. Penalização por erro: ${penalty} s. Ganha quem tiver mais tempo após duas perguntas.`:`A correct answer stops your clock. Wrong answer penalty: ${penalty} s. Most time left after two questions wins.`
+ }
  if(s.debug&&s.mode==='bomb')return pt?'Uma pergunta para cada jogador. Acerta para passar a bomba antes de explodir!':'One question per player. Answer correctly to pass the bomb before it explodes!'
  if(s.debug&&s.mode==='friend'&&!s.gameExplanation)return pt?'Escolhe quem responde por ti. Se acertar, ambos ganham 500 pontos.':'Choose who answers for you. If they get it right, you both earn 500 points.'
  if(s.gameExplanation)return s.gameExplanation[pt?'pt-PT':'en']
@@ -89,6 +92,17 @@ function Intro({s,pt,send}:GameProps){
  </main>
 }
 function Shields({left,pt}:{left:number;pt:boolean}){
+ const previous=useRef(left)
+ const [breaking,setBreaking]=useState(false)
+ useEffect(()=>{
+  const lost=left<previous.current
+  previous.current=left
+  setBreaking(lost)
+  if(lost){
+   const timer=setTimeout(()=>setBreaking(false),850)
+   return ()=>clearTimeout(timer)
+  }
+ },[left])
  const label=pt?(left===1?'1 escudo':left+' escudos'):(left===1?'1 shield':left+' shields')
  return <div className="shields" role="img" aria-label={label} title={label}>
   {[0,1].map(i=><svg key={i} viewBox="0 0 20 22" aria-hidden="true" className={i<left?'full':'spent'}>
@@ -96,11 +110,23 @@ function Shields({left,pt}:{left:number;pt:boolean}){
    <path fill="#191337" d="M8 4h4v1h4v7h-2v3h-2v2H8v-2H6v-3H4V5h4Z"/>
    {i<left&&<path fill="#49dfff" d="M10 5v10H8v-2H6V7h2V5Z"/>}
    {i<left&&<path fill="#1880de" d="M10 5h2v2h2v6h-2v2h-2Z"/>}
+   {breaking&&i===left&&<g className="shieldBreak">
+    <g className="shieldLeft">
+     <path fill="#ffe36a" d="M10 1H8v1H4v1H1v10h2v3h2v2h2v2h2v1h1v-8h2V9H8V6h2Z"/>
+     <path fill="#49dfff" stroke="#191337" d="M8 5H4v7h2v3h2v2h2v-4h2V9H8Z"/>
+    </g>
+    <g className="shieldRight">
+     <path fill="#ffe36a" d="M10 1h2v1h4v1h3v10h-2v3h-2v2h-2v2h-2v1h-1v-8h2V9H8V6h2Z"/>
+     <path fill="#1880de" stroke="#191337" d="M10 4h2v1h4v7h-2v3h-2v2h-2v-4h2V9H8V6h2Z"/>
+    </g>
+    <path className="shieldSparks" fill="#fff49c" d="M-5 9h5v2h-5zM20 9h5v2h-5zM0 0h3v3H0zM17 0h3v3h-3zM9-5h2v5H9zM0 18h3v3H0zM17 18h3v3h-3z"/>
+   </g>}
   </svg>)}
  </div>
 }
 function ScoreStrip({s,pt,elapsed}:{s:HostState;pt:boolean;elapsed:number}){
  const final=s.mode==='final'
+ const penalty=s.wrongAnswerSeconds??gameTiming.wrongAnswerSeconds
  return <div className={'strip '+(s.players.length>8?'large':'')}>
   {!final&&<Teams s={s} pt={pt}/>}
   <div className="contestants">
@@ -115,9 +141,9 @@ function ScoreStrip({s,pt,elapsed}:{s:HostState;pt:boolean;elapsed:number}){
     <b>{p.streak?'×'+Math.min(2,.75+p.streak*.25)+' ':''}{final?(p.out?(pt?'FIM':'OUT'):(time/1000).toFixed(1)+'s'):p.score.toLocaleString(s.settings.lang)}</b></div>
     {!p.connected?<WifiOff/>:right||p.locked&&!reveal?<Check/>:result==='miss'?<X/>:null}
     {reveal&&!!p.delta&&!final&&<strong className={p.delta<0?'loss':''}>{p.delta>0?'+':''}{p.delta}</strong>}
-    {reveal&&final&&!right&&p.choice!==null&&<strong className="loss">−10s</strong>}
+    {reveal&&final&&penalty>0&&!right&&p.choice!==null&&<strong className="loss">−{penalty}s</strong>}
     {p.locked&&final&&!p.running&&!p.out&&s.phase==='answer'&&<small>❄</small>}
-    {final&&!p.out&&<i style={{width:Math.min(100,time/Math.max(1,p.score*10)*100)+'%'}}/>}
+    {final&&!p.out&&<i style={{width:Math.min(100,time/Math.max(1,p.score*1000/(s.pointsPerSecond??gameTiming.pointsPerSecond))*100)+'%'}}/>}
    </div>
   })}
   </div>
@@ -186,7 +212,7 @@ function Playfield({s,pt,send}:GameProps){
        {reveal?<><strong>{image?.alt}</strong><b>{q.explanation}</b></>:<>
         <Tile className="punch" {...controls(0)} aria-label={debug?(pt?'Responder':'Buzz'):undefined}><span>▲</span></Tile>
         <b>{pt?'Prime o vermelho quando vires a imagem pedida.':'Tap red when you see the target.'}</b>
-        <small>{pt?'Uma tentativa · −250 se errares':'One try · −250 for a wrong buzz'}</small>
+        <small>{pt?`Uma tentativa · −${s.modeDeduction??250} se errares`:`One try · −${s.modeDeduction??250} for a wrong buzz`}</small>
        </>}
      </div>:<div className={'answers '+(reveal?'solved':'')}>
        {q.options.map((o,i)=><Tile key={i} data-index={i} {...controls(i)} className={'choice c'+i+(!o?' hiddenTile':'')+(highlight(i)?' correct':'')}>

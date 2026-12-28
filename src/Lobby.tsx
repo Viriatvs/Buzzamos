@@ -3,14 +3,14 @@ import {QRCodeSVG} from 'qrcode.react'
 import {ArrowUp,ArrowDown,Check,Play,Plus,Shuffle,Trash2,UserRoundPlus,WifiOff,X} from 'lucide-react'
 import type {GameProps} from './Display'
 import {Images,Settings2} from "lucide-react"
-import {minQuestions,minSeconds,pictureSets,pictureMode,modes,modeName,social,standardRound,type GameConfig,type Regular,type Round,type Mode} from '../shared'
+import {minQuestions,minSeconds,pictureSets,pictureMode,modes,activeModes,modeName,social,standardRound,type GameConfig,type Regular,type Round,type Mode} from '../shared'
 import {Cabinet} from './Art'
 import {defaults,categories,topics,modeAllowed,validRoundOrder,pictureModes} from '../shared'
-const availableModes=Object.keys(modes) as Regular[]
 function classicRounds(games?:GameConfig){
- const pool=availableModes.filter(m=>m!=='bomb'&&m!=='steal')
+ const pool=activeModes(games).filter(m=>m!=='bomb'&&m!=='steal')
  const draw=()=>pool.splice(Math.floor(Math.random()*pool.length),1)[0]
- const special:Regular=Math.random()<.5?'bomb':'steal'
+ const specials=activeModes(games).filter(m=>m==='bomb'||m==='steal')
+ const special=specials[Math.floor(Math.random()*specials.length)]
  return [draw(),draw(),draw(),special,draw()].map(m=>standardRound(m,games))
 }
 export function ModePicker({s,pt,send,custom,close}:GameProps&{custom:()=>void;close:()=>void}){
@@ -23,10 +23,15 @@ export function ModePicker({s,pt,send,custom,close}:GameProps&{custom:()=>void;c
   else {setError(result.error||'Error');setSaving(false)}
  }
  const name=(m:Mode)=>modeName(m,pt)
+ const pool=activeModes(s.games)
+ const pictures=pictureModes.filter(m=>pool.includes(m))
+ const special=pool.filter(m=>m==='bomb'||m==='steal')
+ const casual=defaults(s.settings.lang,s.games).rounds
+ const ending=s.games?.final?.active===false?'':' → '+name('final')
  const options=[
-  {label:'Casual',icon:Play,description:[name('point'),name('speed'),name('final')].join(' → '),select:()=>choose(defaults(s.settings.lang,s.games).rounds)},
-  {label:pt?'Clássico':'Classic',icon:Shuffle,description:pt?'3 rondas aleatórias → Passa a Bomba ou Rouba Pontos → 1 ronda aleatória → Banco de Tempo':'3 random rounds → Pass the Bomb or Point Stealer → 1 random round → Time Bank',select:()=>choose(classicRounds(s.games))},
-  {label:"Pictor'a'ma",icon:Images,description:(pt?'6 rondas de imagens diferentes':'6 different picture rounds')+' → '+name('final'),select:()=>choose(pictureModes.map(m=>standardRound(m,s.games)))},
+  {label:'Casual',icon:Play,description:casual.map(r=>name(r.mode)).join(' → ')+ending,select:()=>choose(casual)},
+  ...(special.length&&pool.length-special.length>=4?[{label:pt?'Clássico':'Classic',icon:Shuffle,description:(pt?'3 rondas aleatórias':'3 random rounds')+' → '+special.map(name).join(pt?' ou ':' or ')+(pt?' → 1 ronda aleatória':' → 1 random round')+ending,select:()=>choose(classicRounds(s.games))}]:[]),
+  ...(pictures.length?[{label:"Pictor'a'ma",icon:Images,description:pictures.length+(pt?' rondas de imagens diferentes':' different picture rounds')+ending,select:()=>choose(pictures.map(m=>standardRound(m,s.games)))}]:[]),
   {label:pt?'Personalizado':'Custom',icon:Settings2,description:pt?'Escolhe os modos, as rondas e o tempo de resposta.':'Choose your modes, rounds and time limits.',select:custom}
  ]
  return <>
@@ -40,8 +45,10 @@ export function ModePicker({s,pt,send,custom,close}:GameProps&{custom:()=>void;c
  </>
 }
 function randomRounds(count:number,games?:GameConfig){
- const pool=[...availableModes]
+ const available=activeModes(games)
+ const pool=[...available]
  return Array.from({length:count},(_,index)=>{
+  if(!pool.some(m=>modeAllowed(m,index)))pool.splice(0,pool.length,...available)
   const choices=pool.filter(m=>modeAllowed(m,index))
   const mode=choices[Math.floor(Math.random()*choices.length)]
   pool.splice(pool.indexOf(mode),1)
@@ -59,6 +66,8 @@ function removeRound(rounds:Round[],index:number){
  return next
 }
 export function Setup({s,pt,send,close}:GameProps&{close:()=>void}){
+ const availableModes=activeModes(s.games)
+ const first=availableModes.includes('point')?'point':availableModes.find(m=>modeAllowed(m,0))!
  const [cfg,change]=useState(s.settings)
  const [error,setError]=useState('')
  const update=(rounds:Round[])=>change({...cfg,rounds})
@@ -100,10 +109,10 @@ export function Setup({s,pt,send,close}:GameProps&{close:()=>void}){
    <p>{s.games?.[r.mode]?.explanation[cfg.lang]??modes[r.mode][cfg.lang==='pt-PT'?3:2]} {social(r.mode)?'(3+)':''}</p>
    </fieldset>)}
    <div className="setupRow">
-    <button className="option" type="button" disabled={cfg.rounds.length>=17} onClick={()=>update([...cfg.rounds,standardRound('point',s.games)])}><Plus/>{pt?'Adicionar ronda':'Add round'}</button>
+    <button className="option" type="button" disabled={cfg.rounds.length>=17} onClick={()=>update([...cfg.rounds,standardRound(first,s.games)])}><Plus/>{pt?'Adicionar ronda':'Add round'}</button>
     <button className="option" type="button" onClick={()=>update(randomRounds(cfg.rounds.length,s.games))}><Shuffle/>{pt?'Aleatório':'Randomize'}</button>
    </div>
-   <p>{pt?'Final obrigatória · Banco de Tempo':'Mandatory final · Time Bank'}<br/>{pt?'Após as alterações, os jogadores têm de voltar a confirmar.':'Players must ready up again after changes.'}</p>
+   <p>{s.games?.final?.active===false?(pt?'Ganha quem tiver mais pontos':'Highest score wins'):(pt?'Final obrigatória · Banco de Tempo':'Mandatory final · Time Bank')}<br/>{pt?'Após as alterações, os jogadores têm de voltar a confirmar.':'Players must ready up again after changes.'}</p>
    {error&&<p role="alert">{error}</p>}
    <button className="arc gold"><Check/>{pt?'Guardar':'Save settings'}</button>
  </form>
@@ -136,7 +145,7 @@ export function Lobby({s,pt,send}:GameProps){
      {people.map(p=><div key={p.id} className={p.ready?'dancing':''}><Cabinet face={p.avatar}/></div>)}
    </div>}
    </div>
-   <div className="lineup">{s.previewRounds&&<b>{previewLabel} · </b>}{rounds.map((r,i)=><span key={i}>{modeName(r.mode,pt)} <b>×{r.count}</b>{r.category!=='all'&&' · '+((r.topic?topics[r.topic]:s.customCategories?.[r.category]??(pictureMode(r.mode)?pictureSets[r.category]:categories[r.category]))?.[pt?1:0]??r.category)} <small>({s.available[i]} {pt?'disp.':'avail.'})</small></span>)}<span>★ {modeName('final',pt)}</span></div>
+   <div className="lineup">{s.previewRounds&&<b>{previewLabel} · </b>}{rounds.map((r,i)=><span key={i}>{modeName(r.mode,pt)} <b>×{r.count}</b>{r.category!=='all'&&' · '+((r.topic?topics[r.topic]:s.customCategories?.[r.category]??(pictureMode(r.mode)?pictureSets[r.category]:categories[r.category]))?.[pt?1:0]??r.category)} <small>({s.available[i]} {pt?'disp.':'avail.'})</small></span>)}{s.games?.final?.active!==false&&<span>★ {modeName('final',pt)}</span>}</div>
    <div className="startBox">
     <span role="status">{s.canStart?(pt?'Todos a postos!':'Everyone is ready!'):s.reason}{reserve<15&&<small> · {pt?'Reserva baixa para a final':'Low final reserve'} ({Math.max(0,reserve)})</small>}</span>
     <button className="arc gold" disabled={!s.canStart} onClick={()=>send({type:'start',phaseId:s.phaseId})}><Play fill="currentColor"/>{pt?'Começar':'Start game'}</button>

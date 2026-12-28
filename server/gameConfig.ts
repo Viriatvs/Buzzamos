@@ -10,18 +10,22 @@ const mode=z.enum(['final',...Object.keys(modes)] as [Mode,...Mode[]])
 const text=z.string().trim().min(1).max(maxExplanation)
 const ms=z.number().int().min(0).max(30000)
 const game=z.object({
+ active:z.boolean().optional(),
+ deduction:z.number().int().min(0).max(maxModePoints).optional(),
  points:z.number().int().min(0).max(maxModePoints).optional(),
  seconds:z.number().int().min(0).max(60),
  fuseMinSeconds:z.number().int().min(1).max(600).optional(),
  fuseMaxSeconds:z.number().int().min(1).max(600).optional(),
+ pointsPerSecond:z.number().int().min(1).max(maxModePoints).optional(),
+ wrongAnswerSeconds:z.number().int().min(0).max(600).optional(),
  bankSpeedPercent:z.number().int().min(25).max(400).optional(),
  previewMs:ms,intervalMs:ms,revealMs:ms.min(500),
  explanation:z.object({en:text,'pt-PT':text}).strict()
 }).strict()
 const stored=z.record(mode,game)
 const settings=stored.refine(config=>Object.entries(config).every(([id,g])=>
- (id!=='final'||g.points===undefined)&&
- (g.bankSpeedPercent===undefined||id==='final')&&
+ (id!=='final'||g.points===undefined&&g.deduction===undefined)&&
+ (id==='final'||g.bankSpeedPercent===undefined&&g.pointsPerSecond===undefined&&g.wrongAnswerSeconds===undefined)&&
  (g.fuseMinSeconds===undefined&&g.fuseMaxSeconds===undefined||
   id==='bomb'&&g.fuseMinSeconds!==undefined&&g.fuseMaxSeconds!==undefined&&g.fuseMinSeconds<=g.fuseMaxSeconds)&&
  (g.seconds>=minSeconds(id as Mode)||id==='bomb'&&g.seconds===0)&&
@@ -43,7 +47,7 @@ export function mountGameConfig(web:express.Express,root:string|null,bank:Bank){
  // The public guide needs only the wording. The editor and all writes stay local.
  web.get('/api/modes',(_req,res)=>{
   res.set('Cache-Control','no-store').json(Object.fromEntries(
-   Object.entries(config).map(([id,value])=>[id,value.explanation])
+   Object.entries(config).map(([id,value])=>[id,value.active===false?null:value.explanation])
   ))
  })
  web.use('/api/game_config',(req,res,next)=>{

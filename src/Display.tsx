@@ -8,7 +8,7 @@ import {Presenter,PresenterPicker,usePresenters} from './Presenters'
 import './commentator.css'
 import { createContext,useContext,useState,useRef,useEffect,type ReactNode } from 'react'
 import { WifiOff,UserMinus,Check,ChevronDown,Globe2,History,Maximize,Minimize,Pause,Play,Settings2,Smartphone,Volume2,VolumeX,X,Monitor,LogOut,RotateCcw } from 'lucide-react'
-import type {Lang,HostState,Send,HistoryItem} from '../shared'
+import {gameTiming,type Lang,type HostState,type Send,type HistoryItem} from '../shared'
 import {Title,Scene,Gabriel,Cabinet} from './Art'
 import {cue,music,level,silence,speak} from './sound'
 import {Lobby,Setup,ModePicker} from './Lobby'
@@ -90,7 +90,10 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
   if(s.phase==='answer'&&previousPhase==='preview')return
   const duration=s.phase==='intro'?6:s.phase==='reveal'?2.8:s.phase==='preview'?3.4:2.2
   const delay=s.phase==='intro'?.48:s.phase==='podium'?.85:s.phase==='reveal'?.65:.08
-  speak(speechLang,situation(s,reaction(s)),gabrielLine(s,spokenPT),duration,delay,pack)
+  // Recorded Time Bank introductions quote the default conversion and penalty.
+  const customBank=s.phase==='intro'&&s.mode==='final'&&(
+   s.pointsPerSecond!==gameTiming.pointsPerSecond||s.wrongAnswerSeconds!==gameTiming.wrongAnswerSeconds)
+  speak(speechLang,situation(s,reaction(s)),gabrielLine(s,spokenPT),duration,delay,customBank?undefined:pack)
  },[s?.phaseId,s?.paused,connected,voice,!!volume,asking,visited,speechLang,pack])
  useEffect(()=>{
   const changed=lastPresenter.current!==person.id

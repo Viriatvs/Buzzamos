@@ -2,6 +2,12 @@
 
 This setup is for buzzamos.party on the same host as SurfScan. It publishes only TCP 443 and keeps the existing port 80 listener untouched. Use Docker Compose 2.24.4 or newer. Run the commands from ~/apps/Buzzamos after transferring the updated files. Keep this Compose project separate from SurfScan.
 
+## Updating an existing installation
+
+Run `bash ~/apps/Buzzamos/scripts/update-buzzamos.sh` as the account that owns the checkout. The script pulls main, checks the production configuration, builds the game, recreates the game and Nginx containers and checks the public health endpoint. PostgreSQL and Redis keep their volumes. Schedule updates between matches because sockets reconnect and the waiting queue clears.
+
+If a step fails, the script stops without rolling back. Check the status with `docker compose -p buzzamos -f docker-compose.yml -f docker-compose.hetzner.yml ps` from the project directory. After correcting the problem, rerun the update script.
+
 ## 1. Prepare the server
 
 Check that TCP 443 is still free and the Compose version supports the production overlay.
