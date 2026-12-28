@@ -1,5 +1,5 @@
 ﻿BUZZ’A-MOS   /   GABRIEL   /   ENGLISH
-Recording script   •   52 situations
+Recording script   •   54 situations
 
 Sound like a warm, energetic quiz host. Read only the second quoted text.
 For introductions, announce the round and explain the rule in one file.
@@ -15,6 +15,10 @@ For extra takes, vary the delivery or wording while preserving the rules.
 “Welcome & sound preview”  “Hey there! Ready to play?”  —  welcome_sound_test_X.mp3
 
 “Waiting room”  “Scan the code to join!”  —  waiting_room_X.mp3
+
+“Category vote”  “Vote for a category!”  —  vote_for_category_X.mp3
+
+“Individual category choice”  “Pick a category!”  —  pick_category_X.mp3
 
 “Round standings”  “Let’s see the scores!”  —  round_standings_X.mp3
 
@@ -97,7 +101,7 @@ For extra takes, vary the delivery or wording while preserving the rules.
 
 “Ask a Friend”  “Ask a Friend! Pick a friend on your phone. Only they answer. Both earn 500 if correct.”  —  intro_ask_a_friend_X.mp3
 
-“Hitman”  “Hitman! Three shields each. Fastest correct player removes a rival’s shield. All correct answers score. Last survivor wins.”  —  intro_hitman_X.mp3
+“Hitman”  “Hitman! Two lives each. Two hits knock you out. Fastest correct player removes a rival’s shield. All correct answers score. Last survivor wins.”  —  intro_hitman_X.mp3
 
 “Point Stealer”  “Point Stealer! Buzz red on the right tile. First correct steals up to 200 points from a rival. Others score for speed.”  —  intro_point_stealer_X.mp3
 
@@ -117,10 +121,10 @@ For extra takes, vary the delivery or wording while preserving the rules.
 
 “Zoom Out”  “Zoom Out! Start close and watch the view widen. Match the picture to a color. Faster answers earn more.”  —  intro_zoom_out_X.mp3
 
-“Visual Snap”  “Visual Snap! Watch four pictures. Buzz RED when the target appears. One chance. A wrong buzz costs 250.”  —  intro_visual_snap_X.mp3
+“Visual Snap”  “Visual Snap! Buzz RED when the target appears. One chance. A wrong buzz costs 250.”  —  intro_visual_snap_X.mp3
 
 “Streak Hunter”  “Streak Hunter! Keep your streak going for up to double points. Miss a question and you start over!”  —  intro_streak_hunter_X.mp3
 
-“Time Bank”  “Time Bank! Every hundred points gives you one second. A mistake costs three seconds. Last player standing wins!”  —  intro_time_bank_X.mp3
+“Time Bank”  “Time Bank! Every hundred points gives you one second. A mistake costs ten seconds. Last player standing wins!”  —  intro_time_bank_X.mp3
 
-“Solo Time Bank”  “Solo Time Bank! Correct answers stop the clock. Each mistake costs three seconds. How long can you last?”  —  intro_solo_time_bank_X.mp3
+“Solo Time Bank”  “Solo Time Bank! Correct answers stop the clock. Each mistake costs ten seconds. How long can you last?”  —  intro_solo_time_bank_X.mp3

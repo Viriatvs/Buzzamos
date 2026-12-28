@@ -84,6 +84,91 @@
           "detail": "A equipa viaja até Saturno antes de entrar no wormhole."
         }
       }
+    },
+    "general-0002": {
+      "id": "general-0002",
+      "data": {
+        "category": "general",
+        "alsoIn": [
+          "geography"
+        ],
+        "difficulty": "easy",
+        "kind": "text",
+        "title": "What is the opposite direction to north-east?",
+        "answers": [
+          "North-west",
+          "South-east",
+          "South-west",
+          "South"
+        ],
+        "correct": 2,
+        "detail": "Reverse both parts of the direction to get south-west."
+      },
+      "translations": {
+        "en": {
+          "title": "What is the opposite direction to north-east?",
+          "answers": [
+            "North-west",
+            "South-east",
+            "South-west",
+            "South"
+          ],
+          "detail": "Reverse both parts of the direction to get south-west."
+        },
+        "pt-PT": {
+          "title": "Qual é o ponto cardeal oposto a nordeste?",
+          "answers": [
+            "Noroeste",
+            "Sudeste",
+            "Sudoeste",
+            "Sul"
+          ],
+          "detail": "O oposto de norte é sul e o de este é oeste."
+        }
+      }
+    },
+    "general-0011": {
+      "id": "general-0011",
+      "data": {
+        "category": "general",
+        "alsoIn": [
+          "maths",
+          "logic"
+        ],
+        "difficulty": "medium",
+        "kind": "text",
+        "title": "Which day comes 30 days after a Monday?",
+        "answers": [
+          "Tuesday",
+          "Monday",
+          "Thursday",
+          "Wednesday"
+        ],
+        "correct": 3,
+        "detail": "100 days is 14 full weeks plus two days."
+      },
+      "translations": {
+        "en": {
+          "title": "Which day comes 30 days after a Monday?",
+          "answers": [
+            "Tuesday",
+            "Monday",
+            "Thursday",
+            "Wednesday"
+          ],
+          "detail": "100 days is 14 full weeks plus two days."
+        },
+        "pt-PT": {
+          "title": "Que dia da semana é 30 dias depois de uma segunda-feira?",
+          "answers": [
+            "Terça-feira",
+            "Segunda-feira",
+            "Quinta-feira",
+            "Quarta-feira"
+          ],
+          "detail": "São 14 semanas completas e mais dois dias."
+        }
+      }
     }
   }
 }

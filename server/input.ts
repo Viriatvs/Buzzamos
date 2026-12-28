@@ -25,7 +25,7 @@ const settings = z.object({
   }).refine(r=>!pictureMode(r.mode)||r.category==="custom"||/^cat-[a-f0-9]{16}$/.test(r.category)||Object.hasOwn(pictureSets,r.category)).refine(r=>!r.topic || topicsFor(r.category).includes(r.topic))).min(1).max(17)
 })
 export const input = z.union([
-  z.object({type:z.literal("create"),lang,hostToken:token.optional(),solo:z.boolean().optional()}),
+  z.object({type:z.literal("create"),lang,hostToken:token.optional(),solo:z.boolean().optional(),debug:z.boolean().optional()}),
   z.object({type:z.literal("restore"),code,token,role:z.enum(["host","phone"])}),
   z.object({type:z.literal("inspect"),code}),
   z.object({type:z.literal("join"),code,name,team,avatar:z.string().min(32).max(175000)}),

@@ -12,6 +12,8 @@ export function situations(pt:boolean){
  const show=group(t('The show','O programa'))
  show('welcome',t('Welcome & sound preview','Boas-vindas e teste de som'),t('Hey there! Ready to play?','Olá! Vamos jogar?'))
  show('lobby',t('Waiting room','Sala de espera'),t('Scan the code to join!','Lê o código para entrar!'))
+ show('category-vote',t('Category vote','Votação da categoria'),t('Vote for a category!','Votem na categoria!'))
+ show('category-pick',t('Individual category choice','Escolha individual da categoria'),t('Pick a category!','Escolhe a categoria!'))
  show('standings',t('Round standings','Classificação da ronda'),t('Let’s see the scores!','Vamos ver os resultados!'))
  show('podium',t('Winner','Vitória'),t('We have a winner!','Temos um vencedor!'))
  show('solo',t('Solo results','Resultado a solo'),t('Time’s up! Here’s your score.','Acabou o tempo! Aqui está a tua pontuação.'))
@@ -49,9 +51,16 @@ export function situations(pt:boolean){
  return groups
 }
 
+// Older packs predate category selection. Missing prompts stay silent.
+const optional=new Set(['category-vote','category-pick'])
+const required=situations(false).flatMap(g=>g.items.map(i=>i.id)).filter(id=>!optional.has(id))
+export const optionalScene=(id:string)=>optional.has(id)
+export const playable=(active:Set<string>)=>required.every(id=>active.has(id))
+
 export function situation(s:HostState,reaction:string){
  const m=s.mode
  switch(s.phase){
+  case 'category':return s.players.some(p=>p.id===s.chooser)?'category-pick':'category-vote'
   case 'intro':return 'intro-'+(m==='final'&&s.players.length===1?'solo':m)
   case 'bet':case 'target':return m
   case 'preview':case 'answer':

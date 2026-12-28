@@ -1,4 +1,7 @@
+import {pictures} from './pictures'
+import {ballot,socialIds} from './ballots'
 import {mountLibrary} from './library'
+import {mountGameConfig} from './gameConfig'
 import {mountGabriel} from './gabriel'
 import {adminPages,localAdmin,oldHostPages} from './localAdmin'
 import { createServer } from "node:http"
@@ -72,6 +75,7 @@ export async function makeApp(port=3000, file?:string) {
   // use their own temporary directory or memory, never the working tree.
   const contentRoot=(file??process.env.BUZZ_DB)===':memory:'?null:file?dirname(file):resolve('data')
   mountGabriel(web,contentRoot)
+  const gameConfig=mountGameConfig(web,contentRoot,bank)
   web.get("/health",(_req,res)=>{res.json({ok:true})})
   const pendingGames=new Set<Room>()
   mountLibrary(web,bank,contentRoot,
@@ -83,6 +87,31 @@ export async function makeApp(port=3000, file?:string) {
     if(!localAdmin(req)){res.sendStatus(404);return}
     next()
   }
+  web.use('/api/rotation',requireLocal,(req,res,next)=>{
+    if(req.headers['x-rotation']!=='1'||(req.method!=='GET'&&!req.headers.origin)){res.sendStatus(403);return}
+    next()
+  })
+  web.get('/api/rotation',async(req,res)=>{
+    const lang=req.query.lang==='pt-PT'?'pt-PT':'en'
+    const {counts,games,cooldown}=await db.statistics()
+    const row=(id:string,label:string)=>({id,label,total:0,latest:0,hits:0,misses:0,...counts.get(id)})
+    res.json({games,cooldown,rows:[
+      ...Array.from(bank.values(),q=>row(q.id,q.translations[lang].prompt)),
+      ...Array.from(pictures(bank).cards.values(),c=>row(c.id,(lang==='en'?'Picture · ':'Imagem · ')+c[lang])),
+      ...socialIds.filter(id=>!bank.deleted?.has(id)).map(id=>row(id,ballot(id,lang,false).text))
+    ]})
+  })
+  web.put('/api/rotation',express.json({limit:'1kb'}),async(req,res)=>{
+    const n=req.body?.cooldown
+    if(!Number.isInteger(n)||n<0||n>100){res.sendStatus(400);return}
+    await db.setCooldown(n)
+    res.sendStatus(204)
+  })
+  web.delete('/api/rotation',async(_req,res)=>{
+    if(pendingGames.size||[...rooms.values()].some(({room})=>inPlay(room))){res.sendStatus(409);return}
+    await db.reset()
+    res.sendStatus(204)
+  })
   web.get(oldHostPages,requireLocal,(_req,res)=>res.redirect("/host"))
   web.get(adminPages,requireLocal,(_req,res)=>{
     const index=resolve("dist-admin/admin.html")
@@ -153,7 +182,8 @@ export async function makeApp(port=3000, file?:string) {
   }
   async function commit(cell:Cell,r:Room,bind?:()=>void) {
     if(inPlay(r))pendingGames.add(r)
-    try{await db.commit(r)}finally{pendingGames.delete(r)}
+    // Debug runs are local to this process and never appear in match history.
+    try{if(!r.debug)await db.commit(r,cell.room)}finally{pendingGames.delete(r)}
     cell.room=r
     cell.lastUse=Date.now()
     bind?.()
@@ -194,11 +224,12 @@ export async function makeApp(port=3000, file?:string) {
     if (cmd.type==="history") return {ok:true,history:await db.history(digest(cmd.hostToken))}
     if (cmd.type==="create") {
       throttle("create:"+ip,60,60_000)
+      if (cmd.debug && !s.data.local) throw denied()
       await unplug(s)
       let code=freshCode()
       while (rooms.has(code)) code=freshCode()
       const token=cmd.hostToken || secret()
-      const r=createRoom(code,digest(token),cmd.lang,now,cmd.solo)
+      const r=createRoom(code,digest(token),cmd.lang,now,cmd.debug?"debug":cmd.solo,gameConfig())
       const cell=newCell(r)
       rooms.set(code,cell)
       try {
@@ -211,7 +242,7 @@ export async function makeApp(port=3000, file?:string) {
     const code="code" in cmd ? cmd.code : session(s)?.code
     if (!code) throw denied()
     const cell=rooms.get(code)
-    if (!cell) throw missing()
+    if (!cell || (cell.room.debug && !s.data.local)) throw missing()
     // A single-device game has no controller or public room to inspect.
     if (cell.room.singleDevice && "code" in cmd && !(cmd.type==="restore" && cmd.role==="host")) throw missing()
     if (cmd.type==="inspect") {
@@ -253,6 +284,7 @@ export async function makeApp(port=3000, file?:string) {
         return {ok:true,token,code}
       }
       const active=requireSession(cell,s)
+      if(cmd.type==='start'&&active.id===null&&r.phase==='lobby'&&!r.debug)r.rotation=await db.rotation(r.host)
       command(r,active.id,cmd,bank,now)
       await commit(cell,r,cmd.type==="kick" ? ()=>detach(cell,cmd.id,true) : undefined)
       return {ok:true}
@@ -260,6 +292,7 @@ export async function makeApp(port=3000, file?:string) {
   }
 
   io.on("connection",s=>{
+    s.data.local=localAdmin(s.request)
     let pending=Promise.resolve()
     s.on("cmd",(payload:unknown,ack:unknown)=>{
       const now=Date.now()

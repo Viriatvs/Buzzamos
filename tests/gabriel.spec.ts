@@ -1,4 +1,5 @@
-import {situations} from '../src/voicePack'
+import {playable,situation,situations} from '../src/voicePack'
+import {modes,type HostState} from '../shared'
 import {voiceLines,scriptText} from '../src/voiceScript'
 import {zipSync} from 'fflate'
 import {readFileSync} from 'node:fs'
@@ -42,10 +43,38 @@ async function create(page:Page,name:string,lang='en'){
  await expect(page.getByRole('heading',{name,exact:true})).toBeVisible()
 }
 
+test('All spoken phases have recording slots and legacy packs stay playable',()=>{
+ const covered=new Set(['welcome','support'])
+ function cue(phase:HostState['phase'],mode:string,extra:object={},result='correct'){
+  const id=situation({phase,mode,players:[{id:'a'},{id:'b'}],...extra} as HostState,result)
+  covered.add(id)
+  return id
+ }
+ expect(cue('category','point')).toBe('category-vote')
+ expect(cue('category','point',{chooser:'a'})).toBe('category-pick')
+ for(const phase of ['lobby','exhausted','standings','podium'] as const)cue(phase,'point')
+ for(const mode of [...Object.keys(modes),'final']){
+  for(const phase of ['intro','preview','answer','reveal'] as const)cue(phase,mode)
+ }
+ for(const phase of ['intro','podium'] as const)cue(phase,'final',{players:[{id:'a'}]})
+ for(const mode of ['friend','hit','steal'])cue('target',mode)
+ for(const mode of ['double','stakes'])cue('bet',mode)
+ for(const mode of ['bomb','hit','steal'])cue('reveal',mode,{note:'result'})
+ for(const result of ['timeout','wrong','mixed'])cue('reveal','point',{},result)
+ cue('reveal','bomb',{explosion:true})
+ cue('vote','impostor')
+ for(const pt of [true,false])expect(new Set(voiceLines(pt).map(l=>l.id))).toEqual(covered)
+ covered.delete('category-vote')
+ covered.delete('category-pick')
+ expect(playable(covered)).toBe(true)
+ covered.delete('welcome')
+ expect(playable(covered)).toBe(false)
+})
+
 test('Host ZIP matches actor scripts and shares the selected voice with a fresh display',async({page,browser,baseURL})=>{
  for(const pt of [true,false]){
   const rows=voiceLines(pt)
-  expect(new Set(rows.map(r=>r.stem)).size).toBe(52)
+  expect(new Set(rows.map(r=>r.stem)).size).toBe(54)
   expect(readFileSync('docs/Gabriel-'+(pt?'pt-PT':'en')+'.txt','utf8').replace(/\r/g,'')).toBe(('\uFEFF'+scriptText(pt)).replace(/\r/g,''))
  }
  await page.goto('/host')
@@ -63,14 +92,14 @@ test('Host ZIP matches actor scripts and shares the selected voice with a fresh 
  await upload({'sala_de_espera.mp3':audio,'sala_de_espera_1.mp3':audio})
  await expect(page.getByRole('alert')).toContainText('Duplicate')
  await upload({'sala_de_espera.mp3':audio})
- await expect(page.getByRole('status')).toContainText('1 / 52')
+ await expect(page.getByRole('status')).toContainText('1 / 54')
  const files=Object.fromEntries(voiceLines(true).map(r=>['PT/'+r.stem+'_1.mp3',audio]))
  await upload({...files,'boas_vindas_teste_de_som_2.mp3':audio})
- await expect(page.getByRole('status')).toContainText('53 MP3 · 52 / 52')
+ await expect(page.getByRole('status')).toContainText('55 MP3 · 54 / 54')
  await page.getByText('Create pack').click()
  await expect(page.locator('.studioTake')).toHaveCount(2,{timeout:20000})
- expect(await (await page.request.get('/api/gabriel')).json()).toHaveLength(53)
- await expect(page.locator('.packHeading')).toContainText('52 / 52')
+ expect(await (await page.request.get('/api/gabriel')).json()).toHaveLength(55)
+ await expect(page.locator('.packHeading')).toContainText('54 / 54')
  await page.goto('/presenter')
  await page.getByText('New presenter').click()
  await page.getByRole('button',{name:'Nad'}).click()

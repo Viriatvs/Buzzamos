@@ -1,7 +1,7 @@
 import {useSyncExternalStore} from 'react'
 import type {Lang} from '../shared'
 import {defaultHost,type HostSettings} from '../hostSettings'
-import {loadProject,packName,projectUrl,situations,takes,saveTakes,type ProjectTake,type Take} from './voicePack'
+import {loadProject,playable,packName,projectUrl,situations,takes,saveTakes,type ProjectTake,type Take} from './voicePack'
 
 export const languages:Lang[]=['pt-PT','en']
 const scenes=situations(false).flatMap(group=>group.items.map(item=>item.id))
@@ -51,7 +51,7 @@ function collect(local:Take[],project:ProjectTake[]){
    p.recorded.add(c.scene)
    if(!p.local.some(l=>l.id===c.id&&!l.enabled))p.active.add(c.scene)
   }
-  p.complete=scenes.every(id=>p.active.has(id))
+  p.complete=playable(p.active)
  }
  return packs
 }

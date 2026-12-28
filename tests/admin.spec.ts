@@ -2,6 +2,7 @@ import {expect,test} from '@playwright/test'
 import {once} from 'node:events'
 import {readFileSync} from 'node:fs'
 import {makeApp} from '../server/app'
+import {defaultGame,modes} from '../shared'
 
 async function start(db:string){
  const app=await makeApp(0,db)
@@ -17,7 +18,7 @@ test('Admin links to each local tool and keeps old Host bookmarks working',async
  await page.getByRole('link',{name:'Admin'}).click()
  await expect(page.getByRole('heading',{name:'Admin'})).toBeVisible()
  await page.screenshot({path:info.outputPath('admin.png')})
- for(const [name,title] of [['Host','Host'],['Library','Question library'],['Import','Import']]){
+ for(const [name,title] of [['Host','Host'],['Library','Question library'],['Import','Import'],['Game config','Game config']]){
   await page.getByRole('link',{name,exact:true}).click()
   await expect(page.getByRole('heading',{name:title,exact:true})).toBeVisible()
   if(name==='Host')await expect(page.locator('.studioPortrait')).toHaveCSS('width','104px')
@@ -32,6 +33,214 @@ test('Admin links to each local tool and keeps old Host bookmarks working',async
   await page.goto(path)
   await expect(page).toHaveURL(/\/host$/)
   await expect(page.getByRole('heading',{name:'Apresentador',exact:true})).toBeVisible()
+ }
+})
+
+test('Game config persists bilingual settings per mode and applies them to new rooms and solo games',async({page,request},info)=>{
+ const db=info.outputPath('game.db')
+ const editor=await start(db)
+ const en='Choose the matching colour for 1,000 points.'
+ const pt='Escolhe a cor certa e ganha mil pontos.'
+ const game=page.getByRole('combobox',{name:'Game',exact:true})
+ const save=page.getByRole('button',{name:'Save changes'})
+ try{
+  await page.goto(editor.origin+'/game_config')
+  await expect(game.locator('option')).toHaveCount(Object.keys(modes).length+1)
+  await page.getByLabel('Time per question').fill('8')
+  await page.getByLabel('Delay before options').fill('0.4')
+  await page.getByLabel('Time between options').fill('3')
+  await expect(save).toBeDisabled()
+  await page.getByLabel('Time between options').fill('1.5')
+  await page.getByLabel('Answer reading time').fill('6')
+  await page.getByRole('textbox',{name:'English'}).fill(en)
+  await page.getByRole('textbox',{name:'Português (Portugal)'}).fill(pt)
+  await save.click()
+  await expect(page.getByRole('status')).toContainText('Saved')
+  await page.screenshot({path:info.outputPath('game-config.png'),fullPage:true})
+  await game.selectOption('speed')
+  await expect(page.getByLabel('Time per question')).toHaveValue('12')
+  await page.getByLabel('Time per question').fill('15')
+  await save.click()
+  await expect(page.getByRole('status')).toContainText('Saved')
+  await game.selectOption('bomb')
+  await expect(page.getByLabel('Time per question')).toBeDisabled()
+  await page.setViewportSize({width:360,height:740})
+  await page.getByRole('button',{name:'PT',exact:true}).click()
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(360)
+  await page.screenshot({path:info.outputPath('game-config-pt.png'),fullPage:true})
+  await page.goto(editor.origin+'/modes')
+  await expect(page.getByText(pt,{exact:true})).toBeVisible()
+  const saved=JSON.parse(readFileSync(info.outputPath('game_config.json'),'utf8'))
+  expect(saved).toMatchObject({point:{seconds:8,previewMs:400,intervalMs:1500,revealMs:6000,explanation:{en,'pt-PT':pt}},speed:{seconds:15}})
+ }finally{await editor.close()}
+
+ const server=await start(db)
+ try{
+  await page.setViewportSize({width:1366,height:768})
+  await page.goto(server.origin+'/game_config')
+  await expect(page.getByLabel('Time per question')).toHaveValue('8')
+  await page.goto(server.origin)
+  await page.getByRole('button',{name:'Create room'}).click()
+  await page.getByRole('button',{name:/^Casual/}).click()
+  await page.getByRole('button',{name:'Game settings'}).click()
+  await expect(page.getByLabel('Seconds').first()).toHaveValue('8')
+  await expect(page.getByLabel('Seconds').last()).toHaveValue('15')
+  await expect(page.getByRole('dialog')).toContainText(en)
+  await page.getByRole('combobox',{name:'Mode',exact:true}).first().selectOption('speed')
+  await expect(page.getByLabel('Seconds').first()).toHaveValue('15')
+  await page.goto(server.origin)
+  await page.getByRole('button',{name:'Play solo'}).click()
+  await page.getByRole('button',{name:'Start game'}).click()
+  await expect(page.locator('.soloQuestion p')).toHaveText(en)
+  await expect(page.locator('.soloButtons button').first()).toBeEnabled()
+  await expect(page.locator('.soloButtons button').last()).toBeDisabled()
+  await page.locator('.soloButtons button').first().click()
+  await expect(page.locator('.soloButtons .correct')).toHaveCount(1)
+  await page.goto(server.origin+'/game_config')
+  await page.getByRole('button',{name:'Restore defaults'}).click()
+  await save.click()
+  await expect(page.getByRole('status')).toContainText('Saved')
+  const headers={'X-Game-Config':'1'}
+  const response=await request.get(server.origin+'/api/game_config',{headers})
+  expect(await response.json()).toEqual({speed:{...defaultGame('speed'),seconds:15}})
+ }finally{await server.close()}
+})
+
+test('Game config saves fuse limits and Time Bank speed',async({page},info)=>{
+ const server=await start(info.outputPath('timing.db'))
+ try{
+  await page.goto(server.origin+'/game_config')
+  const game=page.getByRole('combobox',{name:'Game',exact:true})
+  const save=page.getByRole('button',{name:'Save changes'})
+  await game.selectOption('snap')
+  await expect(page.getByLabel('Time per question')).toHaveValue('20')
+  await expect(page.getByLabel('Time between options')).toHaveValue('0.9')
+  await game.selectOption('bomb')
+  const min=page.getByLabel('Minimum fuse'),max=page.getByLabel('Maximum fuse')
+  await expect(min).toHaveValue('20')
+  await expect(max).toHaveValue('60')
+  await min.fill('70')
+  await expect(save).toBeDisabled()
+  await max.fill('80')
+  await save.click()
+  await expect(page.getByRole('status')).toContainText('Saved')
+  await game.selectOption('final')
+  const speed=page.getByLabel('Clock speed')
+  await expect(speed).toHaveValue('125')
+  await speed.fill('150')
+  await save.click()
+  await expect(page.getByRole('status')).toContainText('Saved')
+  await page.reload()
+  await game.selectOption('final')
+  await expect(speed).toHaveValue('150')
+  await game.selectOption('bomb')
+  await expect(min).toHaveValue('70')
+  await expect(max).toHaveValue('80')
+ }finally{await server.close()}
+})
+
+test('Preview uses unsaved timings for one question and preserves the draft without creating a room',async({page},info)=>{
+ const writes:string[]=[]
+ page.on('request',r=>{if(r.method()!=='GET'||r.url().includes('socket.io'))writes.push(r.url())})
+ await page.clock.install({time:new Date('2026-01-01T10:00:00Z')})
+ await page.goto('/game_config')
+ const preview=page.getByRole('button',{name:'Preview',exact:true})
+ await page.getByLabel('Time per question').fill('4')
+ await page.getByLabel('Delay before options').fill('1')
+ await page.getByLabel('Time between options').fill('2')
+ await expect(preview).toBeDisabled()
+ await page.getByLabel('Time between options').fill('0.5')
+ await page.getByLabel('Answer reading time').fill('2.05')
+ const explanation='Test the question before saving.'
+ await page.getByRole('textbox',{name:'English'}).fill(explanation)
+ await page.clock.pauseAt(new Date('2026-01-01T10:01:00Z'))
+ const response=page.waitForResponse(r=>r.url().endsWith('/api/game_config/sample/point?lang=en'))
+ await preview.click()
+ const sample=await (await response).json()
+ const dialog=page.getByRole('dialog',{name:'Point Builder'})
+ const phase=(id:string)=>expect(dialog.locator('[data-phase]')).toHaveAttribute('data-phase',id)
+ const choices=dialog.locator('button.choice')
+ await phase('preview')
+ await expect(dialog).toContainText(explanation)
+ await expect(dialog).toContainText(sample.text)
+ await expect(dialog.locator('.sampleStages b').last()).toHaveText('2.05 s')
+ await page.clock.runFor(975)
+ await expect(choices).toHaveCount(0)
+ await page.clock.runFor(25)
+ await phase('answer')
+ await expect(choices).toHaveCount(1)
+ await page.clock.runFor(500)
+ await expect(choices).toHaveCount(2)
+ await dialog.getByRole('button',{name:'Pause'}).click()
+ await page.clock.runFor(6000)
+ await expect(choices).toHaveCount(2)
+ await expect(choices.first()).toBeDisabled()
+ await dialog.getByRole('button',{name:'Resume'}).click()
+ await page.clock.runFor(1000)
+ await expect(choices).toHaveCount(4)
+ await page.screenshot({path:info.outputPath('preview.png')})
+ await choices.nth(sample.correct).click()
+ await phase('reveal')
+ await expect(dialog.locator('.correct')).toContainText(sample.options[sample.correct])
+ await expect(dialog).toContainText(sample.explanation)
+ await page.clock.runFor(2025)
+ await phase('reveal')
+ await page.clock.runFor(25)
+ await phase('done')
+ await expect(choices).toHaveCount(0)
+ await dialog.getByRole('button',{name:'Replay'}).click()
+ await phase('preview')
+ await expect(dialog).toContainText(sample.text)
+ await page.clock.runFor(4975)
+ await phase('answer')
+ await page.clock.runFor(25)
+ await phase('reveal')
+ await expect(dialog).toContainText('Time’s up!')
+ await page.keyboard.press('Escape')
+ await expect(dialog).toHaveCount(0)
+ await expect(page.getByRole('textbox',{name:'English'})).toHaveValue(explanation)
+ await expect(page.getByLabel('Time per question')).toHaveValue('4')
+ await expect(page.getByRole('status')).toContainText('Unsaved changes')
+ await expect(page).toHaveURL(/\/game_config$/)
+ expect(writes).toEqual([])
+})
+
+test('Portuguese preview supports picture reels, progressive frames and mobile controls',async({page},info)=>{
+ await page.setViewportSize({width:360,height:740})
+ await page.goto('/game_config')
+ await page.getByRole('button',{name:'PT',exact:true}).click()
+ const game=page.getByRole('combobox',{name:'Jogo',exact:true})
+ await game.selectOption('visual')
+ await page.getByRole('button',{name:'Pré-visualizar'}).click()
+ const dialog=page.getByRole('dialog',{name:modes.visual[1]})
+ await expect(dialog.locator('img')).toBeVisible()
+ expect(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true)
+ await page.screenshot({path:info.outputPath('preview-pt.png')})
+ await dialog.getByRole('button',{name:'Responder'}).click()
+ await expect(dialog.locator('.sampleTarget')).toBeVisible()
+ await dialog.getByRole('button',{name:'Voltar às definições'}).click()
+ await game.selectOption('pixel')
+ await page.getByLabel('Espera pelas opções').fill('0')
+ await page.getByRole('button',{name:'Pré-visualizar'}).click()
+ const picture=page.getByRole('dialog').locator('img')
+ await expect(picture).toBeVisible()
+ const initial=await picture.getAttribute('src')
+ await expect.poll(()=>picture.getAttribute('src')).not.toBe(initial)
+ await page.getByRole('button',{name:'Fechar pré-visualização'}).click()
+ await expect(page.getByRole('dialog')).toHaveCount(0)
+})
+
+test('Game config rejects unknown modes, invalid times, missing translations and untrusted writes',async({request,baseURL})=>{
+ const headers={Origin:baseURL!,'X-Game-Config':'1'}
+ const path='/api/game_config/point'
+ expect((await request.get('/api/game_config/sample/unknown?lang=en',{headers})).status()).toBe(400)
+ expect((await request.get('/api/game_config/sample/speed?lang=xx',{headers})).status()).toBe(400)
+ expect((await request.get('/api/game_config/sample/point?lang=en')).status()).toBe(403)
+ const data=defaultGame('point')
+ expect((await request.put(path,{data})).status()).toBe(403)
+ expect((await request.put('/api/game_config/unknown',{headers,data})).status()).toBe(400)
+ for(const patch of [{seconds:0},{seconds:61},{previewMs:-1},{revealMs:0},{intervalMs:3001},{explanation:{en:' '}}]){
+  expect((await request.put(path,{headers,data:{...data,...patch}})).status()).toBe(400)
  }
 })
 
@@ -64,10 +273,11 @@ test('Host settings travel with the project while production only serves gamepla
    await display.goto(game.origin)
    await expect(display.locator('.frontman')).toContainText('Nad')
    await expect(display.getByRole('link',{name:'Admin'})).toHaveCount(0)
+   await expect(display.getByRole('button',{name:'Debug'})).toHaveCount(0)
    await expect(display.getByRole('button',{name:'Create room'})).toBeEnabled()
-   const headers={Origin:game.origin,'X-Library':'1','X-Host':'1','X-Gabriel':'1'}
+   const headers={Origin:game.origin,'X-Library':'1','X-Host':'1','X-Gabriel':'1','X-Game-Config':'1'}
    const asset=readFileSync('dist-admin/admin.html','utf8').match(/src="(\/admin-assets\/[^"]+)"/)![1]
-   for(const path of ['/admin','/Host/','/library','/import','/gabriel','/presenter','/admin.html',asset,'/Buzzamos-Creator.zip']){
+   for(const path of ['/admin','/Host/','/library','/import','/game_config','/gabriel','/presenter','/admin.html',asset,'/Buzzamos-Creator.zip']){
     expect((await request.get(game.origin+path,{maxRedirects:0})).status(),path).toBe(404)
    }
    for(const path of ['/api/library','/api/library/import']){
@@ -75,6 +285,9 @@ test('Host settings travel with the project while production only serves gamepla
     expect((await request.post(game.origin+path,{headers})).status()).toBe(403)
    }
    expect((await request.put(game.origin+'/api/host',{headers,data:{}})).status()).toBe(403)
+   expect((await request.get(game.origin+'/api/game_config',{headers})).status()).toBe(403)
+   expect((await request.get(game.origin+'/api/game_config/sample/point?lang=en',{headers})).status()).toBe(403)
+   expect((await request.put(game.origin+'/api/game_config/point',{headers,data:{}})).status()).toBe(403)
    const wav=game.origin+'/api/gabriel/en.welcome.0-0-0-1.wav'
    expect((await request.put(wav,{headers})).status()).toBe(403)
    expect((await request.delete(wav,{headers})).status()).toBe(403)
@@ -91,14 +304,34 @@ test('non-local hosts, proxies and foreign origins cannot open tools or edit con
   {Host:'game.example.org'},{Origin:'https://example.org'},{'X-Forwarded-For':'127.0.0.1'},{Forwarded:'for=192.0.2.1'}
  ]
  for(const extra of cases){
-  const headers={Origin:baseURL!,'X-Host':'1','X-Library':'1',...extra}
-  for(const path of ['/admin','/host','/library','/import','/gabriel','/presenter','/Buzzamos-Creator.zip']){
+  const headers={Origin:baseURL!,'X-Host':'1','X-Library':'1','X-Game-Config':'1',...extra}
+  for(const path of ['/admin','/host','/library','/import','/game_config','/gabriel','/presenter','/Buzzamos-Creator.zip']){
    expect((await request.get(path,{headers,maxRedirects:0})).status(),path).toBe(404)
   }
   expect((await request.get('/api/library',{headers})).status()).toBe(403)
+  expect((await request.get('/api/game_config',{headers})).status()).toBe(403)
+  expect((await request.get('/api/game_config/sample/point?lang=en',{headers})).status()).toBe(403)
+  expect((await request.put('/api/game_config/point',{headers,data:{}})).status()).toBe(403)
   expect((await request.put('/api/host',{headers,data:{}})).status()).toBe(403)
  }
  expect((await request.get('/Buzzamos-Creator.zip')).status()).toBe(200)
  const headers={Origin:baseURL!,'X-Host':'1'}
  expect((await request.put('/api/host',{headers,data:{presenter:'unknown',profiles:[],voices:{en:'','pt-PT':''}}})).status()).toBe(400)
+})
+
+test('Question rotation is configurable from Admin',async({page})=>{
+ await page.goto('/admin')
+ await page.getByRole('link',{name:'Question rotation'}).click()
+ const field=page.getByRole('spinbutton')
+ await expect(field).toHaveValue('3')
+ await field.fill('5')
+ await page.getByRole('button',{name:'Save',exact:true}).click()
+ await expect(page.getByRole('status')).toContainText('Saved')
+ await page.reload()
+ await expect(field).toHaveValue('5')
+ await page.getByRole('checkbox').check()
+ await page.getByRole('searchbox').fill('Picture ·')
+ await expect(page.locator('tbody tr').first()).toContainText('Picture ·')
+ await page.setViewportSize({width:360,height:740})
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(360)
 })

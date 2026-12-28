@@ -1,0 +1,22 @@
+{
+  "photoCountdown": {
+    "seconds": 12,
+    "previewMs": 1000,
+    "intervalMs": 0,
+    "revealMs": 4500,
+    "explanation": {
+      "en": "Identify the picture before the prize drops from 1,000 to 200.",
+      "pt-PT": "Identifica a imagem antes que o prémio desça de 1 000 para 200."
+    }
+  },
+  "photoStreak": {
+    "seconds": 12,
+    "previewMs": 1100,
+    "intervalMs": 0,
+    "revealMs": 4500,
+    "explanation": {
+      "en": "Identify pictures in a row to multiply speed points up to ×2.",
+      "pt-PT": "Identifica imagens seguidas para multiplicar os pontos de rapidez até ×2."
+    }
+  }
+}

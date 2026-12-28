@@ -16,6 +16,7 @@
 .soloCard .eye{font-size:1em}
 .soloCard h1{font-size:2.55em;line-height:1.05;letter-spacing:-.04em;text-wrap:balance;color:var(--gold);text-shadow:0 .08em #9c3458,0 .14em #160432}
 .soloCard p{font-size:1.28em;line-height:1.25;text-wrap:balance;overflow-wrap:anywhere}
+.soloCard p,.soloQuestion p{white-space:pre-line}
 .soloCard .arc,.soloSelect{width:100%;font-size:1.24em}
 .soloSelect{position:relative;margin:.4em 0;display:flex;align-items:center}
 .soloSelect select{width:100%;appearance:none;background:#150730;color:white;padding:.78em 2.7em;border:.11em solid #9573e7;border-radius:.5em;line-height:1.2;font-weight:700;text-align:center;text-align-last:center;text-overflow:ellipsis}

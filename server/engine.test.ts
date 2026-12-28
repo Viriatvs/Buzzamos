@@ -1,9 +1,12 @@
 import { ballotCategories } from "./ballots"
-import {pictureQuestion,pictures} from './pictures'
+import {imagePool,pictureFrame,pictureQuestion,pictures} from './pictures'
+import movies from '../data/pictures/movies.json'
+import animals from '../data/pictures/animals.json'
+import {pictureModes} from '../shared'
 import test from "node:test"
 import assert from "node:assert/strict"
 import { input } from "./input"
-import { defaults, topicsFor, type Cmd, type Regular, multiplayerOnly, modes } from "../shared"
+import { defaultGame, defaults, topicsFor, type Cmd, type Regular, multiplayerOnly, modes } from "../shared"
 import { matches, plan, readBank } from "./content"
 import { addPlayer, advance, asHost, asPhone, command, configure, createRoom, mode, nextWake, speedPoints, standings, type Room } from "./engine"
 import { RuleError } from "./config"
@@ -41,6 +44,45 @@ function final(clocks:number[]) {
   wake(r)
   return r
 }
+
+test("Debug runs exactly two questions in every mode and pauses computer turns",()=>{
+  const r=createRoom("X234YZ","host","en",10000,"debug")
+  assert.ok(host(r).canStart)
+  assert.throws(()=>act(r,{type:"settings",settings:defaults("en")}),RuleError)
+  act(r,{type:"start",phaseId:r.phaseId})
+  act(r,{type:"ok",phaseId:r.phaseId})
+  wake(r)
+  const delay=r.debug!.botAt!-r.at
+  assert.ok(delay>=2200&&delay<=3500)
+  act(r,{type:"pause",phaseId:r.phaseId})
+  assert.equal(nextWake(r),Infinity)
+  command(r,null,{type:"resume",phaseId:r.phaseId},bank,r.at+10000)
+  assert.equal(nextWake(r),r.at+delay)
+  wake(r)
+  assert.ok(r.players[1].locked)
+  for(let i=0;i<600&&r.phase!=="podium";i++){
+    const {debug,phaseId}=host(r)
+    if(debug?.targets?.length)act(r,{type:"select",id:debug.targets[0].id,phaseId})
+    else if(debug?.mask?.length)act(r,{type:"answer",choice:debug.mask[0],phaseId})
+    else wake(r)
+  }
+  assert.equal(r.phase,"podium")
+  for(const mode of [...Object.keys(modes),"final"]){
+    const events=r.log.filter(e=>e.mode===mode)
+    assert.deepEqual(events.map(e=>e.number),[1,2],mode)
+    for(const e of events){
+      assert.equal(e.answers.length,mode==="impostor"?3:2)
+      assert.equal(e.answers.filter(a=>a.choice!==null).length,["friend","bomb"].includes(mode)?1:e.answers.length,mode)
+    }
+  }
+  assert.equal(new Set(r.used).size,42)
+  act(r,{type:"replay",phaseId:r.phaseId})
+  assert.ok(host(r).canStart)
+  assert.equal(r.players.length,2)
+  act(r,{type:"start",phaseId:r.phaseId})
+  advance(r,r.at+3600000,bank)
+  assert.equal(r.log.length,42)
+})
 
 test("Single device plays five different games in one category, then goes straight to results",()=>{
   const r=createRoom("X234YZ","host","en",10_000,true)
@@ -156,7 +198,7 @@ test("Two players get stable Impostor replacements without changing teams or the
   assert.deepEqual(r.originalSettings?.rounds.map(x=>x.mode),list)
 })
 test("Solo plays Time Bank until the clock runs out",()=>{
-  const r=final([5])
+  const r=final([12])
   open(r)
   choose(r,0)
   wake(r)
@@ -177,8 +219,9 @@ test("All six picture modes show a clue and score in solo play",()=>{
     act(r,{type:'start',phaseId:r.phaseId})
     open(r)
     assert.ok(host(r).picture?.src,modes[mode][0])
-    if(mode==='visual')while(host(r).tile!==r.current!.correct)wake(r)
+    if(mode==='visual')for(let i=0;i<r.current!.order!.indexOf(r.current!.correct);i++)wake(r)
     act(r,{type:'answer',choice:mode==='visual'?0:r.current!.correct,phaseId:r.phaseId},0)
+    if(mode==='visual')advance(r,r.timer!,bank)
     assert.equal(r.players[0].score,1000)
   }
 })
@@ -240,7 +283,7 @@ test("Full match with secret answers, stale inputs, fixed and speed points, fina
   assert.equal(mode(r),"final")
   choose(r,0)
   choose(r,1,false)
-  assert.deepEqual(r.players.map(p=>p.bank),[18000,11000])
+  assert.deepEqual(r.players.map(p=>p.bank),[18000,4000])
   wake(r); wake(r)
   choose(r,0)
   wake(r)
@@ -256,8 +299,21 @@ test("Full match with secret answers, stale inputs, fixed and speed points, fina
   act(r,{type:"start",phaseId:r.phaseId})
   assert.ok(r.deck.every(id=>!prior.includes(id)))
 })
+test("Custom Time Bank speed changes clock drain and exact expiry, not the penalty",()=>{
+  const r=final([20,20])
+  r.games={final:{...defaultGame('final'),bankSpeedPercent:200}}
+  open(r)
+  assert.equal(host(r).bankSpeedPercent,200)
+  choose(r,0,false)
+  assert.equal(nextWake(r)-r.at,5000)
+  advance(r,r.at+4999,bank)
+  assert.equal(r.players[0].bank,2)
+  wake(r)
+  assert.equal(r.players[0].out,true)
+  assert.equal(r.players[1].bank,10000)
+})
 test("Time Bank pauses, wrong answer locks and simultaneous expiries",()=>{
-  const r=final([12,9,6])
+  const r=final([12,16,6])
   open(r)
   advance(r,r.at+2000,bank)
   choose(r,0)
@@ -269,11 +325,11 @@ test("Time Bank pauses, wrong answer locks and simultaneous expiries",()=>{
   advance(r,resumeAt,bank)
   assert.equal(nextWake(r),Infinity)
   assert.throws(()=>choose(r,2),RuleError)
-  assert.deepEqual(r.players.map(p=>p.bank),[10000,2000,2000])
+  assert.deepEqual(r.players.map(p=>p.bank),[9500,1000,1000])
   command(r,null,{type:"resume",phaseId:r.phaseId},bank,resumeAt)
   wake(r)
   assert.equal(r.players[1].outAt,r.players[2].outAt)
-  assert.deepEqual(r.players.map(p=>p.bank),[10000,0,0])
+  assert.deepEqual(r.players.map(p=>p.bank),[9500,0,0])
   wake(r)
   assert.deepEqual(standings(r).map(p=>p.rank),[1,2,3])
 })
@@ -445,6 +501,33 @@ test("a social mix starts with a matching prompt and reserves the next round",()
  assert.ok(bank.has(r.deck[5]))
 })
 
+for(const [category,photos] of [
+ ['movies',movies.map(({id,title,wrong})=>({id,en:[title,...wrong],'pt-PT':[title,...wrong]}))],
+ ['animals',animals]
+] as const)test(category+' photos keep their labels and distinct choices across picture rounds',()=>{
+ const round={...defaults('en').rounds[0],category,difficulty:'all' as const}
+ for(const mode of pictureModes){
+  const ids=imagePool({...round,mode},new Set(),bank)
+  for(const photo of photos){
+   const {id}=photo
+   assert.ok(ids.includes(id))
+   for(const lang of ['en','pt-PT'] as const){
+    const [title,...wrong]=photo[lang]
+    const q=pictureQuestion(id,lang,mode==='visual',bank)
+    assert.equal(q.options[q.correct],title)
+    assert.equal(q.images[q.correct],id)
+    if(mode==='visual'){
+     assert.equal(new Set(q.options).size,8)
+     assert.deepEqual(q.images.map(i=>pictures(bank).cards.get(i)![lang]),q.options)
+    }else{
+     assert.deepEqual(new Set(q.options),new Set([title,...wrong]))
+    }
+    assert.equal(pictureFrame(q,mode,0,true,lang,bank).alt,title)
+   }
+  }
+ }
+})
+
 test("A first picture in a custom category has four distinct choices in every picture mode",()=>{
  const library=readBank()
  const category='cat-1234567890abcdef'
@@ -454,9 +537,51 @@ test("A first picture in a custom category has four distinct choices in every pi
  cards.set(card.id,card)
  for(const snap of [false,true]){
   const q=pictureQuestion(card.id,'pt-PT',snap,library)
-  assert.equal(new Set(q.options).size,4)
-  assert.equal(new Set(q.images).size,4)
+  assert.equal(new Set(q.options).size,snap?8:4)
+  assert.equal(new Set(q.images).size,snap?8:4)
   assert.equal(q.images[q.correct],card.id)
   if(!snap)assert.equal(q.explanation,'Cinema · Leão')
  }
+})
+
+test('Rotation prefers unseen, then infrequent and older questions, keeping recent ones for shortages',()=>{
+ const settings=defaults('en')
+ settings.rounds=[{...settings.rounds[0],category:'all',count:4}]
+ const small=new Map([...bank].slice(0,5))
+ const [a,b,c,d,e]=[...small.keys()]
+ const result=plan(small,settings,[],true,1,{[a]:[1,1,1],[b]:[0,2,2],[c]:[0,1,4],[d]:[0,1,3]})
+ assert.deepEqual(result.deck,[e,d,c,b,a])
+ settings.rounds[0].mode='zoom'
+ const ids=[...pictures(bank).cards.keys()]
+ const rotation:import('./content').Rotation={}
+ for(const id of ids.slice(1))rotation[id]=[1,1,1]
+ assert.equal(plan(bank,settings,[],true,1,rotation).deck[0],ids[0])
+})
+
+test('A replay can use a depleted room pool without repeating within the match',()=>{
+ const r=lobby()
+ r.used=[...bank.keys()]
+ assert.ok(host(r).canStart)
+ act(r,{type:'start',phaseId:r.phaseId})
+ assert.equal(new Set(r.deck).size,r.deck.length)
+ assert.ok(r.deck.length>0)
+})
+
+test('Cooldown counts distinct matches per host and can be disabled independently of counts',async t=>{
+ const {storage}=await import('./storage')
+ const db=await storage(bank,':memory:')
+ t.after(()=>db.close())
+ const record=async(host:string,at:number,...ids:string[])=>{
+  const r=createRoom('X234YZ',host,'en',at)
+  await db.commit({...r,gameId:String(at),startedAt:at,presentations:ids.map(id=>({id,at}))},r)
+ }
+ await db.setCooldown(1)
+ await record('a',100,'x','y')
+ await record('a',200,'y','z')
+ await record('b',300,'x')
+ assert.deepEqual(await db.rotation('a'),{x:[0,1,100],y:[1,2,200],z:[1,1,200]})
+ assert.deepEqual(await db.rotation('b'),{x:[1,1,300]})
+ await db.setCooldown(0)
+ assert.deepEqual((await db.rotation('a')).y,[0,2,200])
+ assert.equal((await db.statistics()).counts.get('x')?.total,2)
 })

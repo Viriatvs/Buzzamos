@@ -1,10 +1,9 @@
 import {useEffect,useMemo,useRef,useState,type ComponentProps} from 'react'
 import {Check,ChevronDown,Clock3,Home,Play,RotateCcw,Shuffle,Star,X} from 'lucide-react'
-import {modes,type HostState} from '../shared'
+import {debugCount,modes,modeName,type HostState} from '../shared'
 import {Gabriel,Title} from './Art'
 import {Commentator} from './Commentator'
 import type {GameProps} from './Display'
-import {modeName} from './Lobby'
 import {cue} from './sound'
 import './solo.css'
 
@@ -28,7 +27,7 @@ function Timer({s}:{s:HostState}){
   const timer=setInterval(()=>refresh(i=>i+1),80)
   return ()=>clearInterval(timer)
  },[open])
- const duration=s.settings.rounds[s.round-1].seconds*1000
+ const duration=open&&s.durationMs?s.durationMs:s.settings.rounds[s.round-1].seconds*1000
  const left=open?Math.max(0,(s.deadline??s.serverNow)-s.serverNow-(performance.now()-start)):s.phase==='preview'?duration:0
  const seconds=Math.ceil(left/1000)
  useEffect(()=>{if(open&&seconds>0&&seconds<=3)cue('tick')},[seconds,open])
@@ -36,6 +35,20 @@ function Timer({s}:{s:HostState}){
   <div className={'rail '+(open&&seconds<=3?'danger':'')}><div style={{width:left/duration*100+'%'}}/></div>
   {s.phase!=='reveal'&&<strong className="soloTimer"><Clock3/>{seconds}s</strong>}
  </>
+}
+
+export function useAnswerKeys(enabled:boolean,answer:(choice:number)=>void){
+ useEffect(()=>{
+  if(!enabled)return
+  function keydown(event:KeyboardEvent){
+   if(event.repeat||event.ctrlKey||event.metaKey||event.altKey||document.querySelector('dialog[open]'))return
+   const key=event.key.toUpperCase()
+   const choice=Math.max('ABCD'.indexOf(key),'1234'.indexOf(key))
+   if(choice>=0)answer(choice)
+  }
+  window.addEventListener('keydown',keydown)
+  return ()=>window.removeEventListener('keydown',keydown)
+ },[enabled,answer])
 }
 
 function Question({s,pt,send,pick,reducedMotion,connected}:Props){
@@ -46,10 +59,10 @@ function Question({s,pt,send,pick,reducedMotion,connected}:Props){
   player.choice===null?(pt?'Tempo esgotado!':'Time’s up!'):(pt?'Resposta errada':'Incorrect')
  function hint(){
   if(reveal)return q.explanation
-  if(s.mode==='point')return pt?'Cada acerto vale 1 000 pontos.':'Each correct answer earns 1,000 points.'
+  if(s.mode==='point'&&!s.gameExplanation)return pt?'Cada acerto vale 1 000 pontos.':'Each correct answer earns 1,000 points.'
   if(s.prize)return s.prize+' pts'
   if(s.mode==='streak'&&player.streak)return '×'+Math.min(2,1+player.streak*.25)+(pt?' no próximo acerto':' on your next hit')
-  return modes[round.mode][pt?3:2]
+  return s.gameExplanation?.[s.settings.lang]??modes[round.mode][pt?3:2]
  }
  const [pending,setPending]=useState(false)
  const lock=useRef(false)
@@ -60,17 +73,7 @@ function Question({s,pt,send,pick,reducedMotion,connected}:Props){
   const reply=await send({type:'answer',choice,phaseId:s.phaseId})
   if(!reply.ok){lock.current=false;setPending(false)}
  }
- useEffect(()=>{
-  if(!open)return
-  function keydown(event:KeyboardEvent){
-   if(event.repeat||event.ctrlKey||event.metaKey||event.altKey||document.querySelector('dialog[open]'))return
-   const key=event.key.toUpperCase()
-   const choice=Math.max('ABCD'.indexOf(key),'1234'.indexOf(key))
-   if(choice>=0)void answer(choice)
-  }
-  window.addEventListener('keydown',keydown)
-  return ()=>window.removeEventListener('keydown',keydown)
- },[open,s])
+ useAnswerKeys(open,answer)
  return <main className="soloPlay">
   <div className="soloMode">
    <Commentator {...{s,pick,reducedMotion}}/>
@@ -104,7 +107,7 @@ export function Solo(props:Props){
  const [category,setCategory]=useState('')
  const [busy,setBusy]=useState(false)
  const rounds=s.settings.rounds
- const choices=s.solo!.categories??{}
+ const choices=s.solo?.categories??{}
  const selection=Object.hasOwn(choices,category)?category:''
  const setup=s.phase==='lobby',done=s.phase==='podium',intro=s.phase==='intro'
  const count=rounds.reduce((n,r)=>n+r.count,0)
@@ -119,8 +122,12 @@ export function Solo(props:Props){
  return <main className="soloStage" key={s.phaseId}>
   <Gabriel pose={done?'win':intro?'talk':'present'}/>
   <section className="panel soloCard">
-   <div className="eye">{intro?(pt?'JOGO ':'GAME ')+s.round+'/'+rounds.length:done?(pt?'RESULTADO FINAL':'FINAL SCORE'):'★ SOLO ★'}</div>
-   {setup?<><h1><label htmlFor="soloCategory">{pt?'Escolhe uma categoria':'Choose a category'}</label></h1>
+   <div className="eye">{s.debug?'★ DEBUG ★':intro?(pt?'JOGO ':'GAME ')+s.round+'/'+rounds.length:done?(pt?'RESULTADO FINAL':'FINAL SCORE'):'★ SOLO ★'}</div>
+   {s.debug?<><h1>{pt?'Tu contra o computador':'You vs. Computer'}</h1>
+    <p>{rounds.length+1} {pt?'modos':'modes'} · {debugCount} {pt?'perguntas por modo':'questions each'}</p>
+    <p>{pt?'Escolhe no ecrã ou usa A–D ou 1–4. O computador responde ao acaso.':'Click an option or press A–D or 1–4. The computer picks at random.'}</p>
+    {s.reason&&<p role="alert">{s.reason}</p>}
+   </>:setup?<><h1><label htmlFor="soloCategory">{pt?'Escolhe uma categoria':'Choose a category'}</label></h1>
     <p>{rounds.length} {pt?'jogos':'games'} · {rounds[0].count} {pt?'perguntas por jogo':'questions each'}</p>
     <div className="soloSelect">
      {selection?<Star/>:<Shuffle/>}
@@ -132,7 +139,7 @@ export function Solo(props:Props){
     </div>
     {s.reason&&<p role="alert">{s.reason}</p>}
    </>:intro?<><h1>{modeName(s.mode,pt)}</h1>
-    <p>{modes[rounds[s.round-1].mode][pt?3:2]}</p>
+    <p>{s.gameExplanation?.[s.settings.lang]??modes[rounds[s.round-1].mode][pt?3:2]}</p>
    </>:done?<><h1>{s.players[0].score.toLocaleString(s.settings.lang)} pts</h1>
     <p>{s.categoryName} · {s.solo!.correct}/{count} {pt?'certas':'correct'}</p>
    </>:<h1>{pt?'Jogo terminado':'Game over'}</h1>}

@@ -76,6 +76,12 @@ test('offline Creator, nested ZIP, mixed import, revision replacement and restar
  expect(parsed.pack.questions).toHaveLength(2)
  expect(parsed.pack.voice?.takes).toHaveLength(1)
  const zipped=unzipSync(first)
+ for(const archive of [starterFiles,zipped]){
+  for(const lang of ['en','pt-PT']){
+   const file='Gabriel-'+lang+'.txt'
+   expect(Buffer.from(archive['Buzzamos Creator/'+file]).toString().replace(/\r/g,'')).toBe(readFileSync('docs/'+file,'utf8').replace(/\r/g,''))
+  }
+ }
  const reopened=info.outputPath('Reopened.html')
  writeFileSync(reopened,zipped['Buzzamos Creator/Creator.html'])
  await page.goto(pathToFileURL(reopened).href)

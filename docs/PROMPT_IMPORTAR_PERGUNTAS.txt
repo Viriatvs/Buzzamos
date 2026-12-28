@@ -1,0 +1,66 @@
+Cria um pacote de perguntas para o jogo de quiz Buzzamos, pronto a importar pelo painel de administração.
+
+PARÂMETROS DESTE LOTE
+Tema = cultura geral variada
+Quantidade = 20
+Dificuldade = 8 easy, 8 medium, 4 hard
+Público = famílias e grupos de amigos em Portugal
+Excluir = nenhum tema específico
+
+ENTREGA
+Se conseguires criar ficheiros, entrega um ZIP descarregável com um único ficheiro package.json na raiz, em UTF-8. Se não conseguires criar um ZIP, entrega apenas o conteúdo completo de package.json em JSON válido, sem Markdown, comentários, reticências ou texto adicional.
+
+CONTEÚDO
+- Cria perguntas originais, curtas e divertidas de ler em voz alta. Varia os subtemas e a formulação. Não repitas factos, mesmo com outras palavras. Se eu fornecer perguntas anteriores, exclui também esses factos.
+- Escreve em português europeu natural (pt-PT) e em inglês (en). Mantém o sentido, a dificuldade e a ordem das opções nas duas línguas.
+- Dá quatro opções distintas, plausíveis e do mesmo tipo. Só uma pode estar certa. Evita pistas gramaticais, rasteiras, referências à posição ou cor, "todas as anteriores" e "nenhuma das anteriores".
+- Explica brevemente por que razão a resposta está certa. Acrescenta algo útil em vez de repetir a resposta. Confirma os factos e os cálculos. Substitui qualquer pergunta duvidosa, ambígua ou dependente da atualidade.
+- Para facilitar a leitura na TV, tenta ficar pelos 100 caracteres na pergunta, 26 por opção e 105 na explicação. Os máximos absolutos são 160, 56 e 220, respetivamente, em cada língua.
+
+FORMATO OBRIGATÓRIO
+- Usa a estrutura do exemplo abaixo. Substitui todos os valores de exemplo relativos ao conteúdo e todos os UUIDs. Não incluas a pergunta de exemplo.
+- Gera um UUID v4 novo em minúsculas para o pacote e outro para cada pergunta. Usa um gerador de UUIDs se disponível. Nunca reutilizes IDs de outro lote.
+- Mantém format, version, revision, categories e kind como no exemplo. Usa um nome descritivo para o lote e identifica o modelo em author. Ambos devem ter entre 1 e 64 caracteres, sem os sinais de menor e maior.
+- Escolhe para cada pergunta a category mais adequada entre general, geography, animals, technology, science, maths, language, culture, food, games, history, music, nerd, logic, physics, movies, series. Usa games também para desporto.
+- difficulty só pode ser easy, medium ou hard.
+- Em data, copia exatamente title, answers e detail de translations["pt-PT"]. O campo correct é um número inteiro que indica a posição da resposta certa nas duas línguas, contando a partir de zero (0 = primeira, 1 = segunda, 2 = terceira, 3 = quarta). Distribui as posições de forma equilibrada.
+- Usa exclusivamente perguntas de texto. Não acrescentes campos, imagens ou áudio.
+
+EXEMPLO DE ESTRUTURA
+{
+  "format": "buzzamos-creator",
+  "version": 1,
+  "id": "96e3e3a8-07cc-4bc7-9676-fd5ec0c627a4",
+  "revision": 1,
+  "name": "Matemática em família",
+  "author": "Modelo de exemplo",
+  "categories": {},
+  "questions": [
+    {
+      "id": "12a070db-b8ae-479c-9a05-8d473ad0de64",
+      "data": {
+        "kind": "text",
+        "category": "maths",
+        "difficulty": "easy",
+        "title": "Um relógio marca 14h45. Que horas serão daí a 35 minutos?",
+        "answers": ["15h10", "15h15", "15h20", "15h25"],
+        "correct": 2,
+        "detail": "Faltam 15 minutos para as 15h. Sobram 20 minutos para somar."
+      },
+      "translations": {
+        "pt-PT": {
+          "title": "Um relógio marca 14h45. Que horas serão daí a 35 minutos?",
+          "answers": ["15h10", "15h15", "15h20", "15h25"],
+          "detail": "Faltam 15 minutos para as 15h. Sobram 20 minutos para somar."
+        },
+        "en": {
+          "title": "A clock shows 14:45. What time will it show 35 minutes later?",
+          "answers": ["15:10", "15:15", "15:20", "15:25"],
+          "detail": "It takes 15 minutes to reach 15:00, leaving another 20 minutes to add."
+        }
+      }
+    }
+  ]
+}
+
+Antes de entregar, verifica a sintaxe JSON, o número de perguntas por dificuldade, os limites de caracteres, a unicidade dos UUIDs e a correspondência entre correct e a opção certa nas duas línguas. Se puderes executar código, automatiza estas verificações e volta a abrir o ZIP para confirmar o conteúdo. Corrige os erros antes de entregar.

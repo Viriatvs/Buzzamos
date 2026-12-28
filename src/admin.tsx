@@ -1,6 +1,6 @@
 import {useState} from 'react'
 import {createRoot} from 'react-dom/client'
-import {ArrowLeft,ArrowRight,BookOpen,FileArchive,Mic,Monitor} from 'lucide-react'
+import {ArrowLeft,ArrowRight,ChartColumn,BookOpen,FileArchive,Gamepad2,Mic,Monitor} from 'lucide-react'
 import '@fontsource/outfit/latin-500.css'
 import '@fontsource/outfit/latin-700.css'
 import '@fontsource/outfit/latin-900.css'
@@ -13,6 +13,8 @@ import {refreshCatalog} from './voiceCatalog'
 import Host from './HostStudio'
 import Library from './Library'
 import ImportPage from './ImportPage'
+import GameConfig from './GameConfig'
+import Rotation from './Rotation'
 
 const initial=localStorage.getItem('lang')==='pt-PT'?'pt-PT':'en'
 const route=location.pathname.replace(/\/$/,'').toLowerCase()
@@ -24,7 +26,9 @@ function Admin(){
  const pages=[
   {href:'/host',Icon:Mic,name:t('Host','Apresentador'),description:t('Choose a presenter, set voices and record phrases.','Escolhe o apresentador, configura as vozes e grava frases.')},
   {href:'/library',Icon:BookOpen,name:t('Library','Biblioteca'),description:t('Edit questions, pictures and categories.','Edita perguntas, imagens e categorias.')},
-  {href:'/import',Icon:FileArchive,name:t('Import','Importar'),description:t('Download Creator or review and import a ZIP.','Descarrega o Creator ou revê e importa um ZIP.')}
+  {href:'/import',Icon:FileArchive,name:t('Import','Importar'),description:t('Download Creator or review and import a ZIP.','Descarrega o Creator ou revê e importa um ZIP.')},
+  {href:'/rotation',Icon:ChartColumn,name:t('Question rotation','Rotação de perguntas'),description:t('View usage and adjust how soon questions can return.','Consulta as estatísticas e define o intervalo entre repetições.')},
+  {href:'/game_config',Icon:Gamepad2,name:t('Game config','Configurar jogos'),description:t('Set question timers, option pacing and game explanations.','Define os tempos das perguntas e das opções e edita as regras de cada jogo.')}
  ]
  return <main className="lib admin"><div className="libwrap">
   <nav><a href="/"><ArrowLeft size={18}/>Buzz’a-mos</a>
@@ -62,6 +66,12 @@ async function render(){
  }else if(route==='/import'){
   document.title='Import · Buzz’a-mos'
   root.render(<ImportPage initial={initial}/>)
+ }else if(route==='/rotation'){
+  document.title=initial==='en'?'Question rotation':'Rotação de perguntas'
+  root.render(<Rotation lang={initial}/>)
+ }else if(route==='/game_config'){
+  document.title='Game config · Buzz’a-mos'
+  root.render(<GameConfig initial={initial}/>)
  }else root.render(<Admin/>)
 }
 void render().catch(()=>root.render(<div role="alert" className="connecting">

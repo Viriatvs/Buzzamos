@@ -1,6 +1,6 @@
 import type {IncomingMessage} from 'node:http'
 
-export const adminPages=['/admin','/host','/library','/import']
+export const adminPages=['/admin','/host','/library','/import','/game_config','/rotation']
 export const oldHostPages=['/gabriel','/presenter']
 
 export function localToolsEnabled(){

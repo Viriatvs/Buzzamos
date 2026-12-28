@@ -2,16 +2,16 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {addPlayer,createRoom,configure,command,advance,asPhone,asHost,nextWake,type Room} from './engine'
 import {readBank} from './content'
-import {modes,type Regular} from '../shared'
+import {defaultGame,modes,standardRound,type GameConfig,type Regular} from '../shared'
 const bank=readBank()
 const phone=(r:Room,i:number)=>asPhone(r,r.players[i].id,r.at)
 const tv=(r:Room)=>asHost(r,bank,'',r.at)
 const step=(r:Room)=>advance(r,nextWake(r),bank)
 const press=(r:Room,i:number,choice:number)=>command(r,r.players[i].id,{type:'answer',choice,phaseId:r.phaseId},bank,r.at)
 const choose=(r:Room,i:number,j:number)=>command(r,r.players[i].id,{type:'select',id:r.players[j].id,phaseId:r.phaseId},bank,r.at)
-function setup(mode:Regular,count=1){
- const r=createRoom('ABCDEF','h','en',1000)
- const round={mode,count,category:'all',difficulty:'all',seconds:12}
+function setup(mode:Regular,count=1,games:GameConfig={}){
+ const r=createRoom('ABCDEF','h','en',1000,false,games)
+ const round={...standardRound(mode,games),count}
  const preceding=mode==='steal'?Array.from({length:3},()=>({...round,mode:'point' as const,count:1})):[]
  configure(r,{lang:'en',teams:2,rounds:[...preceding,round]})
  for(let i=0;i<4;i++)addPlayer(r,'p'+i,'avatar',1+Math.floor(i/2),'x'+i).ready=true
@@ -26,6 +26,112 @@ function setup(mode:Regular,count=1){
  for(const p of r.players){p.score=2000;command(r,p.id,{type:'ok',phaseId:r.phaseId},bank,r.at)}
  return r
 }
+test('configured windows, visible options and locks stay in sync through pause and early reveal',()=>{
+ const point={...defaultGame('point'),seconds:8,previewMs:1250,intervalMs:600,revealMs:7200}
+ const r=setup('point',1,{point})
+ assert.equal(r.timer!-r.at,1250)
+ assert.deepEqual(tv(r).question!.options,[])
+ step(r)
+ assert.equal(tv(r).durationMs,8000)
+ assert.deepEqual(phone(r,0).mask,[0])
+ assert.equal(tv(r).question!.options.filter(Boolean).length,1)
+ assert.throws(()=>press(r,0,1))
+ assert.equal(nextWake(r)-r.at,600)
+ step(r)
+ command(r,null,{type:'pause',phaseId:r.phaseId},bank,r.at)
+ command(r,null,{type:'resume',phaseId:r.phaseId},bank,r.at+1500)
+ assert.deepEqual(phone(r,0).mask,[0,1])
+ assert.equal(nextWake(r)-r.at,600)
+ step(r);step(r)
+ assert.deepEqual(phone(r,0).mask,[0,1,2,3])
+ assert.equal(nextWake(r),r.timer)
+ for(let i=0;i<4;i++)press(r,i,0)
+ assert.equal(r.phase,'reveal')
+ assert.equal(r.timer!-r.at,7200)
+ assert.equal(tv(r).question!.explanation,r.current!.explanation)
+ step(r)
+ assert.equal(tv(r).phase,'standings')
+})
+test('solo uses per-mode defaults, a zero preview and a full review after timeout',()=>{
+ const point={...defaultGame('point'),seconds:6,previewMs:0,revealMs:8100}
+ const r=createRoom('ABCDEF','h','en',1000,true,{point})
+ assert.deepEqual(r.settings.rounds.map(s=>s.seconds),[6,12,12,12,12])
+ command(r,null,{type:'start',phaseId:r.phaseId},bank,r.at)
+ assert.equal(r.phase,'answer')
+ assert.equal(nextWake(r)-r.at,6000)
+ step(r)
+ assert.equal(tv(r).phase,'reveal')
+ assert.equal(nextWake(r)-r.at,8100)
+})
+test('Bomb uses a random default fuse and accepts a custom range',()=>{
+ const r=setup('bomb')
+ const fuse=r.special.fuse!-r.at
+ assert.ok(fuse>=20000&&fuse<=60000)
+ const custom=setup('bomb',1,{bomb:{...defaultGame('bomb'),fuseMinSeconds:7,fuseMaxSeconds:7}})
+ assert.equal(custom.special.fuse!-custom.at,7000)
+})
+test('Passing choices mix extra distractors, keep rotating and include the target',()=>{
+ for(const mode of ['snap','visual','steal'] as const){
+  const r=setup(mode)
+  step(r)
+  assert.equal(r.timer!-r.at,mode==='steal'?12000:20000)
+  const q=r.current!,order=q.order!
+  assert.ok(new Set(order).size>4)
+  assert.ok(order.includes(q.correct))
+  for(const [index,choice] of order.entries()){
+   assert.equal(r.at-r.began,index*900)
+   assert.notEqual(choice,order[index-1])
+   if(mode==='visual')assert.equal(tv(r).picture!.alt,'Picture')
+   else assert.deepEqual(tv(r).question!.options,[q.options[choice]])
+   step(r)
+  }
+  assert.equal(r.phase,'reveal')
+ }
+})
+test('custom reel intervals control scoring and do not replace picture or prize updates',()=>{
+ const snap={...defaultGame('snap'),intervalMs:1250}
+ const r=setup('snap',1,{snap})
+ step(r)
+ r.current!.correct=r.current!.order![1]
+ step(r)
+ assert.equal(r.at-r.began,1250)
+ press(r,0,0)
+ advance(r,r.at+625,bank)
+ for(let i=1;i<4;i++)press(r,i,0)
+ advance(r,r.timer!,bank)
+ assert.deepEqual(r.players.map(p=>p.delta),[1000,600,600,600])
+ const pic=setup('pixel',1,{pixel:{...defaultGame('pixel'),intervalMs:1000}})
+ step(pic);step(pic)
+ assert.equal(pic.at-pic.began,1000)
+ assert.equal(tv(pic).picture!.step,0)
+ step(pic)
+ assert.equal(pic.at-pic.began,1500)
+ assert.equal(tv(pic).picture!.step,1)
+ assert.deepEqual(phone(pic,0).mask,[0,1])
+})
+test('optional bomb timeout keeps the holder and fuse, and Time Bank uses its own settings',()=>{
+ const bomb={...defaultGame('bomb'),seconds:4,previewMs:0,revealMs:2400}
+ const b=setup('bomb',1,{bomb})
+ const {actor,fuse}=b.special
+ assert.equal(nextWake(b)-b.at,4000)
+ step(b)
+ assert.equal(b.phase,'reveal')
+ assert.equal(nextWake(b)-b.at,2400)
+ step(b)
+ assert.equal(b.special.actor,actor)
+ assert.equal(b.special.fuse,fuse)
+ const final={...defaultGame('final'),seconds:7,previewMs:750,revealMs:6400}
+ const r=setup('point',1,{final})
+ step(r);step(r);step(r);step(r)
+ if(tv(r).phase==='category')step(r)
+ assert.equal(tv(r).mode,'final')
+ for(const p of r.players)command(r,p.id,{type:'ok',phaseId:r.phaseId},bank,r.at)
+ assert.equal(nextWake(r)-r.at,750)
+ step(r)
+ assert.equal(nextWake(r)-r.at,7000)
+ for(let i=0;i<4;i++)press(r,i,r.current!.correct)
+ assert.equal(nextWake(r)-r.at,6400)
+})
 for(const mode of Object.keys(modes) as Regular[])test(mode+' handles inactivity through standings',()=>{
  const r=setup(mode)
  for(let i=0;r.phase!=='standings'&&i<100;i++){
@@ -54,21 +160,26 @@ test('Point Stealer is rejected in rounds 1–3 and accepted from round 4',()=>{
 test('Point Stealer transfers exactly 200 when the target has enough points',()=>{
  const r=setup('steal')
  step(r)
- r.current!.correct=0
+ r.current!.correct=r.current!.order![0]
  for(const i of [0,1,2,3])press(r,i,0)
+ advance(r,r.timer!,bank)
  choose(r,0,2)
  assert.deepEqual(r.players.map(p=>p.delta),[200,1000,800,1000])
 })
 test('buzzer timing, single lock and steal cap',()=>{
  for(const mode of ['snap','steal'] as const){
   const r=setup(mode);step(r)
-  r.current!.correct=1
+  r.current!.correct=r.current!.order![1]
   assert.deepEqual(phone(r,0).mask,[0])
   assert.throws(()=>press(r,0,1))
   press(r,0,0)
   assert.throws(()=>press(r,0,0))
   step(r)
   for(const i of [1,2,3])press(r,i,0)
+  assert.equal(r.phase,'answer')
+  assert.ok(tv(r).players.every(p=>!p.locked&&p.choice===null))
+  assert.equal(tv(r).question!.options.length,1)
+  advance(r,r.timer!,bank)
   if(mode==='steal'){
    assert.throws(()=>choose(r,1,0))
    r.players[2].score=123
@@ -101,11 +212,16 @@ test('friend, shields and team protection',()=>{
  assert.throws(()=>press(r,0,0))
  press(r,1,r.current!.correct)
  assert.deepEqual(r.players.map(p=>p.delta),[500,500,0,0])
- const h=setup('hit');step(h)
+ const h=setup('hit',2);step(h)
+ assert.equal(h.players[3].shields,2)
  for(const i of [1,0,2,3])press(h,i,h.current!.correct)
  assert.throws(()=>choose(h,1,0))
  choose(h,1,3)
- assert.equal(h.players[3].shields,2)
+ assert.equal(h.players[3].shields,1)
+ step(h);step(h)
+ for(const i of [1,0,2,3])press(h,i,h.current!.correct)
+ choose(h,1,3)
+ assert.equal(h.players[3].out,true)
 })
 test('timed reveals and streak multiplier',()=>{
  const l=setup('leap');step(l)
@@ -204,14 +320,14 @@ for(const m of ['pixel','zoom','visual'] as const)test(m+' limits image delivery
  assert.equal(original.step,0)
  assert.equal(tv(r).question?.correct,undefined)
  assert.equal(JSON.stringify(phone(r,0)).includes('base64'),false)
- assert.equal(original.total,m==='visual'?4:8)
+ assert.equal(original.total,m==='visual'?undefined:8)
  const first=r.current!.id
  const answer=m==='visual'?0:r.current!.correct
  if(m==='visual'){
   assert.deepEqual(phone(r,0).mask,[0])
   assert.throws(()=>press(r,0,1))
   assert.equal(tv(r).question?.options.length,0)
-  while(tv(r).picture!.step<r.current!.correct)step(r)
+  for(let i=0;i<r.current!.order!.indexOf(r.current!.correct);i++)step(r)
  }
  press(r,0,answer)
  assert.throws(()=>press(r,0,answer))

@@ -1,13 +1,14 @@
 import { randomBytes, randomInt, createHash } from "node:crypto"
-import type { Lang } from "../shared"
+import { gameTiming, type Lang } from "../shared"
 
 export const rules = {
-  bonus:500, miss:250, shields:3, regularPoints: 1000, speedMin: 200, speedMax: 1000, penaltyMs: 3000,
+  bonus:500, miss:250, shields:2, regularPoints: 1000, speedMin: 200, speedMax: 1000, penaltyMs: 10000,
   ... (process.env.BUZZ_FAST === "1" ? {
     targetMs:600,voteMs:800,fuseMin:1000,fuseMax:1500,previewMs: 100, revealMs: 200, standingsMs: 250, finalQuestionMs: 1200,
     msPerPoint: 0.5, disconnectedGraceMs: 450, screenGraceMs: 400, regularMs: 1200,
   } : {
-    targetMs:8000,voteMs:14000,fuseMin:15000,fuseMax:35000,finalQuestionMs: 12_000, previewMs: 2200, revealMs: 4500, standingsMs: 6000,
+    targetMs:8000,voteMs:14000,fuseMin:gameTiming.fuseMinSeconds*1000,fuseMax:gameTiming.fuseMaxSeconds*1000,finalQuestionMs:gameTiming.seconds*1000,
+    previewMs:gameTiming.previewMs, revealMs:gameTiming.revealMs, standingsMs:6000,
     msPerPoint: 10, disconnectedGraceMs: 20_000, screenGraceMs: 5000, regularMs: 0,
   }),
 }

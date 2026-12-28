@@ -10,7 +10,7 @@ import {audioPath,categoryName,limit,paths,readArchive,reservedCategories,starte
 import {canPick,download,draftStore,openFolder,ready,recoverPictures,saveFolder,selectFolder} from './creatorFiles'
 import {Editor,LanguageTabs,type Submission} from './QuestionEditor'
 import {VoiceEditor} from './VoiceEditor'
-import {situations,type Take} from './voicePack'
+import {situations,playable,type Take} from './voicePack'
 import {wav} from './projectVoice'
 import './library.css'
 import './contributions.css'
@@ -52,7 +52,7 @@ function Voice({project,change,back}:{project:Project;change:(project:Project)=>
   }
   change({pack:{...pack,voice:{...voice,takes}},assets:next})
  }
- return <VoiceEditor back={back} portable={save} pack={{...voice,local,active,project:[],complete:active.size===total,recorded:new Set(local.map(t=>t.scene))}}/>
+ return <VoiceEditor back={back} portable={save} pack={{...voice,local,active,project:[],complete:playable(active),recorded:new Set(local.map(t=>t.scene))}}/>
 }
 
 function Creator(){

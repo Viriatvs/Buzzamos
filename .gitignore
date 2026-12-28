@@ -2,6 +2,7 @@ node_modules/
 dist/
 dist-admin/
 data/host.json.tmp
+data/game_config.json.tmp
 .buzzamos/
 .env
 test-results/

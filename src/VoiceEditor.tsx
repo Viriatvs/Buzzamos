@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react'
 import {ArrowLeft,CheckCircle2,Circle,Download,Mic,Search,Square,Trash2,Upload} from 'lucide-react'
-import {projectUrl,saveTake,situations,type ProjectTake,type Take} from './voicePack'
+import {optionalScene,projectUrl,saveTake,situations,type ProjectTake,type Take} from './voicePack'
 import './gabriel.css'
 import type {Pack} from './voiceCatalog'
 import {PackSync} from './PackSync'
@@ -193,7 +193,7 @@ export function VoiceEditor({pack,back,project,portable}:{pack:Pack;back:()=>voi
       </div>
      </div>}
      <h3>{t('Saved phrases','Frases guardadas')} · {here.length}</h3>
-     <p>{pack.active.has(id)?t('The presenter picks an active phrase at random.','O apresentador escolhe uma frase ativa ao acaso.'):t('Save or enable a phrase to complete this situation.','Guarda ou ativa uma frase para completar esta situação.')}</p>
+     <p>{pack.active.has(id)?t('The presenter picks an active phrase at random.','O apresentador escolhe uma frase ativa ao acaso.'):optionalScene(id)?t('Optional. The host stays silent here until you add a recording.','Opcional. O apresentador fica em silêncio até adicionares uma gravação.'):t('Save or enable a phrase to complete this situation.','Guarda ou ativa uma frase para completar esta situação.')}</p>
      {here.map(c=>{
       const shared=defaults.some(d=>d.id===c.id)
       return <section className="studioTake" key={c.id}>

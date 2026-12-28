@@ -29,3 +29,21 @@ model Question {
   id      String @id
   payload Json
 }
+
+model question_play {
+  game     String
+  question String
+  host     String
+  started  BigInt
+  shown    BigInt
+  hits     Int @default(0)
+  misses   Int @default(0)
+
+  @@id([game, question])
+  @@index([host, started])
+}
+
+model rotation_config {
+  id       Int @id
+  cooldown Int
+}

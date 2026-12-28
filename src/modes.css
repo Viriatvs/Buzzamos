@@ -22,3 +22,19 @@
 .categoryList div {background:#331965;border:2px solid #ad8aff;border-radius:14px;padding:.4em;font-size:clamp(18px,3.8vh,40px);font-weight:800;overflow-wrap:anywhere}
 .categoryResult {color:#ffe153;font-size:clamp(18px,3vh,36px);overflow-wrap:anywhere}
 .instructions.categoryPanel h1 {font-size:clamp(26px,3.3vw,6vh);overflow-wrap:anywhere}
+
+.debug .debugNext{margin:1em 0}
+.debug .debugTarget img{width:1.55em;image-rendering:pixelated}
+.debug .debugTargets{font:700 1.4em Outfit,sans-serif}
+.debug button.choice{background-color:var(--tile);border:.14em solid var(--ink);padding:.35em .72em .48em;text-align:left;touch-action:manipulation}
+.debug .photoSide button.choice{padding:.5em .4em;text-align:center}
+.debug button.punch{background-color:#ff4665;touch-action:manipulation}
+.debug button.choice:disabled{opacity:1;filter:none}
+.debug button.choice.hiddenTile{filter:grayscale(1) brightness(.46)}
+.debug button.choice:enabled:hover{outline:.12em solid white}
+.debug .reason:has(.debugTarget){font-size:min(1.6vw,2.4vh)}
+@media(max-aspect-ratio:4/5){
+ .debug .reason:has(.debugTarget){font-size:3vw;flex-wrap:wrap}
+ .display.start .configure{padding:0 .5em}
+ .display.start .configure svg{display:none}
+}

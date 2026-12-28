@@ -93,7 +93,7 @@ export function PackLibrary({ui,setUI,edit}:{ui:Lang;setUI:(lang:Lang)=>void;edi
     <h2>{t('Voice packs','Pacotes de voz')}</h2>
     {!creating&&<button className="primary" onClick={()=>{showForm(true);setName('');setLang('');setFailed(false)}}><Plus/>{t('New voice pack','Novo pacote de voz')}</button>}
    </div>
-   <p>{t('To use a pack, enable at least one recording for each of the '+total+' situations.','Para usares um pacote, ativa pelo menos uma gravação em cada uma das '+total+' situações.')}</p>
+   <p>{t('Record all '+total+' situations for full coverage. The two category prompts are optional and stay silent if missing.','Grava as '+total+' situações para cobrir todo o jogo. As duas frases de escolha de categoria são opcionais. Sem gravação, ficam em silêncio.')}</p>
    <p>{writable?t('New recordings and ZIP imports are saved in data/gabriel for your next Git commit. Anyone with access to the game can hear them.','As novas gravações e importações ZIP ficam em data/gabriel para o próximo commit. Quem tiver acesso ao jogo pode ouvi-las.'):t('New recordings stay in this browser. Run the updated local server and open localhost to save to the project.','As novas gravações ficam neste navegador. Inicia o servidor local atualizado e abre localhost para guardar no projeto.')}</p>
    {(storageMissing||failed)&&<p role="alert">{t('Browser storage unavailable.','O armazenamento do navegador não está disponível.')}</p>}
    {projectMissing&&<p role="alert">{t('Could not load project recordings.','Não foi possível carregar as gravações do projeto.')}</p>}

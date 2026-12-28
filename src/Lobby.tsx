@@ -3,19 +3,15 @@ import {QRCodeSVG} from 'qrcode.react'
 import {ArrowUp,ArrowDown,Check,Play,Plus,Shuffle,Trash2,UserRoundPlus,WifiOff,X} from 'lucide-react'
 import type {GameProps} from './Display'
 import {Images,Settings2} from "lucide-react"
-import {pictureSets,pictureMode,modes,social,type Regular,type Round,type Mode} from '../shared'
+import {pictureSets,pictureMode,modes,modeName,social,standardRound,type GameConfig,type Regular,type Round,type Mode} from '../shared'
 import {Cabinet} from './Art'
-export function modeName(m:Mode,pt:boolean){
- return m==='final'?(pt?'Banco de Tempo':'Time Bank'):modes[m][pt?1:0]
-}
 import {defaults,categories,topics,modeAllowed,validRoundOrder,pictureModes} from '../shared'
 const availableModes=Object.keys(modes) as Regular[]
-const standardRound=(mode:Regular):Round=>({mode,count:5,seconds:12,category:'all',difficulty:'all'})
-function classicRounds(){
+function classicRounds(games?:GameConfig){
  const pool=availableModes.filter(m=>m!=='bomb'&&m!=='steal')
  const draw=()=>pool.splice(Math.floor(Math.random()*pool.length),1)[0]
  const special:Regular=Math.random()<.5?'bomb':'steal'
- return [draw(),draw(),draw(),special,draw()].map(standardRound)
+ return [draw(),draw(),draw(),special,draw()].map(m=>standardRound(m,games))
 }
 export function ModePicker({s,pt,send,custom,close}:GameProps&{custom:()=>void;close:()=>void}){
  const [saving,setSaving]=useState(false)
@@ -28,9 +24,9 @@ export function ModePicker({s,pt,send,custom,close}:GameProps&{custom:()=>void;c
  }
  const name=(m:Mode)=>modeName(m,pt)
  const options=[
-  {label:'Casual',icon:Play,description:[name('point'),name('speed'),name('final')].join(' → '),select:()=>choose(defaults(s.settings.lang).rounds)},
-  {label:pt?'Clássico':'Classic',icon:Shuffle,description:pt?'3 rondas aleatórias → Passa a Bomba ou Rouba Pontos → 1 ronda aleatória → Banco de Tempo':'3 random rounds → Pass the Bomb or Point Stealer → 1 random round → Time Bank',select:()=>choose(classicRounds())},
-  {label:"Pictor'a'ma",icon:Images,description:(pt?'6 rondas de imagens diferentes':'6 different picture rounds')+' → '+name('final'),select:()=>choose(pictureModes.map(standardRound))},
+  {label:'Casual',icon:Play,description:[name('point'),name('speed'),name('final')].join(' → '),select:()=>choose(defaults(s.settings.lang,s.games).rounds)},
+  {label:pt?'Clássico':'Classic',icon:Shuffle,description:pt?'3 rondas aleatórias → Passa a Bomba ou Rouba Pontos → 1 ronda aleatória → Banco de Tempo':'3 random rounds → Pass the Bomb or Point Stealer → 1 random round → Time Bank',select:()=>choose(classicRounds(s.games))},
+  {label:"Pictor'a'ma",icon:Images,description:(pt?'6 rondas de imagens diferentes':'6 different picture rounds')+' → '+name('final'),select:()=>choose(pictureModes.map(m=>standardRound(m,s.games)))},
   {label:pt?'Personalizado':'Custom',icon:Settings2,description:pt?'Escolhe os modos, as rondas e o tempo de resposta.':'Choose your modes, rounds and time limits.',select:custom}
  ]
  return <>
@@ -43,13 +39,13 @@ export function ModePicker({s,pt,send,custom,close}:GameProps&{custom:()=>void;c
   {error&&<p role="alert">{error}</p>}
  </>
 }
-function randomRounds(count:number){
+function randomRounds(count:number,games?:GameConfig){
  const pool=[...availableModes]
  return Array.from({length:count},(_,index)=>{
   const choices=pool.filter(m=>modeAllowed(m,index))
   const mode=choices[Math.floor(Math.random()*choices.length)]
   pool.splice(pool.indexOf(mode),1)
-  return {...standardRound(mode),count:3+Math.floor(Math.random()*3),seconds:10+Math.floor(Math.random()*6)}
+  return {...standardRound(mode,games),count:3+Math.floor(Math.random()*3)}
  })
 }
 function removeRound(rounds:Round[],index:number){
@@ -88,7 +84,7 @@ export function Setup({s,pt,send,close}:GameProps&{close:()=>void}){
    <div className="setupRow">
    <label>{pt?'Modo':'Mode'}<select value={r.mode} onChange={e=>{
     const mode=e.target.value as Regular
-    patch(n,{mode,count:mode==='hit'?20:r.mode==='hit'?5:r.count,...(social(mode)||pictureMode(mode)!==pictureMode(r.mode)?{category:'all',topic:undefined,difficulty:'all'}:{})})
+    patch(n,{mode,seconds:standardRound(mode,s.games).seconds,count:mode==='hit'?20:r.mode==='hit'?5:r.count,...(social(mode)||pictureMode(mode)!==pictureMode(r.mode)?{category:'all',topic:undefined,difficulty:'all'}:{})})
    }}>{availableModes.map(m=><option key={m} value={m} disabled={!modeAllowed(m,n)}>{modeName(m,pt)}{!modeAllowed(m,n)&&(pt?' (ronda 4+)':' (round 4+)')}</option>)}</select></label>
    <label>{r.mode==='hit'?(pt?'Limite':'Question cap'):r.mode==='bomb'?(pt?'Ciclos':'Cycles'):pt?'Perguntas':'Questions'}<input type="number" min={1} max={20} required value={r.count||''} onChange={e=>patch(n,{count:+e.target.value})}/></label>
    {r.mode!=='bomb'&&<label>{pt?'Segundos':'Seconds'}<input type="number" min={3} max={60} required value={r.seconds||''} onChange={e=>patch(n,{seconds:+e.target.value})}/></label>}
@@ -99,11 +95,11 @@ export function Setup({s,pt,send,close}:GameProps&{close:()=>void}){
    <button type="button" className="icon" aria-label="Move down" disabled={n===cfg.rounds.length-1||!validRoundOrder(moved(n,1))} onClick={()=>update(moved(n,1))}><ArrowDown/></button>
    <button type="button" className="icon" aria-label="Remove round" disabled={cfg.rounds.length===1||!validRoundOrder(removed(n))} onClick={()=>update(removed(n))}><Trash2/></button>
    </div>
-   <p>{modes[r.mode][pt?3:2]} {r.mode==='impostor'?'(3+)':''}</p>
+   <p>{s.games?.[r.mode]?.explanation[cfg.lang]??modes[r.mode][cfg.lang==='pt-PT'?3:2]} {r.mode==='impostor'?'(3+)':''}</p>
    </fieldset>)}
    <div className="setupRow">
-    <button className="option" type="button" disabled={cfg.rounds.length>=17} onClick={()=>update([...cfg.rounds,{mode:'point',seconds:12,count:5,category:'all',difficulty:'all'}])}><Plus/>{pt?'Adicionar ronda':'Add round'}</button>
-    <button className="option" type="button" onClick={()=>update(randomRounds(cfg.rounds.length))}><Shuffle/>{pt?'Aleatório':'Randomize'}</button>
+    <button className="option" type="button" disabled={cfg.rounds.length>=17} onClick={()=>update([...cfg.rounds,standardRound('point',s.games)])}><Plus/>{pt?'Adicionar ronda':'Add round'}</button>
+    <button className="option" type="button" onClick={()=>update(randomRounds(cfg.rounds.length,s.games))}><Shuffle/>{pt?'Aleatório':'Randomize'}</button>
    </div>
    <p>{pt?'Final obrigatória · Banco de Tempo':'Mandatory final · Time Bank'}<br/>{pt?'Após as alterações, os jogadores têm de voltar a confirmar.':'Players must ready up again after changes.'}</p>
    {error&&<p role="alert">{error}</p>}

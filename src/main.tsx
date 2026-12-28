@@ -79,7 +79,8 @@ async function render(){
  if(route==='/modes'){
   const {default:ModeGuide}=await import('./ModeGuide')
   document.documentElement.lang=storedLang
-  createRoot(document.getElementById('root')!).render(<ModeGuide pt={storedLang==='pt-PT'}/>)
+  const explanations=await fetch('/api/modes').then(r=>r.ok?r.json():{}).catch(()=>({}))
+  createRoot(document.getElementById('root')!).render(<ModeGuide pt={storedLang==='pt-PT'} explanations={explanations}/>)
   return
  }
  if(role==='host')await refreshCatalog().catch(()=>{})

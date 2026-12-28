@@ -1,14 +1,14 @@
 import {outcome} from './Commentator'
-import {pictureMode,modes,reel} from '../shared'
+import {debugCount,pictureMode,modes,modeName,reel} from '../shared'
+import {useAnswerKeys} from './Solo'
 import './modes.css'
 import './pictures.css'
-import {useEffect,useMemo,useState} from 'react'
+import {useEffect,useMemo,useRef,useState} from 'react'
 import {ArrowRight,X,Check,Clock3,Home,RotateCcw,Trophy,WifiOff} from 'lucide-react'
 import type {Contestant,HostState} from '../shared'
 import type {GameProps} from './Display'
 import {Gabriel,Cabinet} from './Art'
 import {PresenterName} from './Presenters'
-import {modeName} from './Lobby'
 import {cue} from './sound'
 import {BombPlayers,Explosion} from './Bomb'
 function teamResults(s:HostState,pt:boolean){
@@ -20,8 +20,12 @@ function Teams({s,pt}:Pick<GameProps,'s'|'pt'>){
  return <div className="teams">{teamResults(s,pt).map(t=><span key={t.name}>{t.name} <b>{t.score}</b></span>)}</div>
 }
 function instructions(s:HostState,pt:boolean){
- if(s.mode==='final'&&s.players.length===1)return pt?'Cada 100 pontos valem 1 segundo. Acerta para parar o relógio. Cada erro custa 3 segundos. Joga até o tempo acabar!':'Every 100 points buys 1 second. Correct answers stop the clock. Each mistake costs 3 seconds. Keep going until time runs out!'
- return s.mode==='final'?(pt?'Cada 100 pontos valem 1 segundo. Acerta para parar o relógio. Se errares, perdes mais 3 segundos. Ganha quem resistir até ao fim!':'Every 100 points buys 1 second. Get it right to stop your clock. A wrong answer costs 3 extra seconds. Last player standing wins!'):
+ if(s.debug&&s.mode==='final')return pt?'Acerta para parar o relógio. Cada erro custa mais dez segundos. Ganha quem tiver mais tempo após duas perguntas.':'A correct answer stops your clock. A miss costs ten extra seconds. Most time left after two questions wins.'
+ if(s.debug&&s.mode==='bomb')return pt?'Uma pergunta para cada jogador. Acerta para passar a bomba antes de explodir!':'One question per player. Answer correctly to pass the bomb before it explodes!'
+ if(s.debug&&s.mode==='friend')return pt?'Escolhe quem responde por ti. Se acertar, ambos ganham 500 pontos.':'Choose who answers for you. If they get it right, you both earn 500 points.'
+ if(s.gameExplanation)return s.gameExplanation[pt?'pt-PT':'en']
+ if(s.mode==='final'&&s.players.length===1)return pt?'Cada 100 pontos valem 1 segundo. Acerta para parar o relógio. Cada erro custa 10 segundos. Joga até o tempo acabar!':'Every 100 points buys 1 second. Correct answers stop the clock. Each mistake costs 10 seconds. Keep going until time runs out!'
+ return s.mode==='final'?(pt?'Cada 100 pontos valem 1 segundo. Acerta para parar o relógio. Se errares, perdes mais 10 segundos. Ganha quem resistir até ao fim!':'Every 100 points buys 1 second. Get it right to stop your clock. A wrong answer costs 10 extra seconds. Last player standing wins!'):
  modes[s.mode][pt?3:2]
 }
 
@@ -76,7 +80,8 @@ function Intro({s,pt,send}:GameProps){
     {s.categoryName}
    </strong>}
    <p>{text}</p>
-   <div className="confirm">{pt?'Carrega em OK no telemóvel':'Press OK on your phone'} · {s.players.filter(p=>p.ok&&!p.out).length}/{s.players.filter(p=>!p.out).length}</div>
+   {s.debug?<button className="arc gold debugNext" onClick={()=>send({type:'ok',phaseId:s.phaseId})}>{pt?'Continuar':'Continue'}<ArrowRight/></button>:
+    <div className="confirm">{pt?'Carrega em OK no telemóvel':'Press OK on your phone'} · {s.players.filter(p=>p.ok&&!p.out).length}/{s.players.filter(p=>!p.out).length}</div>}
    <div className="checks">{s.players.map(p=><div key={p.id} className={p.ok?'done':''}><img alt={p.name} title={p.name} src={p.avatar}/>{!p.connected?<WifiOff/>:p.ok?<Check/>:null}<small>{p.name}</small>{final&&<b>{p.out?(pt?'FIM':'OUT'):(p.bank/1000).toFixed(1)+'s'}</b>}</div>)}</div>
    {s.canSkip&&<button className="option" onClick={()=>send({type:'skip',phaseId:s.phaseId})}>{pt?'Continuar sem os jogadores desligados':'Continue without disconnected players'}</button>}
   </div>
@@ -88,7 +93,7 @@ function ScoreStrip({s,pt,elapsed}:{s:HostState;pt:boolean;elapsed:number}){
   {!final&&<Teams s={s} pt={pt}/>}
   <div className="contestants">
   {s.players.map(p=>{
-   const time=Math.max(0,p.bank-(p.running?elapsed:0))
+   const time=Math.max(0,p.bank-(p.running?elapsed*(s.bankSpeedPercent??125)/100:0))
    const reveal=s.phase==='reveal'
    const result=outcome(s,p),right=result==='hit'
    return <div key={p.id} className={'person '+(p.out?'out':right?'hit':p.locked&&!reveal?'locked':result==='miss'?'miss':'')}>
@@ -97,7 +102,7 @@ function ScoreStrip({s,pt,elapsed}:{s:HostState;pt:boolean;elapsed:number}){
     <b>{p.shields!==undefined?'♦'+p.shields+' ':p.streak?'×'+Math.min(2,.75+p.streak*.25)+' ':''}{final?(p.out?(pt?'FIM':'OUT'):(time/1000).toFixed(1)+'s'):p.score.toLocaleString(s.settings.lang)}</b></div>
     {!p.connected?<WifiOff/>:right||p.locked&&!reveal?<Check/>:result==='miss'?<X/>:null}
     {reveal&&!!p.delta&&!final&&<strong className={p.delta<0?'loss':''}>{p.delta>0?'+':''}{p.delta}</strong>}
-    {reveal&&final&&!right&&p.choice!==null&&<strong className="loss">−3s</strong>}
+    {reveal&&final&&!right&&p.choice!==null&&<strong className="loss">−10s</strong>}
     {p.locked&&final&&!p.running&&!p.out&&s.phase==='answer'&&<small>❄</small>}
     {final&&!p.out&&<i style={{width:Math.min(100,time/Math.max(1,p.score*10)*100)+'%'}}/>}
    </div>
@@ -105,7 +110,7 @@ function ScoreStrip({s,pt,elapsed}:{s:HostState;pt:boolean;elapsed:number}){
   </div>
  </div>
 }
-function Playfield({s,pt}:GameProps){
+function Playfield({s,pt,send}:GameProps){
  const start=useMemo(()=>performance.now(),[s])
  const [,refresh]=useState(0)
  const bet=s.phase==='bet',target=s.phase==='target',vote=s.phase==='vote'
@@ -113,18 +118,37 @@ function Playfield({s,pt}:GameProps){
  const bomb=s.mode==='bomb'
  const elapsed=open&&!s.paused?Math.max(0,performance.now()-start):0
  const left=Math.max(0,(s.deadline||s.serverNow)-s.serverNow-elapsed)
- const duration=vote?14000:bet||target?8000:1000*(final?12:s.settings.rounds[s.round-1].seconds)
+ const duration=s.durationMs||1
+ const timed=!bomb||open&&!!s.durationMs
  const seconds=Math.ceil(left/1000)
  useEffect(()=>{
-  if(!open||s.paused||bomb)return
+  if(!open||s.paused||!timed)return
   const t=setInterval(()=>refresh(i=>i+1),80)
   return ()=>clearInterval(t)
- },[open,s.paused,bomb])
+ },[open,s.paused,timed])
  useEffect(()=>{if(open&&seconds>0&&seconds<=3)cue('tick')},[seconds,open])
  const q=s.question??{text:bet?(pt?'Escolhe a tua aposta':'Choose your stake'):s.actor+' · '+(s.mode==='friend'?(pt?'Escolhe um amigo':'Pick a friend'):(pt?'Escolhe um rival':'Choose a rival')),options:bet?(s.mode==='double'?(pt?['Seguro','Arriscar']:['Safe','Risk']):['0%','10%','25%','50%']):[],correct:undefined,explanation:''}
- const buzz=reel(s.mode)&&open
- const status=bomb?s.actor+(pt?', é a tua vez!':", it's your turn!"):vote?(pt?'Discutam e votem no impostor':'Discuss and vote for the impostor'):target?(pt?'Escolhe no telemóvel':'Choose on your phone'):bet?(pt?'Aposta com as cores':'Bet with the color buttons'):buzz?(pt?'Prime o vermelho para responder':'Tap RED to buzz'):s.prize?s.prize+' pts':s.actor?'★ '+s.actor:''
- const highlight=(i:number)=>q.correct===i||s.winners?.includes(i)
+ const buzz=reel(s.mode)&&(open||reveal)
+ const debug=s.debug
+ const pending=useRef('')
+ async function choose(value:number|string){
+  if(!debug||s.paused||pending.current===s.phaseId)return
+  if(typeof value==='number'&&!debug.mask?.includes(value))return
+  const phaseId=s.phaseId
+  pending.current=phaseId
+  const reply=await send(typeof value==='number'?{type:'answer',choice:value,phaseId}:{type:'select',id:value,phaseId})
+  if(!reply.ok&&pending.current===phaseId)pending.current=''
+ }
+ useAnswerKeys(!!debug?.mask?.length,choose)
+ const Tile=debug&&(s.phase==='answer'||bet)?'button':'div'
+ const controls=(i:number)=>Tile==='button'?{
+  disabled:!buzz&&!debug?.mask?.includes(i),onClick:()=>choose(i),'aria-keyshortcuts':'ABCD'[i]+' '+(i+1)
+ }:{}
+ const targets=debug?.targets?.map(p=><button key={p.id} className="icon configure debugTarget" onClick={()=>choose(p.id)}><img alt="" src={p.avatar}/>{p.name}</button>)
+ const status=debug?.letter?(pt?'A tua pergunta é ':'Your prompt is ')+debug.letter:
+  debug&&target?'':debug&&vote?(pt?'Quem é o impostor?':'Who is the impostor?'):
+  bomb?s.actor+(pt?', é a tua vez!':", it's your turn!"):vote?(pt?'Discutam e votem no impostor':'Discuss and vote for the impostor'):target?(pt?'Escolhe no telemóvel':'Choose on your phone'):bet?(pt?'Aposta com as cores':'Bet with the color buttons'):buzz?(pt?'Prime o vermelho para responder':'Tap RED to buzz'):s.prize?s.prize+' pts':s.actor?'★ '+s.actor:''
+ const highlight=(i:number)=>buzz&&reveal||q.correct===i||s.winners?.includes(i)
  const image=s.picture
  const snap=s.mode==='visual'
  if(pictureMode(s.mode))return <main className="board photoBoard">
@@ -135,7 +159,7 @@ function Playfield({s,pt}:GameProps){
       {image?<img className="pictureClue" key={snap?image.step:0} src={image.src} alt={image.alt} />:<span className="unknown">?</span>}
       <i/><i/><i/><i/>
      </div>
-     <div className="filmMeter">{Array.from({length:snap?4:8},(_,i)=><span key={i} className={image&&image.step>=i?'lit':''}/>)}</div>
+     {!snap&&<div className="filmMeter">{Array.from({length:8},(_,i)=><span key={i} className={image&&image.step>=i?'lit':''}/>)}</div>}
     </div>
     <div className="photoSide">
      <div className="panel qbox">
@@ -145,37 +169,38 @@ function Playfield({s,pt}:GameProps){
      </div>
      {snap?<div className="snapCard panel">
        {reveal?<><strong>{image?.alt}</strong><b>{q.explanation}</b></>:<>
-        <div className="punch"><span>▲</span></div>
+        <Tile className="punch" {...controls(0)} aria-label={debug?(pt?'Responder':'Buzz'):undefined}><span>▲</span></Tile>
         <b>{pt?'Prime o vermelho quando vires a imagem pedida.':'Tap red when you see the target.'}</b>
         <small>{pt?'Uma tentativa · −250 se errares':'One try · −250 for a wrong buzz'}</small>
        </>}
      </div>:<div className={'answers '+(reveal?'solved':'')}>
-       {q.options.map((o,i)=><div key={i} data-index={i} className={'choice c'+i+(highlight(i)?' correct':'')}>
+       {q.options.map((o,i)=><Tile key={i} data-index={i} {...controls(i)} className={'choice c'+i+(!o?' hiddenTile':'')+(highlight(i)?' correct':'')}>
          <span>{'ABCD'[i]} <i>{'▲◆●■'[i]}</i></span><b>{o}</b>{highlight(i)&&<Check/>}
-       </div>)}
+       </Tile>)}
        {!q.options.length&&<div className="before eye">{pt?'PREPARA-TE…':'GET READY…'}</div>}
      </div>}
-     <div className="caption">{s.prize&&<b>{s.prize} pts · </b>}{reveal&&!snap?q.explanation:open?(s.players.filter(p=>p.locked).length+' / '+s.players.length+(pt?' responderam':' answered')):reveal?(pt?'Resposta certa':'Correct picture'):(pt?'Olha para o ecrã':'Watch the screen')}</div>
+     <div className="caption">{s.prize&&<b>{s.prize} pts · </b>}{reveal&&!snap?q.explanation:open&&!snap?(s.players.filter(p=>p.locked).length+' / '+s.players.length+(pt?' responderam':' answered')):reveal?(pt?'Resposta certa':'Correct picture'):(pt?'Olha para o ecrã':'Watch the screen')}</div>
     </div>
     <small className="artCredit">Twemoji · Twitter &amp; contributors · CC BY 4.0</small>
   </section>
   <ScoreStrip {...{s,pt,elapsed}}/>
  </main>
  return <main className={'board '+(final?'timebank':bomb?'bombBoard':s.mode==='steal'?'stealBoard':'')} data-paused={s.paused}>
-  <div className="gameTitle">{modeName(s.mode,pt)} <span>{bomb?'':pt?'P':'Q'} {s.number}{!final&&' / '+s.settings.rounds[s.round-1].count}</span></div>
+  <div className="gameTitle">{modeName(s.mode,pt)} <span>{bomb?'':pt?'P':'Q'} {s.number}{debug?' / '+debugCount:!final&&' / '+s.settings.rounds[s.round-1].count}</span></div>
   <section className="questionBody" key={s.round+'-'+s.number}>
    <div className="panel qbox">
-    {!bomb&&<div className={'rail '+(seconds<=3?'danger':'')}><div style={{width:open?left/duration*100+'%':reveal?0:'100%'}}/></div>}
+    {timed&&<div className={'rail '+(seconds<=3?'danger':'')}><div style={{width:open?left/duration*100+'%':reveal?0:'100%'}}/></div>}
     <h1 className={'prompt '+(q.text.length>74?'long':'')}>{q.text}</h1>
-    {!bomb&&<div className="digits">{open?<><Clock3/>{seconds}</>:reveal?<Check/>:'?'}</div>}
+    {timed&&<div className="digits">{open?<><Clock3/>{seconds}</>:reveal?<Check/>:'?'}</div>}
    </div>
    <div className={'answers '+(reveal?'solved':'')}>
-    {q.options.map((o,i)=>buzz&&!o?null:<div key={i} data-index={i} className={'choice c'+(buzz?0:i)+(buzz?' reel':'')+(!o?' hiddenTile':'')+(highlight(i)?' correct':'')}>
+    {q.options.map((o,i)=>buzz&&!o?null:<Tile key={i} data-index={i} {...controls(buzz?0:i)} className={'choice c'+(buzz?0:i)+(buzz?' reel':'')+(!o?' hiddenTile':'')+(highlight(i)?' correct':'')}>
       {buzz?<span>▲</span>:<span>{'ABCD'[i]} <i>{'▲◆●■'[i]}</i></span>}<b>{o}</b>{s.votes&&<span>{s.votes[i]}</span>}{highlight(i)&&<Check/>}
-    </div>)}
-    {!q.options.length&&<div className="before eye">{target?(pt?'ESCOLHE UM AVATAR':'PICK AN AVATAR'):status||(pt?'PREPARA-TE…':'GET READY…')}</div>}
+    </Tile>)}
+    {target&&debug?<div className="before debugTargets">{targets?.length?targets:(pt?'O computador está a escolher…':'Computer is choosing…')}</div>:
+     !q.options.length&&<div className="before eye">{target?(pt?'ESCOLHE UM AVATAR':'PICK AN AVATAR'):status||(pt?'PREPARA-TE…':'GET READY…')}</div>}
    </div>
-   <div className="reason">{reveal?<>{s.note&&<b>{s.note} · </b>}{q.correct!==undefined&&q.correct>=0&&<span>{'ABCD'[q.correct]}</span>}{q.explanation}</>:open?<small>{status} {(!s.actor||vote)&&<>{s.players.filter(p=>p.locked&&!p.out).length} / {s.players.filter(p=>!p.out).length} {pt?'responderam':'answered'}</>}</small>:null}</div>
+   <div className="reason">{debug&&vote?<>{targets?.length?status:(pt?'Voto registado':'Vote locked')}{targets}</>:reveal?<>{s.note&&<b>{s.note} · </b>}{!buzz&&q.correct!==undefined&&q.correct>=0&&<span>{'ABCD'[q.correct]}</span>}{q.explanation}</>:open?<small>{status} {!buzz&&(!s.actor||vote)&&<>{s.players.filter(p=>p.locked&&!p.out).length} / {s.players.filter(p=>!p.out).length} {pt?'responderam':'answered'}</>}</small>:null}</div>
   </section>
   {bomb?<div className="bombStrip"><Teams s={s} pt={pt}/><BombPlayers s={s} pt={pt}/></div>:<ScoreStrip {...{s,pt,elapsed}}/>}
   {s.explosion&&<Explosion blast={s.explosion} pt={pt}/>}

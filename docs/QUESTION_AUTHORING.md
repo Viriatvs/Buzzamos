@@ -2,7 +2,20 @@
 
 Phase 4 uses text-only multiple choice in Point Builder, Fastest Finger and Time Bank. The same item can appear in any of these modes. One English and European Portuguese pair shares a single ID and counts as one question. Switching languages does not create a fresh question.
 
-The bank contains 976 bilingual questions across 17 categories. Counts overlap. Use `alsoIn` for additional category IDs, keeping the same question ID across all its categories. Include a category when knowledge of that subject helps answer the question. A maths problem about dividing a pizza needs no knowledge of food. A question about why dough rises belongs in Food and Science. Run `npm run validate` for the current counts by category and difficulty.
+The bank contains 1,362 bilingual questions across 17 categories. Counts overlap. Use `alsoIn` for additional category IDs, keeping the same question ID across all its categories. Include a category when knowledge of that subject helps answer the question. A maths problem about dividing a pizza needs no knowledge of food. A question about why dough rises belongs in Food and Science. Run `npm run validate` for the current counts by category and difficulty.
+
+## Open Trivia DB import
+
+The 386 records tagged `opentdb` adapt user-supplied [Open Trivia DB](https://opentdb.com/) exports. The [API data](https://opentdb.com/api_config.php) and these adapted records are available under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Changes include English editing, European Portuguese translation, new explanations and distractors, four-choice conversions and topic-based replacements.
+
+Each file from `1.json` through `8.json` contained 50 entries. The number in `opentdb-NNNN` is the one-based position across those files in order. For example, `opentdb-0051` comes from the first entry in file 2. Gaps preserve the source positions.
+
+| Omitted positions | Reason |
+|---|---|
+| 71, 85, 131, 193, 299, 323, 325, 357 | Repeat positions 5, 32, 25, 53, 154, 17, 217, 301 respectively |
+| 41, 95, 99, 130, 305, 385 | Already covered by `disney-0004`, `trivia-gen-0008`, `trivia-ani-0008`, `trivia-spo-0011`, `trivia-gen-0006`, `games-0025` respectively |
+
+Of the original 64 true/false items, 63 became four-choice questions and one was a repeat. Some items test a different fact on the same subject. For example, 52 asks about Marilyn Monroe's film work, 335 and 374 replace lyric questions with artist trivia, and 397 replaces a changing global ranking with a menu item. The review fields distinguish 20 externally referenced records, 10 reasoned answers and 356 reviewed without independent source verification.
 
 ## Add a batch
 

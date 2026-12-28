@@ -4,9 +4,11 @@ import { standings, type Room } from "./engine"
 import type { HistoryItem } from "../shared"
 import type { Bank } from "./content"
 
-interface Store {
+import {usageStore,usageChanges,postgresSQL} from './usage'
+
+interface Store extends ReturnType<typeof usageStore> {
   load():Promise<Room[]>
-  commit(room:Room):Promise<void>
+  commit(room:Room,previous:Room):Promise<void>
   history(owner:string):Promise<HistoryItem[]>
   close():Promise<void>
 }
@@ -22,7 +24,7 @@ function summary(r:Room):HistoryItem {
 }
 function transcript(r:Room) {
   return {
-    startedAt:r.startedAt, finishedAt:r.finishedAt, settings:r.settings, tuning:r.tuning,
+    startedAt:r.startedAt, finishedAt:r.finishedAt, settings:r.settings, tuning:r.tuning, games:r.games,
     players:r.players.map(({id,name,team,seedOrder,outAt,score,correct,responseMs})=>
       ({id,name,team,seedOrder,outAt,score,correct,responseMs})), challenges:r.log,
   }
@@ -37,6 +39,11 @@ async function sqlite(bank:Bank, file:string):Promise<Store> {
     CREATE TABLE IF NOT EXISTS room(code TEXT PRIMARY KEY, updated INTEGER, state TEXT);
     CREATE TABLE IF NOT EXISTS result(id TEXT PRIMARY KEY, host TEXT, ended INTEGER, summary TEXT, log TEXT);
     CREATE INDEX IF NOT EXISTS result_host ON result(host, ended);
+    CREATE TABLE IF NOT EXISTS question_play(
+      game TEXT,question TEXT,host TEXT,started INTEGER,shown INTEGER,
+      hits INTEGER DEFAULT 0,misses INTEGER DEFAULT 0,PRIMARY KEY(game,question));
+    CREATE INDEX IF NOT EXISTS question_play_host_started_idx ON question_play(host,started);
+    CREATE TABLE IF NOT EXISTS rotation_config(id INTEGER PRIMARY KEY,cooldown INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS question(id TEXT PRIMARY KEY, payload TEXT);
   `)
   const recordQuestion=db.prepare("INSERT INTO question VALUES(?,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload")
@@ -52,9 +59,11 @@ async function sqlite(bank:Bank, file:string):Promise<Store> {
     async load() {
       return db.prepare("SELECT state FROM room").all().map(row=>JSON.parse(String(row.state)))
     },
-    async commit(r) {
+    ...usageStore(async(sql,...args)=>db.prepare(sql).all(...args),async(sql,...args)=>db.prepare(sql).run(...args)),
+    async commit(r,previous) {
       db.exec("BEGIN")
       try {
+        for(const {sql,args} of usageChanges(r,previous))db.prepare(sql).run(...args)
         if (r.phase==="ended") db.prepare("DELETE FROM room WHERE code=?").run(r.code)
         else write.run(r.code,Date.now(),snapshot(r))
         if (r.phase==="podium") archive.run(r.gameId,r.host,r.finishedAt,JSON.stringify(summary(r)),JSON.stringify(transcript(r)))
@@ -90,10 +99,14 @@ async function postgres(bank:Bank):Promise<Store> {
       const rows=await db.roomSnapshot.findMany()
       return rows.map(({state})=>state as unknown as Room)
     },
-    async commit(r) {
+    ...usageStore((sql,...args)=>db.$queryRawUnsafe(postgresSQL(sql),...args),
+      (sql,...args)=>db.$executeRawUnsafe(postgresSQL(sql),...args)),
+    async commit(r,previous) {
+      const changes=usageChanges(r,previous)
       const state=JSON.parse(snapshot(r))
       const code=r.code
       await db.$transaction(async tx=>{
+        for(const {sql,args} of changes)await tx.$executeRawUnsafe(postgresSQL(sql),...args)
         if (r.phase==="ended") await tx.roomSnapshot.deleteMany({where:{code}})
         else await tx.roomSnapshot.upsert({where:{code},create:{code,state},update:{state}})
         if (r.phase==="podium") await tx.matchResult.upsert({

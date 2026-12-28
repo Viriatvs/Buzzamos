@@ -1,19 +1,21 @@
 .admin .libwrap{max-width:980px}
-.admin header{margin:clamp(48px,12vh,130px) 0 0;align-items:end;gap:0}
+.admin header{margin:clamp(24px,6vh,90px) 0 0;align-items:end;gap:0}
 .admin header small{display:flex;align-items:center;gap:10px;font-size:clamp(8px,1vw,11px)}
 .admin h1{font-size:clamp(50px,7vw,84px);margin:14px 0 26px}
 .adminCast{display:flex;align-items:end;width:42%;max-width:400px;justify-content:center}
 .adminCast .gabriel{width:34%;flex:none;filter:drop-shadow(0 3px 1px #130a30)}
 .adminCast .present{width:43%;z-index:1;margin:0 -6%}
-.adminLinks{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;position:relative;z-index:2}
+.adminLinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;position:relative;z-index:2}
 .adminLinks a{--accent:#ffde45;flex-direction:column;align-items:stretch;gap:14px;padding:26px;
  background:linear-gradient(135deg,#352261,#1d103f);border:1px solid #7356a9;border-top:4px solid var(--accent);
  border-radius:18px;box-shadow:0 6px #0e0528;transition:transform .15s}
 .adminLinks a:nth-child(2){--accent:var(--mint)}
 .adminLinks a:nth-child(3){--accent:#ffa2d5}
+.adminLinks a:nth-child(4){--accent:#8bcaff}
 .adminLinks a:hover{transform:translateY(-3px);border-color:var(--accent);color:white}
 .adminLinks svg{color:var(--accent)}
-.adminLinks strong{display:flex;align-items:center;justify-content:space-between;font-size:30px}
+.adminLinks strong{display:flex;align-items:center;justify-content:space-between;font-size:30px;gap:6px;overflow-wrap:anywhere}
+.adminLinks strong svg{flex-shrink:0}
 .adminLinks span{color:#d8cfef;font-weight:500;line-height:1.45;font-size:17px}
 @media(max-width:720px){
  .adminLinks{grid-template-columns:1fr;gap:14px}
@@ -26,3 +28,19 @@
  .adminCast{width:42%;margin-left:auto}
  .admin header>div:first-child{width:58%}
 }
+.rotation section,.rotationTable{background:var(--box);border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0}
+.rotation p,.rotation td small{color:#d8cfef}
+.rotation p{line-height:1.5;margin-bottom:0}
+.rotation .libdelete{margin-left:auto}
+.rotationTable{overflow:auto;padding:0;max-height:68vh}
+.rotation table{border-collapse:collapse;width:100%;text-align:right;font-variant-numeric:tabular-nums}
+.rotation th,.rotation td{padding:14px;border-bottom:1px solid var(--line);white-space:nowrap}
+.rotation th{position:sticky;top:0;background:#1a0d39;color:var(--mint)}
+.rotation tr>:first-child{text-align:left;white-space:normal;min-width:215px;overflow-wrap:anywhere}
+.rotation td small{display:block;margin-top:5px}
+.rotation tbody tr:hover{background:#ffffff0b}
+.rotation [role=status]{color:#ffde45}
+.rotation .libfilters input{width:auto;padding-left:12px}
+.rotation .libfilters input[type=checkbox]{accent-color:var(--mint);width:18px;height:18px;flex:none}
+.rotation form label:not(.librow){display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:16px}
+.rotation form input[type=number]{width:85px}

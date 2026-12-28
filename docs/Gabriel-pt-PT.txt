@@ -1,5 +1,5 @@
 ﻿BUZZ’A-MOS   /   GABRIEL   /   PORTUGUÊS DE PORTUGAL
-Guião de gravação   •   52 situações
+Guião de gravação   •   54 situações
 
 Voz de apresentador de concurso. Fala diretamente com quem joga, com energia e um sorriso.
 Grava apenas a segunda frase entre aspas. O primeiro texto identifica a situação.
@@ -17,6 +17,10 @@ Nas variantes, podes mudar a entoação ou as palavras, mantendo o sentido e as 
 “Boas-vindas e teste de som”  “Olá! Vamos jogar?”  —  boas_vindas_teste_de_som_X.mp3
 
 “Sala de espera”  “Lê o código para entrar!”  —  sala_de_espera_X.mp3
+
+“Votação da categoria”  “Votem na categoria!”  —  votar_na_categoria_X.mp3
+
+“Escolha individual da categoria”  “Escolhe a categoria!”  —  escolher_categoria_X.mp3
 
 “Classificação da ronda”  “Vamos ver os resultados!”  —  classificacao_da_ronda_X.mp3
 
@@ -99,7 +103,7 @@ Nas variantes, podes mudar a entoação ou as palavras, mantendo o sentido e as 
 
 “Pede Ajuda”  “Pede Ajuda! Escolhe um amigo no telemóvel. Só ele responde. Se acertar, ambos recebem 500.”  —  intro_pede_ajuda_X.mp3
 
-“Escudos”  “Escudos! Três escudos por jogador. O mais rápido a acertar tira um escudo a um rival. Todos os acertos pontuam.”  —  intro_escudos_X.mp3
+“Escudos”  “Escudos! Duas vidas por jogador. Dois golpes e estás fora. O mais rápido a acertar tira um escudo a um rival. Todos os acertos pontuam.”  —  intro_escudos_X.mp3
 
 “Rouba Pontos”  “Rouba Pontos! Prime o vermelho na opção certa. O primeiro a acertar rouba até 200 pontos. Os restantes pontuam por rapidez.”  —  intro_rouba_pontos_X.mp3
 
@@ -119,10 +123,10 @@ Nas variantes, podes mudar a entoação ou as palavras, mantendo o sentido e as 
 
 “Zoom Inverso”  “Zoom Inverso! Começa com um pormenor e vê a imagem a afastar-se. Escolhe a cor certa. Quanto mais rápido, melhor.”  —  intro_zoom_inverso_X.mp3
 
-“Imagem à Vista”  “Imagem à Vista! Vê quatro imagens. Prime o VERMELHO quando aparecer a imagem pedida. Uma tentativa. Um erro custa 250 pontos.”  —  intro_imagem_a_vista_X.mp3
+“Imagem à Vista”  “Imagem à Vista! Prime o VERMELHO quando aparecer a imagem pedida. Uma tentativa. Um erro custa 250 pontos.”  —  intro_imagem_a_vista_X.mp3
 
 “Em Série”  “Em Série! Acerta várias vezes seguidas para ganhares até ao dobro dos pontos. Se falhares, recomeças do zero!”  —  intro_em_serie_X.mp3
 
-“Banco de Tempo”  “Banco de Tempo! Cada cem pontos dão-te um segundo. Cada erro custa três segundos. Ganha quem resistir até ao fim!”  —  intro_banco_de_tempo_X.mp3
+“Banco de Tempo”  “Banco de Tempo! Cada cem pontos dão-te um segundo. Cada erro custa dez segundos. Ganha quem resistir até ao fim!”  —  intro_banco_de_tempo_X.mp3
 
-“Banco de Tempo a solo”  “Banco de Tempo a solo! Acerta para parares o relógio. Cada erro custa três segundos. Quanto tempo vais aguentar?”  —  intro_banco_de_tempo_a_solo_X.mp3
+“Banco de Tempo a solo”  “Banco de Tempo a solo! Acerta para parares o relógio. Cada erro custa dez segundos. Quanto tempo vais aguentar?”  —  intro_banco_de_tempo_a_solo_X.mp3

@@ -4,6 +4,8 @@ import {situations} from './voicePack'
 const files:Record<string,[string,string]> = {
  welcome:['welcome_sound_test','boas_vindas_teste_de_som'],
  lobby:['waiting_room','sala_de_espera'],
+ 'category-vote':['vote_for_category','votar_na_categoria'],
+ 'category-pick':['pick_category','escolher_categoria'],
  standings:['round_standings','classificacao_da_ronda'],
  podium:['winner','vitoria'],
  solo:['solo_results','resultado_a_solo'],
@@ -67,8 +69,8 @@ const spoken:Record<string,[string,string]>={
  'intro-bomb':['Get it right to pass the bomb. If it goes off in your hands, you lose up to five hundred points!','Acerta para passares a bomba. Se te rebentar nas mãos, perdes até quinhentos pontos!'],
  'intro-photoStreak':['Keep guessing pictures correctly to earn up to double points!','Acerta em várias imagens seguidas e podes ganhar o dobro dos pontos!'],
  'intro-streak':['Keep your streak going for up to double points. Miss a question and you start over!','Acerta várias vezes seguidas para ganhares até ao dobro dos pontos. Se falhares, recomeças do zero!'],
- 'intro-final':['Every hundred points gives you one second. A mistake costs three seconds. Last player standing wins!','Cada cem pontos dão-te um segundo. Cada erro custa três segundos. Ganha quem resistir até ao fim!'],
- 'intro-solo':['Correct answers stop the clock. Each mistake costs three seconds. How long can you last?','Acerta para parares o relógio. Cada erro custa três segundos. Quanto tempo vais aguentar?']
+ 'intro-final':['Every hundred points gives you one second. A mistake costs ten seconds. Last player standing wins!','Cada cem pontos dão-te um segundo. Cada erro custa dez segundos. Ganha quem resistir até ao fim!'],
+ 'intro-solo':['Correct answers stop the clock. Each mistake costs ten seconds. How long can you last?','Acerta para parares o relógio. Cada erro custa dez segundos. Quanto tempo vais aguentar?']
 }
 export function scriptText(pt:boolean){
  const lines=voiceLines(pt)

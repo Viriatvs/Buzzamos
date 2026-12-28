@@ -26,8 +26,8 @@ async function suite(file=":memory:") {
   const sockets:Socket[]=[]
   return {
     url,
-    async client() {
-      const sock=io(url,{forceNew:true,reconnection:false,transports:["websocket"]})
+    async client(extraHeaders?:Record<string,string>) {
+      const sock=io(url,{forceNew:true,reconnection:false,transports:["websocket"],extraHeaders})
       sockets.push(sock)
       let host:HostState
       let phone:PhoneState
@@ -59,6 +59,25 @@ async function until(check:()=>boolean) {
   }
   assert.fail("State change not received")
 }
+
+test("Debug creation and recovery require a direct local socket",async t=>{
+  const site=await suite()
+  t.after(()=>site.stop())
+  const local=await site.client()
+  const create={type:"create",debug:true,lang:"en"} as const
+  const {code,token}=await local.send(create)
+  assert.ok(local.host.debug)
+  assert.equal(local.host.joinUrl,"")
+  const cases:Record<string,string>[]=[{Host:"game.example.org"},{"X-Forwarded-For":"192.168.1.2"}]
+  for(const headers of cases){
+    const remote=await site.client(headers)
+    await remote.send(create,false)
+    await remote.send({type:"restore",code:code!,token:token!,role:"host"},false)
+  }
+  const phone=await site.client()
+  await phone.send({type:"inspect",code:code!},false)
+  await phone.send({type:"join",code:code!,name:"Guest",team:0,avatar},false)
+})
 
 test("Single-device controls stay with the host and a disconnected game resumes paused",async t=>{
   const site=await suite()
@@ -327,3 +346,40 @@ test("Saved library entries survive restart and qualify for custom rounds",async
  assert.equal(host.host.picture!.src,list.find((x:{id:string})=>x.id===(correct==="Lion"?"pic-lion":ids[1])).image)
 })
 
+
+test('Rotation survives restarts and counts only shown questions and submitted answers',async t=>{
+ const dir=await mkdtemp(join(tmpdir(),'buzz-rotation-'))
+ const file=join(dir,'test.db')
+ let site=await suite(file)
+ t.after(async()=>{await site.stop();await unlink(file);await rmdir(dir)})
+ const api=(method='GET',body?:string)=>fetch(site.url+'/api/rotation',{method,body,
+  headers:{origin:site.url,'x-rotation':'1','content-type':'application/json'}})
+ const read=async()=>{
+  const data=await (await api()).json()
+  return {...data,rows:data.rows.filter((row:{total:number})=>row.total)}
+ }
+ const first=await site.client()
+ const {token}=await first.send({type:'create',solo:true,lang:'en'})
+ await first.send({type:'start',category:'movies',phaseId:first.host.phaseId})
+ await until(()=>first.host.phase==='answer')
+ await first.send({type:'answer',choice:0,phaseId:first.host.phaseId})
+ assert.equal((await api('DELETE')).status,409)
+ await first.send({type:'end',phaseId:first.host.phaseId})
+ assert.equal((await api('PUT',JSON.stringify({cooldown:5}))).status,204)
+ await site.stop()
+ site=await suite(file)
+ const saved=await read()
+ assert.equal(saved.cooldown,5)
+ assert.equal(saved.games,1)
+ assert.equal(saved.rows.length,1)
+ assert.equal(saved.rows[0].hits+saved.rows[0].misses,1)
+ const second=await site.client()
+ await second.send({type:'create',solo:true,lang:'en',hostToken:token})
+ await second.send({type:'start',category:'movies',phaseId:second.host.phaseId})
+ await second.send({type:'end',phaseId:second.host.phaseId})
+ const stats=await read()
+ assert.equal(stats.games,2)
+ assert.equal(stats.rows.length,2)
+ assert.equal((await api('DELETE')).status,204)
+ assert.equal((await read()).games,0)
+})

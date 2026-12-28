@@ -82,8 +82,8 @@ export async function speak(lang:Lang,scene:string,text:string,seconds=3,delay=0
   try{
    const blob=await recording(lang,scene,pack)
    if(blob&&generation===token)clip=await audio.decodeAudioData(await blob.arrayBuffer())
-  }catch{ /* Missing storage or an unsupported codec falls back to gibberish. */ }
-  if(token!==generation)return
+  }catch{return}
+  if(!clip||token!==generation)return
  }
  if(clip){
   const samples=clip.getChannelData(0)

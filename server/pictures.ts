@@ -2,9 +2,32 @@ import {readFileSync} from 'node:fs'
 import {inCategory,pictureSets,type LibraryWording,type Lang,type Round,type Mode} from '../shared'
 import type {Bank} from './content'
 import {shuffle} from './config'
+import movies from '../data/pictures/movies.json'
+import animals from '../data/pictures/animals.json'
 
-const pack:typeof import('../data/pictures/cards.json')=JSON.parse(readFileSync('data/pictures/cards.json','utf8'))
+export type Picture=typeof import('../data/pictures/cards.json')[number] & {translations?:Record<Lang,LibraryWording>; customized?:boolean; alsoIn?:string[]}
+const pack:Picture[]=JSON.parse(readFileSync('data/pictures/cards.json','utf8'))
 const frames:Record<string,string[]>=JSON.parse(readFileSync('data/pictures/frames.json','utf8'))
+Object.assign(frames,JSON.parse(readFileSync('data/pictures/movie-frames.json','utf8')))
+Object.assign(frames,JSON.parse(readFileSync('data/pictures/animal-frames.json','utf8')))
+function photoWording(id:string,answers:string[],detail:string):LibraryWording{
+ if(answers.length!==4||new Set(answers.map(s=>s.trim().toLowerCase())).size!==4||
+    answers.some(s=>!s.trim()||s.length>56))throw Error('Invalid picture choices '+id)
+ return {title:answers[0],answers,detail}
+}
+for(const {id,title,wrong,difficulty} of movies){
+ const answers=[title,...wrong]
+ pack.push({id,category:'movies',difficulty,icon:'',en:title,'pt-PT':title,translations:{
+  en:photoWording(id,answers,'Which film is this scene from?'),
+  'pt-PT':photoWording(id,answers,'De que filme é esta cena?')
+ }})
+}
+for(const animal of animals){
+ const {id,difficulty}=animal
+ const en=photoWording(id,animal.en,'Which animal is this?')
+ const pt=photoWording(id,animal['pt-PT'],'Que animal é este?')
+ pack.push({id,category:'animals',difficulty,icon:'',en:en.title,'pt-PT':pt.title,translations:{en,'pt-PT':pt}})
+}
 const byId=new Map(pack.map(c=>[c.id,c]))
 if(byId.size!==pack.length)throw Error('Repeated picture ID')
 for(const card of pack){
@@ -12,7 +35,6 @@ for(const card of pack){
     frames[card.id].some(s=>!s.startsWith('iVBORw0KGgo'))||
     pack.filter(c=>c.category===card.category).length<4)throw Error('Invalid picture '+card.id)
 }
-export type Picture=typeof pack[number] & {translations?:Record<Lang,LibraryWording>; customized?:boolean; alsoIn?:string[]}
 const libraries=new WeakMap<object,{cards:Map<string,Picture>;frames:Record<string,string[]>}>()
 export function pictures(bank:object){
  let library=libraries.get(bank)
@@ -30,6 +52,7 @@ export function pictureQuestion(id:string,lang:Lang,snap:boolean,bank?:Bank){
  const {cards:byId}=pictures(bank??pack)
  const card=byId.get(id)!
  // New categories can start with one picture. Prefer local alternatives, then fill any gaps.
+ const limit=snap?7:3
  const others:Picture[]=[]
  const seen=new Set([card[lang].toLowerCase()])
  function addChoices(pool:Picture[]){
@@ -38,12 +61,12 @@ export function pictureQuestion(id:string,lang:Lang,snap:boolean,bank?:Bank){
    if(seen.has(key))continue
    seen.add(key)
    others.push(other)
-   if(others.length===3)break
+   if(others.length===limit)break
   }
  }
  const all=[...byId.values()]
  addChoices(all.filter(c=>c.category===card.category))
- if(others.length<3)addChoices(all)
+ if(others.length<limit)addChoices(all)
  const wording=card.translations?.[lang]
  const wrong=wording?.answers.slice(1)
  const options=shuffle([card,...(!snap&&wrong?.length?wrong.map((label,i)=>({...others[i],en:label,'pt-PT':label})):others)])
@@ -54,15 +77,15 @@ export function pictureQuestion(id:string,lang:Lang,snap:boolean,bank?:Bank){
    card.category==='sports'?(pt?'Que desporto é este?':'Which sport is this?'):
    (pt?'O que vês?':'What do you see?')
  const correct=options.indexOf(card)
- const explanation=snap?(pt?'A imagem certa apareceu na posição ':'The matching picture was number ')+(correct+1)+'.':group+' · '+card[lang]
+ const explanation=group+' · '+card[lang]
  return {id,text,options:options.map(c=>c[lang]),correct,explanation,images:options.map(c=>c.id)}
 }
 // Only export the displayed crop or thumbnail. The unrevealed art and labels stay server-side.
 export function pictureFrame(q:{id:string;images?:string[];correct:number},m:Mode,step:number,reveal:boolean,lang:Lang,bank:object=pack){
  const {cards:byId,frames}=pictures(bank)
- const snap=m==='visual',total=snap?4:8
+ const snap=m==='visual',total=snap?undefined:8
  const id=snap?q.images![reveal?q.correct:step]:q.id
  const slot=reveal||snap||step===7?7:m==='pixel'?step:step+8
- const alt=reveal?byId.get(id)![lang]:(lang==='en'?'Picture ':'Imagem ')+(step+1)+' / '+total
- return {src:'data:image/png;base64,'+frames[id][slot],step:reveal?(snap?q.correct:7):step,total,alt}
+ const alt=reveal?byId.get(id)![lang]:snap?(lang==='en'?'Picture':'Imagem'):(lang==='en'?'Picture ':'Imagem ')+(step+1)+' / '+total
+ return {src:'data:image/png;base64,'+frames[id][slot],step:snap?0:reveal?7:step,total,alt}
 }

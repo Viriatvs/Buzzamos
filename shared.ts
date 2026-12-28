@@ -67,7 +67,7 @@ export const modes = {
  snap:['Snap','À Vista','Tap red when the correct tile appears. One chance. A miss costs 250 points.','Prime o vermelho quando aparecer a resposta certa. Uma tentativa. Um erro custa 250 pontos.'],
  bomb:['Pass the Bomb','Passa a Bomba','Only the holder answers. Get it right to pass to the next player. Miss and try another question. No points earned. If it blows, you lose up to 500 points!','Só quem tem a bomba responde. Se acertares, passa ao próximo jogador. Se errares, tentas outra pergunta. Ninguém ganha pontos. Se rebentar contigo, perdes até 500!'],
  friend:['Ask a Friend','Pede Ajuda','Pick a friend on your phone. Only they answer. Both earn 500 if correct.','Escolhe um amigo no telemóvel. Só ele responde. Se acertar, ambos recebem 500.'],
- hit:['Hitman','Escudos','Three shields each. Fastest correct player removes a rival’s shield. All correct answers score. Last survivor wins.','Três escudos por jogador. O mais rápido a acertar tira um escudo a um rival. Todos os acertos pontuam.'],
+ hit:['Hitman','Escudos','Two lives each. Two hits knock you out. Fastest correct player removes a rival’s shield. All correct answers score. Last survivor wins.','Duas vidas por jogador. Dois golpes e estás fora. O mais rápido a acertar tira um escudo a um rival. Todos os acertos pontuam.'],
  steal:['Point Stealer','Rouba Pontos',`Buzz red on the right tile. First correct steals up to ${stealLimit} points from a rival. Others score for speed.`,`Prime o vermelho na opção certa. O primeiro a acertar rouba até ${stealLimit} pontos. Os restantes pontuam por rapidez.`],
  leap:['Look Before You Leap','Olha Antes de Saltar','Choices appear one by one. Lock a visible color early for more points.','As opções aparecem uma a uma. Escolhe uma cor visível quanto antes para ganhar mais.'],
  stakes:['High Stakes','Grandes Apostas','Stake up to half your score before the question. Win 1,000 plus your stake or lose the stake.','Aposta até metade dos pontos antes da pergunta. Ganha 1 000 mais a aposta ou perde o valor apostado.'],
@@ -77,23 +77,97 @@ export const modes = {
  impostor:['The Impostor','O Impostor','Answer your secret prompt A or B. Discuss, then vote for the odd player. Find them for 500. Escape for 1,000.','Responde à pergunta secreta A ou B. Discutam e votem no intruso. Descobre-o para ganhar 500 ou escapa para ganhar 1 000.'],
  pixel:['Pixel Reveal','Pixel a Pixel','A blocky picture sharpens in eight steps. Pick its name early to earn up to 1,000 points.','A imagem ganha nitidez em oito etapas. Escolhe o nome certo o mais cedo possível para ganhar até 1 000 pontos.'],
  zoom:['Zoom Out','Zoom Inverso','Start close and watch the view widen. Match the picture to a color. Faster answers earn more.','Começa com um pormenor e vê a imagem a afastar-se. Escolhe a cor certa. Quanto mais rápido, melhor.'],
- visual:['Visual Snap','Imagem à Vista','Watch four pictures. Buzz RED when the target appears. One chance. A wrong buzz costs 250.','Vê quatro imagens. Prime o VERMELHO quando aparecer a imagem pedida. Uma tentativa. Um erro custa 250 pontos.'],
+ visual:['Visual Snap','Imagem à Vista','Buzz RED when the target appears. One chance. A wrong buzz costs 250.','Prime o VERMELHO quando aparecer a imagem pedida. Uma tentativa. Um erro custa 250 pontos.'],
  streak:['Streak Hunter','Em Série','Consecutive hits multiply speed points up to ×2. A mistake or timeout breaks the streak.','Acertos seguidos multiplicam os pontos de rapidez até ×2. Um erro ou falta de resposta quebra a série.']
 } as const
 export type Regular=keyof typeof modes
 export const modeAllowed=(mode:Regular,roundIndex:number)=>mode!=='steal'||roundIndex>=3
 export const validRoundOrder=(rounds:Round[])=>rounds.every((r,i)=>modeAllowed(r.mode,i))
 export type Mode=Regular|'final'
+export const debugCount=2
 export const social=(mode:Mode)=>mode==='majority'||mode==='impostor'
 export const pictureModes:Regular[]=['photoPoint','pixel','photoCountdown','zoom','photoStreak','visual']
 export const pictureMode=(mode:Mode)=>mode!=='final'&&pictureModes.includes(mode)
 export const multiplayerOnly=(mode:Regular)=>social(mode)||mode==='bomb'||mode==='friend'||mode==='hit'||mode==='steal'
 export const reel=(mode:Mode)=>mode==='visual'||mode==='snap'||mode==='steal'
+export function modeName(m:Mode,pt:boolean){
+ return m==='final'?(pt?'Banco de Tempo':'Time Bank'):modes[m][pt?1:0]
+}
+const regularModes=Object.keys(modes) as Regular[]
+export function modeGroups(pt:boolean){
+ return [
+  {title:pt?'Rondas de perguntas':'Quiz rounds',items:regularModes.filter(m=>!multiplayerOnly(m)&&!pictureMode(m))},
+  {title:pt?'Rondas de imagens':'Picture rounds',items:pictureModes},
+  {title:pt?'Rondas multijogador':'Multiplayer rounds',items:regularModes.filter(multiplayerOnly)}
+ ]
+}
+export const gameTiming={fuseMinSeconds:20,fuseMaxSeconds:60,bankSpeedPercent:125,reelMs:900,seconds:12,previewMs:2200,revealMs:4500,bombRevealMs:1800}
+export type ModeConfig={
+ seconds:number
+ previewMs:number
+ fuseMinSeconds?:number
+ fuseMaxSeconds?:number
+ bankSpeedPercent?:number
+ intervalMs:number
+ revealMs:number
+ explanation:Record<Lang,string>
+}
+export type GameConfig=Partial<Record<Mode,ModeConfig>>
+export const maxExplanation=400
+export function defaultGame(mode:Mode):ModeConfig{
+ const explanation=mode==='final'?{
+  en:'Every 100 points gives you one second. A correct answer stops your clock for that question. A mistake costs ten extra seconds. The last player with time left wins. In a one-player room, keep answering until time runs out.',
+  'pt-PT':'Cada 100 pontos valem um segundo. Um acerto para o relógio nessa pergunta. Um erro custa mais dez segundos. Ganha o último jogador com tempo. Numa sala com um jogador, continua a responder até o tempo acabar.'
+ }:{en:modes[mode][2],'pt-PT':modes[mode][3]}
+ const {seconds,previewMs,revealMs,bombRevealMs}=gameTiming
+ return {
+  ...(mode==='bomb'?{fuseMinSeconds:gameTiming.fuseMinSeconds,fuseMaxSeconds:gameTiming.fuseMaxSeconds}:{}),
+  ...(mode==='final'?{bankSpeedPercent:gameTiming.bankSpeedPercent}:{}),
+  seconds:mode==='bomb'?0:mode==='snap'||mode==='visual'?20:seconds,previewMs,intervalMs:reel(mode)?gameTiming.reelMs:0,revealMs:mode==='bomb'?bombRevealMs:revealMs,explanation}
+}
+// Shuffle complete passes, keeping the target in even the shortest window.
+export function reelOrder(q:SampleQuestion,slots:number,shuffle:(items:number[])=>number[]){
+ const pool=shuffle(q.options.map((_,i)=>i).filter(i=>i!==q.correct)).slice(0,slots-1)
+ pool.push(q.correct)
+ const order:number[]=[]
+ while(order.length<slots){
+  const pass=shuffle(pool)
+  if(pass[0]===order.at(-1))pass.push(pass.shift()!)
+  order.push(...pass)
+ }
+ return order.slice(0,slots)
+}
+// A shorter custom round must still leave time for all four choices.
+export function optionInterval(mode:Mode,durationMs:number,intervalMs=0){
+ if(reel(mode))return Math.min(intervalMs||gameTiming.reelMs,durationMs/4)
+ if(!intervalMs)return mode==='leap'?durationMs/4:0
+ return Math.min(intervalMs,durationMs/4)
+}
+export function optionIndex(elapsed:number,gap:number){
+ return gap?Math.min(3,Math.floor(elapsed/gap)):3
+}
+export function questionPrompt(mode:Mode,text:string,shown:number){
+ if(mode!=='leap'||shown===3)return text
+ return text.slice(0,Math.ceil(text.length*(shown+2)/5))+'…'
+}
+export function pictureStep(mode:Mode,elapsed:number,duration:number,tile:number){
+ return mode==='visual'?tile:mode==='pixel'||mode==='zoom'?Math.min(7,Math.floor(elapsed*8/duration)):7
+}
+export function countdownPrize(elapsed:number,duration:number){
+ return 1000-200*Math.min(4,Math.floor(elapsed*5/duration))
+}
+export interface SampleQuestion {
+ text:string; options:string[]; correct:number; explanation:string
+ frames?:string[]
+}
 export type Target={id:string;name:string;avatar:string}
 export type Phase = "category"|"bet"|"target"|"vote"|"lobby" | "intro" | "preview" | "answer" | "reveal" | "standings" | "podium" | "exhausted" | "ended"
 export interface Round { mode: Regular; count:number; seconds:number; category:string; difficulty:string; topic?:Topic } // undefined topic mixes the category
 export interface Settings { lang: Lang; teams:number; rounds:Round[] } // teams=0 for individual
-export const defaults = (lang:Lang):Settings => ({lang,teams:0,rounds:[{mode:"point",count:5,seconds:12,category:"all",difficulty:"all"},{mode:"speed",count:5,seconds:12,category:"all",difficulty:"all"}]})
+export const standardRound=(mode:Regular,games?:GameConfig):Round=>({
+ mode,count:5,seconds:games?.[mode]?.seconds||defaultGame(mode).seconds||gameTiming.seconds,category:'all',difficulty:'all'
+})
+export const defaults = (lang:Lang,games?:GameConfig):Settings => ({lang,teams:0,rounds:[standardRound('point',games),standardRound('speed',games)]})
 export interface Player {
  id:string; name:string; avatar:string; team:number; connected:boolean; ready:boolean; ok:boolean; locked:boolean; out:boolean
 } // png data url; team=0 unassigned, teams 1..4
@@ -108,16 +182,21 @@ export interface Common {
  code:string;settings:Settings; phase:Phase; phaseId:string; paused:boolean; mode:Mode; round:number; number:number; serverNow:number; deadline:number|null} // round,number 1-based
 export interface PhoneState extends Common {categoryVote?:number; hasBomb?:boolean; mask?:number[]; targets?:Target[]; letter?:string; me:Player; teamCounts:number[] } // teamCounts[0]=team1
 export interface HostState extends Common {
+ debug?:Pick<PhoneState,'mask'|'targets'|'letter'>
+ games?:GameConfig
+ bankSpeedPercent?:number
+ gameExplanation?:Record<Lang,string>
+ durationMs?:number
  solo?:{categories?:CategoryLabels;correct:number}
  customCategories?:CategoryLabels
  previewRounds?:Round[]
  bombHolder?:string
  explosion?:{name:string;loss:number}
- picture?:{src:string;step:number;total:number;alt:string};actor?:string; note?:string; tile?:number; prize?:number; votes?:number[]; winners?:number[]; players:Contestant[]; results?:Contestant[]; joinUrl:string; question?:{text:string;options:string[];correct?:number;explanation?:string}; canStart:boolean; reason:string; canSkip:boolean; available:number[]; remaining:number
+ picture?:{src:string;step:number;total?:number;alt:string};actor?:string; note?:string; tile?:number; prize?:number; votes?:number[]; winners?:number[]; players:Contestant[]; results?:Contestant[]; joinUrl:string; question?:{text:string;options:string[];correct?:number;explanation?:string}; canStart:boolean; reason:string; canSkip:boolean; available:number[]; remaining:number
 } // reason localized start blocker, canSkip = host may continue intro without disconnected. available per round
 export interface HistoryItem { date:string; code:string; players:{name:string;score:number;rank:number;team:number}[] }
 export type Cmd =
- | {type:"create"; lang:Lang; hostToken?:string; solo?:boolean}
+ | {type:"create"; lang:Lang; hostToken?:string; solo?:boolean; debug?:boolean}
  | {type:"restore";code:string;token:string; role:"host"|"phone"}
  | {type:"inspect";code:string}
  | {type:"join";code:string;name:string;avatar:string;team:number}

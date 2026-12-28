@@ -1,10 +1,18 @@
+import {scriptText} from './voiceScript'
 import {strToU8,zipSync,type Zippable} from 'fflate'
 import {limit,manifest,MB,paths,readManifest,starter,type Assets,type Project} from '../contributions'
 import type {Lang,LibraryWording} from '../shared'
 
 export const folderName='Buzzamos Creator'
+export function recordingScripts(){
+ return {
+  'Gabriel-en.txt':strToU8('\uFEFF'+scriptText(false)),
+  'Gabriel-pt-PT.txt':strToU8('\uFEFF'+scriptText(true))
+ }
+}
 export const instructions=`BUZZAMOS CREATOR
 
+See Gabriel-en.txt and Gabriel-pt-PT.txt for all voice prompts.
 1. Unzip the entire folder and open Creator.html in a desktop browser.
 2. Choose Open folder and select this folder. Allow editing when asked.
 3. Create your questions or record your voice pack. Return to the package and
@@ -19,6 +27,7 @@ Do not start a new package to update an old one.
 
 PORTUGUÊS
 
+Consulta os guiões Gabriel-en.txt e Gabriel-pt-PT.txt para todas as falas.
 1. Extrai a pasta completa e abre Creator.html num navegador de computador.
 2. Escolhe Abrir pasta e seleciona esta pasta. Permite a edição.
 3. Cria perguntas ou grava a tua voz. Volta ao pacote, escolhe Guardar na pasta
@@ -140,7 +149,7 @@ export async function saveFolder(dir:FileSystemDirectoryHandle,{pack,assets}:Pro
  return true
 }
 export function download({pack,assets}:Project,html:string){
- const folder:Zippable={'Creator.html':strToU8(html),'README.txt':strToU8(instructions),
+ const folder:Zippable={...recordingScripts(),'Creator.html':strToU8(html),'README.txt':strToU8(instructions),
   'package.json':strToU8(JSON.stringify(pack,null,2)),'images/':new Uint8Array(),'recordings/':new Uint8Array()}
  for(const path of paths(pack))folder[path]=[assets[path],{level:0}]
  const bytes=zipSync({[folderName]:folder},{level:4})

@@ -1,7 +1,7 @@
 import {CoffeeFooter,Support,supportLine} from './Support'
 import {reactionPicker} from './reactions'
 import {Commentator,reaction} from './Commentator'
-import {BookOpen,Gamepad2} from 'lucide-react'
+import {BookOpen,Bug,Gamepad2} from 'lucide-react'
 import {situation} from './voicePack'
 import {useCatalog} from './voiceCatalog'
 import {Presenter,PresenterPicker,usePresenters} from './Presenters'
@@ -34,7 +34,7 @@ function Home({pt,create,busy,people}:{pt:boolean;create:(solo:boolean)=>void;bu
  return <main className="home">
   <div className="marquee">
     <Title/>
-    <div className="tag"><span>★</span>{pt?'O QUIZ DA FESTA':'THE PARTY QUIZ SHOW'}<span>★</span></div>
+    <div className="tag"><span>★</span>{pt?'Um Quiz do Cacete!':'THE PARTY QUIZ SHOW'}<span>★</span></div>
   </div>
   <div className="homeActions">
    <button className="arc mint" onClick={()=>create(true)} disabled={busy}><Gamepad2/>{pt?'Jogar a solo':'Play solo'}</button>
@@ -46,7 +46,8 @@ function Home({pt,create,busy,people}:{pt:boolean;create:(solo:boolean)=>void;bu
  </main>
 }
 export default function Display({host:s,lang,setLang,send,connected,home}:Props){
- const solo=!!s?.solo
+ const solo=!!s?.solo||!!s?.debug
+ const soloView=!!s?.solo||!!s?.debug&&s.phase==='lobby'
  const pt=lang==='pt-PT', [modal,setModal]=useState<Modal>(null), [error,setError]=useState(''), [busy,setBusy]=useState(false)
  const [items,setItems]=useState<HistoryItem[]>([])
  const [volume,setVolume]=useState(level())
@@ -128,11 +129,11 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
   if(!result.ok) setError(result.error||'Error')
   return result
  }
- async function create(solo:boolean){
+ async function create(single:boolean|'debug'){
    if(busy)return
    setBusy(true);cue('create')
-   creating.current=!solo
-   const result=await act({type:'create',lang,solo,hostToken:localStorage.getItem('hostToken')||undefined})
+   creating.current=!single
+   const result=await act({type:'create',lang,solo:single===true,debug:single==='debug',hostToken:localStorage.getItem('hostToken')||undefined})
    if(!result.ok)creating.current=false
    setBusy(false)
  }
@@ -211,14 +212,16 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
  const control=showOffline?<button className="icon kickOffline" aria-label={kickLabel+' ('+offline.length+')'} title={offline.map(p=>p.name).join(', ')} onClick={()=>manage(true)}>
   <WifiOff/><span>{kickLabel}</span> {offline.length}
  </button>:null
- return <Presenter.Provider value={person}><div className={'display '+(solo?'solo ':'')+(showOffline?'hasOffline ':'')+(motion?'low ':'')+(current||'start')}>
+ return <Presenter.Provider value={person}><div className={'display '+(soloView?'solo ':'')+(s?.debug?'debug ':'')+(showOffline?'hasOffline ':'')+(motion?'low ':'')+(current||'start')}>
   <Scene party={current==='podium'}/>
   <header className="bar flex items-center justify-between">
    {!s?<div className="tools flex items-center">
     <button className="icon language" onClick={()=>setModal('language')}><Globe2/>{pt?'PT':'EN'}<ChevronDown/></button>
     {catalog.writable&&<a className="icon configure" href="/admin"><Settings2/>Admin</a>}
-   </div>:solo?<SoloScore s={s}/>:
-    <div className={'brandline'+(onAir&&(s.mode!=='steal'||motion)?' onAir':'')}>{onAir&&<Commentator s={s} pick={pickReaction} reducedMotion={motion}/>}{!active&&<Title/>}<span>{pt?'SALA':'ROOM'} <b>{s.code}</b></span></div>}
+    {catalog.writable&&<button className="icon configure" disabled={busy||!connected} onClick={()=>create('debug')}><Bug/>Debug</button>}
+   </div>:soloView?<SoloScore s={s}/>:
+    <div className={'brandline'+(onAir&&(s.mode!=='steal'||motion)?' onAir':'')}>{onAir&&<Commentator s={s} pick={pickReaction} reducedMotion={motion}/>}{!active&&<Title/>}
+     {s.debug?<span>Debug <b>{s.round}/{s.settings.rounds.length+1}</b></span>:<span>{pt?'SALA':'ROOM'} <b>{s.code}</b></span>}</div>}
    <div className="tools flex items-center">
     {control}
     {!s&&tool(<History/>,pt?'Histórico':'Game history',showHistory)}
@@ -232,7 +235,7 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
     {s&&s.phase!=='ended'&&tool(<LogOut/>,leaveLabel,end)}
    </div>
   </header>
-  {!s?<Home pt={pt} busy={busy} create={create} people={people}/>:solo?
+  {!s?<Home pt={pt} busy={busy} create={create} people={people}/>:soloView?
    <Solo s={s} pt={pt} send={act} connected={connected} pick={pickReaction} reducedMotion={motion} quit={quit}/>:
    s.phase==='lobby'?<Lobby s={s} pt={pt} send={act}/>:asking?
    <Support pt={pt} back={()=>setSupport({id:s.phaseId,visible:false})} replay={()=>hostAction('replay')}/>:

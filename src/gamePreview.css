@@ -1,0 +1,69 @@
+body:has(.gamePreview[open]){overflow:hidden}
+.gamePreview{
+ --ink:#150630;--pixel:"Press Start 2P",monospace;--mint:#69fbea;--gold:#ffdf40;
+ width:min(820px,96vw);max-width:96vw;max-height:94dvh;padding:clamp(16px,3vw,30px);
+ color:#fff;background:linear-gradient(140deg,#362069,#201043 65%);border:2px solid #9777d7;
+ border-radius:20px;box-shadow:0 12px 0 #12072d,0 30px 80px #080320cc;overflow-wrap:anywhere
+}
+.gamePreview::backdrop{background:#090220d9;backdrop-filter:blur(4px)}
+.gamePreview header,.gamePreview footer,.gamePreview button{display:flex;align-items:center;gap:9px}
+.gamePreview header{justify-content:space-between}
+.gamePreview :is(h2,h3,p){margin:0}
+.gamePreview header small{font:11px/1.5 var(--pixel);color:var(--mint)}
+.gamePreview h2{margin-top:5px;font-size:clamp(25px,4vw,36px);line-height:1.1}
+.gamePreview :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.gamePreview button:not(.choice){padding:11px 15px;border:1px solid #8063b7;border-radius:10px;background:#1a0d39;font-weight:700;justify-content:center}
+.gamePreview button.sampleClose{padding:9px;align-self:start}
+.gamePreview button:not(.choice):hover{border-color:var(--mint);color:var(--mint)}
+.gamePreview .sampleInstructions{margin:10px 0 19px;color:#ded2ff;white-space:pre-line;line-height:1.4;max-height:14dvh;overflow:auto}
+.sampleStages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font-weight:700}
+.sampleStages>div{display:flex;justify-content:space-between;align-items:baseline;gap:4px;padding:12px 14px;position:relative;overflow:hidden;border-radius:10px;color:#c1b2dc;background:#160b34}
+.sampleStages b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sampleStages [aria-current]{background:#194056;color:var(--mint)}
+.sampleStages i{display:block;position:absolute;inset:auto 0 0;height:4px;transform-origin:left}
+.sampleStages [aria-current] i{background:var(--mint)}
+.samplePlay{display:grid;align-items:stretch;gap:18px;margin:18px 0;min-height:242px}
+.samplePlay.withPicture{grid-template-columns:minmax(0,32%) minmax(0,1fr)}
+.samplePicture{background:#150a32;border:1px solid #6c5098;border-radius:14px;display:grid;place-items:center;align-content:center;gap:8px;padding:12px;min-width:0}
+.samplePicture img,.samplePicture>span{display:grid;place-items:center;width:100%;height:clamp(120px,24vh,200px);object-fit:contain;font:54px var(--pixel);color:var(--mint)}
+.samplePicture small{font-size:10px;color:#ccbceb;text-align:center}
+.sampleBoard{display:grid;grid-template-rows:auto 1fr;gap:16px;min-width:0}
+.sampleBoard h3,.sampleDone h3{display:grid;align-items:center;text-align:center;font-size:clamp(20px,3vw,30px);line-height:1.15;letter-spacing:-.02em;min-height:2.3em}
+.sampleChoices,.sampleBuzz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,1fr);gap:10px}
+.sampleSlot,.sampleBuzz:empty{border:2px dashed #72549f;border-radius:10px;background:#170c3480}
+.sampleBuzz{grid-template-columns:1fr;grid-template-rows:1fr}
+.gamePreview .choice{font-size:clamp(17px,2.4vw,24px);text-align:left;min-height:72px;min-width:0;touch-action:manipulation}
+.gamePreview .choice b{min-width:0;line-height:1.15}
+.gamePreview .choice:enabled:hover{border-color:white;filter:brightness(1.13)}
+.gamePreview .choice:disabled{opacity:1}
+.gamePreview .choice.selected:not(.correct){border-color:white;filter:none}
+.gamePreview .sampleBuzz button,.sampleTarget{justify-content:center;font-size:clamp(24px,4vw,36px);text-align:center}
+.sampleTarget{align-self:center;color:var(--mint)}
+.withPicture .choice{font-size:clamp(16px,1.9vw,20px)}
+.gamePreview .sampleFeedback{border-radius:10px;padding:14px;background:#140933;color:#e5dcff;text-align:center;line-height:1.4}
+.sampleFeedback strong,.sampleDone svg{color:var(--mint)}
+.sampleDone{min-height:250px;display:grid;align-content:center;justify-items:center;text-align:center;gap:10px}
+.sampleDone h3{min-height:0}
+.gamePreview footer{margin-top:20px;flex-wrap:wrap}
+.gamePreview button.sampleBack{margin-left:auto;background:var(--gold);color:var(--ink);border-color:#fff1b1;box-shadow:0 3px #bf601f}
+.gamePreview button.sampleBack:hover{color:var(--ink);background:#fff28a}
+@media(max-width:640px){
+ .gamePreview{padding:15px;max-height:96dvh}
+ .sampleStages{gap:6px;font-size:14px}
+ .sampleStages>div{flex-direction:column;padding:8px 8px 11px;align-items:center;text-align:center}
+ .samplePlay{gap:12px;margin:12px 0;min-height:205px}
+ .samplePlay.withPicture{grid-template-columns:minmax(0,1fr)}
+ .samplePicture{padding:6px;gap:3px}
+ .samplePicture img,.samplePicture>span{height:clamp(78px,15dvh,140px)}
+ .sampleBoard{gap:10px}
+ .sampleChoices{gap:7px}
+ .sampleChoices .choice{flex-direction:column;justify-content:center;text-align:center;gap:4px;font-size:16px;padding:9px 5px 12px}
+ .sampleChoices .choice span{border:none;padding:0}
+ .sampleChoices .choice svg{margin:0}
+ .gamePreview footer{margin-top:12px}
+ .gamePreview footer button{flex:1}
+ .gamePreview button.sampleBack{flex-basis:100%}
+ .gamePreview .sampleInstructions{font-size:14px;margin:8px 0 12px}
+ .gamePreview .sampleFeedback{font-size:15px;padding:10px}
+}
+@media(prefers-reduced-motion:reduce){.gamePreview .choice{animation:none}}

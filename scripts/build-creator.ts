@@ -3,7 +3,7 @@ import {mkdirSync,writeFileSync} from 'node:fs'
 import {strToU8,zipSync} from 'fflate'
 import sharp from 'sharp'
 import {starter} from '../contributions'
-import {folderName,instructions} from '../src/creatorFiles'
+import {folderName,instructions,recordingScripts} from '../src/creatorFiles'
 
 // The distributable works from file://. Inline scripts, fonts and background,
 // and keep the game, answers and private project recordings out of the bundle.
@@ -25,7 +25,7 @@ const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta nam
 mkdirSync('dist-admin',{recursive:true})
 writeFileSync('dist-admin/Creator.html',html)
 const zip=zipSync({[folderName]:{
- 'Creator.html':strToU8(html),'README.txt':strToU8(instructions),
+ ...recordingScripts(),'Creator.html':strToU8(html),'README.txt':strToU8(instructions),
  'package.json':strToU8(JSON.stringify(starter,null,2)),images:{},recordings:{}
 }})
 writeFileSync('dist-admin/Buzzamos-Creator.zip',zip)

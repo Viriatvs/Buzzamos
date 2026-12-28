@@ -4,7 +4,7 @@
 .modeGuide a:hover{text-decoration:underline}
 .modeGuide h1{font:clamp(20px,5vw,44px)/1.4 "Press Start 2P",monospace;color:#ffdf40;text-shadow:0 5px #742bc7;margin:32px 0 12px}
 .modeGuide p,.modeGuide h2,.modeGuide h3{margin:0}
-.modeGuide p{color:#e2d9ff}
+.modeGuide p{color:#e2d9ff;overflow-wrap:anywhere;white-space:pre-line}
 .modeGuide>p{font-size:1.2rem}
 .guidePresets,.guideRounds{display:grid;gap:14px;margin-top:18px}
 .guidePresets{grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr))}
