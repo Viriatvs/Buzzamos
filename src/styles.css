@@ -381,3 +381,10 @@ button:disabled{cursor:default}
  .display.start .frontman{right:7%;width:34vh;height:34vh;bottom:18%}
  .homeActions{top:48%}
 }
+
+.slotQueue{margin:auto;padding:clamp(20px,4vw,48px);width:min(92vw,520px);border:2px solid #8277d9;border-radius:26px;background:#1c1745;color:white;text-align:center;box-shadow:0 12px 60px #08032088}
+.slotQueue::backdrop{background:#0b082de8}
+.slotQueue h1{font-size:clamp(24px,5vw,36px);font-weight:900}
+.slotQueue p{margin:18px auto;font-size:19px;line-height:1.45}
+.slotQueue strong{display:block;color:#77f5d9;font-size:52px}
+.slotQueue button{margin:12px auto 0}

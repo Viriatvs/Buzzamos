@@ -1,3 +1,5 @@
+import {capacity} from './capacity'
+import {mountMonitor} from './monitor'
 import {pictures} from './pictures'
 import {ballot,socialIds} from './ballots'
 import {mountLibrary} from './library'
@@ -15,16 +17,32 @@ import { readBank } from "./content"
 import { digest, freshCode, reject, RuleError, secret } from "./config"
 import { input, avatarPng, publicOrigin } from "./input"
 import { storage } from "./storage"
+import {changes} from './views'
+import type {View} from '../viewPatch'
 
 interface Session { code:string; id:string|null }
+interface Action {
+  s:Socket;cmd:Cmd;now:number
+  resolve:(reply:Reply)=>void
+  reject:(error:unknown)=>void
+}
+// These arrays hold immutable strings. Avoid deep-copying the entire
+// question bank on every answer. The engine can still splice the copy.
+function draft(room:Room):Room {
+  const {deck,used,rotation,games,...rest}=room
+  return {...structuredClone(rest),deck:deck.slice(),used:used.slice(),rotation,games}
+}
 interface Cell {
+  actions?:Action[]
   room:Room
   tail:Promise<void>
   sockets:Map<string|null,Socket>
   wake?:NodeJS.Timeout
+  absentSince?:number
   lastUse:number
 }
 function serial<T>(cell:Cell,task:()=>Promise<T>) {
+  delete cell.actions // Any other operation is an ordering barrier.
   const operation=cell.tail.then(task)
   cell.tail=operation.then(()=>{},()=>{})
   return operation
@@ -41,6 +59,7 @@ function detach(cell:Cell,id:string|null,replaced=false) {
   const previous=cell.sockets.get(id)
   if (!previous) return
   delete previous.data.session
+  delete previous.data.view
   if (replaced) previous.emit("replaced")
   cell.sockets.delete(id)
 }
@@ -48,12 +67,15 @@ function attach(cell:Cell,id:string|null,s:Socket) {
   if (cell.sockets.get(id)!==s) detach(cell,id,true)
   cell.sockets.set(id,s)
   s.data.session={code:cell.room.code,id}
+  delete s.data.view
+  if(id===null)s.data.origin=undefined
 }
 
-export async function makeApp(port=3000, file?:string) {
+export async function makeApp(port=3000, file?:string, admission={create:60,lookup:300,join:100}) {
   const bank=readBank()
   const db=await storage(bank,file)
   const rooms=new Map<string,Cell>()
+  const gate=capacity(()=>rooms.size)
   const limits=new Map<string,{count:number; until:number}>()
   let closing=false
   const newCell=(room:Room):Cell=>({room,tail:Promise.resolve(),sockets:new Map(),lastUse:Date.now()})
@@ -66,7 +88,7 @@ export async function makeApp(port=3000, file?:string) {
       if (room.phase==="lobby") p.ready=false
     }
     if (inPlay(room)) room.paused=true
-    rooms.set(room.code,newCell(room))
+    rooms.set(room.code,{...newCell(room),absentSince:Date.now()})
   }
 
   const web=express()
@@ -74,6 +96,16 @@ export async function makeApp(port=3000, file?:string) {
   // The normal server shares authored content through Git. Embedded test servers
   // use their own temporary directory or memory, never the working tree.
   const contentRoot=(file??process.env.BUZZ_DB)===':memory:'?null:file?dirname(file):resolve('data')
+  mountMonitor(web,gate,()=>{
+    let players=0,hosts=0
+    for(const cell of rooms.values()){
+      for(const [id,s] of cell.sockets)if(s.connected){
+        if(id===null)hosts++
+        else players++
+      }
+    }
+    return {players,hosts}
+  })
   mountGabriel(web,contentRoot)
   const gameConfig=mountGameConfig(web,contentRoot,bank)
   web.get("/health",(_req,res)=>{res.json({ok:true})})
@@ -120,6 +152,7 @@ export async function makeApp(port=3000, file?:string) {
   })
   web.use("/admin-assets",requireLocal,express.static(resolve("dist-admin/admin-assets")))
   web.get("/Buzzamos-Creator.zip",requireLocal,(_req,res)=>res.sendFile(resolve("dist-admin/Buzzamos-Creator.zip")))
+  web.use('/assets',express.static(resolve('dist/assets'),{immutable:true,maxAge:'1y'}))
   web.use(express.static(resolve("dist")))
   web.get(["/","/modes","/join","/play","/history","/room","/room/:code"],(_req,res)=>{
     const index=resolve("dist/index.html")
@@ -150,16 +183,26 @@ export async function makeApp(port=3000, file?:string) {
     const r=cell.room
     const now=Date.now()
     for (const [id,s] of cell.sockets) {
-      if (id===null) {
-        const origin=publicOrigin(s.handshake.headers.host,port)
-        s.emit("host",asHost(r,bank,origin ? origin+"/join?code="+r.code : "",now))
-      } else s.emit("phone",asPhone(r,id,now))
+      const event=id===null?'host':'phone'
+      const origin=id===null?(s.data.origin??=publicOrigin(s.handshake.headers.host,port)):''
+      const view=id===null?asHost(r,bank,origin ? origin+"/join?code="+r.code : "",now):asPhone(r,id,now)
+      if(s.handshake.auth?.viewPatch!==1){s.emit(event,view);continue}
+      const previous:View|undefined=s.data.view
+      s.data.view=view
+      if(!previous)s.emit(event,view)
+      else {
+        const patch=changes(previous,view)
+        if(patch)s.emit(event+'Patch',patch)
+      }
     }
   }
   function schedule(cell:Cell,retry=false) {
     clearTimeout(cell.wake)
     if (closing) return
-    const due=nextWake(cell.room)
+    // Modern displays animate prize drops locally. The server still
+    // enforces all deadlines and computes the actual award on receipt.
+    const localPrize=cell.sockets.get(null)?.handshake.auth?.viewPatch===1
+    const due=nextWake(cell.room,localPrize)
     if (!Number.isFinite(due)) return
     cell.wake=setTimeout(()=>{
       const now=Date.now()
@@ -167,11 +210,11 @@ export async function makeApp(port=3000, file?:string) {
         if (closing) return
         // A platform timer may wake a millisecond early. Keep the deadline
         // armed, including when a newer command moved it while we waited.
-        if (nextWake(cell.room)>now) {
+        if (nextWake(cell.room,localPrize)>now) {
           schedule(cell)
           return
         }
-        const copy=structuredClone(cell.room)
+        const copy=draft(cell.room)
         advance(copy,now,bank)
         await commit(cell,copy)
       }).catch(()=>{
@@ -187,10 +230,13 @@ export async function makeApp(port=3000, file?:string) {
     cell.room=r
     cell.lastUse=Date.now()
     bind?.()
+    if(cell.sockets.has(null))delete cell.absentSince
+    else cell.absentSince??=Date.now()
     notify(cell)
     if (r.phase==="ended") {
       for (const id of cell.sockets.keys()) detach(cell,id)
       rooms.delete(r.code)
+      gate.pump()
     }
     schedule(cell)
   }
@@ -202,7 +248,7 @@ export async function makeApp(port=3000, file?:string) {
     const now=Date.now()
     await serial(cell,async()=>{
       if (cell.sockets.get(active.id)!==s) return
-      const r=structuredClone(cell.room)
+      const r=draft(cell.room)
       advance(r,now,bank)
       if (active.id===null) {
         r.hostGoneAt=r.at
@@ -219,26 +265,60 @@ export async function makeApp(port=3000, file?:string) {
       await commit(cell,r,()=>detach(cell,active.id))
     })
   }
+  // Gather adjacent player inputs for one event loop turn. Each action
+  // keeps its receipt timestamp and can fail without mutating the others.
+  function enqueue(cell:Cell,action:Action){
+    if(cell.actions){cell.actions.push(action);return}
+    const batch=[action]
+    const ready=new Promise<void>(resolve=>setImmediate(resolve))
+    void serial(cell,async()=>{
+      await ready
+      if(cell.actions===batch)delete cell.actions
+      let room=cell.room
+      const accepted:Action[]=[]
+      for(const item of batch){
+        try{
+          if(room.phase==='ended')throw missing()
+          const {id}=requireSession(cell,item.s)
+          const next=draft(room)
+          advance(next,item.now,bank)
+          command(next,id,item.cmd,bank,item.now)
+          room=next
+          accepted.push(item)
+        }catch(error){item.reject(error)}
+      }
+      if(accepted.length)await commit(cell,room)
+      for(const item of accepted)item.resolve({ok:true})
+    }).catch(error=>{for(const item of batch)item.reject(error)})
+    cell.actions=batch
+  }
   async function handle(s:Socket,cmd:Cmd,now:number):Promise<Reply> {
     const ip=s.handshake.address
     if (cmd.type==="history") return {ok:true,history:await db.history(digest(cmd.hostToken))}
     if (cmd.type==="create") {
-      throttle("create:"+ip,60,60_000)
+      throttle("create:"+ip,admission.create,60_000)
       if (cmd.debug && !s.data.local) throw denied()
       await unplug(s)
-      let code=freshCode()
-      while (rooms.has(code)) code=freshCode()
-      const token=cmd.hostToken || secret()
-      const r=createRoom(code,digest(token),cmd.lang,now,cmd.debug?"debug":cmd.solo,gameConfig())
-      const cell=newCell(r)
-      rooms.set(code,cell)
+      if(!await gate.acquire(s))return {ok:false,cancelled:true}
+      let claimed=false
       try {
-        await serial(cell,()=>commit(cell,r,()=>attach(cell,null,s)))
-      } catch (e) {rooms.delete(code); throw e}
-      return {ok:true,code,token}
+        if(!s.connected||closing)return {ok:false,cancelled:true}
+        let code=freshCode()
+        while (rooms.has(code)) code=freshCode()
+        const token=cmd.hostToken || secret()
+        const r=createRoom(code,digest(token),cmd.lang,Date.now(),cmd.debug?"debug":cmd.solo,gameConfig())
+        const cell=newCell(r)
+        rooms.set(code,cell)
+        claimed=true
+        gate.release()
+        try {
+          await serial(cell,()=>commit(cell,r,()=>attach(cell,null,s)))
+        } catch (e) {rooms.delete(code); gate.pump(); throw e}
+        return {ok:true,code,token}
+      } finally {if(!claimed)gate.release()}
     }
     // Include failed lookups in the budget for anonymous requests.
-    if ("code" in cmd) throttle("lookup:"+ip,300,60_000)
+    if ("code" in cmd) throttle("lookup:"+ip,admission.lookup,60_000)
     const code="code" in cmd ? cmd.code : session(s)?.code
     if (!code) throw denied()
     const cell=rooms.get(code)
@@ -250,10 +330,12 @@ export async function makeApp(port=3000, file?:string) {
       return {ok:true,code,settings:r.settings,teamCounts:teamCounts(r),active:r.phase!=="lobby"}
     }
     if (cmd.type==="replace") throttle("replace:"+ip+":"+code,20,60_000)
-    if (cmd.type==="join") throttle("join:"+ip,100,60_000)
+    if (cmd.type==="join") throttle("join:"+ip,admission.join,60_000)
+    if(cmd.type==='answer'||cmd.type==='ok'||cmd.type==='ready')
+      return new Promise<Reply>((resolve,reject)=>enqueue(cell,{s,cmd,now,resolve,reject}))
     return serial(cell,async()=>{
       if (cell.room.phase==="ended") throw missing()
-      const r=structuredClone(cell.room)
+      const r=draft(cell.room)
       advance(r,now,bank)
       const lang=r.settings.lang
       if (cmd.type==="join" || cmd.type==="replace" || cmd.type==="restore") {
@@ -294,11 +376,13 @@ export async function makeApp(port=3000, file?:string) {
   io.on("connection",s=>{
     s.data.local=localAdmin(s.request)
     let pending=Promise.resolve()
+    s.on('leaveQueue',()=>gate.cancel(s))
     s.on("cmd",(payload:unknown,ack:unknown)=>{
       const now=Date.now()
       if (typeof ack!=="function") return
       let cmd:Cmd
       try {
+        if(gate.waiting(s))throw denied()
         throttle("socket:"+s.id,40,1000)
         cmd=input.parse(payload)
       } catch {
@@ -313,28 +397,42 @@ export async function makeApp(port=3000, file?:string) {
           if (!(error instanceof RuleError)) console.error("Could not save room command",cmd.type)
           result={ok:false,error:error instanceof RuleError ? error.message : "Server busy. / Servidor ocupado."}
         }
+        if(cmd.type!=='create')gate.record(Date.now()-now)
         ack(result)
       })
     })
     s.on("disconnect",()=>{
+      gate.cancel(s)
       void pending.then(()=>unplug(s)).catch(()=>console.warn("Could not save controller disconnect."))
     })
   })
+  function abandoned(cell:Cell,now:number){
+    if(cell.room.phase==='ended')return false
+    if(cell.absentSince!==undefined)return now-cell.absentSince>=gate.settings.absent
+    const r=cell.room
+    return (r.phase==='lobby'||r.phase==='podium'||r.phase==='exhausted'||r.paused||
+      (r.phase==='intro'&&cell.sockets.size===1))&&now-cell.lastUse>=gate.settings.idle
+  }
   const cleanup=setInterval(()=>{
     const now=Date.now()
     for (const [key,value] of limits) if (value.until<=now) limits.delete(key)
     for (const cell of rooms.values()) {
-      if (cell.sockets.size || cell.lastUse>now-86_400_000) continue
+      if (!abandoned(cell,now)) continue
       void serial(cell,async()=>{
-        if (!cell.sockets.size && cell.lastUse<=now-86_400_000)
-          await commit(cell,{...cell.room,phase:"ended"})
+        if (!closing&&abandoned(cell,Date.now())){
+          const room=draft(cell.room)
+          command(room,null,{type:'end',phaseId:room.phaseId},bank,Date.now())
+          await commit(cell,room)
+          gate.expired()
+        }
       }).catch(()=>console.warn("Room cleanup deferred."))
     }
-  },60_000).unref()
+  },Math.min(15000,gate.settings.absent,gate.settings.idle)).unref()
   return {
     http,
     async close() {
       closing=true
+      gate.close()
       clearInterval(cleanup)
       for (const cell of rooms.values()) clearTimeout(cell.wake)
       await io.close()

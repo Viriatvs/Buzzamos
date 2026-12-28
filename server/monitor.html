@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Server capacity · Buzz’a-mos</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101329;color:#fafaff;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1060px,93%);margin:4vh auto}header,.row,form{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+small,b{font-weight:750;color:#79e9cf;letter-spacing:.08em}h1{font-size:clamp(28px,5vw,46px);margin:4px 0}h2{font-size:20px;margin:0}
+section,article{background:#1d2242;border:1px solid #383f68;border-radius:18px;padding:20px}
+section,.grid{margin:16px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+strong{font-size:30px;display:block}p,span,label{color:#c1c8e3}p{margin:6px 0}
+#state{background:#80edd0;color:#101329;padding:8px 18px;border-radius:24px}#state[data-warn=true]{background:#ffd378}
+progress{width:100%;accent-color:#80edd0;height:18px}button,input{font:inherit;border:0;border-radius:9px;padding:9px 14px}
+button{color:#111533;background:#ffd378;cursor:pointer;font-weight:700}input{width:110px;margin-left:10px}
+canvas{display:block;width:100%;height:130px;margin:10px 0}#error{color:#ffbfa5}
+</style></head>
+<body><main>
+<header><div><small>BUZZ’A-MOS / ADMIN</small><h1>Server capacity</h1></div><b id="state">Connecting</b></header>
+<p id="error" role="alert"></p>
+<section><div class="row"><strong id="rooms">—</strong><span id="available"></span></div>
+<progress id="load" aria-label="Room usage"></progress><p id="reason"></p></section>
+<div class="grid" id="counts"></div>
+<section><div class="row"><h2>Server performance</h2><span id="updated"></span></div>
+<div class="grid" id="metrics"></div>
+<p>Last 10 minutes · percentage of each protection threshold</p>
+<canvas id="chart" aria-label="CPU, memory, event loop and response time history"></canvas>
+<p id="limits"></p></section>
+<section><form id="form"><label>Room limit<input id="limit" type="number" min="1" max="10000" required></label>
+<button>Apply limit</button></form>
+<p id="result" role="status"></p><p>Changes last until restart. Lowering the limit keeps existing games open.</p><p id="cleanup"></p></section>
+</main><script src="/admin/capacity/monitor.js"></script></body></html>

@@ -614,8 +614,8 @@ function canSkip(r:Room) {
 function displayDeadline(r:Room) {
   return r.hostGoneAt===null || !inPlay(r) ? Infinity : r.hostGoneAt+r.tuning.screenGraceMs
 }
-function due(r:Room) {
-  const steps=mode(r)==='pixel'||mode(r)==='zoom'?8:isCountdown(mode(r))?5:1
+function due(r:Room,localPrize=false) {
+  const steps=mode(r)==='pixel'||mode(r)==='zoom'?8:!localPrize&&isCountdown(mode(r))?5:1
   const edge=r.phase==='answer'&&steps>1?r.began+Math.ceil((Math.floor((r.at-r.began)*steps/duration(r))+1)*duration(r)/steps):Infinity
   const gap=r.phase==='answer'?interval(r):0
   const next=gap?Math.floor((r.at-r.began)/gap)+1:Infinity
@@ -623,10 +623,10 @@ function due(r:Room) {
   return Math.min(r.debug?.botAt??Infinity,r.special?.fuse??Infinity,edge,nextChoice,r.timer??Infinity,displayDeadline(r),...r.players.filter(p=>running(r,p)).map(p=>r.at+Math.ceil(Math.round(p.bank*100)/bankSpeedPercent(r))))
 }
 
-export function nextWake(r:Room) {
+export function nextWake(r:Room,localPrize=false) {
   if (r.paused || !inPlay(r)) return Infinity
   const barrier = disconnectedDeadline(r)
-  return Math.min(due(r),barrier>r.at ? barrier : Infinity)
+  return Math.min(due(r,localPrize),barrier>r.at ? barrier : Infinity)
 }
 
 // Expiries precede inputs at exactly the same instant, including when a timer

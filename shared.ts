@@ -210,7 +210,7 @@ export type Cmd =
  | {type:"kick";id:string;offlineOnly?:boolean}
  | {type:"settings";settings:Settings}
  | {type:"history";hostToken:string}
-export type Reply = {ok:boolean; error?:string;token?:string;code?:string; settings?:Settings;teamCounts?:number[];active?:boolean;history?:HistoryItem[]}
+export type Reply = {ok:boolean;cancelled?:boolean; error?:string;token?:string;code?:string; settings?:Settings;teamCounts?:number[];active?:boolean;history?:HistoryItem[]}
 export type Send = (cmd:Cmd)=>Promise<Reply>
 // socket events "cmd" (Cmd,ack Reply); "host" HostState, "phone" PhoneState, "replaced" ()
 

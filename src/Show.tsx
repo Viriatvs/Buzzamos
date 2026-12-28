@@ -1,5 +1,5 @@
 import {outcome} from './Commentator'
-import {debugCount,pictureMode,modes,modeName,reel} from '../shared'
+import {countdownPrize,debugCount,pictureMode,modes,modeName,reel} from '../shared'
 import {useAnswerKeys} from './Solo'
 import './modes.css'
 import './pictures.css'
@@ -119,6 +119,7 @@ function Playfield({s,pt,send}:GameProps){
  const elapsed=open&&!s.paused?Math.max(0,performance.now()-start):0
  const left=Math.max(0,(s.deadline||s.serverNow)-s.serverNow-elapsed)
  const duration=s.durationMs||1
+ const prize=s.prize&&!s.paused?countdownPrize(Math.max(0,duration-left),duration):s.prize
  const timed=!bomb||open&&!!s.durationMs
  const seconds=Math.ceil(left/1000)
  useEffect(()=>{
@@ -147,7 +148,7 @@ function Playfield({s,pt,send}:GameProps){
  const targets=debug?.targets?.map(p=><button key={p.id} className="icon configure debugTarget" onClick={()=>choose(p.id)}><img alt="" src={p.avatar}/>{p.name}</button>)
  const status=debug?.letter?(pt?'A tua pergunta é ':'Your prompt is ')+debug.letter:
   debug&&target?'':debug&&vote?(pt?'Quem é o impostor?':'Who is the impostor?'):
-  bomb?s.actor+(pt?', é a tua vez!':", it's your turn!"):vote?(pt?'Discutam e votem no impostor':'Discuss and vote for the impostor'):target?(pt?'Escolhe no telemóvel':'Choose on your phone'):bet?(pt?'Aposta com as cores':'Bet with the color buttons'):buzz?(pt?'Prime o vermelho para responder':'Tap RED to buzz'):s.prize?s.prize+' pts':s.actor?'★ '+s.actor:''
+  bomb?s.actor+(pt?', é a tua vez!':", it's your turn!"):vote?(pt?'Discutam e votem no impostor':'Discuss and vote for the impostor'):target?(pt?'Escolhe no telemóvel':'Choose on your phone'):bet?(pt?'Aposta com as cores':'Bet with the color buttons'):buzz?(pt?'Prime o vermelho para responder':'Tap RED to buzz'):prize?prize+' pts':s.actor?'★ '+s.actor:''
  const highlight=(i:number)=>buzz&&reveal||q.correct===i||s.winners?.includes(i)
  const image=s.picture
  const snap=s.mode==='visual'
@@ -179,7 +180,7 @@ function Playfield({s,pt,send}:GameProps){
        </Tile>)}
        {!q.options.length&&<div className="before eye">{pt?'PREPARA-TE…':'GET READY…'}</div>}
      </div>}
-     <div className="caption">{s.prize&&<b>{s.prize} pts · </b>}{reveal&&!snap?q.explanation:open&&!snap?(s.players.filter(p=>p.locked).length+' / '+s.players.length+(pt?' responderam':' answered')):reveal?(pt?'Resposta certa':'Correct picture'):(pt?'Olha para o ecrã':'Watch the screen')}</div>
+     <div className="caption">{prize&&<b>{prize} pts · </b>}{reveal&&!snap?q.explanation:open&&!snap?(s.players.filter(p=>p.locked).length+' / '+s.players.length+(pt?' responderam':' answered')):reveal?(pt?'Resposta certa':'Correct picture'):(pt?'Olha para o ecrã':'Watch the screen')}</div>
     </div>
     <small className="artCredit">Twemoji · Twitter &amp; contributors · CC BY 4.0</small>
   </section>

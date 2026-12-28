@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import {addPlayer,createRoom,configure,command,advance,asPhone,asHost,nextWake,type Room} from './engine'
 import {readBank} from './content'
 import {defaultGame,modes,standardRound,type GameConfig,type Regular} from '../shared'
+import {changes} from './views'
+import {applyPatch,type View} from '../viewPatch'
 const bank=readBank()
 const phone=(r:Room,i:number)=>asPhone(r,r.players[i].id,r.at)
 const tv=(r:Room)=>asHost(r,bank,'',r.at)
@@ -227,7 +229,9 @@ test('timed reveals and streak multiplier',()=>{
  const l=setup('leap');step(l)
  assert.throws(()=>press(l,0,2))
  step(l);step(l);press(l,0,2)
- const c=setup('countdown');step(c);step(c)
+ const c=setup('countdown');step(c)
+ assert.equal(nextWake(c,true),c.timer)
+ step(c)
  assert.equal(tv(c).prize,800);press(c,1,c.current!.correct)
  advance(c,c.timer!,bank);assert.equal(c.players[1].delta,800)
  const s=setup('streak',2)
@@ -399,4 +403,30 @@ test('removal releases the last OK barrier and skips undersized impostor rounds'
  for(const p of other.players.slice(1))command(other,p.id,{type:'ok',phaseId:other.phaseId},bank,other.at)
  kick(other,other.players[0].id)
  assert.equal(other.phase,'preview')
+})
+
+test('browser patches reconstruct private views through locks, reveal and standings',()=>{
+ const wire=(value:unknown)=>JSON.parse(JSON.stringify(value))
+ const r=setup('point')
+ const views=()=>[tv(r),...r.players.map((_,i)=>phone(r,i))]
+ let before:View[]=views()
+ let browser:View[]=wire(before)
+ function verify(){
+  const next=views()
+  browser=next.map((view,i)=>{
+   const patch=changes(before[i],view)
+   const result=patch?applyPatch(browser[i],wire(patch)):browser[i]
+   assert.deepEqual({...result,serverNow:view.serverNow},wire(view))
+   return result
+  })
+  before=next
+ }
+ step(r);verify()
+ const untouched=browser[2]
+ press(r,0,0);verify()
+ assert.equal(browser[2],untouched)
+ for(let i=1;i<4;i++){press(r,i,i);verify()}
+ assert.equal(r.phase,'reveal')
+ step(r);verify()
+ assert.equal(r.phase,'standings')
 })

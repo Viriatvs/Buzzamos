@@ -15,7 +15,8 @@
     "play": "npm run build && npm start",
     "check": "tsc --noEmit",
     "validate": "tsx scripts/validate-questions.ts",
-    "test:server": "tsx --test server/engine.test.ts server/socket.test.ts server/modes.test.ts",
+    "test:server": "tsx --test server/capacity.test.ts server/engine.test.ts server/socket.test.ts server/modes.test.ts",
+    "test:load": "tsx scripts/load.ts",
     "test:e2e": "playwright test",
     "test": "npm run check && npm run validate && npm run test:server && npm run build && npm run test:e2e"
   },

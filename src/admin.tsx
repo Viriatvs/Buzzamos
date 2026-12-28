@@ -24,6 +24,7 @@ function Admin(){
  const [pt,setPt]=useState(initial==='pt-PT')
  const t=(en:string,port:string)=>pt?port:en
  const pages=[
+  {href:'/admin/capacity/',Icon:Monitor,name:t('Server capacity','Capacidade do servidor'),description:t('Monitor rooms, waiting groups and server health. Password required.','Vê as salas, a fila e o estado do servidor. Requer palavra-passe.')},
   {href:'/host',Icon:Mic,name:t('Host','Apresentador'),description:t('Choose a presenter, set voices and record phrases.','Escolhe o apresentador, configura as vozes e grava frases.')},
   {href:'/library',Icon:BookOpen,name:t('Library','Biblioteca'),description:t('Edit questions, pictures and categories.','Edita perguntas, imagens e categorias.')},
   {href:'/import',Icon:FileArchive,name:t('Import','Importar'),description:t('Download Creator or review and import a ZIP.','Descarrega o Creator ou revê e importa um ZIP.')},

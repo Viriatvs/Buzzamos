@@ -47,7 +47,7 @@ function Home({pt,create,busy,people}:{pt:boolean;create:(solo:boolean)=>void;bu
 }
 export default function Display({host:s,lang,setLang,send,connected,home}:Props){
  const solo=!!s?.solo||!!s?.debug
- const soloView=!!s?.solo||!!s?.debug&&s.phase==='lobby'
+ const soloView=!!s?.solo&&s.phase!=='ended'||!!s?.debug&&s.phase==='lobby'
  const pt=lang==='pt-PT', [modal,setModal]=useState<Modal>(null), [error,setError]=useState(''), [busy,setBusy]=useState(false)
  const [items,setItems]=useState<HistoryItem[]>([])
  const [volume,setVolume]=useState(level())
@@ -126,7 +126,7 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
  const close=()=>setModal(null)
  const act:Send=async cmd=>{
   const result=await send(cmd)
-  if(!result.ok) setError(result.error||'Error')
+  if(!result.ok&&!result.cancelled) setError(result.error||'Error')
   return result
  }
  async function create(single:boolean|'debug'){

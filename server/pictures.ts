@@ -2,8 +2,8 @@ import {readFileSync} from 'node:fs'
 import {inCategory,pictureSets,type LibraryWording,type Lang,type Round,type Mode} from '../shared'
 import type {Bank} from './content'
 import {shuffle} from './config'
-import movies from '../data/pictures/movies.json'
-import animals from '../data/pictures/animals.json'
+import movies from '../data/pictures/movies.json' with {type:'json'}
+import animals from '../data/pictures/animals.json' with {type:'json'}
 
 export type Picture=typeof import('../data/pictures/cards.json')[number] & {translations?:Record<Lang,LibraryWording>; customized?:boolean; alsoIn?:string[]}
 const pack:Picture[]=JSON.parse(readFileSync('data/pictures/cards.json','utf8'))

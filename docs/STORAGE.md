@@ -19,13 +19,33 @@ The standalone server reads process environment variables. Set them in the shell
 | `BUZZ_RECOVERY` | `name` allows matching a player's name in an active room. `token` requires the existing controller credential. |
 | `BUZZ_FAST` | `1` shortens clocks and transitions for automated tests. Leave unset for real games. |
 
+## Server capacity
+
+Open **Admin → Server capacity** locally. Online, `/admin` redirects to `/admin/capacity/` and exposes only the monitor. The page, its script, statistics and room limit control require the username `admin` and the password in `BUZZ_ADMIN_PASSWORD`. Generate a unique random password of at least 16 characters and store it as a server secret. A missing or shorter password disables remote access. The browser may remember HTTP Basic credentials until you close it. Use a private window on shared machines.
+
+For online access set `NODE_ENV=production` and `PUBLIC_URL` to the exact public HTTPS origin, including any nonstandard port. Terminate TLS at a trusted reverse proxy, preserve the public Host, overwrite `X-Forwarded-Proto` with `https` for HTTPS traffic and block direct public access to the application port. Redirect HTTP to HTTPS at the proxy. The game server speaks HTTP internally. Keep the local editing bundle outside public static directories. A monitor password grants no access to the other tools. See [HTTP authentication and HTTPS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Authentication).
+
+| Setting | Default | Effect |
+|---|---|---|
+| `BUZZ_MAX_ROOMS` | 100 | All rooms including solo and debug. Admin can change this until restart. Lowering it keeps current games alive. |
+| `BUZZ_CPU_PERCENT` | 90 | Process CPU as a percentage of one core |
+| `BUZZ_MEMORY_MB` | 85% of detected memory limit or system RAM | Process resident memory in MiB. Set a budget explicitly for shared hosts. |
+| `BUZZ_LOOP_MS` | 200 | Event loop delay at the 99th percentile |
+| `BUZZ_RESPONSE_MS` | 1000 | 95th percentile server processing time for commands excluding room creation |
+| `BUZZ_ABSENT_SECONDS` | 600 | Grace period after the display disconnects or a checkpoint is restored on restart |
+| `BUZZ_IDLE_SECONDS` | 1800 | Idle lobby, paused game, results, exhausted game or introduction with no controllers |
+
+The monitor samples every two seconds and keeps ten minutes of history in memory. Occupancy shows Busy at 80%, Near capacity at 95% and Full at 100%. Memory pressure pauses admissions immediately on sampling. Other thresholds require three consecutive high samples. Three healthy samples release the pause. The cap applies even after recovery. Cleanup checks at most 15 seconds apart and releases slots after closing the room in storage.
+
+Up to 1,000 connected hosts can wait in arrival order. Disconnecting, refreshing or restarting the server clears affected queue entries. Existing rooms remain available for joins and recovery. The queue is local to one server process. Per-IP request limits still apply, including when many clients share a reverse proxy address.
+
 ## Render
 
-Use the repository Dockerfile, one web service instance and the default Docker command. Set the health check path to `/health`. Remove any separate Prisma pre-deploy or start command. Render supplies `PORT` and `RENDER_EXTERNAL_URL`. Set `PUBLIC_URL` only to override the join link, for example with your own HTTPS domain.
+Use the repository Dockerfile, one web service instance and the default Docker command. Set the health check path to `/health`. Remove any separate Prisma pre-deploy or start command. Render supplies `PORT` and `RENDER_EXTERNAL_URL`. Set `PUBLIC_URL` to enable the online monitor or override the join link, for example with your own HTTPS domain.
 
 For durable room and match data, set `DATABASE_URL` in the web service environment to the internal connection URL of a Render Postgres database in the same region and leave `BUZZ_DB` unset. Startup runs migrations and stops on migration failure. Redis is optional.
 
-Without a database URL the container starts with SQLite under `/app/.buzzamos`. Render's default filesystem is temporary. Restarts and redeploys can erase rooms and scores. For persistent SQLite, mount a writable persistent disk at `/app/.buzzamos`. The image reads committed content from `data/library/`, `data/host.json` and `data/gabriel/`. Use [Admin](http://localhost:3000/admin) on your local PC to edit these files, then commit and push them. The Docker build omits the admin bundle and Creator ZIP. Production blocks the admin routes and editing APIs.
+Without a database URL the container starts with SQLite under `/app/.buzzamos`. Render's default filesystem is temporary. Restarts and redeploys can erase rooms and scores. For persistent SQLite, mount a writable persistent disk at `/app/.buzzamos`. The image reads committed content from `data/library/`, `data/host.json` and `data/gabriel/`. Use [Admin](http://localhost:3000/admin) on your local PC to edit these files, then commit and push them. The Docker build omits the admin bundle and Creator ZIP. Production blocks the editor routes and editing APIs.
 
 ## PostgreSQL and Redis with Docker Compose
 

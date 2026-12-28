@@ -1,5 +1,5 @@
 import express from 'express'
-import {existsSync,mkdirSync,readFileSync,readdirSync,unlinkSync,writeFileSync} from 'node:fs'
+import {existsSync,mkdirSync,readdirSync,unlinkSync,writeFileSync} from 'node:fs'
 import {resolve} from 'node:path'
 import {situations} from '../src/voicePack'
 import {localAdmin} from './localAdmin'
@@ -47,7 +47,9 @@ export function mountGabriel(web:express.Express,contentRoot:string|null){
  web.get('/api/gabriel/:file',(req,res)=>{
   const file=req.params.file
   const path=resolve(root,file)
-  const data=memory?scratch.get(file):existsSync(path)?readFileSync(path):undefined
+  res.set('Cache-Control','private, max-age=3600')
+  if(!memory){res.sendFile(path,{cacheControl:false});return}
+  const data=scratch.get(file)
   if(!data){res.sendStatus(404);return}
   res.type('audio/wav').send(data)
  })

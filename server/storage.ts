@@ -55,23 +55,45 @@ async function sqlite(bank:Bank, file:string):Promise<Store> {
   const write=db.prepare("INSERT OR REPLACE INTO room VALUES(?,?,?)")
   const archive=db.prepare("INSERT OR IGNORE INTO result VALUES(?,?,?,?,?)")
   const history=db.prepare("SELECT summary FROM result WHERE host=? AND ended>=? ORDER BY ended DESC LIMIT 50")
+  // Commands within a room are serialized. Share the disk sync across
+  // independent rooms, and acknowledge only after the outer COMMIT.
+  type Pending={r:Room;previous:Room;done:()=>void;fail:(error:unknown)=>void}
+  const pending:Pending[]=[]
+  function flush(){
+    const batch=pending.splice(0)
+    try{
+      db.exec("BEGIN")
+      for(const item of batch){
+        const {r,previous}=item
+        db.exec("SAVEPOINT checkpoint")
+        try{
+          for(const {sql,args} of usageChanges(r,previous))db.prepare(sql).run(...args)
+          if (r.phase==="ended") db.prepare("DELETE FROM room WHERE code=?").run(r.code)
+          else write.run(r.code,Date.now(),snapshot(r))
+          if (r.phase==="podium") archive.run(r.gameId,r.host,r.finishedAt,JSON.stringify(summary(r)),JSON.stringify(transcript(r)))
+        }catch(error){
+          db.exec("ROLLBACK TO checkpoint")
+          item.fail(error)
+        }
+        db.exec("RELEASE checkpoint")
+      }
+      db.exec("COMMIT")
+      for(const item of batch)item.done()
+    }catch(error){
+      try{db.exec("ROLLBACK")}catch{/* SQLite may already have rolled back. */}
+      for(const item of batch)item.fail(error)
+    }
+  }
   return {
     async load() {
       return db.prepare("SELECT state FROM room").all().map(row=>JSON.parse(String(row.state)))
     },
     ...usageStore(async(sql,...args)=>db.prepare(sql).all(...args),async(sql,...args)=>db.prepare(sql).run(...args)),
-    async commit(r,previous) {
-      db.exec("BEGIN")
-      try {
-        for(const {sql,args} of usageChanges(r,previous))db.prepare(sql).run(...args)
-        if (r.phase==="ended") db.prepare("DELETE FROM room WHERE code=?").run(r.code)
-        else write.run(r.code,Date.now(),snapshot(r))
-        if (r.phase==="podium") archive.run(r.gameId,r.host,r.finishedAt,JSON.stringify(summary(r)),JSON.stringify(transcript(r)))
-        db.exec("COMMIT")
-      } catch(error) {
-        db.exec("ROLLBACK")
-        throw error
-      }
+    commit(r,previous) {
+      return new Promise<void>((done,fail)=>{
+        pending.push({r,previous,done,fail})
+        if(pending.length===1)setImmediate(flush)
+      })
     },
     async history(owner) {return history.all(owner,recent()).map(row=>JSON.parse(String(row.summary)))},
     async close() {db.close()},

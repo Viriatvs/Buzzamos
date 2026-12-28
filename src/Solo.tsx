@@ -1,6 +1,6 @@
 import {useEffect,useMemo,useRef,useState,type ComponentProps} from 'react'
 import {Check,ChevronDown,Clock3,Home,Play,RotateCcw,Shuffle,Star,X} from 'lucide-react'
-import {debugCount,modes,modeName,type HostState} from '../shared'
+import {countdownPrize,debugCount,modes,modeName,type HostState} from '../shared'
 import {Gabriel,Title} from './Art'
 import {Commentator} from './Commentator'
 import type {GameProps} from './Display'
@@ -51,6 +51,26 @@ export function useAnswerKeys(enabled:boolean,answer:(choice:number)=>void){
  },[enabled,answer])
 }
 
+function Prize({s}:{s:HostState}){
+ const [value,setValue]=useState(s.prize)
+ useEffect(()=>{
+  setValue(s.prize)
+  if(s.paused||!s.durationMs||!s.deadline)return
+  const duration=s.durationMs
+  const start=performance.now()-(duration-(s.deadline-s.serverNow))
+  let timer:number
+  function update(){
+   const elapsed=Math.max(0,performance.now()-start)
+   setValue(countdownPrize(elapsed,duration))
+   const next=Math.floor(elapsed*5/duration)+1
+   if(next<5)timer=window.setTimeout(update,Math.ceil(next*duration/5-elapsed))
+  }
+  update()
+  return ()=>clearTimeout(timer)
+ },[s])
+ return <>{value} pts</>
+}
+
 function Question({s,pt,send,pick,reducedMotion,connected}:Props){
  const q=s.question!,player=s.players[0],round=s.settings.rounds[s.round-1]
  const reveal=s.phase==='reveal',open=s.phase==='answer'&&!s.paused&&connected
@@ -60,7 +80,7 @@ function Question({s,pt,send,pick,reducedMotion,connected}:Props){
  function hint(){
   if(reveal)return q.explanation
   if(s.mode==='point'&&!s.gameExplanation)return pt?'Cada acerto vale 1 000 pontos.':'Each correct answer earns 1,000 points.'
-  if(s.prize)return s.prize+' pts'
+  if(s.prize)return <Prize s={s}/>
   if(s.mode==='streak'&&player.streak)return '×'+Math.min(2,1+player.streak*.25)+(pt?' no próximo acerto':' on your next hit')
   return s.gameExplanation?.[s.settings.lang]??modes[round.mode][pt?3:2]
  }

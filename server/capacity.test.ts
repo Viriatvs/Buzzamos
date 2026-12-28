@@ -1,0 +1,106 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {once} from 'node:events'
+import {randomUUID} from 'node:crypto'
+import {setTimeout as sleep} from 'node:timers/promises'
+import {io,type Socket} from 'socket.io-client'
+import {capacity,capacitySettings} from './capacity'
+import {makeApp} from './app'
+
+const password=randomUUID()
+const auth='Basic '+Buffer.from('admin:'+password).toString('base64')
+async function fixture(t:import('node:test').TestContext,env:Record<string,string>){
+  const original=process.env
+  process.env={...original,BUZZ_ADMIN_PASSWORD:password,BUZZ_MAX_ROOMS:'1',...env}
+  t.after(()=>{process.env=original})
+  const app=await makeApp(0,':memory:')
+  app.http.listen(0,'127.0.0.1')
+  await once(app.http,'listening')
+  const address=app.http.address()
+  assert.ok(address&&typeof address==='object')
+  const url='http://127.0.0.1:'+address.port
+  const sockets:Socket[]=[]
+  t.after(async()=>{for(const socket of sockets)socket.disconnect();await app.close()})
+  return {url,connect(){
+    const socket=io(url,{forceNew:true,reconnection:false,transports:['websocket']})
+    sockets.push(socket)
+    return socket
+  }}
+}
+test('production exposes only the password protected monitor through the HTTPS proxy',async t=>{
+  const {url}=await fixture(t,{NODE_ENV:'production',PUBLIC_URL:'https://127.0.0.1'})
+  // Use the fixture port as part of the public host in a second server.
+  const second=await makeTestProxy(t)
+  const headers={'X-Forwarded-Proto':'https',Authorization:auth}
+  assert.equal((await fetch(url+'/admin/capacity/status',{headers})).status,404)
+  const get=(path:string,extra:Record<string,string>={})=>fetch(second+path,{headers:{...headers,...extra},redirect:'manual'})
+  assert.equal((await get('/admin')).status,302)
+  for(const path of ['/admin/capacity/','/admin/capacity/status','/admin/capacity/monitor.js']){
+    assert.equal((await get(path,{Authorization:''})).status,401)
+    assert.equal((await get(path,{Authorization:'Basic invalid'})).status,401)
+    assert.equal((await get(path,{'X-Forwarded-Proto':'http'})).status,404)
+    assert.equal((await get(path)).status,200)
+  }
+  for(const path of ['/library','/game_config','/host','/rotation','/import','/admin.html','/api/rotation','/Buzzamos-Creator.zip'])
+    assert.equal((await get(path)).status,404,path)
+  assert.equal((await get('/api/library')).status,403)
+  const put=(origin:string,rooms:number)=>fetch(second+'/admin/capacity/limit',{method:'PUT',headers:{...headers,Origin:origin,'Content-Type':'application/json','X-Buzz-Capacity':'1'},body:JSON.stringify({rooms})})
+  assert.equal((await put('https://other.invalid',10)).status,403)
+  assert.equal((await put(second.replace('http:','https:'),0)).status,400)
+  assert.equal((await put(second.replace('http:','https:'),5)).status,204)
+  assert.equal((await (await get('/admin/capacity/status')).json()).settings.rooms,5)
+})
+async function makeTestProxy(t:import('node:test').TestContext){
+  const {createServer}=await import('node:http')
+  const proxy=createServer()
+  proxy.listen(0,'127.0.0.1')
+  await once(proxy,'listening')
+  const address=proxy.address()
+  assert.ok(address&&typeof address==='object')
+  const url='http://127.0.0.1:'+address.port
+  process.env.PUBLIC_URL=url.replace('http:','https:')
+  const app=await makeApp(0,':memory:')
+  proxy.on('request',(req,res)=>app.http.emit('request',req,res))
+  t.after(async()=>{proxy.close();await app.close()})
+  return url
+}
+test('missing credentials disable remote access',async t=>{
+  const {url}=await fixture(t,{NODE_ENV:'production',BUZZ_ADMIN_PASSWORD:''})
+  assert.equal((await fetch(url+'/admin/capacity/status',{headers:{'X-Forwarded-Proto':'https'}})).status,404)
+})
+test('overload gates new rooms until three healthy samples',()=>{
+  const gate=capacity(()=>0,{...capacitySettings(),rooms:2,memory:500,cpu:90,lag:100,response:500})
+  try{
+    const healthy={memory:100,cpu:1,lag:20,response:15}
+    for(const high of [{cpu:95},{lag:140},{response:600},{memory:501}]){
+      for(let i=0;i<3;i++)gate.sample({...healthy,...high})
+      assert.equal(gate.status().available,0)
+      gate.sample(healthy);gate.sample(healthy)
+      assert.equal(gate.status().state,'Paused')
+      gate.sample(healthy)
+      assert.equal(gate.status().available,2)
+    }
+  }finally{gate.close()}
+})
+test('restore keeps the room, abandoned hosts and idle lobbies release slots',async t=>{
+  const {connect}=await fixture(t,{BUZZ_ABSENT_SECONDS:'1',BUZZ_IDLE_SECONDS:'3'})
+  const create={type:'create',lang:'en'}
+  const a=connect(),b=connect(),c=connect()
+  const {code,token}=await a.timeout(4000).emitWithAck('cmd',create)
+  const waiting=new Promise<number>(resolve=>b.once('queue',resolve))
+  const next=b.timeout(8000).emitWithAck('cmd',create)
+  assert.equal(await waiting,1)
+  a.disconnect()
+  const restored=connect()
+  assert.ok((await restored.timeout(4000).emitWithAck('cmd',{type:'restore',role:'host',code,token})).ok)
+  await sleep(1200)
+  assert.ok((await restored.timeout(4000).emitWithAck('cmd',{type:'inspect',code})).ok)
+  restored.disconnect()
+  const promoted=await next
+  assert.ok(promoted.ok)
+  assert.notEqual(promoted.code,code)
+  const queued=new Promise<number>(resolve=>c.once('queue',resolve))
+  const afterIdle=c.timeout(7000).emitWithAck('cmd',create)
+  assert.equal(await queued,1)
+  assert.ok((await afterIdle).ok)
+})

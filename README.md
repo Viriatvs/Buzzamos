@@ -21,6 +21,10 @@ Create a room and choose Casual, Classic, Pictor'a'ma or Custom. With one player
 
 Use a trusted private network. The local game uses HTTP. Default recovery allows someone with the room code and player name to take over that controller during play. To require the existing browser token, set `BUZZ_RECOVERY=token` before starting. TV controls stay separate.
 
+## Room capacity and online monitoring
+
+The default limit is 100 rooms. When full or under sustained load, new hosts see their live queue position and can leave at any time. Keep the tab connected to retain a place. Joining an existing room and reconnecting bypass the queue. [Configure the password, HTTPS proxy, limits and automatic cleanup](docs/STORAGE.md#server-capacity).
+
 ## Local administration
 
 Double-click **Start Buzzamos.cmd** and open [Admin](http://localhost:3000/admin) on the same PC. You can also use the **Admin** link beside the language selector on the local game screen. If you have an older server running, stop it first and run `npm.cmd run play` to rebuild and restart.
@@ -145,6 +149,14 @@ npm.cmd run test:e2e
 ~~~
 
 `npm.cmd test` runs all four plus validation. The browser suite uses installed Chrome on Windows. On other platforms install Chromium with `npx playwright install chromium`. The suite starts its own temporary server on port 3099, with in-memory SQLite and accelerated timing. Do not set BUZZ_FAST for play.
+
+### Concurrent room test
+
+Run `npm.cmd run test:load` to start a separate local server with a temporary SQLite file. The test connects 120 hosts and 800 simulated controllers over WebSockets, votes on categories, answers five Point Builder questions in synchronized bursts and verifies rosters, scores and standings. Twenty hosts wait through the round. The test raises the live limit to 110, verifies the first ten admissions, removes two waiting hosts by cancellation and disconnect, then closes eight rooms one at a time to verify queue order and the capacity ceiling. It uses normal game timing and the browser's update logic. It prints command acknowledgment times in milliseconds, JSON view payload sizes, server CPU time, peak memory and event loop delay.
+
+Only the test server raises the per-IP admission limits to fit the entire run on loopback. The normal server allows 60 creates, 100 joins and 300 room lookups per IP per minute. A venue sharing a public IP or a deployment behind a proxy may hit these limits. Test the actual network and media downloads separately before an event. The simulation does not render pages or play media.
+
+Browsers cache versioned assets and voice recordings, merge changes to their own view and animate timers and Countdown prizes locally. Reconnecting devices receive a fresh view. The server validates commands and scores them using receipt times. Simultaneous player actions can share a room checkpoint. SQLite groups independent checkpoints into a transaction and acknowledges successful inputs after commit.
 
 - [Question files, verification notes and authoring](docs/QUESTION_AUTHORING.md)
 - [Artwork credits, source files and prompts](docs/ART.md)
