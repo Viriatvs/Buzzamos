@@ -89,7 +89,7 @@ export function projectUrl(c:ProjectTake){
  return '/api/gabriel/'+[c.lang,c.scene,c.id].join('.')+suffix+'.wav'
 }
 export async function loadProject(){
- const response=await fetch('/api/voices',{signal:AbortSignal.timeout(4000)})
+ const response=await fetch('/api/voices',{headers:location.pathname.toLowerCase().replace(/\/$/,'')==='/host'?{'X-Host':'1'}:{},signal:AbortSignal.timeout(4000)})
  if(!response.ok)throw Error('Voice library unavailable')
  const catalog=await response.json() as {clips:ProjectTake[];host:HostSettings}
  return {...catalog,writable:response.headers.get('X-Project-Writable')==='1'}

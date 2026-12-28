@@ -25,7 +25,13 @@ Use a trusted private network. The local game uses HTTP. Default recovery allows
 
 The default limit is 100 rooms. When full or under sustained load, new hosts see their live queue position and can leave at any time. Keep the tab connected to retain a place. Joining an existing room and reconnecting bypass the queue. [Configure the password, HTTPS proxy, limits and automatic cleanup](docs/STORAGE.md#server-capacity).
 
-## Local administration
+## Administration
+
+Open [online Admin](https://buzzamos.party/admin) with username **admin** and the server's `BUZZ_ADMIN_PASSWORD` (at least 16 characters). All six tools share this login. The HTTPS proxy must set the forwarded protocol and preserve the configured public host. Keep the internal server port private.
+
+In **Host**, choose **Default presenter** and **Save defaults**. A changed default takes precedence over a previous browser choice when the game next loads. Players can still cycle through hosts.
+
+Compose initializes the `admin_content` volume from the packaged library, recordings, host and game settings on first use. Back up this volume alongside PostgreSQL. Rebuilding the image preserves these edits and does not replace them with repository changes.
 
 Double-click **Start Buzzamos.cmd** and open [Admin](http://localhost:3000/admin) on the same PC. You can also use the **Admin** link beside the language selector on the local game screen. If you have an older server running, stop it first and run `npm.cmd run play` to rebuild and restart.
 
@@ -40,7 +46,7 @@ Select **Preview** to try one library question with the timings and explanation 
 
 The server stores edits in `data/game_config.json`. New rooms and solo games use the saved defaults. Existing rooms keep their settings through replays and reconnects. Hosts can still override the question time in Custom. The game guide uses the latest saved explanations. Recorded voice clips are managed separately in Host.
 
-Use the localhost address even on the host PC. The Wi-Fi address is for playing. Production, Docker and Render disable the editor pages and writes, including requests from loopback. The Docker build only builds the game. Keep `dist-admin/` out of public static hosting. The game reads the committed host settings, questions and recordings. Players can hear shared recordings and anyone with repository access can read the committed content.
+Use the localhost address even on the host PC. The Wi-Fi address is for playing. Without a configured password only local development tools are available. Keep `dist-admin/` out of public static hosting. The game reads the committed host settings, questions and recordings. Players can hear shared recordings and anyone with repository access can read the committed content.
 
 ## Share Buzzamos Creator
 

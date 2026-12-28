@@ -5,7 +5,6 @@ import {z} from 'zod'
 import {defaultPoints,maxModePoints,minSeconds,minSlots,reel,defaultGame,maxExplanation,modes,standardRound,pictureMode,type GameConfig,type Mode,type SampleQuestion} from '../shared'
 import {plan,prepareQuestion,type Bank} from './content'
 import {pictureFrame} from './pictures'
-import {localAdmin} from './localAdmin'
 
 const mode=z.enum(['final',...Object.keys(modes)] as [Mode,...Mode[]])
 const text=z.string().trim().min(1).max(maxExplanation)
@@ -49,7 +48,7 @@ export function mountGameConfig(web:express.Express,root:string|null,bank:Bank){
  })
  web.use('/api/game_config',(req,res,next)=>{
   res.set('Cache-Control','no-store')
-  if(!localAdmin(req)||req.headers['x-game-config']!=='1'||(req.method!=='GET'&&!req.headers.origin)){
+  if(req.headers['x-game-config']!=='1'||(req.method!=='GET'&&!req.headers.origin)){
    res.sendStatus(403);return
   }
   next()

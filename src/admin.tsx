@@ -41,7 +41,7 @@ function Admin(){
    }}>{pt?'EN':'PT'}</button>
   </nav>
   <header>
-   <div><small><Monitor size={18}/>{t('THIS COMPUTER ONLY','APENAS NESTE COMPUTADOR')}</small><h1>Admin</h1></div>
+   <div><small><Monitor size={18}/>{t('BUZZ’A-MOS','BUZZ’A-MOS')}</small><h1>Admin</h1></div>
    <div className="adminCast" aria-hidden="true">
     <PresenterSprite avatar="ines" pose="idle"/><PresenterSprite avatar="gabriel" pose="present"/><PresenterSprite avatar="bruno" pose="idle"/>
    </div>

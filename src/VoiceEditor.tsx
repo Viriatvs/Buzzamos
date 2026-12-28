@@ -55,7 +55,7 @@ export function VoiceEditor({pack,back,project,portable}:{pack:Pack;back:()=>voi
   try{
    await editProject(c,blob)
    await project?.refresh()
-  }catch{setError(t('Could not update the project. Use localhost with the latest game server.','Não foi possível atualizar o projeto. Usa o localhost com o servidor atualizado.'))}
+  }catch{setError(t('Could not save changes. Check your admin login.','Não foi possível guardar. Verifica a sessão de administrador.'))}
   finally{setBusy(false)}
  }
  const storageError=t('Could not access browser storage. Check free space and site permissions.','Não foi possível aceder ao armazenamento. Verifica o espaço livre e as permissões.')
@@ -153,7 +153,7 @@ export function VoiceEditor({pack,back,project,portable}:{pack:Pack;back:()=>voi
     </div>
    </div>
    {project&&<section className="projectSync">
-    <p>{writable?t('Save phrase also writes a WAV file to data/gabriel. These recordings are shared with players and included when you commit the files.','Guardar frase também cria um WAV em data/gabriel. As gravações ficam disponíveis para os jogadores e podem ser incluídas no próximo commit.'):t('Browser storage only. Open the updated server on localhost to save to the project.','Apenas no navegador. Abre o servidor atualizado em localhost para guardar no projeto.')}</p>
+    <p>{writable?t('Saved recordings are shared with players.','As gravações guardadas ficam disponíveis para os jogadores.'):t('Browser storage only. Open the updated server on localhost to save to the project.','Apenas no navegador. Abre o servidor atualizado em localhost para guardar no projeto.')}</p>
     {writable&&<PackSync pack={pack} pt={pt} locked={locked} setBusy={setBusy} refresh={project.refresh}/>}
    </section>}
    <div className="studioGrid">

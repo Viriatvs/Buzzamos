@@ -350,6 +350,10 @@ test('Host settings travel with the project while production only serves gamepla
   const game=await start(db)
   const display=await browser.newPage()
   try{
+   await display.addInitScript(()=>{
+    localStorage.setItem('selectedPresenter','Hugo')
+    localStorage.setItem('presenterDefault','Gabriel')
+   })
    await display.goto(game.origin)
    await expect(display.locator('.frontman')).toContainText('Nad')
    await expect(display.getByRole('link',{name:'Admin'})).toHaveCount(0)

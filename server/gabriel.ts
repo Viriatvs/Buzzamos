@@ -31,13 +31,13 @@ export function mountGabriel(web:express.Express,contentRoot:string|null){
  web.get(['/api/gabriel','/api/voices'],(req,res)=>{
   const files=memory?[...scratch.keys()]:existsSync(root)?readdirSync(root):[]
   const clips=files.map(describe).filter(Boolean)
-  res.set('X-Project-Writable',localAdmin(req)?'1':'0').set('Cache-Control','no-store')
+  res.set('X-Project-Writable',res.locals.voiceEditor||localAdmin(req)?'1':'0').set('Cache-Control','no-store')
   // Keep the original clip list compatible with older displays.
   res.json(req.path==='/api/gabriel'?clips:{clips,host:host()})
  })
  web.use('/api/gabriel/:file',(req,res,next)=>{
   if(req.method!=='GET'&&req.method!=='HEAD'){
-   if(!localAdmin(req)||req.headers['x-gabriel']!=='1'||!req.headers.origin){
+   if(req.headers['x-gabriel']!=='1'||!req.headers.origin){
     res.sendStatus(403);return
    }
   }

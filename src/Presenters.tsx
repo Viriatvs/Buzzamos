@@ -53,11 +53,13 @@ export function PresenterName(){
 export function usePresenters(){
  const {host,packs}=useCatalog()
  const list=presenterChoices(profiles(host.profiles),packs)
- const [id,setId]=useState(()=>localStorage.getItem(chosen))
- const current=list.find(p=>p.id===id)??defaultChoice(list,host)
+ const initial=defaultChoice(list,host)
+ const [id,setId]=useState(()=>localStorage.getItem('presenterDefault')===initial.id?localStorage.getItem(chosen):null)
+ const current=list.find(p=>p.id===id)??initial
  function cycle(step:number){
   const next=list[(list.indexOf(current)+step+list.length)%list.length]
   silence()
+  localStorage.setItem('presenterDefault',initial.id)
   localStorage.setItem(chosen,next.id)
   setId(next.id)
  }

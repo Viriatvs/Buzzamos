@@ -1,6 +1,8 @@
+import {existsSync} from 'node:fs'
 import { makeApp } from "./app"
 import { publicOrigin } from "./input"
 import { localToolsEnabled } from "./localAdmin"
+if(existsSync('.env'))process.loadEnvFile()
 const port=Number(process.env.PORT || 3000)
 const app=await makeApp(port)
 app.http.listen(port,"0.0.0.0",()=>{

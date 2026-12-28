@@ -1,4 +1,5 @@
 import {capacity} from './capacity'
+import {adminAccess} from './adminAccess'
 import {mountMonitor} from './monitor'
 import {clientAddress} from './clientAddress'
 import {pictures} from './pictures'
@@ -96,7 +97,18 @@ export async function makeApp(port=3000, file?:string, admission={create:60,look
   web.disable("x-powered-by")
   // The normal server shares authored content through Git. Embedded test servers
   // use their own temporary directory or memory, never the working tree.
-  const contentRoot=(file??process.env.BUZZ_DB)===':memory:'?null:file?dirname(file):resolve('data')
+  const contentRoot=(file??process.env.BUZZ_DB)===':memory:'?null:file?dirname(file):resolve(process.env.BUZZ_CONTENT_DIR||'data')
+  const requireAdmin=adminAccess()
+  web.use([...adminPages,...oldHostPages,'/admin-assets','/Buzzamos-Creator.zip',
+    '/api/library','/api/game_config','/api/rotation','/api/host'],requireAdmin)
+  web.use('/api/gabriel/:file',(req,res,next)=>{
+    if(req.method==='GET'||req.method==='HEAD')next()
+    else requireAdmin(req,res,next)
+  })
+  web.get('/api/voices',(req,res,next)=>{
+    if(req.get('X-Host')!=='1'){next();return}
+    requireAdmin(req,res,()=>{res.locals.voiceEditor=true;next()})
+  })
   mountMonitor(web,gate,()=>{
     let players=0,hosts=0
     for(const cell of rooms.values()){
@@ -115,12 +127,7 @@ export async function makeApp(port=3000, file?:string, admission={create:60,look
     ()=>{for(const cell of rooms.values())if(cell.room.phase==='lobby')notify(cell)},
     id=>[...rooms.values()].some(({room})=>["preview","answer","reveal"].includes(room.phase)&&room.current?.images?.includes(id)),
     ()=>pendingGames.size>0||[...rooms.values()].some(({room})=>inPlay(room)))
-  const requireLocal:express.RequestHandler=(req,res,next)=>{
-    res.set("Cache-Control","no-store")
-    if(!localAdmin(req)){res.sendStatus(404);return}
-    next()
-  }
-  web.use('/api/rotation',requireLocal,(req,res,next)=>{
+  web.use('/api/rotation',(req,res,next)=>{
     if(req.headers['x-rotation']!=='1'||(req.method!=='GET'&&!req.headers.origin)){res.sendStatus(403);return}
     next()
   })
@@ -145,14 +152,14 @@ export async function makeApp(port=3000, file?:string, admission={create:60,look
     await db.reset()
     res.sendStatus(204)
   })
-  web.get(oldHostPages,requireLocal,(_req,res)=>res.redirect("/host"))
-  web.get(adminPages,requireLocal,(_req,res)=>{
+  web.get(oldHostPages,(_req,res)=>res.redirect("/host"))
+  web.get(adminPages,(_req,res)=>{
     const index=resolve("dist-admin/admin.html")
     if(existsSync(index))res.sendFile(index)
-    else res.status(503).send("Run npm run build to install the local tools.")
+    else res.status(503).send("Run npm run build to install the admin tools.")
   })
-  web.use("/admin-assets",requireLocal,express.static(resolve("dist-admin/admin-assets")))
-  web.get("/Buzzamos-Creator.zip",requireLocal,(_req,res)=>res.sendFile(resolve("dist-admin/Buzzamos-Creator.zip")))
+  web.use("/admin-assets",express.static(resolve("dist-admin/admin-assets")))
+  web.get("/Buzzamos-Creator.zip",(_req,res)=>res.sendFile(resolve("dist-admin/Buzzamos-Creator.zip")))
   web.use('/assets',express.static(resolve('dist/assets'),{immutable:true,maxAge:'1y'}))
   web.use(express.static(resolve("dist")))
   web.get(["/","/modes","/join","/play","/history","/room","/room/:code"],(_req,res)=>{

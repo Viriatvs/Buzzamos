@@ -35,7 +35,7 @@ export default function Library({initial}:{initial:Lang}){
    setCustom(labels)
    set(rows.filter(mine).reverse().concat(rows.filter(x=>!mine(x))))
    message('')
-  }).catch(()=>{if(!controller.signal.aborted)message(t('Open the library on the host computer using localhost.','Abre a biblioteca no computador do jogo através de localhost.'))})
+  }).catch(()=>{if(!controller.signal.aborted)message(t('Could not load the library. Sign in to Admin and try again.','Não foi possível carregar a biblioteca. Inicia sessão em Admin e tenta novamente.'))})
   return ()=>controller.abort()
  },[lang,revision])
  const labels={...(kind==='picture'?pictureSets:categories),...custom}
@@ -70,7 +70,7 @@ export default function Library({initial}:{initial:Lang}){
  <header><div><small>★ {items.length} {t('ENTRIES','REGISTOS')}</small><h1>{t('Question library','Biblioteca de perguntas')}</h1></div>
  <div className="libactions">{kind!=='social'&&<button disabled={!!status} onClick={()=>create(true)}><Plus size={18}/>{t('New category','Nova categoria')}</button>}
  <button className="libgold" disabled={!!status} onClick={()=>{notice(false);setContentLang(lang);edit(true)}}><Plus/>{t('Add question','Adicionar pergunta')}</button></div></header>
- {storage==='project'&&<p>{t('Changes are saved in data/library for your next Git commit.','As alterações ficam em data/library para o próximo commit.')}</p>}
+ {storage==='project'&&<p>{t('Changes are saved on the server.','As alterações são guardadas no servidor.')}</p>}
  {storage==='legacy'&&<p role="alert">{t('Restart the local server before editing to save changes in the project.','Reinicia o servidor local antes de editar para guardar as alterações no projeto.')}</p>}
  <section className="libtabs">{types.map((k,i)=>{const Icon=[Type,Images,Users][i];return <button key={k} aria-pressed={kind===k} onClick={()=>{reset();tab(k)}}><Icon size={18}/>{names[i]} <b>{items.filter(x=>x.kind===k).length}</b></button>})}</section>
  <div className="libfilters">

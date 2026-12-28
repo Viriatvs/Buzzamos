@@ -4,7 +4,7 @@ services:
     ports: !reset []
     environment:
       PUBLIC_URL: https://buzzamos.party
-      BUZZ_ADMIN_PASSWORD: "${BUZZ_ADMIN_PASSWORD:?Set a private monitor password in .env}"
+      BUZZ_ADMIN_PASSWORD: "${BUZZ_ADMIN_PASSWORD:?Set a private admin password in .env}"
       BUZZ_PRIVATE_NGINX: "1"
   nginx:
     image: nginx:stable-alpine

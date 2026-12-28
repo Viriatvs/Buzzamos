@@ -3,7 +3,6 @@ import {existsSync,mkdirSync,readFileSync,renameSync,writeFileSync} from 'node:f
 import {join} from 'node:path'
 import {z} from 'zod'
 import {avatars,defaultHost,type Avatar,type HostSettings} from '../hostSettings'
-import {localAdmin} from './localAdmin'
 
 const name=z.string().trim().min(1).max(24)
 const pack=z.string().trim().max(64)
@@ -21,7 +20,7 @@ export function mountHost(web:express.Express,root:string|null){
  const file=root&&join(root,'host.json')
  let host:HostSettings=file&&existsSync(file)?settings.parse(JSON.parse(readFileSync(file,'utf8'))):defaultHost
  web.put('/api/host',(req,res,next)=>{
-  if(!localAdmin(req)||!req.headers.origin||req.headers['x-host']!=='1'){res.sendStatus(403);return}
+  if(!req.headers.origin||req.headers['x-host']!=='1'){res.sendStatus(403);return}
   next()
  },express.json(),(req,res)=>{
   const parsed=settings.safeParse(req.body)

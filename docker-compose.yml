@@ -2,6 +2,8 @@ services:
   game:
     build: .
     init: true
+    volumes:
+      - admin_content:/app/content
     ports:
       - "${PORT:-3000}:3000"
     environment:
@@ -62,6 +64,7 @@ services:
 
 volumes:
   game_data:
+  admin_content:
 
 networks:
   state:

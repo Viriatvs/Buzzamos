@@ -28,7 +28,7 @@ export default function ImportPage({initial}:{initial:Lang}){
    const response=await fetch(endpoint,{headers})
    if(!response.ok)throw Error()
    set(await response.json())
-  }catch{warn(t('Open Import on the host computer using localhost.','Abre Importar no computador do jogo através de localhost.'))}
+  }catch{warn(t('Sign in to Admin and try again.','Inicia sessão em Admin e tenta novamente.'))}
  }
  useEffect(()=>{document.documentElement.lang=lang},[lang])
  useEffect(()=>{void refresh()},[])

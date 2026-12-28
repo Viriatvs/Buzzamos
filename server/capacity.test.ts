@@ -28,23 +28,36 @@ async function fixture(t:import('node:test').TestContext,env:Record<string,strin
     return socket
   }}
 }
-test('production exposes only the password protected monitor through the HTTPS proxy',async t=>{
+test('production exposes the password protected admin tools through the HTTPS proxy',async t=>{
   const {url}=await fixture(t,{NODE_ENV:'production',PUBLIC_URL:'https://127.0.0.1'})
   // Use the fixture port as part of the public host in a second server.
   const second=await makeTestProxy(t)
   const headers={'X-Forwarded-Proto':'https',Authorization:auth}
   assert.equal((await fetch(url+'/admin/capacity/status',{headers})).status,404)
   const get=(path:string,extra:Record<string,string>={})=>fetch(second+path,{headers:{...headers,...extra},redirect:'manual'})
-  assert.equal((await get('/admin')).status,302)
+  for(const path of ['/admin','/library','/game_config','/host','/rotation','/import','/Buzzamos-Creator.zip','/admin-assets/example.js','/api/library','/api/library/import','/api/rotation','/api/game_config']){
+    assert.equal((await get(path,{Authorization:''})).status,401,path)
+  }
+  assert.equal((await get('/admin',{Authorization:'Basic invalid'})).status,401)
   for(const path of ['/admin/capacity/','/admin/capacity/status','/admin/capacity/monitor.js']){
     assert.equal((await get(path,{Authorization:''})).status,401)
     assert.equal((await get(path,{Authorization:'Basic invalid'})).status,401)
     assert.equal((await get(path,{'X-Forwarded-Proto':'http'})).status,404)
     assert.equal((await get(path)).status,200)
   }
-  for(const path of ['/library','/game_config','/host','/rotation','/import','/admin.html','/api/rotation','/Buzzamos-Creator.zip'])
-    assert.equal((await get(path)).status,404,path)
-  assert.equal((await get('/api/library')).status,403)
+  for(const [path,key] of [['library','Library'],['library/import','Library'],['rotation','Rotation'],['game_config','Game-Config']]){
+    assert.equal((await get('/api/'+path,{['X-'+key]:'1'})).status,200,path)
+  }
+  assert.equal((await get('/api/voices',{Authorization:''})).headers.get('X-Project-Writable'),'0')
+  assert.equal((await get('/api/voices',{'X-Host':'1'})).headers.get('X-Project-Writable'),'1')
+  const save=(Origin:string,Authorization=auth)=>fetch(second+'/api/host',{method:'PUT',
+    headers:{...headers,Authorization,Origin,'X-Host':'1','Content-Type':'application/json'},
+    body:JSON.stringify({profiles:[],presenter:'Nad',voices:{en:'','pt-PT':''}})})
+  const origin=second.replace('http:','https:')
+  assert.equal((await save(origin,'')).status,401)
+  assert.equal((await save('https://other.invalid')).status,403)
+  assert.equal((await save(origin)).status,204)
+  assert.equal((await (await get('/api/voices',{Authorization:''})).json()).host.presenter,'Nad')
   const put=(origin:string,rooms:number)=>fetch(second+'/admin/capacity/limit',{method:'PUT',headers:{...headers,Origin:origin,'Content-Type':'application/json','X-Buzz-Capacity':'1'},body:JSON.stringify({rooms})})
   assert.equal((await put('https://other.invalid',10)).status,403)
   assert.equal((await put(second.replace('http:','https:'),0)).status,400)

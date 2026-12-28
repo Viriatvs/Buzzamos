@@ -5,7 +5,6 @@ import {existsSync,mkdirSync,readdirSync,readFileSync,renameSync,unlinkSync,writ
 import sharp from 'sharp'
 import type {z} from 'zod'
 import {mountImports,type Catalog,type Item} from './imports'
-import {localAdmin} from './localAdmin'
 import {fields,membership,categoryName,translated,validAnswers,validCategories,reservedCategories} from '../contributions'
 import {starterPictureSets,topicsFor,topicIds,type LibraryEntry,type LibraryWording,type Lang} from '../shared'
 import {type Bank} from './content'
@@ -115,7 +114,7 @@ export function mountLibrary(web:express.Express,bank:Bank,contentRoot:string|nu
  const path='/api/library'
  web.use(path,(req,res,next)=>{
   res.set('Cache-Control','no-store')
-  if(!localAdmin(req)||req.headers['x-library']!=='1'){
+  if(req.headers['x-library']!=='1'){
    res.sendStatus(403);return
   }
   next()

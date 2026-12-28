@@ -24,7 +24,7 @@ function HostDefaults({pt}:{pt:boolean}){
    </select>
   </label>
   <div className="saveDefaults">
-   <p>{t('New displays start with these settings. Include the recordings in your commit.','Os novos ecrãs usam estas definições. Inclui as gravações no commit.')}</p>
+   <p>{t('This host appears first when the game opens. Players can switch hosts with the arrows.','Este apresentador aparece primeiro ao abrir o jogo. Os jogadores podem mudar com as setas.')}</p>
    <button className="primary" disabled={!writable||status==='saving'} onClick={async()=>{
     setStatus('saving')
     try{
@@ -87,14 +87,14 @@ export function PackLibrary({ui,setUI,edit}:{ui:Lang;setUI:(lang:Lang)=>void;edi
     <div className="studioPortrait"><Gabriel pose="present"/></div>
     <div><small>BUZZ’A-MOS</small><h1>{t('Host','Apresentador')}</h1></div>
    </div>
-   <PresenterLibrary pt={pt}/>
    <HostDefaults pt={pt}/>
+   <PresenterLibrary pt={pt}/>
    <div className="packsTitle">
     <h2>{t('Voice packs','Pacotes de voz')}</h2>
     {!creating&&<button className="primary" onClick={()=>{showForm(true);setName('');setLang('');setFailed(false)}}><Plus/>{t('New voice pack','Novo pacote de voz')}</button>}
    </div>
    <p>{t('Record all '+total+' situations for full coverage. The two category prompts are optional and stay silent if missing.','Grava as '+total+' situações para cobrir todo o jogo. As duas frases de escolha de categoria são opcionais. Sem gravação, ficam em silêncio.')}</p>
-   <p>{writable?t('New recordings and ZIP imports are saved in data/gabriel for your next Git commit. Anyone with access to the game can hear them.','As novas gravações e importações ZIP ficam em data/gabriel para o próximo commit. Quem tiver acesso ao jogo pode ouvi-las.'):t('New recordings stay in this browser. Run the updated local server and open localhost to save to the project.','As novas gravações ficam neste navegador. Inicia o servidor local atualizado e abre localhost para guardar no projeto.')}</p>
+   <p>{writable?t('Recordings saved on the server can be heard by all players.','Todos os jogadores podem ouvir as gravações guardadas no servidor.'):t('New recordings stay in this browser. Run the updated local server and open localhost to save to the project.','As novas gravações ficam neste navegador. Inicia o servidor local atualizado e abre localhost para guardar no projeto.')}</p>
    {(storageMissing||failed)&&<p role="alert">{t('Browser storage unavailable.','O armazenamento do navegador não está disponível.')}</p>}
    {projectMissing&&<p role="alert">{t('Could not load project recordings.','Não foi possível carregar as gravações do projeto.')}</p>}
    {creating&&<form className="newPack" onSubmit={async e=>{

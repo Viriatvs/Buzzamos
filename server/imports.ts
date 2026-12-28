@@ -155,12 +155,12 @@ function plan({pack:p,assets}:Project,host:Host,root:string){
 }
 
 export function mountImports(web:express.Express,host:Host){
- // Registered after the Library's localhost, same-origin and X-Library checks.
+ // Registered after the Library's authentication, same-origin and X-Library checks.
  const api='/api/library/import',root=host.contentRoot
  const inbox=root&&resolve(root,'..','imports')
  const pending=()=>inbox&&existsSync(inbox)?readdirSync(inbox,{withFileTypes:true})
   .filter(e=>e.isFile()&&/\.zip$/i.test(e.name)).map(e=>e.name):[]
- const writable=!!root&&process.env.NODE_ENV!=='production'
+ const writable=!!root
  web.get(api,(_req,res)=>{
   const history=Object.entries(host.catalog().imports??{}).map(([id,r])=>({id,name:r.name,author:r.author,revision:r.revision,date:r.date,questions:r.ids.length,recordings:r.files.length}))
   res.json({history:history.sort((a,b)=>b.date.localeCompare(a.date)),pending:pending(),writable})
