@@ -94,6 +94,7 @@ test("Single device plays five different games in one category, then goes straig
   act(r,{type:"start",phaseId:r.phaseId,category:"geography"})
   assert.equal(host(r).categoryName,"Geography")
   const played=new Set<string>()
+  let previousColor:number|undefined
   for(let round=1;round<=5;round++){
     assert.equal(r.round,round)
     if(round>1){
@@ -110,6 +111,10 @@ test("Single device plays five different games in one category, then goes straig
       assert.equal(host(r).phase,"answer")
       assert.equal(host(r).question!.options.length,4)
       assert.equal(host(r).question!.correct,undefined)
+      const current=r.current!, source=bank.get(current.id)!
+      assert.notEqual(current.correct,previousColor)
+      previousColor=current.correct
+      assert.equal(current.options[current.correct],source.translations.en.options.find(o=>o.id===source.correctOptionId)!.text)
       if(mode(r)==="leap"){
         assert.throws(()=>act(r,{type:"answer",choice:3,phaseId:r.phaseId}),RuleError)
         while(host(r).tile!==3)wake(r)

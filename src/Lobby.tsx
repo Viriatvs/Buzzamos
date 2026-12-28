@@ -85,7 +85,9 @@ export function Setup({s,pt,send,close}:GameProps&{close:()=>void}){
    <label>{pt?'Modo':'Mode'}<select value={r.mode} onChange={e=>{
     const mode=e.target.value as Regular
     patch(n,{mode,seconds:standardRound(mode,s.games).seconds,count:mode==='hit'?20:r.mode==='hit'?5:r.count,...(social(mode)||pictureMode(mode)!==pictureMode(r.mode)?{category:'all',topic:undefined,difficulty:'all'}:{})})
-   }}>{availableModes.map(m=><option key={m} value={m} disabled={!modeAllowed(m,n)}>{modeName(m,pt)}{!modeAllowed(m,n)&&(pt?' (ronda 4+)':' (round 4+)')}</option>)}</select></label>
+   }}>{availableModes.map(m=><option key={m} value={m} disabled={!modeAllowed(m,n)}>
+    {pictureMode(m)?'🖼️':'📄'} {modeName(m,pt)}{!modeAllowed(m,n)&&(pt?' (ronda 4+)':' (round 4+)')}
+   </option>)}</select></label>
    <label>{r.mode==='hit'?(pt?'Limite':'Question cap'):r.mode==='bomb'?(pt?'Ciclos':'Cycles'):pt?'Perguntas':'Questions'}<input type="number" min={1} max={20} required value={r.count||''} onChange={e=>patch(n,{count:+e.target.value})}/></label>
    {r.mode!=='bomb'&&<label>{pt?'Segundos':'Seconds'}<input type="number" min={3} max={60} required value={r.seconds||''} onChange={e=>patch(n,{seconds:+e.target.value})}/></label>}
    </div>

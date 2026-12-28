@@ -73,6 +73,7 @@ export interface Room {
   deck:string[]
   ballot?:{options:CategoryOption[]; chooser?:string; votes:Record<string,number>}
   selected?:{id:string;name:string;draw?:'tie'|'timeout'}
+  lastCorrectColor?:number
   current:(ReturnType<typeof prepare>&{images?:string[];order?:number[]})|null
   log:EventRecord[]
 }
@@ -405,6 +406,17 @@ function preview(r:Room,bank:Bank,extra=false){
   return
  }
  r.current=prepareQuestion(bank,id,m,r.settings.lang)
+ if(!reel(m)&&!social(m)){
+  const q=r.current
+  if(q.correct===r.lastCorrectColor){
+   const from=q.correct, to=(from+randomInt(1,q.options.length))%q.options.length
+   for(const items of [q.options,q.images]){
+    if(items)[items[from],items[to]]=[items[to],items[from]]
+   }
+   q.correct=to
+  }
+  r.lastCorrectColor=q.correct
+ }
  if(reel(m))r.current.order=reelOrder(r.current,Math.floor(duration(r)/interval(r)),shuffle)
  r.deck.splice(index,1)
  r.used.push(id)
@@ -850,6 +862,7 @@ function applyCommand(r:Room,playerId:string|null,cmd:Cmd,bank:Bank,now:number) 
       }
       r.deck=schedule.deck
       r.gameId=randomUUID()
+      delete r.lastCorrectColor
       r.startedAt=r.at
       shuffle(r.players).forEach((p,index)=>{resetScores(p);p.seedOrder=index})
       intro(r,bank)
