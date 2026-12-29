@@ -8,8 +8,12 @@ To rebuild `frames.json` offline after installing project dependencies, run `nod
 
 ## Movie stills
 
-The 52 user-supplied film stills in `movie-frames.json` are separate from the Twemoji collection. The Twemoji licence does not cover them. The original filenames, display titles and alternative choices are in `movies.json`. To regenerate the frames, run `node --import tsx scripts/render-movies.ts "<folder containing the original JPEGs>"`.
+The 89 user-supplied film stills in `movie-frames.json` are separate from the Twemoji collection. The Twemoji licence does not cover them. The relative filenames, display titles and alternative choices are in `movies.json`. To regenerate the frames, run `node --import tsx scripts/render-movies.ts "<parent folder>"` with the first 52 originals in `filmes/` and the next 37 in `movies/`. Separate paths preserve different scenes with matching filenames.
 
 ## Animal photos
 
 The 22 user-supplied photographs in `animal-frames.json` are also separate from Twemoji. In `animals.json` the first choice in each language is the correct answer. Rebuild with `node --import tsx scripts/render-movies.ts "<folder containing the animal photos>" --animals`.
+
+## Anime images
+
+The 37 user-supplied images in `anime-frames.json` are separate from Twemoji. The Anime, TV series and Nerd categories share these questions. Original filenames, display titles and alternatives are in `anime.json`. Rebuild with `node --import tsx scripts/render-movies.ts "<folder containing the anime images>" --anime`.

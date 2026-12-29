@@ -1,6 +1,7 @@
 import { ballotCategories } from "./ballots"
 import {imagePool,pictureFrame,pictureQuestion,pictures} from './pictures'
 import movies from '../data/pictures/movies.json'
+import anime from '../data/pictures/anime.json'
 import animals from '../data/pictures/animals.json'
 import {pictureModes} from '../shared'
 import test from "node:test"
@@ -520,11 +521,16 @@ test("a social mix starts with a matching prompt and reserves the next round",()
 
 for(const [category,photos] of [
  ['movies',movies.map(({id,title,wrong})=>({id,en:[title,...wrong],'pt-PT':[title,...wrong]}))],
+ ['anime',anime.map(({id,title,wrong})=>({id,en:[title,...wrong],'pt-PT':[title,...wrong]}))],
  ['animals',animals]
 ] as const)test(category+' photos keep their labels and distinct choices across picture rounds',()=>{
  const round={...defaults('en').rounds[0],category,difficulty:'all' as const}
  for(const mode of pictureModes){
   const ids=imagePool({...round,mode},new Set(),bank)
+  if(category==='anime')for(const other of ['series','nerd','all']){
+   const pool=imagePool({...round,mode,category:other},new Set(),bank)
+   for(const {id} of anime)assert.equal(pool.filter(candidate=>candidate===id).length,1)
+  }
   for(const photo of photos){
    const {id}=photo
    assert.ok(ids.includes(id))

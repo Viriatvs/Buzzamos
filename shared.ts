@@ -1,6 +1,6 @@
 export type Lang = "en" | "pt-PT"
 export const starterPictureSets:Record<string,[string,string]>={
- all:['All pictures','Todas as imagens'],animals:['Animals','Animais'],food:['Food','Comida'],
+ all:['All pictures','Todas as imagens'],animals:['Animals','Animais'],anime:['Anime','Anime'],food:['Food','Comida'],
  flags:['Flags','Bandeiras'],travel:['Transport','Transportes'],sports:['Sports','Desporto'],objects:['Objects','Objetos']
 }
 export const categories:Record<string,[string,string]>={
