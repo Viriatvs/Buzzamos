@@ -524,7 +524,7 @@ for(const [category,photos] of [
  ['movies',movies.map(({id,title,wrong})=>({id,en:[title,...wrong],'pt-PT':[title,...wrong]}))],
  ['anime',anime.map(({id,title,wrong})=>({id,en:[title,...wrong],'pt-PT':[title,...wrong]}))],
  ['animals',animals],
- ['science',[...science.molecules,...science.plants]]
+ ['science',Object.values(science).flat()]
 ] as const)test(category+' pictures keep their labels and distinct choices across picture rounds',()=>{
  const round={...defaults('en').rounds[0],category,difficulty:'all' as const}
  for(const mode of pictureModes){

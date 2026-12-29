@@ -88404,5 +88404,3278 @@
         "https://extension.oregonstate.edu/catalog/em-9904-vegetative-plant-parts"
       ]
     }
+  },
+  {
+    "id": "science-0076",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "Which organs filter waste and excess water from your blood to make urine?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Lungs"
+          },
+          {
+            "id": "b",
+            "text": "Kidneys"
+          },
+          {
+            "id": "c",
+            "text": "Salivary glands"
+          },
+          {
+            "id": "d",
+            "text": "Adrenal glands"
+          }
+        ],
+        "explanation": "Each kidney has about a million tiny filtering units called nephrons. The bladder stores the urine."
+      },
+      "pt-PT": {
+        "prompt": "Que órgãos filtram o sangue, retirando resíduos e água em excesso para formar a urina?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Pulmões"
+          },
+          {
+            "id": "b",
+            "text": "Rins"
+          },
+          {
+            "id": "c",
+            "text": "Glândulas salivares"
+          },
+          {
+            "id": "d",
+            "text": "Glândulas suprarrenais"
+          }
+        ],
+        "explanation": "Cada rim tem cerca de um milhão de unidades de filtração, os nefrónios. A bexiga armazena a urina."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "human-body",
+      "organs"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.niddk.nih.gov/health-information/kidney-disease/kidneys-how-they-work"
+      ]
+    }
+  },
+  {
+    "id": "science-0077",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "food"
+    ],
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "As you chew bread, what does the enzyme amylase in your saliva start breaking down?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Starch"
+          },
+          {
+            "id": "b",
+            "text": "Fibre"
+          },
+          {
+            "id": "c",
+            "text": "Fat"
+          },
+          {
+            "id": "d",
+            "text": "Protein"
+          }
+        ],
+        "explanation": "Digestion starts in your mouth. Saliva begins splitting the starch in bread into smaller sugars."
+      },
+      "pt-PT": {
+        "prompt": "Ao mastigares pão, o que começa a ser decomposto pela amílase da saliva?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Amido"
+          },
+          {
+            "id": "b",
+            "text": "Fibra"
+          },
+          {
+            "id": "c",
+            "text": "Gordura"
+          },
+          {
+            "id": "d",
+            "text": "Proteína"
+          }
+        ],
+        "explanation": "A digestão começa na boca. A saliva começa a decompor o amido do pão em açúcares mais simples."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "human-body",
+      "digestion"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.niddk.nih.gov/health-information/digestive-diseases/digestive-system-how-it-works",
+        "https://my.clevelandclinic.org/health/body/saliva"
+      ]
+    }
+  },
+  {
+    "id": "science-0078",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Where does your body absorb most of the nutrients from a meal?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Stomach"
+          },
+          {
+            "id": "b",
+            "text": "Large intestine"
+          },
+          {
+            "id": "c",
+            "text": "Oesophagus"
+          },
+          {
+            "id": "d",
+            "text": "Small intestine"
+          }
+        ],
+        "explanation": "Most nutrients pass through the wall of the small intestine into the blood or lymph."
+      },
+      "pt-PT": {
+        "prompt": "Onde é absorvida a maior parte dos nutrientes de uma refeição?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Estômago"
+          },
+          {
+            "id": "b",
+            "text": "Intestino grosso"
+          },
+          {
+            "id": "c",
+            "text": "Esófago"
+          },
+          {
+            "id": "d",
+            "text": "Intestino delgado"
+          }
+        ],
+        "explanation": "A maioria dos nutrientes atravessa a parede do intestino delgado e passa para o sangue ou para a linfa."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "human-body",
+      "digestion"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.niddk.nih.gov/health-information/digestive-diseases/digestive-system-how-it-works"
+      ]
+    }
+  },
+  {
+    "id": "science-0079",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Which organ makes the bile that helps you digest fats?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Gallbladder"
+          },
+          {
+            "id": "b",
+            "text": "Stomach"
+          },
+          {
+            "id": "c",
+            "text": "Liver"
+          },
+          {
+            "id": "d",
+            "text": "Pancreas"
+          }
+        ],
+        "explanation": "The liver makes bile. The gallbladder stores it between meals and releases it into the small intestine."
+      },
+      "pt-PT": {
+        "prompt": "Que órgão produz a bílis que ajuda a digerir as gorduras?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Vesícula biliar"
+          },
+          {
+            "id": "b",
+            "text": "Estômago"
+          },
+          {
+            "id": "c",
+            "text": "Fígado"
+          },
+          {
+            "id": "d",
+            "text": "Pâncreas"
+          }
+        ],
+        "explanation": "O fígado produz a bílis. A vesícula biliar guarda-a entre refeições e liberta-a no intestino delgado."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "human-body",
+      "organs"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.niddk.nih.gov/health-information/digestive-diseases/digestive-system-how-it-works"
+      ]
+    }
+  },
+  {
+    "id": "science-0080",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "Which gland sends enzymes that digest fats, proteins and carbohydrates into the small intestine?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Thyroid"
+          },
+          {
+            "id": "b",
+            "text": "Pituitary gland"
+          },
+          {
+            "id": "c",
+            "text": "Adrenal gland"
+          },
+          {
+            "id": "d",
+            "text": "Pancreas"
+          }
+        ],
+        "explanation": "Pancreatic juice travels through a duct to mix with partly digested food from the stomach."
+      },
+      "pt-PT": {
+        "prompt": "Que glândula envia para o intestino delgado enzimas que digerem gorduras, proteínas e glícidos?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Tiroide"
+          },
+          {
+            "id": "b",
+            "text": "Hipófise"
+          },
+          {
+            "id": "c",
+            "text": "Glândula suprarrenal"
+          },
+          {
+            "id": "d",
+            "text": "Pâncreas"
+          }
+        ],
+        "explanation": "O suco pancreático passa por um canal e mistura-se com os alimentos que chegam do estômago."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "human-body",
+      "organs"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.niddk.nih.gov/health-information/digestive-diseases/digestive-system-how-it-works"
+      ]
+    }
+  },
+  {
+    "id": "science-0081",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "What keeps blood from flowing backwards between the chambers of your heart?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Ribs"
+          },
+          {
+            "id": "b",
+            "text": "Red blood cells"
+          },
+          {
+            "id": "c",
+            "text": "Valves"
+          },
+          {
+            "id": "d",
+            "text": "Coronary arteries"
+          }
+        ],
+        "explanation": "Flaps open to let blood through, then close when the pressure changes, like one-way doors."
+      },
+      "pt-PT": {
+        "prompt": "O que impede o sangue de voltar para trás entre as cavidades do coração?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Costelas"
+          },
+          {
+            "id": "b",
+            "text": "Glóbulos vermelhos"
+          },
+          {
+            "id": "c",
+            "text": "Válvulas"
+          },
+          {
+            "id": "d",
+            "text": "Artérias coronárias"
+          }
+        ],
+        "explanation": "As válvulas abrem para deixar passar o sangue e fecham quando a pressão muda, impedindo o refluxo."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "human-body",
+      "circulation"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.nhlbi.nih.gov/health/heart/blood-flow"
+      ]
+    }
+  },
+  {
+    "id": "science-0082",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "Which heart chamber pumps oxygen-rich blood into the aorta?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Right ventricle"
+          },
+          {
+            "id": "b",
+            "text": "Left ventricle"
+          },
+          {
+            "id": "c",
+            "text": "Left atrium"
+          },
+          {
+            "id": "d",
+            "text": "Right atrium"
+          }
+        ],
+        "explanation": "The left ventricle drives blood around the body. The right ventricle sends blood to the lungs."
+      },
+      "pt-PT": {
+        "prompt": "Que cavidade do coração bombeia sangue rico em oxigénio para a aorta?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Ventrículo direito"
+          },
+          {
+            "id": "b",
+            "text": "Ventrículo esquerdo"
+          },
+          {
+            "id": "c",
+            "text": "Aurícula esquerda"
+          },
+          {
+            "id": "d",
+            "text": "Aurícula direita"
+          }
+        ],
+        "explanation": "O ventrículo esquerdo envia sangue para o corpo. O direito envia-o para os pulmões."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "human-body",
+      "circulation"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.nhlbi.nih.gov/health/heart/blood-flow"
+      ]
+    }
+  },
+  {
+    "id": "science-0083",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Where in your lungs does oxygen pass from the air into your blood?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Alveoli"
+          },
+          {
+            "id": "b",
+            "text": "Bronchi"
+          },
+          {
+            "id": "c",
+            "text": "Trachea"
+          },
+          {
+            "id": "d",
+            "text": "Diaphragm"
+          }
+        ],
+        "explanation": "The tiny air sacs have thin walls. Oxygen crosses into nearby capillaries as carbon dioxide leaves."
+      },
+      "pt-PT": {
+        "prompt": "Em que estruturas dos pulmões passa o oxigénio do ar para o sangue?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Alvéolos"
+          },
+          {
+            "id": "b",
+            "text": "Brônquios"
+          },
+          {
+            "id": "c",
+            "text": "Traqueia"
+          },
+          {
+            "id": "d",
+            "text": "Diafragma"
+          }
+        ],
+        "explanation": "O oxigénio atravessa a parede fina dos alvéolos e entra nos capilares. O CO₂ faz o percurso inverso."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "human-body",
+      "respiration"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.nhlbi.nih.gov/health/lungs/breathing-benefits"
+      ]
+    }
+  },
+  {
+    "id": "science-0084",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "The pulmonary artery carries blood low in oxygen. What makes it an artery?",
+        "options": [
+          {
+            "id": "a",
+            "text": "It has no muscle"
+          },
+          {
+            "id": "b",
+            "text": "It leaves the heart"
+          },
+          {
+            "id": "c",
+            "text": "It carries only plasma"
+          },
+          {
+            "id": "d",
+            "text": "It leads into the heart"
+          }
+        ],
+        "explanation": "Direction determines the name. This artery runs from the right ventricle to the lungs."
+      },
+      "pt-PT": {
+        "prompt": "A artéria pulmonar transporta sangue pobre em oxigénio. O que faz dela uma artéria?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Não tem músculo"
+          },
+          {
+            "id": "b",
+            "text": "Sai do coração"
+          },
+          {
+            "id": "c",
+            "text": "Só transporta plasma"
+          },
+          {
+            "id": "d",
+            "text": "Entra no coração"
+          }
+        ],
+        "explanation": "O sentido do fluxo é que conta. A artéria pulmonar leva sangue do ventrículo direito aos pulmões."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "human-body",
+      "circulation"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.nhlbi.nih.gov/health/heart/blood-flow"
+      ]
+    }
+  },
+  {
+    "id": "science-0085",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "physics"
+    ],
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "What happens to sweat when it cools your skin on a hot day?",
+        "options": [
+          {
+            "id": "a",
+            "text": "It evaporates"
+          },
+          {
+            "id": "b",
+            "text": "It freezes"
+          },
+          {
+            "id": "c",
+            "text": "It condenses"
+          },
+          {
+            "id": "d",
+            "text": "It enters the bloodstream"
+          }
+        ],
+        "explanation": "Liquid sweat takes heat from your skin as it turns into water vapour."
+      },
+      "pt-PT": {
+        "prompt": "O que acontece ao suor quando arrefece a pele num dia de calor?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Evapora-se"
+          },
+          {
+            "id": "b",
+            "text": "Congela"
+          },
+          {
+            "id": "c",
+            "text": "Condensa-se"
+          },
+          {
+            "id": "d",
+            "text": "Entra no sangue"
+          }
+        ],
+        "explanation": "Ao passar do estado líquido a vapor de água, o suor retira calor à pele."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "human-body",
+      "skin"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://my.clevelandclinic.org/health/articles/sweat"
+      ]
+    }
+  },
+  {
+    "id": "science-0086",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "How many pairs of ribs do most people have?",
+        "options": [
+          {
+            "id": "a",
+            "text": "6"
+          },
+          {
+            "id": "b",
+            "text": "18"
+          },
+          {
+            "id": "c",
+            "text": "24"
+          },
+          {
+            "id": "d",
+            "text": "12"
+          }
+        ],
+        "explanation": "The rib cage usually has 24 ribs, with 12 on each side of the chest."
+      },
+      "pt-PT": {
+        "prompt": "Quantos pares de costelas tem a maioria das pessoas?",
+        "options": [
+          {
+            "id": "a",
+            "text": "6"
+          },
+          {
+            "id": "b",
+            "text": "18"
+          },
+          {
+            "id": "c",
+            "text": "24"
+          },
+          {
+            "id": "d",
+            "text": "12"
+          }
+        ],
+        "explanation": "A caixa torácica tem geralmente 24 costelas, 12 de cada lado do peito."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "human-body",
+      "bones"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://my.clevelandclinic.org/health/body/22344-axial-skeleton"
+      ]
+    }
+  },
+  {
+    "id": "science-0087",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "What is the flat breastbone you can feel in the middle of your chest called?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Clavicle"
+          },
+          {
+            "id": "b",
+            "text": "Scapula"
+          },
+          {
+            "id": "c",
+            "text": "Sternum"
+          },
+          {
+            "id": "d",
+            "text": "Humerus"
+          }
+        ],
+        "explanation": "Several pairs of ribs connect to the sternum through flexible strips of cartilage."
+      },
+      "pt-PT": {
+        "prompt": "Como se chama o osso achatado que podes sentir no centro do peito?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Clavícula"
+          },
+          {
+            "id": "b",
+            "text": "Omoplata"
+          },
+          {
+            "id": "c",
+            "text": "Esterno"
+          },
+          {
+            "id": "d",
+            "text": "Úmero"
+          }
+        ],
+        "explanation": "Vários pares de costelas ligam-se ao esterno através de faixas flexíveis de cartilagem."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "human-body",
+      "bones"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://my.clevelandclinic.org/health/body/25137-joints",
+        "https://my.clevelandclinic.org/health/body/22344-axial-skeleton"
+      ]
+    }
+  },
+  {
+    "id": "science-0088",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "How many vertebrae normally form the neck of a human?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Five"
+          },
+          {
+            "id": "b",
+            "text": "Twelve"
+          },
+          {
+            "id": "c",
+            "text": "Fourteen"
+          },
+          {
+            "id": "d",
+            "text": "Seven"
+          }
+        ],
+        "explanation": "The seven cervical vertebrae support your head. The next twelve anchor the ribs."
+      },
+      "pt-PT": {
+        "prompt": "Quantas vértebras formam normalmente o pescoço humano?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Cinco"
+          },
+          {
+            "id": "b",
+            "text": "Doze"
+          },
+          {
+            "id": "c",
+            "text": "Catorze"
+          },
+          {
+            "id": "d",
+            "text": "Sete"
+          }
+        ],
+        "explanation": "As sete vértebras cervicais sustentam a cabeça. As doze seguintes ligam-se às costelas."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "human-body",
+      "bones"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://my.clevelandclinic.org/health/body/22344-axial-skeleton"
+      ]
+    }
+  },
+  {
+    "id": "science-0089",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "The stapes is the smallest bone in your body. Where would you find it?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Tip of the nose"
+          },
+          {
+            "id": "b",
+            "text": "Little toe"
+          },
+          {
+            "id": "c",
+            "text": "Middle ear"
+          },
+          {
+            "id": "d",
+            "text": "Wrist"
+          }
+        ],
+        "explanation": "The stapes is shaped like a stirrup. It passes sound vibrations to the inner ear."
+      },
+      "pt-PT": {
+        "prompt": "O estribo é o osso mais pequeno do corpo humano. Onde fica?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Ponta do nariz"
+          },
+          {
+            "id": "b",
+            "text": "Dedo mindinho do pé"
+          },
+          {
+            "id": "c",
+            "text": "Ouvido médio"
+          },
+          {
+            "id": "d",
+            "text": "Pulso"
+          }
+        ],
+        "explanation": "Tem a forma de um estribo de montar e transmite vibrações sonoras ao ouvido interno."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "human-body",
+      "hearing"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://my.clevelandclinic.org/health/body/ossicles"
+      ]
+    }
+  },
+  {
+    "id": "science-0090",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "Which tissue inside bones makes new red blood cells?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Joint cartilage"
+          },
+          {
+            "id": "b",
+            "text": "Red bone marrow"
+          },
+          {
+            "id": "c",
+            "text": "Tendon tissue"
+          },
+          {
+            "id": "d",
+            "text": "Tooth enamel"
+          }
+        ],
+        "explanation": "Red marrow makes red blood cells to carry oxygen and white blood cells to fight infection."
+      },
+      "pt-PT": {
+        "prompt": "Que tecido no interior dos ossos produz novos glóbulos vermelhos?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Cartilagem articular"
+          },
+          {
+            "id": "b",
+            "text": "Medula óssea vermelha"
+          },
+          {
+            "id": "c",
+            "text": "Tecido dos tendões"
+          },
+          {
+            "id": "d",
+            "text": "Esmalte dentário"
+          }
+        ],
+        "explanation": "A medula vermelha produz glóbulos vermelhos que levam oxigénio e brancos que combatem infeções."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "human-body",
+      "bones"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://my.clevelandclinic.org/health/body/22818-bone-marrow"
+      ]
+    }
+  },
+  {
+    "id": "science-0091",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "What smooth tissue covers the ends of the bones where they meet in your knee?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Cartilage"
+          },
+          {
+            "id": "b",
+            "text": "Bone marrow"
+          },
+          {
+            "id": "c",
+            "text": "Muscle"
+          },
+          {
+            "id": "d",
+            "text": "Skin"
+          }
+        ],
+        "explanation": "Articular cartilage lets the ends of the bones glide past each other with little friction."
+      },
+      "pt-PT": {
+        "prompt": "Que tecido liso cobre as extremidades dos ossos na articulação do joelho?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Cartilagem"
+          },
+          {
+            "id": "b",
+            "text": "Medula óssea"
+          },
+          {
+            "id": "c",
+            "text": "Músculo"
+          },
+          {
+            "id": "d",
+            "text": "Pele"
+          }
+        ],
+        "explanation": "A cartilagem articular permite que as extremidades dos ossos deslizem com pouco atrito."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "human-body",
+      "joints"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://my.clevelandclinic.org/health/body/25137-joints"
+      ]
+    }
+  },
+  {
+    "id": "science-0092",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Which joint lets the rounded head of the thigh bone rotate in a socket?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Knee"
+          },
+          {
+            "id": "b",
+            "text": "Hip"
+          },
+          {
+            "id": "c",
+            "text": "Elbow"
+          },
+          {
+            "id": "d",
+            "text": "Ankle"
+          }
+        ],
+        "explanation": "The hip is a ball-and-socket joint. Its shape lets you move your thigh in many directions."
+      },
+      "pt-PT": {
+        "prompt": "Em que articulação roda a cabeça arredondada do fémur dentro de uma cavidade?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Joelho"
+          },
+          {
+            "id": "b",
+            "text": "Anca"
+          },
+          {
+            "id": "c",
+            "text": "Cotovelo"
+          },
+          {
+            "id": "d",
+            "text": "Tornozelo"
+          }
+        ],
+        "explanation": "A articulação da anca é esférica. Esta forma permite mover a coxa em várias direções."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "human-body",
+      "joints"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://my.clevelandclinic.org/health/body/25137-joints"
+      ]
+    }
+  },
+  {
+    "id": "science-0093",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "What are the nearly immovable joints between the bones of an adult skull called?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Sutures"
+          },
+          {
+            "id": "b",
+            "text": "Discs"
+          },
+          {
+            "id": "c",
+            "text": "Tendons"
+          },
+          {
+            "id": "d",
+            "text": "Hinges"
+          }
+        ],
+        "explanation": "The edges of neighbouring skull bones fit together along these seams to form a protective case."
+      },
+      "pt-PT": {
+        "prompt": "Como se chamam as articulações quase imóveis entre os ossos do crânio de um adulto?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Suturas"
+          },
+          {
+            "id": "b",
+            "text": "Discos"
+          },
+          {
+            "id": "c",
+            "text": "Tendões"
+          },
+          {
+            "id": "d",
+            "text": "Dobradiças"
+          }
+        ],
+        "explanation": "Os bordos dos ossos encaixam nestas linhas de união e formam uma caixa que protege o cérebro."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "human-body",
+      "joints"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://my.clevelandclinic.org/health/body/25137-joints"
+      ]
+    }
+  },
+  {
+    "id": "science-0094",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "What connects one bone to another to help stabilise a joint?",
+        "options": [
+          {
+            "id": "a",
+            "text": "A tendon"
+          },
+          {
+            "id": "b",
+            "text": "A muscle fibre"
+          },
+          {
+            "id": "c",
+            "text": "A nerve"
+          },
+          {
+            "id": "d",
+            "text": "A ligament"
+          }
+        ],
+        "explanation": "Ligaments hold bones together at a joint. Tendons transmit the pull of muscles to bones."
+      },
+      "pt-PT": {
+        "prompt": "O que liga um osso a outro e ajuda a estabilizar uma articulação?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Um tendão"
+          },
+          {
+            "id": "b",
+            "text": "Uma fibra muscular"
+          },
+          {
+            "id": "c",
+            "text": "Um nervo"
+          },
+          {
+            "id": "d",
+            "text": "Um ligamento"
+          }
+        ],
+        "explanation": "Os ligamentos unem os ossos numa articulação. Os tendões transmitem aos ossos a força dos músculos."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "human-body",
+      "joints"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://my.clevelandclinic.org/health/body/21048-skeletal-system"
+      ]
+    }
+  },
+  {
+    "id": "science-0095",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Which of the two lower leg bones supports most of your weight when you stand?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Fibula"
+          },
+          {
+            "id": "b",
+            "text": "Both equally"
+          },
+          {
+            "id": "c",
+            "text": "Tibia"
+          },
+          {
+            "id": "d",
+            "text": "Neither bone"
+          }
+        ],
+        "explanation": "The tibia is the thick shinbone. The slimmer fibula on the outside helps stabilise the ankle."
+      },
+      "pt-PT": {
+        "prompt": "Qual dos dois ossos entre o joelho e o tornozelo suporta mais peso quando estás de pé?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Perónio"
+          },
+          {
+            "id": "b",
+            "text": "Ambos por igual"
+          },
+          {
+            "id": "c",
+            "text": "Tíbia"
+          },
+          {
+            "id": "d",
+            "text": "Nenhum dos dois"
+          }
+        ],
+        "explanation": "A tíbia é o osso mais grosso da perna. O perónio fica do lado de fora e ajuda a estabilizar o tornozelo."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "human-body",
+      "bones"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://my.clevelandclinic.org/health/body/23122-fibula-calf-bone"
+      ]
+    }
+  },
+  {
+    "id": "science-0096",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "You lift a cup to your lips. Which upper arm muscle helps bend your elbow?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Triceps"
+          },
+          {
+            "id": "b",
+            "text": "Deltoid"
+          },
+          {
+            "id": "c",
+            "text": "Pectoralis major"
+          },
+          {
+            "id": "d",
+            "text": "Biceps"
+          }
+        ],
+        "explanation": "The biceps pulls on the forearm. The triceps on the back of the arm helps straighten the elbow."
+      },
+      "pt-PT": {
+        "prompt": "Levas uma chávena à boca. Que músculo do braço ajuda a dobrar o cotovelo?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Tricípite"
+          },
+          {
+            "id": "b",
+            "text": "Deltoide"
+          },
+          {
+            "id": "c",
+            "text": "Grande peitoral"
+          },
+          {
+            "id": "d",
+            "text": "Bicípite"
+          }
+        ],
+        "explanation": "O bicípite puxa o antebraço. O tricípite, na parte de trás do braço, ajuda a esticar o cotovelo."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "human-body",
+      "muscles"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://openstax.org/books/anatomy-and-physiology/pages/11-5-muscles-of-the-pectoral-girdle-and-upper-limbs"
+      ]
+    }
+  },
+  {
+    "id": "science-0097",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "Which group of muscles straightens your knee when you kick a ball?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Hamstrings"
+          },
+          {
+            "id": "b",
+            "text": "Calf muscles"
+          },
+          {
+            "id": "c",
+            "text": "Quadriceps"
+          },
+          {
+            "id": "d",
+            "text": "Abdominals"
+          }
+        ],
+        "explanation": "These four muscles at the front of the thigh pull on the kneecap as the leg straightens."
+      },
+      "pt-PT": {
+        "prompt": "Que grupo de músculos estica o joelho quando chutas uma bola?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Isquiotibiais"
+          },
+          {
+            "id": "b",
+            "text": "Gémeos"
+          },
+          {
+            "id": "c",
+            "text": "Quadricípite"
+          },
+          {
+            "id": "d",
+            "text": "Abdominais"
+          }
+        ],
+        "explanation": "Estes quatro músculos da frente da coxa puxam pela rótula quando esticas a perna."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "human-body",
+      "muscles"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://my.clevelandclinic.org/health/body/22816-quad-muscles"
+      ]
+    }
+  },
+  {
+    "id": "science-0098",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "A runner bends a knee to lift the heel behind them. Which thigh muscles help do this?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Quadriceps"
+          },
+          {
+            "id": "b",
+            "text": "Hamstrings"
+          },
+          {
+            "id": "c",
+            "text": "Deltoids"
+          },
+          {
+            "id": "d",
+            "text": "Pectorals"
+          }
+        ],
+        "explanation": "The hamstrings run down the back of the thigh. They help bend the knee and move the thigh backwards."
+      },
+      "pt-PT": {
+        "prompt": "Um atleta dobra o joelho para levantar o calcanhar atrás de si. Que músculos da coxa o ajudam?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Quadricípite"
+          },
+          {
+            "id": "b",
+            "text": "Isquiotibiais"
+          },
+          {
+            "id": "c",
+            "text": "Deltoides"
+          },
+          {
+            "id": "d",
+            "text": "Peitorais"
+          }
+        ],
+        "explanation": "Os isquiotibiais ficam atrás da coxa. Ajudam a dobrar o joelho e a levar a coxa para trás."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "human-body",
+      "muscles"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://my.clevelandclinic.org/health/body/21904-hamstring-muscles"
+      ]
+    }
+  },
+  {
+    "id": "science-0099",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "When you stand on tiptoe, which tendon carries the pull of your calf muscles to your heel?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Achilles tendon"
+          },
+          {
+            "id": "b",
+            "text": "Patellar tendon"
+          },
+          {
+            "id": "c",
+            "text": "Biceps tendon"
+          },
+          {
+            "id": "d",
+            "text": "Quadriceps tendon"
+          }
+        ],
+        "explanation": "The Achilles tendon runs down the back of the ankle and attaches to the heel bone."
+      },
+      "pt-PT": {
+        "prompt": "Ao ficares em bicos de pés, que tendão transmite ao calcanhar a força da barriga da perna?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Tendão de Aquiles"
+          },
+          {
+            "id": "b",
+            "text": "Tendão rotuliano"
+          },
+          {
+            "id": "c",
+            "text": "Tendão do bicípite"
+          },
+          {
+            "id": "d",
+            "text": "Tendão do quadricípite"
+          }
+        ],
+        "explanation": "O tendão de Aquiles passa por trás do tornozelo e fixa-se no calcâneo, o osso do calcanhar."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "human-body",
+      "muscles"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://my.clevelandclinic.org/health/body/achilles-tendon-calcaneal-tendon"
+      ]
+    }
+  },
+  {
+    "id": "science-0100",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "What does the diaphragm do as you breathe in quietly?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Relaxes and rises"
+          },
+          {
+            "id": "b",
+            "text": "Contracts and moves down"
+          },
+          {
+            "id": "c",
+            "text": "Contracts and rises"
+          },
+          {
+            "id": "d",
+            "text": "Stays still"
+          }
+        ],
+        "explanation": "As the diaphragm moves down, the chest cavity expands and air flows into the lungs."
+      },
+      "pt-PT": {
+        "prompt": "O que faz o diafragma quando inspiras em repouso?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Relaxa e sobe"
+          },
+          {
+            "id": "b",
+            "text": "Contrai-se e desce"
+          },
+          {
+            "id": "c",
+            "text": "Contrai-se e sobe"
+          },
+          {
+            "id": "d",
+            "text": "Fica imóvel"
+          }
+        ],
+        "explanation": "Ao descer, o diafragma aumenta o espaço na caixa torácica e o ar entra nos pulmões."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "human-body",
+      "muscles"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.nhlbi.nih.gov/health/lungs/breathing-benefits"
+      ]
+    }
+  },
+  {
+    "id": "science-0101",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "Where in your body is cardiac muscle found?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Heart"
+          },
+          {
+            "id": "b",
+            "text": "Stomach"
+          },
+          {
+            "id": "c",
+            "text": "Tongue"
+          },
+          {
+            "id": "d",
+            "text": "Bladder"
+          }
+        ],
+        "explanation": "Cardiac muscle contracts and relaxes with each heartbeat, pumping blood without conscious effort."
+      },
+      "pt-PT": {
+        "prompt": "Onde se encontra o músculo cardíaco?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Coração"
+          },
+          {
+            "id": "b",
+            "text": "Estômago"
+          },
+          {
+            "id": "c",
+            "text": "Língua"
+          },
+          {
+            "id": "d",
+            "text": "Bexiga"
+          }
+        ],
+        "explanation": "O músculo cardíaco contrai-se e relaxa a cada batimento, bombeando sangue sem esforço consciente."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "human-body",
+      "muscles"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://my.clevelandclinic.org/health/body/21887-muscle"
+      ]
+    }
+  },
+  {
+    "id": "science-0102",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "What type of muscle pushes food along your small intestine?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Cardiac muscle"
+          },
+          {
+            "id": "b",
+            "text": "Skeletal muscle"
+          },
+          {
+            "id": "c",
+            "text": "No muscle is involved"
+          },
+          {
+            "id": "d",
+            "text": "Smooth muscle"
+          }
+        ],
+        "explanation": "Waves of smooth muscle contraction move food along. This process is called peristalsis."
+      },
+      "pt-PT": {
+        "prompt": "Que tipo de músculo faz avançar os alimentos no intestino delgado?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Músculo cardíaco"
+          },
+          {
+            "id": "b",
+            "text": "Músculo esquelético"
+          },
+          {
+            "id": "c",
+            "text": "Não intervêm músculos"
+          },
+          {
+            "id": "d",
+            "text": "Músculo liso"
+          }
+        ],
+        "explanation": "Ondas de contração do músculo liso fazem avançar os alimentos. É o peristaltismo."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "human-body",
+      "muscles"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://my.clevelandclinic.org/health/body/21887-muscle",
+        "https://www.niddk.nih.gov/health-information/digestive-diseases/digestive-system-how-it-works"
+      ]
+    }
+  },
+  {
+    "id": "science-0103",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "Which movement usually comes under your conscious control?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Beating of your heart"
+          },
+          {
+            "id": "b",
+            "text": "Food moving in your gut"
+          },
+          {
+            "id": "c",
+            "text": "Waving your hand"
+          },
+          {
+            "id": "d",
+            "text": "Pupil response to light"
+          }
+        ],
+        "explanation": "You can choose to activate skeletal muscles in your arm. Many internal muscles work automatically."
+      },
+      "pt-PT": {
+        "prompt": "Qual destes movimentos costumas controlar de forma voluntária?",
+        "options": [
+          {
+            "id": "a",
+            "text": "O bater do coração"
+          },
+          {
+            "id": "b",
+            "text": "O trânsito intestinal"
+          },
+          {
+            "id": "c",
+            "text": "Acenar com a mão"
+          },
+          {
+            "id": "d",
+            "text": "A reação da pupila à luz"
+          }
+        ],
+        "explanation": "Podes ativar os músculos esqueléticos do braço à vontade. Muitos músculos internos agem automaticamente."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "human-body",
+      "muscles"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://my.clevelandclinic.org/health/body/21787-skeletal-muscle"
+      ]
+    }
+  },
+  {
+    "id": "science-0104",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "Which muscle fibres are best suited to a short, explosive sprint?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Slow-twitch fibres"
+          },
+          {
+            "id": "b",
+            "text": "Smooth muscle fibres"
+          },
+          {
+            "id": "c",
+            "text": "Cardiac muscle fibres"
+          },
+          {
+            "id": "d",
+            "text": "Fast-twitch fibres"
+          }
+        ],
+        "explanation": "Fast-twitch fibres contract rapidly for bursts of power. Slow-twitch fibres are better for endurance."
+      },
+      "pt-PT": {
+        "prompt": "Que fibras musculares são mais adequadas para um sprint curto e explosivo?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Fibras de contração lenta"
+          },
+          {
+            "id": "b",
+            "text": "Fibras musculares lisas"
+          },
+          {
+            "id": "c",
+            "text": "Fibras cardíacas"
+          },
+          {
+            "id": "d",
+            "text": "Fibras de contração rápida"
+          }
+        ],
+        "explanation": "As fibras rápidas geram força em pouco tempo. As lentas são mais adequadas a esforços prolongados."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "human-body",
+      "muscles"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://my.clevelandclinic.org/health/body/21887-muscle",
+        "https://health.clevelandclinic.org/slow-twitch-muscle-fibers"
+      ]
+    }
+  },
+  {
+    "id": "science-0105",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Why are some back muscles still active when you stand still?",
+        "options": [
+          {
+            "id": "a",
+            "text": "To make blood cells"
+          },
+          {
+            "id": "b",
+            "text": "To digest food"
+          },
+          {
+            "id": "c",
+            "text": "To maintain posture"
+          },
+          {
+            "id": "d",
+            "text": "To absorb calcium"
+          }
+        ],
+        "explanation": "Small adjustments in muscle tension keep your body upright against gravity."
+      },
+      "pt-PT": {
+        "prompt": "Porque estão alguns músculos das costas ativos mesmo quando estás de pé sem te mexeres?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Para produzir sangue"
+          },
+          {
+            "id": "b",
+            "text": "Para digerir alimentos"
+          },
+          {
+            "id": "c",
+            "text": "Para manter a postura"
+          },
+          {
+            "id": "d",
+            "text": "Para absorver cálcio"
+          }
+        ],
+        "explanation": "Pequenos ajustes na tensão muscular mantêm o corpo direito contra a ação da gravidade."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "human-body",
+      "muscles"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://my.clevelandclinic.org/health/body/21787-skeletal-muscle",
+        "https://my.clevelandclinic.org/health/body/21887-muscle"
+      ]
+    }
+  },
+  {
+    "id": "science-0106",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "What do we call a nerve cell that sends and receives signals?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Platelet"
+          },
+          {
+            "id": "b",
+            "text": "Neuron"
+          },
+          {
+            "id": "c",
+            "text": "Red blood cell"
+          },
+          {
+            "id": "d",
+            "text": "Muscle fibre"
+          }
+        ],
+        "explanation": "Neurons pass messages around the body. Networks of them let you think, feel and move."
+      },
+      "pt-PT": {
+        "prompt": "Como se chama uma célula nervosa que envia e recebe sinais?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Plaqueta"
+          },
+          {
+            "id": "b",
+            "text": "Neurónio"
+          },
+          {
+            "id": "c",
+            "text": "Glóbulo vermelho"
+          },
+          {
+            "id": "d",
+            "text": "Fibra muscular"
+          }
+        ],
+        "explanation": "Os neurónios transmitem mensagens pelo corpo. As suas redes permitem pensar, sentir e mover o corpo."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "human-body",
+      "brain"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-life-and-death-neuron"
+      ]
+    }
+  },
+  {
+    "id": "science-0107",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Which part of a typical neuron carries signals away from the cell body?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Axon"
+          },
+          {
+            "id": "b",
+            "text": "Dendrite"
+          },
+          {
+            "id": "c",
+            "text": "Nucleus"
+          },
+          {
+            "id": "d",
+            "text": "Myelin sheath"
+          }
+        ],
+        "explanation": "An electrical signal travels along the axon towards another cell, sometimes all the way to a muscle."
+      },
+      "pt-PT": {
+        "prompt": "Que parte de um neurónio típico conduz sinais para longe do corpo celular?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Axónio"
+          },
+          {
+            "id": "b",
+            "text": "Dendrite"
+          },
+          {
+            "id": "c",
+            "text": "Núcleo"
+          },
+          {
+            "id": "d",
+            "text": "Bainha de mielina"
+          }
+        ],
+        "explanation": "O sinal elétrico percorre o axónio em direção a outra célula, que pode até ser uma célula muscular."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "human-body",
+      "brain"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain",
+        "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-life-and-death-neuron"
+      ]
+    }
+  },
+  {
+    "id": "science-0108",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "How does the myelin sheath around an axon help a nerve signal?",
+        "options": [
+          {
+            "id": "a",
+            "text": "It stores the signal"
+          },
+          {
+            "id": "b",
+            "text": "It speeds up transmission"
+          },
+          {
+            "id": "c",
+            "text": "It turns it into light"
+          },
+          {
+            "id": "d",
+            "text": "It blocks all signals"
+          }
+        ],
+        "explanation": "Myelin insulates the axon. The electrical impulse jumps between gaps in this insulating layer."
+      },
+      "pt-PT": {
+        "prompt": "Como ajuda a bainha de mielina que envolve um axónio a transmitir um sinal nervoso?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Armazena o sinal"
+          },
+          {
+            "id": "b",
+            "text": "Acelera a transmissão"
+          },
+          {
+            "id": "c",
+            "text": "Converte-o em luz"
+          },
+          {
+            "id": "d",
+            "text": "Bloqueia todos os sinais"
+          }
+        ],
+        "explanation": "A mielina isola o axónio. O impulso elétrico salta entre pequenas interrupções nessa camada isolante."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "human-body",
+      "brain"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain",
+        "https://my.clevelandclinic.org/health/body/22974-myelin-sheath"
+      ]
+    }
+  },
+  {
+    "id": "science-0109",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "What carries a message across the gap at a chemical synapse?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Neurotransmitters"
+          },
+          {
+            "id": "b",
+            "text": "Red blood cells"
+          },
+          {
+            "id": "c",
+            "text": "Sound waves"
+          },
+          {
+            "id": "d",
+            "text": "Myelin"
+          }
+        ],
+        "explanation": "One neuron releases these molecules. They cross the gap and bind to receptors on the next cell."
+      },
+      "pt-PT": {
+        "prompt": "O que leva a mensagem de um lado ao outro da fenda numa sinapse química?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Neurotransmissores"
+          },
+          {
+            "id": "b",
+            "text": "Glóbulos vermelhos"
+          },
+          {
+            "id": "c",
+            "text": "Ondas sonoras"
+          },
+          {
+            "id": "d",
+            "text": "Mielina"
+          }
+        ],
+        "explanation": "Um neurónio liberta estas moléculas. Elas atravessam a fenda e ligam-se a recetores da célula seguinte."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "human-body",
+      "brain"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-life-and-death-neuron",
+        "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain"
+      ]
+    }
+  },
+  {
+    "id": "science-0110",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Which part of the brain helps you balance and coordinate movements when riding a bike?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Hippocampus"
+          },
+          {
+            "id": "b",
+            "text": "Occipital lobe"
+          },
+          {
+            "id": "c",
+            "text": "Pituitary gland"
+          },
+          {
+            "id": "d",
+            "text": "Cerebellum"
+          }
+        ],
+        "explanation": "The cerebellum fine-tunes movements, helping you keep your balance as you steer and pedal."
+      },
+      "pt-PT": {
+        "prompt": "Que parte do encéfalo ajuda a manter o equilíbrio e a coordenar movimentos ao andar de bicicleta?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Hipocampo"
+          },
+          {
+            "id": "b",
+            "text": "Lobo occipital"
+          },
+          {
+            "id": "c",
+            "text": "Hipófise"
+          },
+          {
+            "id": "d",
+            "text": "Cerebelo"
+          }
+        ],
+        "explanation": "O cerebelo ajusta os movimentos e ajuda a manter o equilíbrio enquanto pedalas e viras o guiador."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "human-body",
+      "brain"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.hopkinsmedicine.org/health/conditions-and-diseases/anatomy-of-the-brain"
+      ]
+    }
+  },
+  {
+    "id": "science-0111",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Which lobe at the back of your brain processes visual information?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Frontal lobe"
+          },
+          {
+            "id": "b",
+            "text": "Temporal lobe"
+          },
+          {
+            "id": "c",
+            "text": "Occipital lobe"
+          },
+          {
+            "id": "d",
+            "text": "Parietal lobe"
+          }
+        ],
+        "explanation": "Your eyes detect light. The visual cortex in the occipital lobe helps turn signals into what you see."
+      },
+      "pt-PT": {
+        "prompt": "Que lobo, na parte de trás do cérebro, processa a informação visual?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Lobo frontal"
+          },
+          {
+            "id": "b",
+            "text": "Lobo temporal"
+          },
+          {
+            "id": "c",
+            "text": "Lobo occipital"
+          },
+          {
+            "id": "d",
+            "text": "Lobo parietal"
+          }
+        ],
+        "explanation": "Os olhos detetam luz. O córtex visual do lobo occipital ajuda a transformar os sinais no que vês."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "human-body",
+      "brain"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.hopkinsmedicine.org/health/conditions-and-diseases/anatomy-of-the-brain"
+      ]
+    }
+  },
+  {
+    "id": "science-0112",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "Which seahorse-shaped brain structure helps you remember a new route home?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Thalamus"
+          },
+          {
+            "id": "b",
+            "text": "Cerebellum"
+          },
+          {
+            "id": "c",
+            "text": "Medulla oblongata"
+          },
+          {
+            "id": "d",
+            "text": "Hippocampus"
+          }
+        ],
+        "explanation": "The hippocampus helps form new memories and supports navigation through familiar places."
+      },
+      "pt-PT": {
+        "prompt": "Que estrutura cerebral em forma de cavalo-marinho ajuda a recordar um novo caminho para casa?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Tálamo"
+          },
+          {
+            "id": "b",
+            "text": "Cerebelo"
+          },
+          {
+            "id": "c",
+            "text": "Bolbo raquidiano"
+          },
+          {
+            "id": "d",
+            "text": "Hipocampo"
+          }
+        ],
+        "explanation": "O hipocampo ajuda a formar novas memórias e a orientarmo-nos em locais conhecidos."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "human-body",
+      "brain"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.hopkinsmedicine.org/health/conditions-and-diseases/anatomy-of-the-brain"
+      ]
+    }
+  },
+  {
+    "id": "science-0113",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "Which part of the brain helps regulate body temperature, hunger and thirst?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Hippocampus"
+          },
+          {
+            "id": "b",
+            "text": "Cerebellum"
+          },
+          {
+            "id": "c",
+            "text": "Hypothalamus"
+          },
+          {
+            "id": "d",
+            "text": "Visual cortex"
+          }
+        ],
+        "explanation": "The hypothalamus helps keep internal conditions stable. It also helps set your sleep schedule."
+      },
+      "pt-PT": {
+        "prompt": "Que parte do encéfalo ajuda a regular a temperatura corporal, a fome e a sede?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Hipocampo"
+          },
+          {
+            "id": "b",
+            "text": "Cerebelo"
+          },
+          {
+            "id": "c",
+            "text": "Hipotálamo"
+          },
+          {
+            "id": "d",
+            "text": "Córtex visual"
+          }
+        ],
+        "explanation": "O hipotálamo ajuda a manter estáveis as condições internas do corpo. Também regula o ritmo do sono."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "human-body",
+      "brain"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.hopkinsmedicine.org/health/conditions-and-diseases/anatomy-of-the-brain"
+      ]
+    }
+  },
+  {
+    "id": "science-0114",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Which part of the brain helps keep you breathing while you sleep?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Visual cortex"
+          },
+          {
+            "id": "b",
+            "text": "Brainstem"
+          },
+          {
+            "id": "c",
+            "text": "Hippocampus"
+          },
+          {
+            "id": "d",
+            "text": "Parietal lobe"
+          }
+        ],
+        "explanation": "The medulla, low in the brainstem, helps regulate breathing and heart rate automatically."
+      },
+      "pt-PT": {
+        "prompt": "Que parte do encéfalo ajuda a manter a respiração enquanto dormes?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Córtex visual"
+          },
+          {
+            "id": "b",
+            "text": "Tronco cerebral"
+          },
+          {
+            "id": "c",
+            "text": "Hipocampo"
+          },
+          {
+            "id": "d",
+            "text": "Lobo parietal"
+          }
+        ],
+        "explanation": "O bolbo raquidiano, na base do tronco cerebral, ajuda a regular a respiração e o ritmo cardíaco."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "human-body",
+      "brain"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.hopkinsmedicine.org/health/conditions-and-diseases/anatomy-of-the-brain"
+      ]
+    }
+  },
+  {
+    "id": "science-0115",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "What carries nerve messages between your brain and your legs through a canal in your spine?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Spinal cord"
+          },
+          {
+            "id": "b",
+            "text": "Bone marrow"
+          },
+          {
+            "id": "c",
+            "text": "Achilles tendon"
+          },
+          {
+            "id": "d",
+            "text": "Optic nerve"
+          }
+        ],
+        "explanation": "The vertebrae protect the spinal cord, which carries sensory signals up and movement commands down."
+      },
+      "pt-PT": {
+        "prompt": "O que transmite sinais nervosos entre o encéfalo e as pernas por um canal na coluna vertebral?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Medula espinal"
+          },
+          {
+            "id": "b",
+            "text": "Medula óssea"
+          },
+          {
+            "id": "c",
+            "text": "Tendão de Aquiles"
+          },
+          {
+            "id": "d",
+            "text": "Nervo ótico"
+          }
+        ],
+        "explanation": "As vértebras protegem a medula espinal. Por ela sobem sinais sensoriais e descem ordens de movimento."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "human-body",
+      "brain"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.hopkinsmedicine.org/health/conditions-and-diseases/anatomy-of-the-brain"
+      ]
+    }
+  },
+  {
+    "id": "science-0116",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "Which mineral does vitamin D help your intestine absorb to build strong bones?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Iron"
+          },
+          {
+            "id": "b",
+            "text": "Calcium"
+          },
+          {
+            "id": "c",
+            "text": "Sodium"
+          },
+          {
+            "id": "d",
+            "text": "Potassium"
+          }
+        ],
+        "explanation": "Vitamin D helps calcium enter the bloodstream from food. Bones and teeth use calcium for strength."
+      },
+      "pt-PT": {
+        "prompt": "A vitamina D facilita a absorção intestinal de que mineral importante para os ossos?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Ferro"
+          },
+          {
+            "id": "b",
+            "text": "Cálcio"
+          },
+          {
+            "id": "c",
+            "text": "Sódio"
+          },
+          {
+            "id": "d",
+            "text": "Potássio"
+          }
+        ],
+        "explanation": "A vitamina D ajuda o cálcio a passar dos alimentos para o sangue. O cálcio fortalece ossos e dentes."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "human-body",
+      "vitamins"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://medlineplus.gov/ency/article/002399.htm",
+        "https://ods.od.nih.gov/factsheets/VitaminD-HealthProfessional/"
+      ]
+    }
+  },
+  {
+    "id": "science-0117",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "Which vitamin can your skin make when exposed to sunlight?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Vitamin D"
+          },
+          {
+            "id": "b",
+            "text": "Vitamin C"
+          },
+          {
+            "id": "c",
+            "text": "Vitamin B12"
+          },
+          {
+            "id": "d",
+            "text": "Vitamin K"
+          }
+        ],
+        "explanation": "Ultraviolet B rays start a chemical reaction in the skin that produces vitamin D."
+      },
+      "pt-PT": {
+        "prompt": "Que vitamina pode a pele produzir quando é exposta à luz solar?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Vitamina D"
+          },
+          {
+            "id": "b",
+            "text": "Vitamina C"
+          },
+          {
+            "id": "c",
+            "text": "Vitamina B12"
+          },
+          {
+            "id": "d",
+            "text": "Vitamina K"
+          }
+        ],
+        "explanation": "Os raios ultravioleta B iniciam na pele uma reação química que produz vitamina D."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "human-body",
+      "vitamins"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://ods.od.nih.gov/factsheets/VitaminD-HealthProfessional/"
+      ]
+    }
+  },
+  {
+    "id": "science-0118",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Which vitamin helps your eyes adjust to dim light?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Vitamin K"
+          },
+          {
+            "id": "b",
+            "text": "Vitamin C"
+          },
+          {
+            "id": "c",
+            "text": "Vitamin B1"
+          },
+          {
+            "id": "d",
+            "text": "Vitamin A"
+          }
+        ],
+        "explanation": "Vitamin A is part of rhodopsin, a light-sensitive protein in the retina that helps you see in the dark."
+      },
+      "pt-PT": {
+        "prompt": "Que vitamina ajuda os olhos a adaptarem-se a ambientes com pouca luz?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Vitamina K"
+          },
+          {
+            "id": "b",
+            "text": "Vitamina C"
+          },
+          {
+            "id": "c",
+            "text": "Vitamina B1"
+          },
+          {
+            "id": "d",
+            "text": "Vitamina A"
+          }
+        ],
+        "explanation": "A vitamina A faz parte da rodopsina, uma proteína da retina que ajuda a ver quando há pouca luz."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "human-body",
+      "vitamins"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://ods.od.nih.gov/factsheets/vitamina-HealthProfessional/"
+      ]
+    }
+  },
+  {
+    "id": "science-0119",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Which vitamin helps your body make proteins that allow blood to clot?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Vitamin D"
+          },
+          {
+            "id": "b",
+            "text": "Vitamin B2"
+          },
+          {
+            "id": "c",
+            "text": "Vitamin K"
+          },
+          {
+            "id": "d",
+            "text": "Vitamin A"
+          }
+        ],
+        "explanation": "When you cut yourself, clotting proteins work together to help stop the bleeding."
+      },
+      "pt-PT": {
+        "prompt": "Que vitamina ajuda o corpo a produzir proteínas necessárias à coagulação do sangue?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Vitamina D"
+          },
+          {
+            "id": "b",
+            "text": "Vitamina B2"
+          },
+          {
+            "id": "c",
+            "text": "Vitamina K"
+          },
+          {
+            "id": "d",
+            "text": "Vitamina A"
+          }
+        ],
+        "explanation": "Quando te cortas, as proteínas da coagulação atuam em conjunto para ajudar a estancar o sangue."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "human-body",
+      "vitamins"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://ods.od.nih.gov/factsheets/vitaminK-HealthProfessional/"
+      ]
+    }
+  },
+  {
+    "id": "science-0120",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Which protein does vitamin C help your body make to repair a cut in the skin?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Haemoglobin"
+          },
+          {
+            "id": "b",
+            "text": "Insulin"
+          },
+          {
+            "id": "c",
+            "text": "Myosin"
+          },
+          {
+            "id": "d",
+            "text": "Collagen"
+          }
+        ],
+        "explanation": "Collagen forms strong fibres that support skin and other connective tissues as they heal."
+      },
+      "pt-PT": {
+        "prompt": "A vitamina C ajuda o corpo a produzir que proteína para reparar um corte na pele?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Hemoglobina"
+          },
+          {
+            "id": "b",
+            "text": "Insulina"
+          },
+          {
+            "id": "c",
+            "text": "Miosina"
+          },
+          {
+            "id": "d",
+            "text": "Colagénio"
+          }
+        ],
+        "explanation": "O colagénio forma fibras resistentes que dão suporte à pele e a outros tecidos durante a cicatrização."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "human-body",
+      "vitamins"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://ods.od.nih.gov/factsheets/VitaminC-HealthProfessional/"
+      ]
+    }
+  },
+  {
+    "id": "science-0121",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "food"
+    ],
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "A squeeze of lemon adds vitamin C to lentils. Which mineral can this make easier to absorb?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Sodium"
+          },
+          {
+            "id": "b",
+            "text": "Potassium"
+          },
+          {
+            "id": "c",
+            "text": "Iron"
+          },
+          {
+            "id": "d",
+            "text": "Calcium"
+          }
+        ],
+        "explanation": "Vitamin C helps the body absorb the form of iron found in plant foods such as lentils."
+      },
+      "pt-PT": {
+        "prompt": "Umas gotas de limão dão vitamina C às lentilhas. Que mineral se torna assim mais fácil de absorver?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Sódio"
+          },
+          {
+            "id": "b",
+            "text": "Potássio"
+          },
+          {
+            "id": "c",
+            "text": "Ferro"
+          },
+          {
+            "id": "d",
+            "text": "Cálcio"
+          }
+        ],
+        "explanation": "A vitamina C facilita a absorção do tipo de ferro presente em alimentos vegetais como as lentilhas."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "human-body",
+      "vitamins"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://ods.od.nih.gov/factsheets/VitaminC-HealthProfessional/"
+      ]
+    }
+  },
+  {
+    "id": "science-0122",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "Which vitamin helps maintain nerve cells and form red blood cells, and is also called cobalamin?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Vitamin K"
+          },
+          {
+            "id": "b",
+            "text": "Vitamin B12"
+          },
+          {
+            "id": "c",
+            "text": "Vitamin A"
+          },
+          {
+            "id": "d",
+            "text": "Vitamin D"
+          }
+        ],
+        "explanation": "Vitamin B12 supports the nervous system and helps bone marrow produce healthy red blood cells."
+      },
+      "pt-PT": {
+        "prompt": "Que vitamina, também chamada cobalamina, ajuda a manter os neurónios e a formar glóbulos vermelhos?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Vitamina K"
+          },
+          {
+            "id": "b",
+            "text": "Vitamina B12"
+          },
+          {
+            "id": "c",
+            "text": "Vitamina A"
+          },
+          {
+            "id": "d",
+            "text": "Vitamina D"
+          }
+        ],
+        "explanation": "A vitamina B12 ajuda o sistema nervoso a funcionar e a medula óssea a produzir glóbulos vermelhos."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "human-body",
+      "vitamins"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://medlineplus.gov/ency/article/002399.htm",
+        "https://ods.od.nih.gov/factsheets/VitaminB12-HealthProfessional/"
+      ]
+    }
+  },
+  {
+    "id": "science-0123",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "Cells need folate (vitamin B9) to copy which molecule before they divide?",
+        "options": [
+          {
+            "id": "a",
+            "text": "DNA"
+          },
+          {
+            "id": "b",
+            "text": "Cholesterol"
+          },
+          {
+            "id": "c",
+            "text": "Glucose"
+          },
+          {
+            "id": "d",
+            "text": "Vitamin C"
+          }
+        ],
+        "explanation": "Folate helps cells make DNA so that each new cell can receive a copy of the genetic instructions."
+      },
+      "pt-PT": {
+        "prompt": "Antes de se dividirem, as células precisam de folato (vitamina B9) para copiar que molécula?",
+        "options": [
+          {
+            "id": "a",
+            "text": "ADN"
+          },
+          {
+            "id": "b",
+            "text": "Colesterol"
+          },
+          {
+            "id": "c",
+            "text": "Glicose"
+          },
+          {
+            "id": "d",
+            "text": "Vitamina C"
+          }
+        ],
+        "explanation": "O folato ajuda a produzir ADN para que cada nova célula receba uma cópia das instruções genéticas."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "human-body",
+      "vitamins"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://medlineplus.gov/ency/article/002399.htm",
+        "https://ods.od.nih.gov/factsheets/Folate-HealthProfessional/"
+      ]
+    }
+  },
+  {
+    "id": "science-0124",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Which vitamin acts as an antioxidant that helps protect cell membranes?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Vitamin K"
+          },
+          {
+            "id": "b",
+            "text": "Vitamin E"
+          },
+          {
+            "id": "c",
+            "text": "Vitamin B1"
+          },
+          {
+            "id": "d",
+            "text": "Vitamin D"
+          }
+        ],
+        "explanation": "Vitamin E helps shield fats in cell membranes from damage caused by free radicals."
+      },
+      "pt-PT": {
+        "prompt": "Que vitamina atua como antioxidante e ajuda a proteger as membranas das células?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Vitamina K"
+          },
+          {
+            "id": "b",
+            "text": "Vitamina E"
+          },
+          {
+            "id": "c",
+            "text": "Vitamina B1"
+          },
+          {
+            "id": "d",
+            "text": "Vitamina D"
+          }
+        ],
+        "explanation": "A vitamina E protege as gorduras das membranas celulares dos danos causados pelos radicais livres."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "human-body",
+      "vitamins"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://ods.od.nih.gov/factsheets/VitaminE-HealthProfessional/"
+      ]
+    }
+  },
+  {
+    "id": "science-0125",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "food"
+    ],
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "Which group of vitamins is easier to absorb when a meal contains some fat?",
+        "options": [
+          {
+            "id": "a",
+            "text": "A, D, E and K"
+          },
+          {
+            "id": "b",
+            "text": "B1, B2, B6 and C"
+          },
+          {
+            "id": "c",
+            "text": "A, B12, C and D"
+          },
+          {
+            "id": "d",
+            "text": "C, D, E and K"
+          }
+        ],
+        "explanation": "These four vitamins dissolve in fat. The body can store them in the liver and fatty tissue."
+      },
+      "pt-PT": {
+        "prompt": "Que grupo de vitaminas é mais fácil de absorver quando a refeição contém alguma gordura?",
+        "options": [
+          {
+            "id": "a",
+            "text": "A, D, E e K"
+          },
+          {
+            "id": "b",
+            "text": "B1, B2, B6 e C"
+          },
+          {
+            "id": "c",
+            "text": "A, B12, C e D"
+          },
+          {
+            "id": "d",
+            "text": "C, D, E e K"
+          }
+        ],
+        "explanation": "Estas quatro vitaminas dissolvem-se em gordura. O corpo pode armazená-las no fígado e no tecido adiposo."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "human-body",
+      "vitamins"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://medlineplus.gov/ency/article/002399.htm"
+      ]
+    }
   }
 ]

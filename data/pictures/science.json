@@ -10,5 +10,23 @@
     {"id":"pic-plant-stem","difficulty":"easy","en":["Stem","Roots","Leaves","Flower"],"pt-PT":["Caule","Raízes","Folhas","Flor"]},
     {"id":"pic-plant-leaves","difficulty":"easy","en":["Leaves","Flower","Stem","Roots"],"pt-PT":["Folhas","Flor","Caule","Raízes"]},
     {"id":"pic-plant-flower","difficulty":"easy","en":["Flower","Leaves","Stem","Roots"],"pt-PT":["Flor","Folhas","Caule","Raízes"]}
+  ],
+  "organs": [
+    {"id":"pic-body-heart","difficulty":"easy","en":["Heart","Liver","Stomach","Lungs"],"pt-PT":["Coração","Fígado","Estômago","Pulmões"]},
+    {"id":"pic-body-lungs","difficulty":"easy","en":["Lungs","Kidneys","Liver","Stomach"],"pt-PT":["Pulmões","Rins","Fígado","Estômago"]},
+    {"id":"pic-body-liver","difficulty":"medium","en":["Liver","Pancreas","Stomach","Spleen"],"pt-PT":["Fígado","Pâncreas","Estômago","Baço"]},
+    {"id":"pic-body-stomach","difficulty":"easy","en":["Stomach","Liver","Bladder","Heart"],"pt-PT":["Estômago","Fígado","Bexiga","Coração"]}
+  ],
+  "bones": [
+    {"id":"pic-leg-femur","difficulty":"easy","en":["Femur","Tibia","Fibula","Patella"],"pt-PT":["Fémur","Tíbia","Perónio","Rótula"]},
+    {"id":"pic-leg-patella","difficulty":"easy","en":["Patella","Tibia","Femur","Fibula"],"pt-PT":["Rótula","Tíbia","Fémur","Perónio"]},
+    {"id":"pic-leg-tibia","difficulty":"medium","en":["Tibia","Femur","Patella","Fibula"],"pt-PT":["Tíbia","Fémur","Rótula","Perónio"]},
+    {"id":"pic-leg-fibula","difficulty":"medium","en":["Fibula","Patella","Tibia","Femur"],"pt-PT":["Perónio","Rótula","Tíbia","Fémur"]}
+  ],
+  "neurons": [
+    {"id":"pic-neuron-dendrites","difficulty":"medium","en":["Dendrites","Axon","Myelin sheath","Cell body"],"pt-PT":["Dendrites","Axónio","Bainha de mielina","Corpo celular"]},
+    {"id":"pic-neuron-soma","difficulty":"medium","en":["Cell body","Axon","Myelin sheath","Dendrites"],"pt-PT":["Corpo celular","Axónio","Bainha de mielina","Dendrites"]},
+    {"id":"pic-neuron-axon","difficulty":"hard","en":["Axon","Dendrites","Cell body","Myelin sheath"],"pt-PT":["Axónio","Dendrites","Corpo celular","Bainha de mielina"]},
+    {"id":"pic-neuron-myelin","difficulty":"hard","en":["Myelin sheath","Cell body","Axon","Dendrites"],"pt-PT":["Bainha de mielina","Corpo celular","Axónio","Dendrites"]}
   ]
 }

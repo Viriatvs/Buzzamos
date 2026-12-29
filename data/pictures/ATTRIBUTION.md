@@ -8,9 +8,11 @@ To rebuild `frames.json` offline after installing project dependencies, run `nod
 
 ## Science diagrams
 
-The eight original diagrams in `science-frames.json` illustrate molecules and plant parts. The bilingual answers are in `science.json`. Run `node --import tsx scripts/render-science.ts` from the project root to redraw the diagrams and generate all 15 frames per picture offline.
+The 20 original diagrams in `science-frames.json` illustrate molecules, plant parts, organs, leg bones and parts of a neuron. The bilingual answers are in `science.json`. Run `node --import tsx scripts/render-science.ts` from the project root to redraw the diagrams and generate all 15 frames per picture offline.
 
 The models use element symbols and schematic bonds. See the [American Chemical Society's introduction to covalent bonding](https://www.acs.org/middleschoolchemistry/lessonplans/chapter4/lesson4.html) and Oregon State University's guides to [vegetative](https://extension.oregonstate.edu/catalog/em-9904-vegetative-plant-parts) and [reproductive](https://extension.oregonstate.edu/catalog/em-9900-reproductive-plant-parts) plant parts.
+
+The 12 anatomy diagrams in [the drawing script](../../scripts/anatomy.ts) use arrows and colour to mark each structure. The torso and leg are shown from the front. References include the NIH guides to [lungs](https://www.nhlbi.nih.gov/health/lungs/respiratory-system) and [digestion](https://www.niddk.nih.gov/health-information/digestive-diseases/digestive-system-how-it-works), Cleveland Clinic's guides to the [kneecap](https://my.clevelandclinic.org/health/body/25038-patella) and [lower leg bones](https://my.clevelandclinic.org/health/body/23122-fibula-calf-bone), and Johns Hopkins Medicine's [nerve cell diagram](https://www.hopkinsmedicine.org/health/conditions-and-diseases/anatomy-of-the-brain).
 
 ## Movie stills
 

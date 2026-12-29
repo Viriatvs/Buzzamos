@@ -1,6 +1,7 @@
 import {writeFileSync} from 'node:fs'
 import sharp from 'sharp'
 import science from '../data/pictures/science.json'
+import {anatomy} from './anatomy'
 import {makeFrames,uploadSide} from '../server/render'
 
 // Draw the element symbols as paths so the offline build needs no system fonts.
@@ -63,7 +64,7 @@ function plant(id:string){
 }
 
 const frames:Record<string,string[]>={}
-for(const {id} of [...science.molecules,...science.plants]){
+for(const {id} of Object.values(science).flat()){
  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${uploadSide}" height="${uploadSide}" viewBox="0 0 432 432">
   <defs>
    <radialGradient id="H" cx=".35" cy=".25" r=".75"><stop stop-color="white"/><stop offset="1" stop-color="#b9dae8"/></radialGradient>
@@ -71,7 +72,7 @@ for(const {id} of [...science.molecules,...science.plants]){
    <radialGradient id="C" cx=".35" cy=".25" r=".75"><stop stop-color="#516681"/><stop offset="1" stop-color="#182844"/></radialGradient>
   </defs>
   <rect width="432" height="432" fill="#edf8ff"/>
-  ${molecules[id]??plant(id)}
+  ${molecules[id]??(id in pointers?plant(id):anatomy(id))}
  </svg>`
  frames[id]=await makeFrames(await sharp(Buffer.from(svg)).png().toBuffer())
 }
