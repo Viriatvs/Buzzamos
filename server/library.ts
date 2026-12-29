@@ -5,6 +5,7 @@ import {existsSync,mkdirSync,readdirSync,readFileSync,renameSync,unlinkSync,writ
 import sharp from 'sharp'
 import type {z} from 'zod'
 import {mountImports,type Catalog,type Item} from './imports'
+import {mountDatabase} from './questionDatabase'
 import {fields,membership,categoryName,translated,validAnswers,validCategories,reservedCategories} from '../contributions'
 import {starterPictureSets,topicsFor,topicIds,type LibraryEntry,type LibraryWording,type Lang} from '../shared'
 import {type Bank} from './content'
@@ -119,7 +120,9 @@ export function mountLibrary(web:express.Express,bank:Bank,contentRoot:string|nu
   }
   next()
  })
- mountImports(web,{bank,contentRoot,gameActive,imageFrames,catalog:()=>catalog,commit,remove,insert,changed})
+ const host={bank,contentRoot,gameActive,imageFrames,catalog:()=>catalog,commit,remove,insert,changed}
+ mountImports(web,host)
+ mountDatabase(web,host,()=>entries(bank,'en'))
  web.get(path,(req,res)=>{res.set('X-Library-Storage',directory?'project':'memory').json(entries(bank,req.query.lang==='pt-PT'?'pt-PT':'en'))})
  web.get(path+'/categories',(_req,res)=>{res.json(catalog.labels)})
  web.delete(path+'/:id',(req,res)=>{

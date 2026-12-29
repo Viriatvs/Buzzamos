@@ -1,4 +1,9 @@
 .libactions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.questionDatabase{margin:14px 0 20px;scroll-margin-top:16px}
+.questionDatabase small{display:block;color:#ded6fa;margin-top:8px}
+.databaseReview{margin-top:14px;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--box);overflow-wrap:anywhere}
+.databaseReview .librow{color:var(--mint);cursor:pointer}
+.questionDatabase [role=alert]{color:#ffb6c1}
 .lib button.libdelete{color:#ffb6c1;border-color:#c56886;background:#421933}
 .lib button.libdelete:hover:enabled{color:white;border-color:#ffb6c1;background:#96264d}
 .lib article p{overflow-wrap:anywhere}

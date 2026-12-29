@@ -60,6 +60,14 @@ The ZIP limit is 200 MB, with up to 1,000 questions and 1,000 audio takes. Creat
 
 ## Question library
 
+### Transfer the question database
+
+In **Admin → Library**, choose **Export question database**. The ZIP contains `database.json` with the full active library in both languages, categories, answers and social prompts, plus a PNG in `images/` for each picture question. Search filters do not affect the export. These are the images stored by the game. Keep original high-resolution uploads separately. Store the ZIP privately because it includes correct answers.
+
+On the destination server, choose **Import question database** in the Library and select the ZIP (up to 200 MB). Review the counts and finish active games before confirming. By default only new question IDs and missing categories are added. To apply edits to matching IDs and restore entries deleted on the destination, select the overwrite checkbox. Questions absent from the ZIP stay on the destination. Social prompts must match the built-in set. Game settings, recordings, Creator package history and player data are separate.
+
+### Edit questions
+
 On the computer running the game, open [Question library](http://localhost:3000/library) directly. The library API accepts local requests only because it includes the answers. Search text, pictures or social prompts and open an entry to see its details.
 
 Choose **Add question**. For text, enter four distinct answers and mark the correct one. For pictures, upload a JPG, PNG or WebP up to 5 MB and 25 megapixels, with the subject near the centre. Give it a short answer name for Visual Snap. Pixel Reveal and Zoom Out also support a custom prompt and three wrong answers. Pictures support every built-in and custom category. Automatic choices come from the main category first, with other pictures filling any gaps.

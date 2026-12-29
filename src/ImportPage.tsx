@@ -58,6 +58,7 @@ export default function ImportPage({initial}:{initial:Lang}){
  <button onClick={()=>change(pt?'en':'pt-PT')}>{pt?'EN':'PT'}</button></div></nav>
  <header><div><small>★ BUZZAMOS CREATOR</small><h1>{t('Import','Importar')}</h1></div>
  <a href="/Buzzamos-Creator.zip" download className="conDownload"><Download size={19}/>{t('Download Creator','Descarregar Creator')}</a></header>
+ <a href="/library#database"><BookOpen size={18}/>{t('Import a question database ZIP in Library','Importar um ZIP da base de perguntas na Biblioteca')}</a>
  <section className="conPanel">
  <div className="conHeading"><h2><FileArchive/>{t('Import a package','Importar um pacote')}</h2>
  <button className="libgold" disabled={!index?.writable||busy} onClick={()=>input.current?.click()}><Upload size={19}/>{t('Choose ZIP','Escolher ZIP')}</button>

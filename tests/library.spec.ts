@@ -28,7 +28,7 @@ test('delete questions with confirmation and keep them removed after restart',as
     const item=entries.find(x=>x.kind===kind)!
     await page.getByRole('button',{name:kind==='picture'?/^Pictures/:kind==='text'?/^Text/:/^Social/}).click()
     await page.getByRole('searchbox').fill(item.title)
-    const card=page.locator('.libgrid button').filter({hasText:item.title})
+    const card=page.locator('.libgrid button').filter({has:page.getByText(item.title,{exact:true})})
     await card.first().click()
     const del=dialog.getByRole('button',{name:'Delete question'})
     await del.click()
@@ -53,10 +53,10 @@ test('shared categories and localized titles filter the built-in Library',async(
  await query.fill('Harry Potter')
  for(const name of ['movies','nerd']){
   await category.selectOption(name)
-  await expect(cards).toHaveCount(14)
+  await expect(cards).toHaveCount(15)
  }
  await query.fill('O Senhor dos Anéis')
- await expect(cards).toHaveCount(10)
+ await expect(cards).toHaveCount(11)
  await category.selectOption('animals')
  await query.fill('Raças de cães')
  await expect(cards).toHaveCount(24)

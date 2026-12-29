@@ -15,7 +15,7 @@ export type Catalog={
  deleted?:string[];edits?:Record<string,Item>;labels:CategoryLabels
  assignments:Record<string,z.infer<typeof membership>>;imports?:Record<string,ImportRecord>
 }
-type Host={
+export type Host={
  bank:Bank;contentRoot:string|null;gameActive:()=>boolean;imageFrames:(bytes:Buffer)=>Promise<string[]>
  catalog:()=>Catalog;commit:(next:Catalog)=>void;insert:(item:Item)=>void;remove:(id:string)=>void;changed:()=>void
 }
@@ -23,7 +23,7 @@ type Change={path:string;data?:Buffer|string}
 
 // Write every replacement before moving any live file. The catalog is the last
 // operation. A failed rename or catalog write restores the previous files.
-function publish(changes:Change[],commit:()=>void){
+export function publish(changes:Change[],commit:()=>void){
  const nonce=randomUUID()
  const backups=new Map<string,string>(),written:string[]=[],temps:string[]=[]
  try{

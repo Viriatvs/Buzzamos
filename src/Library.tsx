@@ -1,4 +1,5 @@
 import {Editor,LanguageTabs} from './QuestionEditor'
+import {QuestionDatabase} from './QuestionDatabase'
 import {CoffeeFooter} from './Support'
 import {useEffect,useRef,useState,type FormEvent} from 'react'
 import {ArrowLeft,Plus,Search,Check,X,Type,Images,Users,ChevronRight,BookOpen,Pencil,Trash2} from 'lucide-react'
@@ -71,6 +72,7 @@ export default function Library({initial}:{initial:Lang}){
  <div className="libactions">{kind!=='social'&&<button disabled={!!status} onClick={()=>create(true)}><Plus size={18}/>{t('New category','Nova categoria')}</button>}
  <button className="libgold" disabled={!!status} onClick={()=>{notice(false);setContentLang(lang);edit(true)}}><Plus/>{t('Add question','Adicionar pergunta')}</button></div></header>
  {storage==='project'&&<p>{t('Changes are saved on the server.','As alterações são guardadas no servidor.')}</p>}
+ <QuestionDatabase pt={pt} writable={storage==='project'} refresh={()=>{notice(false);reset();reload(n=>n+1)}}/>
  {storage==='legacy'&&<p role="alert">{t('Restart the local server before editing to save changes in the project.','Reinicia o servidor local antes de editar para guardar as alterações no projeto.')}</p>}
  <section className="libtabs">{types.map((k,i)=>{const Icon=[Type,Images,Users][i];return <button key={k} aria-pressed={kind===k} onClick={()=>{reset();tab(k)}}><Icon size={18}/>{names[i]} <b>{items.filter(x=>x.kind===k).length}</b></button>})}</section>
  <div className="libfilters">
