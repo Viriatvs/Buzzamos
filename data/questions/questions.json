@@ -85778,5 +85778,2631 @@
       "method": "general-knowledge",
       "sources": []
     }
+  },
+  {
+    "id": "science-0036",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "technology"
+    ],
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "What do builders get when they mix cement, water, sand and gravel?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Plaster"
+          },
+          {
+            "id": "b",
+            "text": "Concrete"
+          },
+          {
+            "id": "c",
+            "text": "Asphalt"
+          },
+          {
+            "id": "d",
+            "text": "Quicklime"
+          }
+        ],
+        "explanation": "Cement and water form a paste that binds the sand and gravel as it hardens."
+      },
+      "pt-PT": {
+        "prompt": "Que material se obtém ao misturar cimento, água, areia e brita?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Gesso"
+          },
+          {
+            "id": "b",
+            "text": "Betão"
+          },
+          {
+            "id": "c",
+            "text": "Asfalto"
+          },
+          {
+            "id": "d",
+            "text": "Cal viva"
+          }
+        ],
+        "explanation": "O cimento e a água formam uma pasta que une a areia e a brita à medida que endurece."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "concrete"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.cement.org/cement-concrete/cement-concrete-faq/"
+      ]
+    }
+  },
+  {
+    "id": "science-0037",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "technology"
+    ],
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Why can ordinary concrete harden even under water?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Cement reacts with water"
+          },
+          {
+            "id": "b",
+            "text": "Sand dissolves"
+          },
+          {
+            "id": "c",
+            "text": "Gravel absorbs the water"
+          },
+          {
+            "id": "d",
+            "text": "Trapped air dries it"
+          }
+        ],
+        "explanation": "The reaction is called hydration. It forms solids that bind the grains together."
+      },
+      "pt-PT": {
+        "prompt": "Porque pode o betão comum endurecer mesmo debaixo de água?",
+        "options": [
+          {
+            "id": "a",
+            "text": "O cimento reage com a água"
+          },
+          {
+            "id": "b",
+            "text": "A areia dissolve-se"
+          },
+          {
+            "id": "c",
+            "text": "A brita absorve a água"
+          },
+          {
+            "id": "d",
+            "text": "O ar retido seca-o"
+          }
+        ],
+        "explanation": "A reação chama-se hidratação. Formam-se sólidos que ligam os grãos entre si."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "concrete"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.cement.org/cement-concrete/cement-concrete-faq/",
+        "https://www.cement.org/cement-concrete/applications-of-cement/"
+      ]
+    }
+  },
+  {
+    "id": "science-0038",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "technology"
+    ],
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "A factory grinds clinker with a little gypsum. What building material is it making?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Fired clay bricks"
+          },
+          {
+            "id": "b",
+            "text": "Sheet glass"
+          },
+          {
+            "id": "c",
+            "text": "Plasterboard"
+          },
+          {
+            "id": "d",
+            "text": "Portland cement"
+          }
+        ],
+        "explanation": "Clinker comes from heating a mix of raw materials such as limestone and clay in a kiln."
+      },
+      "pt-PT": {
+        "prompt": "Uma fábrica mói clínquer com um pouco de gesso. Que material de construção está a produzir?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Tijolos de barro"
+          },
+          {
+            "id": "b",
+            "text": "Vidro plano"
+          },
+          {
+            "id": "c",
+            "text": "Placas de gesso"
+          },
+          {
+            "id": "d",
+            "text": "Cimento Portland"
+          }
+        ],
+        "explanation": "Obtém-se clínquer aquecendo num forno uma mistura de matérias-primas como calcário e argila."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "cement"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.cement.org/cement-concrete/how-cement-is-made/"
+      ]
+    }
+  },
+  {
+    "id": "science-0039",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "technology"
+    ],
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "Iron with a small amount of carbon is the basis of which alloy?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Bronze"
+          },
+          {
+            "id": "b",
+            "text": "Brass"
+          },
+          {
+            "id": "c",
+            "text": "Steel"
+          },
+          {
+            "id": "d",
+            "text": "Pewter"
+          }
+        ],
+        "explanation": "Even a small change in the carbon content can change how hard the steel is."
+      },
+      "pt-PT": {
+        "prompt": "O ferro com uma pequena quantidade de carbono é a base de que liga?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Bronze"
+          },
+          {
+            "id": "b",
+            "text": "Latão"
+          },
+          {
+            "id": "c",
+            "text": "Aço"
+          },
+          {
+            "id": "d",
+            "text": "Peltre"
+          }
+        ],
+        "explanation": "Mesmo uma pequena alteração no teor de carbono pode mudar a dureza do aço."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "alloys"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://worldsteel.org/about-steel/what-is%20steel/"
+      ]
+    }
+  },
+  {
+    "id": "science-0040",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "technology"
+    ],
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "How does a blacksmith shape steel by hot forging?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Pours it into a mould"
+          },
+          {
+            "id": "b",
+            "text": "Grinds it when cold"
+          },
+          {
+            "id": "c",
+            "text": "Melts it into droplets"
+          },
+          {
+            "id": "d",
+            "text": "Hammers it while hot"
+          }
+        ],
+        "explanation": "The hot steel is still solid. Each hammer blow changes its shape."
+      },
+      "pt-PT": {
+        "prompt": "Como dá um ferreiro forma ao aço ao forjá-lo a quente?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Verte-o num molde"
+          },
+          {
+            "id": "b",
+            "text": "Desbasta-o a frio"
+          },
+          {
+            "id": "c",
+            "text": "Funde-o em gotas"
+          },
+          {
+            "id": "d",
+            "text": "Martela o aço quente"
+          }
+        ],
+        "explanation": "O aço quente continua sólido. Cada pancada do martelo altera a sua forma."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "forging"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.forging.org/fia/About/About_Forging/What_is_Forging/content/about/What_is_Forging.aspx?hkey=19c58afa-fd8f-40e3-bfec-65634f86c609"
+      ]
+    }
+  },
+  {
+    "id": "science-0041",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "technology"
+    ],
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Molten metal is poured into a mould and left to solidify. What is this process called?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Forging"
+          },
+          {
+            "id": "b",
+            "text": "Welding"
+          },
+          {
+            "id": "c",
+            "text": "Casting"
+          },
+          {
+            "id": "d",
+            "text": "Rolling"
+          }
+        ],
+        "explanation": "In casting, the metal takes the shape of the mould as it cools. Forging shapes solid metal by force."
+      },
+      "pt-PT": {
+        "prompt": "Verte-se metal líquido num molde e deixa-se solidificar. Como se chama este processo?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Forjamento"
+          },
+          {
+            "id": "b",
+            "text": "Soldadura"
+          },
+          {
+            "id": "c",
+            "text": "Fundição"
+          },
+          {
+            "id": "d",
+            "text": "Laminagem"
+          }
+        ],
+        "explanation": "Na fundição, o metal toma a forma do molde ao arrefecer. No forjamento, aplica-se força ao metal sólido."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "casting"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.forging.org/fia/About/About_Forging/What_is_Forging/content/about/What_is_Forging.aspx?hkey=19c58afa-fd8f-40e3-bfec-65634f86c609"
+      ]
+    }
+  },
+  {
+    "id": "science-0042",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "technology"
+    ],
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Which element must stainless steel contain to resist rust?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Tin"
+          },
+          {
+            "id": "b",
+            "text": "Chromium"
+          },
+          {
+            "id": "c",
+            "text": "Zinc"
+          },
+          {
+            "id": "d",
+            "text": "Lead"
+          }
+        ],
+        "explanation": "Stainless steel contains at least 10.5% chromium, which helps form a protective surface layer."
+      },
+      "pt-PT": {
+        "prompt": "Que elemento tem de estar presente no aço inoxidável para resistir à corrosão?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Estanho"
+          },
+          {
+            "id": "b",
+            "text": "Crómio"
+          },
+          {
+            "id": "c",
+            "text": "Zinco"
+          },
+          {
+            "id": "d",
+            "text": "Chumbo"
+          }
+        ],
+        "explanation": "O aço inoxidável contém pelo menos 10,5% de crómio, que ajuda a formar uma camada protetora."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "alloys"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://worldsteel.org/about-steel/facts/steelfacts/about-steel/stainless-steel-is-a-steel-alloy-containing-at-least-10-5-chromium/"
+      ]
+    }
+  },
+  {
+    "id": "science-0043",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "A sculptor melts copper and tin together. Which traditional alloy does this make?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Bronze"
+          },
+          {
+            "id": "b",
+            "text": "Brass"
+          },
+          {
+            "id": "c",
+            "text": "Steel"
+          },
+          {
+            "id": "d",
+            "text": "Sterling silver"
+          }
+        ],
+        "explanation": "Tin makes the copper harder. This helped make bronze useful for tools as well as statues."
+      },
+      "pt-PT": {
+        "prompt": "Um escultor funde cobre e estanho em conjunto. Que liga tradicional obtém?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Bronze"
+          },
+          {
+            "id": "b",
+            "text": "Latão"
+          },
+          {
+            "id": "c",
+            "text": "Aço"
+          },
+          {
+            "id": "d",
+            "text": "Prata de lei"
+          }
+        ],
+        "explanation": "O estanho torna o cobre mais duro. Por isso, o bronze serviu para fazer ferramentas e estátuas."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "alloys"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.copper.org/publications/pub_list/pdf/A4050-Architectural-Handbook.pdf#page=21"
+      ]
+    }
+  },
+  {
+    "id": "science-0044",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "A trumpet maker uses a yellow alloy of copper and zinc. What is it called?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Bronze"
+          },
+          {
+            "id": "b",
+            "text": "Brass"
+          },
+          {
+            "id": "c",
+            "text": "Pewter"
+          },
+          {
+            "id": "d",
+            "text": "Cast iron"
+          }
+        ],
+        "explanation": "Zinc gives this copper alloy its golden colour. Traditional bronze uses tin instead."
+      },
+      "pt-PT": {
+        "prompt": "Um fabricante de trompetes usa uma liga amarela de cobre e zinco. Como se chama?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Bronze"
+          },
+          {
+            "id": "b",
+            "text": "Latão"
+          },
+          {
+            "id": "c",
+            "text": "Peltre"
+          },
+          {
+            "id": "d",
+            "text": "Ferro fundido"
+          }
+        ],
+        "explanation": "O zinco dá a esta liga de cobre o tom dourado. No bronze tradicional usa-se estanho."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "alloys"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.copper.org/publications/pub_list/pdf/A4050-Architectural-Handbook.pdf#page=21"
+      ]
+    }
+  },
+  {
+    "id": "science-0045",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "How would a chemist classify traditional gunpowder, also called black powder?",
+        "options": [
+          {
+            "id": "a",
+            "text": "A mixture"
+          },
+          {
+            "id": "b",
+            "text": "A chemical element"
+          },
+          {
+            "id": "c",
+            "text": "A single compound"
+          },
+          {
+            "id": "d",
+            "text": "A pure metal"
+          }
+        ],
+        "explanation": "The grains contain several substances that keep their chemical identities until they react."
+      },
+      "pt-PT": {
+        "prompt": "Como classificaria um químico a pólvora negra tradicional?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Uma mistura"
+          },
+          {
+            "id": "b",
+            "text": "Um elemento químico"
+          },
+          {
+            "id": "c",
+            "text": "Um único composto"
+          },
+          {
+            "id": "d",
+            "text": "Um metal puro"
+          }
+        ],
+        "explanation": "Os grãos contêm várias substâncias que mantêm a sua identidade química até reagirem."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "mixtures"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.mass.gov/doc/lesson-8-intro-to-black-powder/download#page=2"
+      ]
+    }
+  },
+  {
+    "id": "science-0046",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "How many hydrogen atoms are in one molecule of water (H₂O)?",
+        "options": [
+          {
+            "id": "a",
+            "text": "One"
+          },
+          {
+            "id": "b",
+            "text": "Three"
+          },
+          {
+            "id": "c",
+            "text": "Four"
+          },
+          {
+            "id": "d",
+            "text": "Two"
+          }
+        ],
+        "explanation": "The ₂ counts hydrogen atoms. Each is bonded to the oxygen atom, so there is no H₂ molecule inside."
+      },
+      "pt-PT": {
+        "prompt": "Quantos átomos de hidrogénio há numa molécula de água (H₂O)?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Um"
+          },
+          {
+            "id": "b",
+            "text": "Três"
+          },
+          {
+            "id": "c",
+            "text": "Quatro"
+          },
+          {
+            "id": "d",
+            "text": "Dois"
+          }
+        ],
+        "explanation": "O ₂ conta os átomos de hidrogénio. Ambos se ligam ao oxigénio. Não há uma molécula de H₂ lá dentro."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "molecules"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.acs.org/middleschoolchemistry/lessonplans/chapter4/lesson4.html"
+      ]
+    }
+  },
+  {
+    "id": "science-0047",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "How many atoms are there in total in three molecules of carbon dioxide (CO₂)?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Three"
+          },
+          {
+            "id": "b",
+            "text": "Six"
+          },
+          {
+            "id": "c",
+            "text": "Nine"
+          },
+          {
+            "id": "d",
+            "text": "Twelve"
+          }
+        ],
+        "explanation": "Each molecule has one carbon atom and two oxygen atoms. Three groups of three make nine atoms."
+      },
+      "pt-PT": {
+        "prompt": "Quantos átomos há ao todo em três moléculas de dióxido de carbono (CO₂)?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Três"
+          },
+          {
+            "id": "b",
+            "text": "Seis"
+          },
+          {
+            "id": "c",
+            "text": "Nove"
+          },
+          {
+            "id": "d",
+            "text": "Doze"
+          }
+        ],
+        "explanation": "Cada molécula tem um átomo de carbono e dois de oxigénio. Três grupos de três dão nove átomos."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "molecules"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.acs.org/middleschoolchemistry/lessonplans/chapter4/lesson4.html"
+      ]
+    }
+  },
+  {
+    "id": "science-0048",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "What do hydrogen and oxygen atoms share in the bonds within a water molecule?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Protons"
+          },
+          {
+            "id": "b",
+            "text": "Neutrons"
+          },
+          {
+            "id": "c",
+            "text": "Atomic nuclei"
+          },
+          {
+            "id": "d",
+            "text": "Electrons"
+          }
+        ],
+        "explanation": "Each hydrogen atom shares a pair of electrons with oxygen. This is a covalent bond."
+      },
+      "pt-PT": {
+        "prompt": "O que partilham os átomos de hidrogénio e de oxigénio nas ligações de uma molécula de água?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Protões"
+          },
+          {
+            "id": "b",
+            "text": "Neutrões"
+          },
+          {
+            "id": "c",
+            "text": "Núcleos atómicos"
+          },
+          {
+            "id": "d",
+            "text": "Eletrões"
+          }
+        ],
+        "explanation": "Cada átomo de hidrogénio partilha um par de eletrões com o oxigénio. É uma ligação covalente."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "bonding"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.acs.org/middleschoolchemistry/lessonplans/chapter4/lesson4.html"
+      ]
+    }
+  },
+  {
+    "id": "science-0049",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "physics"
+    ],
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Why does an ice cube float in fresh water?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Ice has no mass"
+          },
+          {
+            "id": "b",
+            "text": "Ice repels water"
+          },
+          {
+            "id": "c",
+            "text": "Ice is less dense"
+          },
+          {
+            "id": "d",
+            "text": "Ice is denser"
+          }
+        ],
+        "explanation": "As water freezes, its molecules form a more open structure. The same mass takes up more space."
+      },
+      "pt-PT": {
+        "prompt": "Porque flutua um cubo de gelo em água doce?",
+        "options": [
+          {
+            "id": "a",
+            "text": "O gelo não tem massa"
+          },
+          {
+            "id": "b",
+            "text": "O gelo repele a água"
+          },
+          {
+            "id": "c",
+            "text": "O gelo é menos denso"
+          },
+          {
+            "id": "d",
+            "text": "O gelo é mais denso"
+          }
+        ],
+        "explanation": "Ao congelar, as moléculas de água formam uma estrutura mais aberta. A mesma massa ocupa mais espaço."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "density"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.usgs.gov/water-science-school/science/water-density"
+      ]
+    }
+  },
+  {
+    "id": "science-0050",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "What gas fills the bubbles when baking soda reacts with vinegar?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Oxygen"
+          },
+          {
+            "id": "b",
+            "text": "Carbon dioxide"
+          },
+          {
+            "id": "c",
+            "text": "Hydrogen"
+          },
+          {
+            "id": "d",
+            "text": "Nitrogen"
+          }
+        ],
+        "explanation": "The acid in vinegar reacts with the bicarbonate, producing carbon dioxide, water and a salt."
+      },
+      "pt-PT": {
+        "prompt": "Que gás forma as bolhas quando o bicarbonato de sódio reage com o vinagre?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Oxigénio"
+          },
+          {
+            "id": "b",
+            "text": "Dióxido de carbono"
+          },
+          {
+            "id": "c",
+            "text": "Hidrogénio"
+          },
+          {
+            "id": "d",
+            "text": "Azoto"
+          }
+        ],
+        "explanation": "O ácido do vinagre reage com o bicarbonato e forma dióxido de carbono, água e um sal."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "reactions"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.acs.org/middleschoolchemistry/lessonplans/chapter6/lesson2.html"
+      ]
+    }
+  },
+  {
+    "id": "science-0051",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "Table salt seems to vanish in water. What is now spread through the water?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Sodium and chloride ions"
+          },
+          {
+            "id": "b",
+            "text": "Tiny drops of metal"
+          },
+          {
+            "id": "c",
+            "text": "Chlorine gas bubbles"
+          },
+          {
+            "id": "d",
+            "text": "Whole salt crystals"
+          }
+        ],
+        "explanation": "Water molecules pull ions away from the salt crystal and surround them."
+      },
+      "pt-PT": {
+        "prompt": "O sal de cozinha parece desaparecer na água. O que fica disperso na água?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Iões sódio e cloreto"
+          },
+          {
+            "id": "b",
+            "text": "Pequenas gotas de metal"
+          },
+          {
+            "id": "c",
+            "text": "Bolhas de cloro gasoso"
+          },
+          {
+            "id": "d",
+            "text": "Cristais de sal inteiros"
+          }
+        ],
+        "explanation": "As moléculas de água separam os iões do cristal de sal e rodeiam-nos."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "solutions"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.acs.org/middleschoolchemistry/lessonplans/chapter5/lesson3.html"
+      ]
+    }
+  },
+  {
+    "id": "science-0052",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "Heat and fuel are two sides of the fire triangle. What completes it?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Smoke"
+          },
+          {
+            "id": "b",
+            "text": "Oxygen"
+          },
+          {
+            "id": "c",
+            "text": "A spark"
+          },
+          {
+            "id": "d",
+            "text": "Wind"
+          }
+        ],
+        "explanation": "An ordinary wood fire needs heat, fuel and oxygen. Smoke is a product of burning."
+      },
+      "pt-PT": {
+        "prompt": "O calor e o combustível formam dois lados do triângulo do fogo. O que falta?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Fumo"
+          },
+          {
+            "id": "b",
+            "text": "Oxigénio"
+          },
+          {
+            "id": "c",
+            "text": "Uma faísca"
+          },
+          {
+            "id": "d",
+            "text": "Vento"
+          }
+        ],
+        "explanation": "Para a lenha arder, é preciso calor, combustível e oxigénio. O fumo resulta da combustão."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "combustion"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.nps.gov/articles/wildlandfire-facts-fuel-heat-oxygen.htm"
+      ]
+    }
+  },
+  {
+    "id": "science-0053",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "Firefighters clear a strip of dry grass to slow a wildfire. What do they remove?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Fuel"
+          },
+          {
+            "id": "b",
+            "text": "Oxygen"
+          },
+          {
+            "id": "c",
+            "text": "Heat from the air"
+          },
+          {
+            "id": "d",
+            "text": "Water vapour"
+          }
+        ],
+        "explanation": "The grass feeds the flames. A gap in the vegetation makes it harder for the fire to spread."
+      },
+      "pt-PT": {
+        "prompt": "Os bombeiros retiram erva seca numa faixa de terreno para travar um incêndio. O que retiram?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Combustível"
+          },
+          {
+            "id": "b",
+            "text": "Oxigénio"
+          },
+          {
+            "id": "c",
+            "text": "Calor do ar"
+          },
+          {
+            "id": "d",
+            "text": "Vapor de água"
+          }
+        ],
+        "explanation": "A erva alimenta as chamas. Uma faixa sem vegetação dificulta a propagação do fogo."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "combustion"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.nps.gov/articles/wildlandfire-facts-fuel-heat-oxygen.htm"
+      ]
+    }
+  },
+  {
+    "id": "science-0054",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Why is damp wood generally harder to ignite than dry wood?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Water produces oxygen"
+          },
+          {
+            "id": "b",
+            "text": "Wet wood has no carbon"
+          },
+          {
+            "id": "c",
+            "text": "Water is a fuel"
+          },
+          {
+            "id": "d",
+            "text": "Water absorbs heat"
+          }
+        ],
+        "explanation": "Some heat goes into warming and evaporating the water before the wood can get hot enough to burn."
+      },
+      "pt-PT": {
+        "prompt": "Porque é mais difícil atear fogo a lenha húmida do que a lenha seca?",
+        "options": [
+          {
+            "id": "a",
+            "text": "A água produz oxigénio"
+          },
+          {
+            "id": "b",
+            "text": "Falta carbono à lenha"
+          },
+          {
+            "id": "c",
+            "text": "A água é combustível"
+          },
+          {
+            "id": "d",
+            "text": "A água absorve calor"
+          }
+        ],
+        "explanation": "Parte do calor aquece e evapora a água antes de a lenha atingir a temperatura de ignição."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "combustion"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.nps.gov/articles/wildlandfire-facts-fuel-heat-oxygen.htm",
+        "https://training.nwcg.gov/dl/s290/s-190-student-workbook.pdf#page=44"
+      ]
+    }
+  },
+  {
+    "id": "science-0055",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Which molecule has four hydrogen atoms bonded to a single carbon atom?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Carbon dioxide"
+          },
+          {
+            "id": "b",
+            "text": "Ammonia"
+          },
+          {
+            "id": "c",
+            "text": "Methane"
+          },
+          {
+            "id": "d",
+            "text": "Hydrogen gas"
+          }
+        ],
+        "explanation": "Methane has the formula CH₄. The four hydrogen atoms point towards the corners of a tetrahedron."
+      },
+      "pt-PT": {
+        "prompt": "Que molécula tem quatro átomos de hidrogénio ligados a um único átomo de carbono?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Dióxido de carbono"
+          },
+          {
+            "id": "b",
+            "text": "Amoníaco"
+          },
+          {
+            "id": "c",
+            "text": "Metano"
+          },
+          {
+            "id": "d",
+            "text": "Hidrogénio gasoso"
+          }
+        ],
+        "explanation": "A fórmula do metano é CH₄. Os quatro átomos de hidrogénio apontam para os vértices de um tetraedro."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "molecules"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.acs.org/middleschoolchemistry/lessonplans/chapter4/lesson4.html",
+        "https://chem.libretexts.org/Courses/University_of_Illinois_Springfield/CHE_267%3A_Organic_Chemistry_I_%28Morsch%29/Chapters/Chapter_01%3A_Structure_and_Bonding/1.06%3A_Determining_Molecular_Shape"
+      ]
+    }
+  },
+  {
+    "id": "science-0056",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "physics"
+    ],
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "In particle physics, what is a quark?",
+        "options": [
+          {
+            "id": "a",
+            "text": "A packet of light"
+          },
+          {
+            "id": "b",
+            "text": "A type of atom"
+          },
+          {
+            "id": "c",
+            "text": "A molecule with a charge"
+          },
+          {
+            "id": "d",
+            "text": "An elementary particle"
+          }
+        ],
+        "explanation": "Quarks are building blocks of protons and neutrons. Gluons bind them together."
+      },
+      "pt-PT": {
+        "prompt": "Em física de partículas, o que é um quark?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Um pacote de luz"
+          },
+          {
+            "id": "b",
+            "text": "Um tipo de átomo"
+          },
+          {
+            "id": "c",
+            "text": "Uma molécula com carga"
+          },
+          {
+            "id": "d",
+            "text": "Uma partícula elementar"
+          }
+        ],
+        "explanation": "Os quarks são constituintes dos protões e neutrões. Os gluões mantêm os quarks unidos."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "particles"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.energy.gov/science/doe-explainsquarks-and-gluons"
+      ]
+    }
+  },
+  {
+    "id": "science-0057",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "physics"
+    ],
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "What is a photon?",
+        "options": [
+          {
+            "id": "a",
+            "text": "A particle of sound"
+          },
+          {
+            "id": "b",
+            "text": "A charged atom"
+          },
+          {
+            "id": "c",
+            "text": "A particle of light"
+          },
+          {
+            "id": "d",
+            "text": "A tiny electric current"
+          }
+        ],
+        "explanation": "Light transfers energy in packets called photons. Even invisible infrared light has photons."
+      },
+      "pt-PT": {
+        "prompt": "O que é um fotão?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Uma partícula de som"
+          },
+          {
+            "id": "b",
+            "text": "Um átomo com carga"
+          },
+          {
+            "id": "c",
+            "text": "Uma partícula de luz"
+          },
+          {
+            "id": "d",
+            "text": "Uma corrente elétrica"
+          }
+        ],
+        "explanation": "A luz transfere energia em pacotes chamados fotões. Até a luz infravermelha invisível tem fotões."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "particles"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/mission/webb/science-overview/science-explainers/spectroscopy-101-light-and-matter/"
+      ]
+    }
+  },
+  {
+    "id": "science-0058",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "physics"
+    ],
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "What is an electron?",
+        "options": [
+          {
+            "id": "a",
+            "text": "A positive charge carrier"
+          },
+          {
+            "id": "b",
+            "text": "A negative charge carrier"
+          },
+          {
+            "id": "c",
+            "text": "A neutral particle"
+          },
+          {
+            "id": "d",
+            "text": "A pair of protons"
+          }
+        ],
+        "explanation": "Electrons carry negative charge and occupy the space around an atom’s positive nucleus."
+      },
+      "pt-PT": {
+        "prompt": "O que é um eletrão?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Uma partícula positiva"
+          },
+          {
+            "id": "b",
+            "text": "Uma partícula negativa"
+          },
+          {
+            "id": "c",
+            "text": "Uma partícula neutra"
+          },
+          {
+            "id": "d",
+            "text": "Um par de protões"
+          }
+        ],
+        "explanation": "Os eletrões têm carga negativa e ocupam o espaço em torno do núcleo positivo do átomo."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "particles"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.acs.org/middleschoolchemistry/lessonplans/chapter4/lesson1.html"
+      ]
+    }
+  },
+  {
+    "id": "science-0059",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "physics"
+    ],
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Which count in an atom tells you whether it is carbon, oxygen or another element?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Protons"
+          },
+          {
+            "id": "b",
+            "text": "Neutrons"
+          },
+          {
+            "id": "c",
+            "text": "Electron shells"
+          },
+          {
+            "id": "d",
+            "text": "Protons plus neutrons"
+          }
+        ],
+        "explanation": "The proton count is the atomic number. Six protons mean carbon and eight mean oxygen."
+      },
+      "pt-PT": {
+        "prompt": "Que número permite saber se um átomo é de carbono, oxigénio ou outro elemento?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Número de protões"
+          },
+          {
+            "id": "b",
+            "text": "Número de neutrões"
+          },
+          {
+            "id": "c",
+            "text": "Número de camadas"
+          },
+          {
+            "id": "d",
+            "text": "Soma de protões e neutrões"
+          }
+        ],
+        "explanation": "O número de protões é o número atómico. Seis protões indicam carbono e oito indicam oxigénio."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "atoms"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.acs.org/middleschoolchemistry/lessonplans/chapter4/lesson2.html"
+      ]
+    }
+  },
+  {
+    "id": "science-0060",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "physics"
+    ],
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "A neutral atom loses one electron. What is its new charge in units of elementary charge?",
+        "options": [
+          {
+            "id": "a",
+            "text": "−1"
+          },
+          {
+            "id": "b",
+            "text": "+1"
+          },
+          {
+            "id": "c",
+            "text": "0"
+          },
+          {
+            "id": "d",
+            "text": "+2"
+          }
+        ],
+        "explanation": "It has one more proton than electron. An atom with a net charge is called an ion."
+      },
+      "pt-PT": {
+        "prompt": "Um átomo neutro perde um eletrão. Qual é a sua nova carga em unidades de carga elementar?",
+        "options": [
+          {
+            "id": "a",
+            "text": "−1"
+          },
+          {
+            "id": "b",
+            "text": "+1"
+          },
+          {
+            "id": "c",
+            "text": "0"
+          },
+          {
+            "id": "d",
+            "text": "+2"
+          }
+        ],
+        "explanation": "Há agora mais um protão do que eletrões. Um átomo com carga elétrica é um ião."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "charge"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.acs.org/middleschoolchemistry/lessonplans/chapter4/lesson5.html"
+      ]
+    }
+  },
+  {
+    "id": "science-0061",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "physics"
+    ],
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "Which three valence quarks make up a proton?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Two up and one down"
+          },
+          {
+            "id": "b",
+            "text": "One up and two down"
+          },
+          {
+            "id": "c",
+            "text": "Three up"
+          },
+          {
+            "id": "d",
+            "text": "Three down"
+          }
+        ],
+        "explanation": "A neutron has the opposite mix of valence quarks, with one up and two down."
+      },
+      "pt-PT": {
+        "prompt": "Quais são os três quarks de valência de um protão?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Dois up e um down"
+          },
+          {
+            "id": "b",
+            "text": "Um up e dois down"
+          },
+          {
+            "id": "c",
+            "text": "Três up"
+          },
+          {
+            "id": "d",
+            "text": "Três down"
+          }
+        ],
+        "explanation": "No neutrão, a combinação de quarks de valência inverte-se. Há um up e dois down."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "particles"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://home.cern/exotic-atomic-nucleus-sheds-light-world-quarks/"
+      ]
+    }
+  },
+  {
+    "id": "science-0062",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "physics"
+    ],
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "Which particles carry the strong force that binds quarks inside a proton?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Photons"
+          },
+          {
+            "id": "b",
+            "text": "Electrons"
+          },
+          {
+            "id": "c",
+            "text": "Neutrinos"
+          },
+          {
+            "id": "d",
+            "text": "Gluons"
+          }
+        ],
+        "explanation": "Gluons carry the strong force. Photons play a similar role for the electromagnetic force."
+      },
+      "pt-PT": {
+        "prompt": "Que partículas transmitem a força forte que mantém os quarks unidos num protão?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Fotões"
+          },
+          {
+            "id": "b",
+            "text": "Eletrões"
+          },
+          {
+            "id": "c",
+            "text": "Neutrinos"
+          },
+          {
+            "id": "d",
+            "text": "Gluões"
+          }
+        ],
+        "explanation": "Os gluões transmitem a força forte. Os fotões têm um papel semelhante na força eletromagnética."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "particles"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://home.cern/science/physics/standard-model/",
+        "https://www.energy.gov/science/doe-explainsquarks-and-gluons"
+      ]
+    }
+  },
+  {
+    "id": "science-0063",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "physics"
+    ],
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Which carries more energy, a single blue photon or a single red photon?",
+        "options": [
+          {
+            "id": "a",
+            "text": "The red photon"
+          },
+          {
+            "id": "b",
+            "text": "Both carry the same"
+          },
+          {
+            "id": "c",
+            "text": "The blue photon"
+          },
+          {
+            "id": "d",
+            "text": "Neither carries energy"
+          }
+        ],
+        "explanation": "A shorter wavelength means more energy per photon. Blue light has a shorter wavelength than red."
+      },
+      "pt-PT": {
+        "prompt": "Qual tem mais energia, um fotão de luz azul ou um fotão de luz vermelha?",
+        "options": [
+          {
+            "id": "a",
+            "text": "O fotão vermelho"
+          },
+          {
+            "id": "b",
+            "text": "Têm a mesma energia"
+          },
+          {
+            "id": "c",
+            "text": "O fotão azul"
+          },
+          {
+            "id": "d",
+            "text": "Nenhum tem energia"
+          }
+        ],
+        "explanation": "Quanto menor o comprimento de onda, maior a energia por fotão. A luz azul tem ondas mais curtas."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "light"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/mission/webb/science-overview/science-explainers/spectroscopy-101-light-and-matter/"
+      ]
+    }
+  },
+  {
+    "id": "science-0064",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "physics"
+    ],
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Where is almost all the mass of an atom concentrated?",
+        "options": [
+          {
+            "id": "a",
+            "text": "In the electron cloud"
+          },
+          {
+            "id": "b",
+            "text": "In the outermost shell"
+          },
+          {
+            "id": "c",
+            "text": "Equally in all shells"
+          },
+          {
+            "id": "d",
+            "text": "In the nucleus"
+          }
+        ],
+        "explanation": "Protons and neutrons are in the nucleus. Each is over 1,800 times as massive as an electron."
+      },
+      "pt-PT": {
+        "prompt": "Onde se concentra quase toda a massa de um átomo?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Na nuvem eletrónica"
+          },
+          {
+            "id": "b",
+            "text": "Na camada mais externa"
+          },
+          {
+            "id": "c",
+            "text": "Por igual nas camadas"
+          },
+          {
+            "id": "d",
+            "text": "No núcleo"
+          }
+        ],
+        "explanation": "Os protões e os neutrões estão no núcleo. Cada um tem mais de 1800 vezes a massa de um eletrão."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "atoms"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.acs.org/middleschoolchemistry/lessonplans/chapter4/lesson1.html",
+        "https://www.acs.org/middleschoolchemistry/lessonplans/chapter4/lesson2.html"
+      ]
+    }
+  },
+  {
+    "id": "science-0065",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "physics"
+    ],
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "Carbon-12 and carbon-14 are isotopes. What differs between their nuclei?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Number of protons"
+          },
+          {
+            "id": "b",
+            "text": "Electric charge"
+          },
+          {
+            "id": "c",
+            "text": "Number of neutrons"
+          },
+          {
+            "id": "d",
+            "text": "Number of electrons"
+          }
+        ],
+        "explanation": "Both have six protons. Carbon-12 has six neutrons and carbon-14 has eight."
+      },
+      "pt-PT": {
+        "prompt": "O carbono-12 e o carbono-14 são isótopos. O que difere entre os seus núcleos?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Número de protões"
+          },
+          {
+            "id": "b",
+            "text": "Carga elétrica"
+          },
+          {
+            "id": "c",
+            "text": "Número de neutrões"
+          },
+          {
+            "id": "d",
+            "text": "Número de eletrões"
+          }
+        ],
+        "explanation": "Ambos têm seis protões. O carbono-12 tem seis neutrões e o carbono-14 tem oito."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "atoms"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.acs.org/middleschoolchemistry/lessonplans/chapter4/lesson2.html",
+        "https://www-pub.iaea.org/MTCD/Publications/PDF/te_1528_web.pdf#page=34"
+      ]
+    }
+  },
+  {
+    "id": "science-0066",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Where does most of the carbon in a tree’s wood originally come from?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Minerals in the soil"
+          },
+          {
+            "id": "b",
+            "text": "Carbon dioxide in the air"
+          },
+          {
+            "id": "c",
+            "text": "Rainwater"
+          },
+          {
+            "id": "d",
+            "text": "Sunlight"
+          }
+        ],
+        "explanation": "Leaves use sunlight to make sugars from carbon dioxide and water. The tree uses sugars to build wood."
+      },
+      "pt-PT": {
+        "prompt": "De onde vem a maior parte do carbono da madeira de uma árvore?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Dos minerais do solo"
+          },
+          {
+            "id": "b",
+            "text": "Do CO₂ do ar"
+          },
+          {
+            "id": "c",
+            "text": "Da água da chuva"
+          },
+          {
+            "id": "d",
+            "text": "Da luz do Sol"
+          }
+        ],
+        "explanation": "Com a luz solar, as folhas produzem açúcares a partir de CO₂ e água. A árvore usa-os para formar madeira."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "photosynthesis"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://extension.oregonstate.edu/catalog/em-9901-plant-growth-development"
+      ]
+    }
+  },
+  {
+    "id": "science-0067",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "How do tiny root hairs help a plant take up water?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Increase surface area"
+          },
+          {
+            "id": "b",
+            "text": "Heat the soil"
+          },
+          {
+            "id": "c",
+            "text": "Produce more sunlight"
+          },
+          {
+            "id": "d",
+            "text": "Seal the root tip"
+          }
+        ],
+        "explanation": "Thousands of fine extensions put more of the root’s surface in contact with moist soil."
+      },
+      "pt-PT": {
+        "prompt": "Como é que os pelos absorventes da raiz facilitam a captação de água?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Aumentam a área exposta"
+          },
+          {
+            "id": "b",
+            "text": "Aquecem o solo"
+          },
+          {
+            "id": "c",
+            "text": "Produzem mais luz"
+          },
+          {
+            "id": "d",
+            "text": "Selam a ponta da raiz"
+          }
+        ],
+        "explanation": "Milhares de prolongamentos finos aumentam a superfície da raiz em contacto com o solo húmido."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "roots"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://extension.oregonstate.edu/catalog/em-9904-vegetative-plant-parts"
+      ]
+    }
+  },
+  {
+    "id": "science-0068",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Which tiny openings let carbon dioxide into a leaf?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Veins"
+          },
+          {
+            "id": "b",
+            "text": "Stomata"
+          },
+          {
+            "id": "c",
+            "text": "Root hairs"
+          },
+          {
+            "id": "d",
+            "text": "Pollen grains"
+          }
+        ],
+        "explanation": "Guard cells open and close each pore, controlling gas exchange and water loss."
+      },
+      "pt-PT": {
+        "prompt": "Que pequenas aberturas deixam entrar dióxido de carbono numa folha?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Nervuras"
+          },
+          {
+            "id": "b",
+            "text": "Estomas"
+          },
+          {
+            "id": "c",
+            "text": "Pelos absorventes"
+          },
+          {
+            "id": "d",
+            "text": "Grãos de pólen"
+          }
+        ],
+        "explanation": "As células-guarda abrem e fecham cada poro, regulando as trocas gasosas e a perda de água."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "leaves"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://extension.oregonstate.edu/catalog/em-9904-vegetative-plant-parts"
+      ]
+    }
+  },
+  {
+    "id": "science-0069",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "A white flower stands in dyed water. Which tissue carries the dye up the stem?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Xylem"
+          },
+          {
+            "id": "b",
+            "text": "Phloem"
+          },
+          {
+            "id": "c",
+            "text": "Epidermis"
+          },
+          {
+            "id": "d",
+            "text": "Cork"
+          }
+        ],
+        "explanation": "Water and dissolved substances travel up the xylem. The dye makes the route visible in the petals."
+      },
+      "pt-PT": {
+        "prompt": "Põe-se uma flor branca em água com corante. Que tecido leva o corante pelo caule acima?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Xilema"
+          },
+          {
+            "id": "b",
+            "text": "Floema"
+          },
+          {
+            "id": "c",
+            "text": "Epiderme"
+          },
+          {
+            "id": "d",
+            "text": "Súber"
+          }
+        ],
+        "explanation": "A água e as substâncias dissolvidas sobem pelo xilema. O corante revela o percurso nas pétalas."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "stems"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://extension.oregonstate.edu/catalog/em-9904-vegetative-plant-parts"
+      ]
+    }
+  },
+  {
+    "id": "science-0070",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "Which tissue carries sugars from a leaf to a growing fruit?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Xylem"
+          },
+          {
+            "id": "b",
+            "text": "Cork"
+          },
+          {
+            "id": "c",
+            "text": "Cuticle"
+          },
+          {
+            "id": "d",
+            "text": "Phloem"
+          }
+        ],
+        "explanation": "The phloem delivers sugars to parts that use or store them, including roots and fruits."
+      },
+      "pt-PT": {
+        "prompt": "Que tecido transporta açúcares de uma folha para um fruto em crescimento?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Xilema"
+          },
+          {
+            "id": "b",
+            "text": "Súber"
+          },
+          {
+            "id": "c",
+            "text": "Cutícula"
+          },
+          {
+            "id": "d",
+            "text": "Floema"
+          }
+        ],
+        "explanation": "O floema leva açúcares às partes que os consomem ou armazenam, como as raízes e os frutos."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "stems"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://extension.oregonstate.edu/catalog/em-9904-vegetative-plant-parts"
+      ]
+    }
+  },
+  {
+    "id": "science-0071",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "A bee moves pollen from an anther to a flower’s stigma. What has just happened?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Germination"
+          },
+          {
+            "id": "b",
+            "text": "Seed dispersal"
+          },
+          {
+            "id": "c",
+            "text": "Pollination"
+          },
+          {
+            "id": "d",
+            "text": "Photosynthesis"
+          }
+        ],
+        "explanation": "Pollination delivers pollen. Fertilisation can happen later, after a pollen tube grows."
+      },
+      "pt-PT": {
+        "prompt": "Uma abelha leva pólen de uma antera até ao estigma de uma flor. O que acaba de acontecer?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Germinação"
+          },
+          {
+            "id": "b",
+            "text": "Dispersão de sementes"
+          },
+          {
+            "id": "c",
+            "text": "Polinização"
+          },
+          {
+            "id": "d",
+            "text": "Fotossíntese"
+          }
+        ],
+        "explanation": "A polinização leva o pólen ao estigma. A fecundação pode ocorrer depois de crescer o tubo polínico."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "pollination"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://extension.oregonstate.edu/catalog/em-9900-reproductive-plant-parts"
+      ]
+    }
+  },
+  {
+    "id": "science-0072",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Which part of a flower produces pollen?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Stigma"
+          },
+          {
+            "id": "b",
+            "text": "Petal"
+          },
+          {
+            "id": "c",
+            "text": "Ovary"
+          },
+          {
+            "id": "d",
+            "text": "Anther"
+          }
+        ],
+        "explanation": "The anther sits on a filament. Together they form a stamen."
+      },
+      "pt-PT": {
+        "prompt": "Que parte da flor produz o pólen?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Estigma"
+          },
+          {
+            "id": "b",
+            "text": "Pétala"
+          },
+          {
+            "id": "c",
+            "text": "Ovário"
+          },
+          {
+            "id": "d",
+            "text": "Antera"
+          }
+        ],
+        "explanation": "A antera fica na ponta de um filete. Em conjunto, formam um estame."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "flowers"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://extension.oregonstate.edu/catalog/em-9900-reproductive-plant-parts"
+      ]
+    }
+  },
+  {
+    "id": "science-0073",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "After fertilisation, what does a flower’s ovule develop into?",
+        "options": [
+          {
+            "id": "a",
+            "text": "A petal"
+          },
+          {
+            "id": "b",
+            "text": "A pollen grain"
+          },
+          {
+            "id": "c",
+            "text": "A seed"
+          },
+          {
+            "id": "d",
+            "text": "A sepal"
+          }
+        ],
+        "explanation": "The ovule becomes a seed. The surrounding ovary develops into a fruit."
+      },
+      "pt-PT": {
+        "prompt": "Depois da fecundação, em que se transforma o óvulo de uma flor?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Numa pétala"
+          },
+          {
+            "id": "b",
+            "text": "Num grão de pólen"
+          },
+          {
+            "id": "c",
+            "text": "Numa semente"
+          },
+          {
+            "id": "d",
+            "text": "Numa sépala"
+          }
+        ],
+        "explanation": "O óvulo dá origem à semente. O ovário que o envolve desenvolve-se e forma o fruto."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "seeds"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://extension.oregonstate.edu/catalog/em-9900-reproductive-plant-parts"
+      ]
+    }
+  },
+  {
+    "id": "science-0074",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "food"
+    ],
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "A potato has “eyes” that can sprout. Which part of the plant is the potato itself?",
+        "options": [
+          {
+            "id": "a",
+            "text": "A swollen root"
+          },
+          {
+            "id": "b",
+            "text": "An underground stem"
+          },
+          {
+            "id": "c",
+            "text": "A seed"
+          },
+          {
+            "id": "d",
+            "text": "A fruit"
+          }
+        ],
+        "explanation": "A potato is a stem tuber. Each eye contains buds that can grow into new shoots."
+      },
+      "pt-PT": {
+        "prompt": "Uma batata tem «olhos» que podem rebentar. Que parte da planta é a própria batata?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Uma raiz engrossada"
+          },
+          {
+            "id": "b",
+            "text": "Um caule subterrâneo"
+          },
+          {
+            "id": "c",
+            "text": "Uma semente"
+          },
+          {
+            "id": "d",
+            "text": "Um fruto"
+          }
+        ],
+        "explanation": "A batata é um caule modificado. Em cada olho há gomos que podem dar origem a novos rebentos."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "stems"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://extension.oregonstate.edu/catalog/em-9904-vegetative-plant-parts"
+      ]
+    }
+  },
+  {
+    "id": "science-0075",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "food"
+    ],
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "Which part of the carrot plant is the crunchy orange part we usually eat?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Root"
+          },
+          {
+            "id": "b",
+            "text": "Stem"
+          },
+          {
+            "id": "c",
+            "text": "Fruit"
+          },
+          {
+            "id": "d",
+            "text": "Leaf"
+          }
+        ],
+        "explanation": "The thick root stores food for the plant. The leafy tops grow above the soil."
+      },
+      "pt-PT": {
+        "prompt": "Que parte da planta é a porção cor de laranja que comemos numa cenoura?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Raiz"
+          },
+          {
+            "id": "b",
+            "text": "Caule"
+          },
+          {
+            "id": "c",
+            "text": "Fruto"
+          },
+          {
+            "id": "d",
+            "text": "Folha"
+          }
+        ],
+        "explanation": "A raiz engrossada armazena reservas para a planta. As folhas crescem acima do solo."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "roots"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://extension.oregonstate.edu/catalog/em-9904-vegetative-plant-parts"
+      ]
+    }
   }
 ]

@@ -6,6 +6,12 @@ Buzz’a-mos resizes, crops and pixelates the illustrations and converts them to
 
 To rebuild `frames.json` offline after installing project dependencies, run `node --import tsx scripts/render-pictures.ts` from the project root.
 
+## Science diagrams
+
+The eight original diagrams in `science-frames.json` illustrate molecules and plant parts. The bilingual answers are in `science.json`. Run `node --import tsx scripts/render-science.ts` from the project root to redraw the diagrams and generate all 15 frames per picture offline.
+
+The models use element symbols and schematic bonds. See the [American Chemical Society's introduction to covalent bonding](https://www.acs.org/middleschoolchemistry/lessonplans/chapter4/lesson4.html) and Oregon State University's guides to [vegetative](https://extension.oregonstate.edu/catalog/em-9904-vegetative-plant-parts) and [reproductive](https://extension.oregonstate.edu/catalog/em-9900-reproductive-plant-parts) plant parts.
+
 ## Movie stills
 
 The 89 user-supplied film stills in `movie-frames.json` are separate from the Twemoji collection. The Twemoji licence does not cover them. The relative filenames, display titles and alternative choices are in `movies.json`. To regenerate the frames, run `node --import tsx scripts/render-movies.ts "<parent folder>"` with the first 52 originals in `filmes/` and the next 37 in `movies/`. Separate paths preserve different scenes with matching filenames.

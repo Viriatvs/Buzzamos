@@ -2,7 +2,7 @@
 
 Phase 4 uses text-only multiple choice in Point Builder, Fastest Finger and Time Bank. The same item can appear in any of these modes. One English and European Portuguese pair shares a single ID and counts as one question. Switching languages does not create a fresh question.
 
-The bank contains 1,362 bilingual questions across 17 categories. Counts overlap. Use `alsoIn` for additional category IDs, keeping the same question ID across all its categories. Include a category when knowledge of that subject helps answer the question. A maths problem about dividing a pizza needs no knowledge of food. A question about why dough rises belongs in Food and Science. Run `npm run validate` for the current counts by category and difficulty.
+The bank contains 1,402 bilingual text questions across 17 categories. Counts overlap. Use `alsoIn` for additional category IDs, keeping the same question ID across all its categories. Include a category when knowledge of that subject helps answer the question. A maths problem about dividing a pizza needs no knowledge of food. A question about why dough rises belongs in Food and Science. Run `npm run validate` for the current counts by category and difficulty.
 
 ## Open Trivia DB import
 
@@ -93,4 +93,4 @@ Start the server with `npm start` after building the frontend, or run `npm run p
 
 > Draft five new family-friendly bilingual questions for the food category using our current schema. Supply an array in a separate draft file. Avoid duplicating existing IDs or concepts. Include three easy and two medium items, four distinct options, matching IDs and natural European Portuguese. Check each answer, include only references you actually consulted and flag any unresolved issues outside the playable bank. Validate the draft and the merged inventory. Leave all older items unchanged.
 
-Image-backed questions, true/false, opinion ballots and paired prompts are outside this phase. They require changes to the schema, loader, display and controller before they can be used.
+Picture rounds use a separate bank. See [the artwork notes](../data/pictures/ATTRIBUTION.md) for the picture sources and commands to regenerate the frames.

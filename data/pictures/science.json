@@ -1,0 +1,14 @@
+{
+  "molecules": [
+    {"id":"pic-molecule-water","difficulty":"easy","en":["Water","Hydrogen peroxide","Oxygen","Methane"],"pt-PT":["Água","Peróxido de hidrogénio","Oxigénio","Metano"]},
+    {"id":"pic-molecule-carbon-dioxide","difficulty":"medium","en":["Carbon dioxide","Carbon monoxide","Oxygen","Ozone"],"pt-PT":["Dióxido de carbono","Monóxido de carbono","Oxigénio","Ozono"]},
+    {"id":"pic-molecule-oxygen","difficulty":"easy","en":["Oxygen","Ozone","Hydrogen","Carbon dioxide"],"pt-PT":["Oxigénio","Ozono","Hidrogénio","Dióxido de carbono"]},
+    {"id":"pic-molecule-methane","difficulty":"medium","en":["Methane","Ammonia","Ethane","Water"],"pt-PT":["Metano","Amoníaco","Etano","Água"]}
+  ],
+  "plants": [
+    {"id":"pic-plant-roots","difficulty":"easy","en":["Roots","Stem","Leaves","Flower"],"pt-PT":["Raízes","Caule","Folhas","Flor"]},
+    {"id":"pic-plant-stem","difficulty":"easy","en":["Stem","Roots","Leaves","Flower"],"pt-PT":["Caule","Raízes","Folhas","Flor"]},
+    {"id":"pic-plant-leaves","difficulty":"easy","en":["Leaves","Flower","Stem","Roots"],"pt-PT":["Folhas","Flor","Caule","Raízes"]},
+    {"id":"pic-plant-flower","difficulty":"easy","en":["Flower","Leaves","Stem","Roots"],"pt-PT":["Flor","Folhas","Caule","Raízes"]}
+  ]
+}

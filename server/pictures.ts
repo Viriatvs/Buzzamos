@@ -5,6 +5,7 @@ import {shuffle} from './config'
 import movies from '../data/pictures/movies.json' with {type:'json'}
 import anime from '../data/pictures/anime.json' with {type:'json'}
 import animals from '../data/pictures/animals.json' with {type:'json'}
+import science from '../data/pictures/science.json' with {type:'json'}
 
 export type Picture=typeof import('../data/pictures/cards.json')[number] & {translations?:Record<Lang,LibraryWording>; customized?:boolean; alsoIn?:string[]}
 const pack:Picture[]=JSON.parse(readFileSync('data/pictures/cards.json','utf8'))
@@ -12,6 +13,7 @@ const frames:Record<string,string[]>=JSON.parse(readFileSync('data/pictures/fram
 Object.assign(frames,JSON.parse(readFileSync('data/pictures/movie-frames.json','utf8')))
 Object.assign(frames,JSON.parse(readFileSync('data/pictures/animal-frames.json','utf8')))
 Object.assign(frames,JSON.parse(readFileSync('data/pictures/anime-frames.json','utf8')))
+Object.assign(frames,JSON.parse(readFileSync('data/pictures/science-frames.json','utf8')))
 function photoWording(id:string,answers:string[],detail:string):LibraryWording{
  if(answers.length!==4||new Set(answers.map(s=>s.trim().toLowerCase())).size!==4||
     answers.some(s=>!s.trim()||s.length>56))throw Error('Invalid picture choices '+id)
@@ -28,11 +30,15 @@ for(const [category,photos,en,pt] of [
   'pt-PT':photoWording(id,answers,pt)
  }})
 }
-for(const animal of animals){
- const {id,difficulty}=animal
- const en=photoWording(id,animal.en,'Which animal is this?')
- const pt=photoWording(id,animal['pt-PT'],'Que animal é este?')
- pack.push({id,category:'animals',difficulty,icon:'',en:en.title,'pt-PT':pt.title,translations:{en,'pt-PT':pt}})
+for(const [category,items,promptEn,promptPt] of [
+ ['animals',animals,'Which animal is this?','Que animal é este?'],
+ ['science',science.molecules,'Which molecule does this model show?','Que molécula representa este modelo?'],
+ ['science',science.plants,'Which part of the plant is highlighted?','Que parte da planta está em destaque?']
+] as const)for(const item of items){
+ const {id,difficulty}=item
+ const en=photoWording(id,item.en,promptEn)
+ const pt=photoWording(id,item['pt-PT'],promptPt)
+ pack.push({id,category,difficulty,icon:'',en:en.title,'pt-PT':pt.title,translations:{en,'pt-PT':pt}})
 }
 const byId=new Map(pack.map(c=>[c.id,c]))
 if(byId.size!==pack.length)throw Error('Repeated picture ID')

@@ -3,6 +3,7 @@ import {imagePool,pictureFrame,pictureQuestion,pictures} from './pictures'
 import movies from '../data/pictures/movies.json'
 import anime from '../data/pictures/anime.json'
 import animals from '../data/pictures/animals.json'
+import science from '../data/pictures/science.json'
 import {pictureModes} from '../shared'
 import test from "node:test"
 import assert from "node:assert/strict"
@@ -522,8 +523,9 @@ test("a social mix starts with a matching prompt and reserves the next round",()
 for(const [category,photos] of [
  ['movies',movies.map(({id,title,wrong})=>({id,en:[title,...wrong],'pt-PT':[title,...wrong]}))],
  ['anime',anime.map(({id,title,wrong})=>({id,en:[title,...wrong],'pt-PT':[title,...wrong]}))],
- ['animals',animals]
-] as const)test(category+' photos keep their labels and distinct choices across picture rounds',()=>{
+ ['animals',animals],
+ ['science',[...science.molecules,...science.plants]]
+] as const)test(category+' pictures keep their labels and distinct choices across picture rounds',()=>{
  const round={...defaults('en').rounds[0],category,difficulty:'all' as const}
  for(const mode of pictureModes){
   const ids=imagePool({...round,mode},new Set(),bank)
