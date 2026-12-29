@@ -3,6 +3,7 @@ import {inCategory,pictureSets,type LibraryWording,type Lang,type Round,type Mod
 import type {Bank} from './content'
 import {shuffle} from './config'
 import movies from '../data/pictures/movies.json' with {type:'json'}
+import anime from '../data/pictures/anime.json' with {type:'json'}
 import animals from '../data/pictures/animals.json' with {type:'json'}
 
 export type Picture=typeof import('../data/pictures/cards.json')[number] & {translations?:Record<Lang,LibraryWording>; customized?:boolean; alsoIn?:string[]}
@@ -10,16 +11,21 @@ const pack:Picture[]=JSON.parse(readFileSync('data/pictures/cards.json','utf8'))
 const frames:Record<string,string[]>=JSON.parse(readFileSync('data/pictures/frames.json','utf8'))
 Object.assign(frames,JSON.parse(readFileSync('data/pictures/movie-frames.json','utf8')))
 Object.assign(frames,JSON.parse(readFileSync('data/pictures/animal-frames.json','utf8')))
+Object.assign(frames,JSON.parse(readFileSync('data/pictures/anime-frames.json','utf8')))
 function photoWording(id:string,answers:string[],detail:string):LibraryWording{
  if(answers.length!==4||new Set(answers.map(s=>s.trim().toLowerCase())).size!==4||
     answers.some(s=>!s.trim()||s.length>56))throw Error('Invalid picture choices '+id)
  return {title:answers[0],answers,detail}
 }
-for(const {id,title,wrong,difficulty} of movies){
+for(const [category,photos,en,pt] of [
+ ['movies',movies,'Which film is this scene from?','De que filme é esta cena?'],
+ ['anime',anime,'Which anime is this?','Que anime é este?']
+] as const)for(const {id,title,wrong,difficulty} of photos){
  const answers=[title,...wrong]
- pack.push({id,category:'movies',difficulty,icon:'',en:title,'pt-PT':title,translations:{
-  en:photoWording(id,answers,'Which film is this scene from?'),
-  'pt-PT':photoWording(id,answers,'De que filme é esta cena?')
+ const alsoIn=category==='anime'?['series','nerd']:undefined
+ pack.push({id,category,alsoIn,difficulty,icon:'',en:title,'pt-PT':title,translations:{
+  en:photoWording(id,answers,en),
+  'pt-PT':photoWording(id,answers,pt)
  }})
 }
 for(const animal of animals){
