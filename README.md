@@ -108,7 +108,7 @@ Review the changed files with `git status`. Stage new files as well as edits and
 
 In the lobby, open **Game modes** to change the lineup without leaving the room. Choose **Pictor'a'ma** for six picture rounds followed by Time Bank. You can also add individual picture rounds under **Game settings → Mode**.
 
-The TV shows the clues. Use the four colors on your phone for the first two rounds and the red buzzer for Visual Snap. The 120 [Twemoji illustrations](data/pictures/ATTRIBUTION.md) are bundled locally and cover animals, food, flags, transport, sports and objects. Choose **Science** to identify molecules, plant parts, organs, leg bones and parts of a neuron in [20 original diagrams](data/pictures/ATTRIBUTION.md#science-diagrams).
+The TV shows the clues. Use the four colors on your phone for the first two rounds and the red buzzer for Visual Snap. The 120 [Twemoji illustrations](data/pictures/ATTRIBUTION.md) are bundled locally and cover animals, food, flags, transport, sports and objects. Choose **Science** to identify molecules, plant parts, organs, leg bones, parts of a neuron, planets, other space objects and rocket parts in [32 original diagrams](data/pictures/ATTRIBUTION.md#science-diagrams).
 
 ## Default game
 
@@ -122,13 +122,13 @@ Open **Game settings → Mode** to change either round or add more. Majority Rul
 
 The default normal and final windows are 12 seconds. All surviving players answering closes the window early. At zero time you become a spectator. A sole survivor wins. The final can resolve immediately if only one person has points. Simultaneous final eliminations are ordered by regular score, correct count, total correct response time and a stored random order. The team podium uses regular team totals. The final is always individual.
 
-A new room has **1,452 bilingual multiple-choice questions** across 17 categories, including [386 Open Trivia DB adaptations under CC BY-SA 4.0](docs/QUESTION_AUTHORING.md#open-trivia-db-import). The lobby checks overlapping filters together. The final draws from all remaining stock and can run out in an unusually long match. In that case the game reports the shortage without repeating questions or inventing a winner. A replay keeps room exclusions while enough questions remain to start. If necessary, it reopens the pool for the next match.
+A new room has **1,512 bilingual multiple-choice questions** across 17 categories, including [386 Open Trivia DB adaptations under CC BY-SA 4.0](docs/QUESTION_AUTHORING.md#open-trivia-db-import). The lobby checks overlapping filters together. The final draws from all remaining stock and can run out in an unusually long match. In that case the game reports the shortage without repeating questions or inventing a winner. A replay keeps room exclusions while enough questions remain to start. If necessary, it reopens the pool for the next match.
 
 **Admin → Question rotation** shows global counts, the percentage of matches featuring each question, last appearance and accuracy for submitted answers to resolved questions. A match counts from its first displayed question, even if abandoned. Debug sessions, previews in the editor and unshown deck entries are excluded. Tracking starts after this update. Reset clears the global and per-host rotation records while keeping match results and the current room's exclusions.
 
 Each host browser shares its rotation across rooms and solo games using the existing host token. With the same filters, unseen questions come first. The last three matches are avoided whenever possible, then lower counts and older appearances take priority. Ties keep the shuffled order. The local admin can set the interval from 0 to 100 matches. Changes apply to new matches. Clearing browser storage starts a new host history.
 
-The text bank includes 58 Logic questions, 71 Physics questions and 221 Science questions. Science includes 50 questions about organs, bones, muscles, the brain and vitamins. Categories overlap. The same question can appear under several filters but only once in a match.
+The text bank includes 58 Logic questions, 94 Physics questions and 281 Science questions. Science includes 50 questions about the human body and 60 about space and rockets. Categories overlap. The same question can appear under several filters but only once in a match.
 
 - **Movies** includes Harry Potter, The Lord of the Rings, Star Wars, Dune (2021), Interstellar, 300, The Terminator, Jurassic Park, The Goonies, Predator, Jaws, Gladiator and a Disney movie mix.
 - **TV series** includes Supernatural, Friends, How I Met Your Mother, The Big Bang Theory, ALF, DuckTales (1987), He-Man (1983), ThunderCats (1985) and Anime.

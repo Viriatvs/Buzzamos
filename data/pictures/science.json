@@ -28,5 +28,23 @@
     {"id":"pic-neuron-soma","difficulty":"medium","en":["Cell body","Axon","Myelin sheath","Dendrites"],"pt-PT":["Corpo celular","Axónio","Bainha de mielina","Dendrites"]},
     {"id":"pic-neuron-axon","difficulty":"hard","en":["Axon","Dendrites","Cell body","Myelin sheath"],"pt-PT":["Axónio","Dendrites","Corpo celular","Bainha de mielina"]},
     {"id":"pic-neuron-myelin","difficulty":"hard","en":["Myelin sheath","Cell body","Axon","Dendrites"],"pt-PT":["Bainha de mielina","Corpo celular","Axónio","Dendrites"]}
+  ],
+  "planets": [
+    {"id":"pic-space-mars","difficulty":"easy","en":["Mars","Venus","Mercury","Neptune"],"pt-PT":["Marte","Vénus","Mercúrio","Neptuno"]},
+    {"id":"pic-space-earth","difficulty":"easy","en":["Earth","Uranus","Venus","Neptune"],"pt-PT":["Terra","Urano","Vénus","Neptuno"]},
+    {"id":"pic-space-jupiter","difficulty":"easy","en":["Jupiter","Saturn","Uranus","Mars"],"pt-PT":["Júpiter","Saturno","Urano","Marte"]},
+    {"id":"pic-space-saturn","difficulty":"easy","en":["Saturn","Jupiter","Uranus","Neptune"],"pt-PT":["Saturno","Júpiter","Urano","Neptuno"]}
+  ],
+  "objects": [
+    {"id":"pic-space-spiral","difficulty":"medium","en":["Spiral galaxy","Elliptical galaxy","Star cluster","Pulsar"],"pt-PT":["Galáxia espiral","Galáxia elíptica","Enxame de estrelas","Pulsar"]},
+    {"id":"pic-space-comet","difficulty":"easy","en":["Comet","Moon","Solar flare","Planetary ring"],"pt-PT":["Cometa","Lua","Erupção solar","Anel planetário"]},
+    {"id":"pic-space-black-hole","difficulty":"medium","en":["Black hole","Red giant","Globular cluster","Spiral galaxy"],"pt-PT":["Buraco negro","Gigante vermelha","Enxame globular","Galáxia espiral"]},
+    {"id":"pic-space-pulsar","difficulty":"hard","en":["Pulsar","White dwarf","Red dwarf","Rocky planet"],"pt-PT":["Pulsar","Anã branca","Anã vermelha","Planeta rochoso"]}
+  ],
+  "rockets": [
+    {"id":"pic-space-fairing","difficulty":"hard","en":["Payload fairing","Engine nozzle","Propellant tanks","Satellite"],"pt-PT":["Carenagem","Bocal do motor","Depósitos de propelente","Satélite"]},
+    {"id":"pic-space-payload","difficulty":"medium","en":["Satellite","Propellant tanks","Engine nozzle","Payload fairing"],"pt-PT":["Satélite","Depósitos de propelente","Bocal do motor","Carenagem"]},
+    {"id":"pic-space-tanks","difficulty":"medium","en":["Propellant tanks","Payload fairing","Satellite","Engine nozzle"],"pt-PT":["Depósitos de propelente","Carenagem","Satélite","Bocal do motor"]},
+    {"id":"pic-space-nozzle","difficulty":"medium","en":["Engine nozzle","Propellant tanks","Payload fairing","Satellite"],"pt-PT":["Bocal do motor","Depósitos de propelente","Carenagem","Satélite"]}
   ]
 }

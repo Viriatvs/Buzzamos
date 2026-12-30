@@ -2,6 +2,7 @@ import {writeFileSync} from 'node:fs'
 import sharp from 'sharp'
 import science from '../data/pictures/science.json'
 import {anatomy} from './anatomy'
+import {space} from './space'
 import {makeFrames,uploadSide} from '../server/render'
 
 // Draw the element symbols as paths so the offline build needs no system fonts.
@@ -72,7 +73,7 @@ for(const {id} of Object.values(science).flat()){
    <radialGradient id="C" cx=".35" cy=".25" r=".75"><stop stop-color="#516681"/><stop offset="1" stop-color="#182844"/></radialGradient>
   </defs>
   <rect width="432" height="432" fill="#edf8ff"/>
-  ${molecules[id]??(id in pointers?plant(id):anatomy(id))}
+  ${id.startsWith('pic-space-')?space(id):molecules[id]??(id in pointers?plant(id):anatomy(id))}
  </svg>`
  frames[id]=await makeFrames(await sharp(Buffer.from(svg)).png().toBuffer())
 }

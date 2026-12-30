@@ -36,7 +36,10 @@ for(const [category,items,promptEn,promptPt] of [
  ['science',science.plants,'Which part of the plant is highlighted?','Que parte da planta está em destaque?'],
  ['science',science.organs,'Which organ or pair of organs is highlighted?','Que órgão ou par de órgãos está em destaque?'],
  ['science',science.bones,'Which bone is highlighted?','Que osso está em destaque?'],
- ['science',science.neurons,'Which part of the neuron is highlighted?','Que parte do neurónio está em destaque?']
+ ['science',science.neurons,'Which part of the neuron is highlighted?','Que parte do neurónio está em destaque?'],
+ ['science',science.planets,'Which planet is shown?','Que planeta está representado?'],
+ ['science',science.objects,'What does this illustration show?','O que representa esta ilustração?'],
+ ['science',science.rockets,'What is highlighted in this rocket cutaway?','O que está em destaque neste corte do foguetão?']
 ] as const)for(const item of items){
  const {id,difficulty}=item
  const en=photoWording(id,item.en,promptEn)

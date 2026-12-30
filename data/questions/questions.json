@@ -91677,5 +91677,4012 @@
         "https://medlineplus.gov/ency/article/002399.htm"
       ]
     }
+  },
+  {
+    "id": "science-0126",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "Mercury is closest to the Sun. Why is the surface of Venus even hotter?",
+        "options": [
+          {
+            "id": "a",
+            "text": "It spins faster"
+          },
+          {
+            "id": "b",
+            "text": "Its atmosphere traps heat"
+          },
+          {
+            "id": "c",
+            "text": "It has more moons"
+          },
+          {
+            "id": "d",
+            "text": "It has a larger core"
+          }
+        ],
+        "explanation": "The thick atmosphere of Venus holds in heat through a powerful greenhouse effect."
+      },
+      "pt-PT": {
+        "prompt": "Mercúrio está mais perto do Sol. Porque é a superfície de Vénus ainda mais quente?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Gira mais depressa"
+          },
+          {
+            "id": "b",
+            "text": "A atmosfera retém calor"
+          },
+          {
+            "id": "c",
+            "text": "Tem mais luas"
+          },
+          {
+            "id": "d",
+            "text": "Tem um núcleo maior"
+          }
+        ],
+        "explanation": "A atmosfera densa de Vénus retém calor devido a um intenso efeito de estufa."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "space",
+      "planets"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/venus/facts/"
+      ]
+    }
+  },
+  {
+    "id": "science-0127",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "What gives the surface of Mars its rusty red colour?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Iron oxides"
+          },
+          {
+            "id": "b",
+            "text": "Liquid lava"
+          },
+          {
+            "id": "c",
+            "text": "Copper crystals"
+          },
+          {
+            "id": "d",
+            "text": "Frozen methane"
+          }
+        ],
+        "explanation": "Iron minerals in Martian dust oxidise, much like iron rusting on Earth."
+      },
+      "pt-PT": {
+        "prompt": "O que dá à superfície de Marte a sua cor avermelhada?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Óxidos de ferro"
+          },
+          {
+            "id": "b",
+            "text": "Lava líquida"
+          },
+          {
+            "id": "c",
+            "text": "Cristais de cobre"
+          },
+          {
+            "id": "d",
+            "text": "Metano gelado"
+          }
+        ],
+        "explanation": "Os minerais de ferro na poeira de Marte oxidam, tal como o ferro que ganha ferrugem na Terra."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "space",
+      "planets"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/mars/facts/"
+      ]
+    }
+  },
+  {
+    "id": "science-0128",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "What is Jupiter’s Great Red Spot?",
+        "options": [
+          {
+            "id": "a",
+            "text": "A lava lake"
+          },
+          {
+            "id": "b",
+            "text": "An impact crater"
+          },
+          {
+            "id": "c",
+            "text": "A moon’s shadow"
+          },
+          {
+            "id": "d",
+            "text": "A giant storm"
+          }
+        ],
+        "explanation": "This swirling storm is wider than Earth and has lasted for centuries."
+      },
+      "pt-PT": {
+        "prompt": "O que é a Grande Mancha Vermelha de Júpiter?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Um lago de lava"
+          },
+          {
+            "id": "b",
+            "text": "Uma cratera de impacto"
+          },
+          {
+            "id": "c",
+            "text": "A sombra de uma lua"
+          },
+          {
+            "id": "d",
+            "text": "Uma tempestade gigante"
+          }
+        ],
+        "explanation": "Esta tempestade em espiral é mais larga do que a Terra e dura há séculos."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "space",
+      "planets"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/jupiter/facts/"
+      ]
+    }
+  },
+  {
+    "id": "science-0129",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Which planet spins almost on its side as it travels around the Sun?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Mars"
+          },
+          {
+            "id": "b",
+            "text": "Mercury"
+          },
+          {
+            "id": "c",
+            "text": "Uranus"
+          },
+          {
+            "id": "d",
+            "text": "Jupiter"
+          }
+        ],
+        "explanation": "Its axis is tilted by about 98 degrees, so each pole spends many years facing the Sun."
+      },
+      "pt-PT": {
+        "prompt": "Que planeta gira quase deitado enquanto dá a volta ao Sol?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Marte"
+          },
+          {
+            "id": "b",
+            "text": "Mercúrio"
+          },
+          {
+            "id": "c",
+            "text": "Urano"
+          },
+          {
+            "id": "d",
+            "text": "Júpiter"
+          }
+        ],
+        "explanation": "O seu eixo tem uma inclinação de cerca de 98 graus. Cada polo passa muitos anos virado para o Sol."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "space",
+      "planets"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/uranus/facts/"
+      ]
+    }
+  },
+  {
+    "id": "science-0130",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "physics"
+    ],
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Which planet has a lower average density than liquid water?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Earth"
+          },
+          {
+            "id": "b",
+            "text": "Mars"
+          },
+          {
+            "id": "c",
+            "text": "Jupiter"
+          },
+          {
+            "id": "d",
+            "text": "Saturn"
+          }
+        ],
+        "explanation": "Saturn is enormous but consists mostly of the light elements hydrogen and helium."
+      },
+      "pt-PT": {
+        "prompt": "Que planeta tem uma densidade média inferior à da água líquida?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Terra"
+          },
+          {
+            "id": "b",
+            "text": "Marte"
+          },
+          {
+            "id": "c",
+            "text": "Júpiter"
+          },
+          {
+            "id": "d",
+            "text": "Saturno"
+          }
+        ],
+        "explanation": "Saturno é enorme, mas é composto sobretudo por dois elementos leves, o hidrogénio e o hélio."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "space",
+      "planets"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/saturn/facts/"
+      ]
+    }
+  },
+  {
+    "id": "science-0131",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "Which of these planets has a solid, rocky surface a lander could touch down on?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Saturn"
+          },
+          {
+            "id": "b",
+            "text": "Jupiter"
+          },
+          {
+            "id": "c",
+            "text": "Mars"
+          },
+          {
+            "id": "d",
+            "text": "Neptune"
+          }
+        ],
+        "explanation": "Mercury, Venus, Earth and Mars are the four rocky planets in our solar system."
+      },
+      "pt-PT": {
+        "prompt": "Qual destes planetas tem uma superfície rochosa e sólida onde uma sonda poderia pousar?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Saturno"
+          },
+          {
+            "id": "b",
+            "text": "Júpiter"
+          },
+          {
+            "id": "c",
+            "text": "Marte"
+          },
+          {
+            "id": "d",
+            "text": "Neptuno"
+          }
+        ],
+        "explanation": "Mercúrio, Vénus, Terra e Marte são os quatro planetas rochosos do Sistema Solar."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "space",
+      "planets"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/solar-system/planets/"
+      ]
+    }
+  },
+  {
+    "id": "science-0132",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "A rover spots Phobos and Deimos in the sky. Which planet is it exploring?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Neptune"
+          },
+          {
+            "id": "b",
+            "text": "Mars"
+          },
+          {
+            "id": "c",
+            "text": "Saturn"
+          },
+          {
+            "id": "d",
+            "text": "Venus"
+          }
+        ],
+        "explanation": "Phobos and Deimos are the two small moons of Mars. Phobos is the larger and closer one."
+      },
+      "pt-PT": {
+        "prompt": "Um veículo de exploração vê Fobos e Deimos no céu. Em que planeta está?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Neptuno"
+          },
+          {
+            "id": "b",
+            "text": "Marte"
+          },
+          {
+            "id": "c",
+            "text": "Saturno"
+          },
+          {
+            "id": "d",
+            "text": "Vénus"
+          }
+        ],
+        "explanation": "Fobos e Deimos são as duas pequenas luas de Marte. Fobos é a maior e a mais próxima do planeta."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "space",
+      "moons"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/mars/facts/"
+      ]
+    }
+  },
+  {
+    "id": "science-0133",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Pluto orbits the Sun in which region of icy bodies beyond Neptune?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Kuiper Belt"
+          },
+          {
+            "id": "b",
+            "text": "Main asteroid belt"
+          },
+          {
+            "id": "c",
+            "text": "Oort Cloud"
+          },
+          {
+            "id": "d",
+            "text": "Orion Arm"
+          }
+        ],
+        "explanation": "The Kuiper Belt is home to Pluto and many other icy objects left over from the early solar system."
+      },
+      "pt-PT": {
+        "prompt": "Plutão orbita o Sol em que região de corpos gelados para lá de Neptuno?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Cintura de Kuiper"
+          },
+          {
+            "id": "b",
+            "text": "Cintura de asteroides"
+          },
+          {
+            "id": "c",
+            "text": "Nuvem de Oort"
+          },
+          {
+            "id": "d",
+            "text": "Braço de Oríon"
+          }
+        ],
+        "explanation": "A cintura de Kuiper contém Plutão e muitos outros corpos gelados da época da formação do Sistema Solar."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "space",
+      "planets"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/dwarf-planets/pluto/facts/"
+      ]
+    }
+  },
+  {
+    "id": "science-0134",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Which ice giant is the eighth planet from the Sun and has supersonic winds?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Uranus"
+          },
+          {
+            "id": "b",
+            "text": "Neptune"
+          },
+          {
+            "id": "c",
+            "text": "Saturn"
+          },
+          {
+            "id": "d",
+            "text": "Jupiter"
+          }
+        ],
+        "explanation": "Neptune is over 30 times as far from the Sun as Earth, yet its atmosphere has powerful storms."
+      },
+      "pt-PT": {
+        "prompt": "Que gigante gelado é o oitavo planeta a contar do Sol e tem ventos supersónicos?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Urano"
+          },
+          {
+            "id": "b",
+            "text": "Neptuno"
+          },
+          {
+            "id": "c",
+            "text": "Saturno"
+          },
+          {
+            "id": "d",
+            "text": "Júpiter"
+          }
+        ],
+        "explanation": "Neptuno está mais de 30 vezes mais longe do Sol do que a Terra e tem tempestades intensas."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "space",
+      "planets"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/neptune/facts/",
+        "https://science.nasa.gov/solar-system/planets/"
+      ]
+    }
+  },
+  {
+    "id": "science-0135",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "Which planet is smaller than Jupiter’s moon Ganymede?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Mercury"
+          },
+          {
+            "id": "b",
+            "text": "Venus"
+          },
+          {
+            "id": "c",
+            "text": "Mars"
+          },
+          {
+            "id": "d",
+            "text": "Earth"
+          }
+        ],
+        "explanation": "Mercury is the smallest of the eight planets. It is only slightly larger than Earth’s Moon."
+      },
+      "pt-PT": {
+        "prompt": "Que planeta é mais pequeno do que Ganimedes, uma lua de Júpiter?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Mercúrio"
+          },
+          {
+            "id": "b",
+            "text": "Vénus"
+          },
+          {
+            "id": "c",
+            "text": "Marte"
+          },
+          {
+            "id": "d",
+            "text": "Terra"
+          }
+        ],
+        "explanation": "Mercúrio é o mais pequeno dos oito planetas. É pouco maior do que a nossa Lua."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "space",
+      "planets"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/mercury/facts/",
+        "https://science.nasa.gov/jupiter/jupiter-moons/ganymede/facts/"
+      ]
+    }
+  },
+  {
+    "id": "science-0136",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "Between which two planets do most asteroids in our solar system orbit?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Earth and Mars"
+          },
+          {
+            "id": "b",
+            "text": "Jupiter and Saturn"
+          },
+          {
+            "id": "c",
+            "text": "Uranus and Neptune"
+          },
+          {
+            "id": "d",
+            "text": "Mars and Jupiter"
+          }
+        ],
+        "explanation": "The main asteroid belt lies just beyond Mars, the outermost rocky planet."
+      },
+      "pt-PT": {
+        "prompt": "Entre que planetas orbita a maioria dos asteroides do Sistema Solar?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Terra e Marte"
+          },
+          {
+            "id": "b",
+            "text": "Júpiter e Saturno"
+          },
+          {
+            "id": "c",
+            "text": "Urano e Neptuno"
+          },
+          {
+            "id": "d",
+            "text": "Marte e Júpiter"
+          }
+        ],
+        "explanation": "A cintura principal de asteroides fica logo a seguir a Marte, o mais distante dos planetas rochosos."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "space",
+      "asteroids"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/solar-system/asteroids/facts/"
+      ]
+    }
+  },
+  {
+    "id": "science-0137",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "physics"
+    ],
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "A comet is moving away from the Sun. Where does its ion tail generally point?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Towards the Sun"
+          },
+          {
+            "id": "b",
+            "text": "Towards Earth"
+          },
+          {
+            "id": "c",
+            "text": "Away from the Sun"
+          },
+          {
+            "id": "d",
+            "text": "Towards the nearest planet"
+          }
+        ],
+        "explanation": "The solar wind sweeps charged particles away from the Sun, so the tail can lead the comet."
+      },
+      "pt-PT": {
+        "prompt": "Um cometa afasta-se do Sol. Para onde aponta geralmente a sua cauda de iões?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Para o Sol"
+          },
+          {
+            "id": "b",
+            "text": "Para a Terra"
+          },
+          {
+            "id": "c",
+            "text": "Para o lado oposto ao Sol"
+          },
+          {
+            "id": "d",
+            "text": "Para o planeta mais perto"
+          }
+        ],
+        "explanation": "O vento solar arrasta os iões para longe do Sol. Assim, a cauda pode ir à frente do cometa."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "space",
+      "comets"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/solar-system/comets/facts/"
+      ]
+    }
+  },
+  {
+    "id": "science-0138",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "A rock from space survives its fall through the atmosphere and lands on Earth. What is it now?",
+        "options": [
+          {
+            "id": "a",
+            "text": "A meteor"
+          },
+          {
+            "id": "b",
+            "text": "A comet"
+          },
+          {
+            "id": "c",
+            "text": "A solar flare"
+          },
+          {
+            "id": "d",
+            "text": "A meteorite"
+          }
+        ],
+        "explanation": "The streak of light in the sky is a meteor. A piece that reaches the ground is a meteorite."
+      },
+      "pt-PT": {
+        "prompt": "Uma rocha vinda do espaço atravessa a atmosfera e chega ao solo. Como se chama?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Meteoro"
+          },
+          {
+            "id": "b",
+            "text": "Cometa"
+          },
+          {
+            "id": "c",
+            "text": "Erupção solar"
+          },
+          {
+            "id": "d",
+            "text": "Meteorito"
+          }
+        ],
+        "explanation": "O rasto luminoso no céu é um meteoro. Um fragmento que chega ao solo é um meteorito."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "space",
+      "meteors"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/solar-system/meteors-meteorites/facts/"
+      ]
+    }
+  },
+  {
+    "id": "science-0139",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "Why does the Moon change from a crescent to a full Moon?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Earth’s shadow grows"
+          },
+          {
+            "id": "b",
+            "text": "Clouds on the Moon clear"
+          },
+          {
+            "id": "c",
+            "text": "We see more of it lit"
+          },
+          {
+            "id": "d",
+            "text": "The Sun gets bigger"
+          }
+        ],
+        "explanation": "The Sun lights half the Moon. As it orbits Earth, we see different amounts of that half."
+      },
+      "pt-PT": {
+        "prompt": "Porque passa a Lua de um fino crescente a lua cheia?",
+        "options": [
+          {
+            "id": "a",
+            "text": "A sombra da Terra aumenta"
+          },
+          {
+            "id": "b",
+            "text": "As nuvens da Lua somem"
+          },
+          {
+            "id": "c",
+            "text": "Vemos mais da parte clara"
+          },
+          {
+            "id": "d",
+            "text": "O Sol aumenta de tamanho"
+          }
+        ],
+        "explanation": "O Sol ilumina metade da Lua. À medida que ela orbita a Terra, vemos mais ou menos dessa metade."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "space",
+      "moons"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/moon/moon-phases/"
+      ]
+    }
+  },
+  {
+    "id": "science-0140",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "Which object passes between Earth and the Sun during a solar eclipse?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Mars"
+          },
+          {
+            "id": "b",
+            "text": "The Moon"
+          },
+          {
+            "id": "c",
+            "text": "Venus"
+          },
+          {
+            "id": "d",
+            "text": "Jupiter"
+          }
+        ],
+        "explanation": "The Moon casts a shadow on Earth. Only observers within that shadow see the eclipse."
+      },
+      "pt-PT": {
+        "prompt": "Que astro passa entre a Terra e o Sol durante um eclipse solar?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Marte"
+          },
+          {
+            "id": "b",
+            "text": "A Lua"
+          },
+          {
+            "id": "c",
+            "text": "Vénus"
+          },
+          {
+            "id": "d",
+            "text": "Júpiter"
+          }
+        ],
+        "explanation": "A Lua projeta uma sombra na Terra. Só quem está nessa zona vê o eclipse."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "space",
+      "eclipses"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/eclipses/types/"
+      ]
+    }
+  },
+  {
+    "id": "science-0141",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Why can the Moon look red during a total lunar eclipse?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Earth’s air filters light"
+          },
+          {
+            "id": "b",
+            "text": "The Moon heats up"
+          },
+          {
+            "id": "c",
+            "text": "Mars lights it up"
+          },
+          {
+            "id": "d",
+            "text": "Moon dust changes colour"
+          }
+        ],
+        "explanation": "Earth’s air scatters more blue light, leaving mostly red and orange light to reach the Moon."
+      },
+      "pt-PT": {
+        "prompt": "Porque pode a Lua parecer vermelha durante um eclipse lunar total?",
+        "options": [
+          {
+            "id": "a",
+            "text": "O ar da Terra filtra a luz"
+          },
+          {
+            "id": "b",
+            "text": "A Lua aquece"
+          },
+          {
+            "id": "c",
+            "text": "Marte ilumina a Lua"
+          },
+          {
+            "id": "d",
+            "text": "O pó lunar muda de cor"
+          }
+        ],
+        "explanation": "A atmosfera terrestre dispersa mais a luz azul. Chega à Lua sobretudo luz vermelha e laranja."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "space",
+      "eclipses"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/moon/eclipses/"
+      ]
+    }
+  },
+  {
+    "id": "science-0142",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "Why does a bright ring remain around the Moon in an annular solar eclipse?",
+        "options": [
+          {
+            "id": "a",
+            "text": "The Sun has a hole"
+          },
+          {
+            "id": "b",
+            "text": "The Moon looks too small"
+          },
+          {
+            "id": "c",
+            "text": "The Moon emits light"
+          },
+          {
+            "id": "d",
+            "text": "Earth blocks the centre"
+          }
+        ],
+        "explanation": "When the Moon is farther from Earth, its apparent size can be too small to cover the whole Sun."
+      },
+      "pt-PT": {
+        "prompt": "Porque fica um anel luminoso à volta da Lua num eclipse anular do Sol?",
+        "options": [
+          {
+            "id": "a",
+            "text": "O Sol tem um buraco"
+          },
+          {
+            "id": "b",
+            "text": "A Lua parece mais pequena"
+          },
+          {
+            "id": "c",
+            "text": "A Lua emite luz"
+          },
+          {
+            "id": "d",
+            "text": "A Terra tapa o centro"
+          }
+        ],
+        "explanation": "Mais longe da Terra, a Lua pode parecer demasiado pequena para cobrir todo o disco do Sol."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "space",
+      "eclipses"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/eclipses/types/"
+      ]
+    }
+  },
+  {
+    "id": "science-0143",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "physics"
+    ],
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Ignoring other planets, what shape does a planet’s closed orbit around the Sun follow?",
+        "options": [
+          {
+            "id": "a",
+            "text": "An ellipse"
+          },
+          {
+            "id": "b",
+            "text": "A spiral"
+          },
+          {
+            "id": "c",
+            "text": "A figure of eight"
+          },
+          {
+            "id": "d",
+            "text": "A parabola"
+          }
+        ],
+        "explanation": "Kepler found that the Sun lies at one focus of the ellipse. Many planetary orbits are nearly circular."
+      },
+      "pt-PT": {
+        "prompt": "Se ignorarmos os outros planetas, que forma tem a órbita fechada de um planeta em torno do Sol?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Elipse"
+          },
+          {
+            "id": "b",
+            "text": "Espiral"
+          },
+          {
+            "id": "c",
+            "text": "Um oito"
+          },
+          {
+            "id": "d",
+            "text": "Parábola"
+          }
+        ],
+        "explanation": "Kepler descobriu que o Sol está num dos focos da elipse. Muitas órbitas são quase circulares."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "space",
+      "orbits"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/solar-system/orbits-and-keplers-laws/"
+      ]
+    }
+  },
+  {
+    "id": "science-0144",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "physics"
+    ],
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "Where does a planet move fastest on its elongated orbit around the Sun?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Farthest from the Sun"
+          },
+          {
+            "id": "b",
+            "text": "Halfway out"
+          },
+          {
+            "id": "c",
+            "text": "Speed is constant"
+          },
+          {
+            "id": "d",
+            "text": "Closest to the Sun"
+          }
+        ],
+        "explanation": "The planet gains speed as it falls towards the Sun and slows as it climbs away."
+      },
+      "pt-PT": {
+        "prompt": "Onde se move mais depressa um planeta numa órbita alongada em torno do Sol?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Mais longe do Sol"
+          },
+          {
+            "id": "b",
+            "text": "A meio da subida"
+          },
+          {
+            "id": "c",
+            "text": "A rapidez é constante"
+          },
+          {
+            "id": "d",
+            "text": "Mais perto do Sol"
+          }
+        ],
+        "explanation": "O planeta ganha rapidez ao aproximar-se do Sol e abranda ao afastar-se."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "space",
+      "orbits"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/solar-system/orbits-and-keplers-laws/"
+      ]
+    }
+  },
+  {
+    "id": "science-0145",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "What do we call a planet passing in front of its star and blocking a little of its light?",
+        "options": [
+          {
+            "id": "a",
+            "text": "A solar flare"
+          },
+          {
+            "id": "b",
+            "text": "A redshift"
+          },
+          {
+            "id": "c",
+            "text": "A transit"
+          },
+          {
+            "id": "d",
+            "text": "A supernova"
+          }
+        ],
+        "explanation": "Each transit causes a small dip in brightness. The time between dips can reveal the orbital period."
+      },
+      "pt-PT": {
+        "prompt": "Como se chama a passagem de um planeta à frente da sua estrela, tapando parte da luz?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Erupção solar"
+          },
+          {
+            "id": "b",
+            "text": "Desvio para o vermelho"
+          },
+          {
+            "id": "c",
+            "text": "Trânsito"
+          },
+          {
+            "id": "d",
+            "text": "Supernova"
+          }
+        ],
+        "explanation": "Em cada trânsito, o brilho diminui. O intervalo entre passagens pode revelar o período orbital."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "space",
+      "exoplanets"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/exoplanets/whats-a-transit/"
+      ]
+    }
+  },
+  {
+    "id": "science-0146",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "Where do new stars usually begin to form?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Planetary rings"
+          },
+          {
+            "id": "b",
+            "text": "Solid iron cores"
+          },
+          {
+            "id": "c",
+            "text": "Fields of asteroids"
+          },
+          {
+            "id": "d",
+            "text": "Clouds of gas and dust"
+          }
+        ],
+        "explanation": "Gravity pulls a dense patch of a cold cloud together. As it shrinks, its centre gets hotter."
+      },
+      "pt-PT": {
+        "prompt": "Onde começam normalmente a formar-se novas estrelas?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Anéis planetários"
+          },
+          {
+            "id": "b",
+            "text": "Núcleos sólidos de ferro"
+          },
+          {
+            "id": "c",
+            "text": "Campos de asteroides"
+          },
+          {
+            "id": "d",
+            "text": "Nuvens de gás e poeira"
+          }
+        ],
+        "explanation": "A gravidade comprime uma região densa de uma nuvem fria. À medida que encolhe, o centro aquece."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "space",
+      "stars"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/universe/stars/"
+      ]
+    }
+  },
+  {
+    "id": "science-0147",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "physics"
+    ],
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "What process supplies most of the Sun’s energy today?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Nuclear fission"
+          },
+          {
+            "id": "b",
+            "text": "Chemical burning"
+          },
+          {
+            "id": "c",
+            "text": "Nuclear fusion"
+          },
+          {
+            "id": "d",
+            "text": "Falling meteorites"
+          }
+        ],
+        "explanation": "Deep in the Sun, hydrogen nuclei combine to form helium and release energy."
+      },
+      "pt-PT": {
+        "prompt": "Que processo fornece hoje a maior parte da energia do Sol?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Fissão nuclear"
+          },
+          {
+            "id": "b",
+            "text": "Combustão química"
+          },
+          {
+            "id": "c",
+            "text": "Fusão nuclear"
+          },
+          {
+            "id": "d",
+            "text": "Queda de meteoritos"
+          }
+        ],
+        "explanation": "No interior do Sol, núcleos de hidrogénio unem-se para formar hélio e libertam energia."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "space",
+      "stars"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/universe/stars/",
+        "https://science.nasa.gov/sun/facts/"
+      ]
+    }
+  },
+  {
+    "id": "science-0148",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "physics"
+    ],
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Which star has the hottest surface, judging by its natural colour?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Red"
+          },
+          {
+            "id": "b",
+            "text": "Blue"
+          },
+          {
+            "id": "c",
+            "text": "Orange"
+          },
+          {
+            "id": "d",
+            "text": "Yellow"
+          }
+        ],
+        "explanation": "A hotter star emits more of its light at short wavelengths, giving it a bluer colour."
+      },
+      "pt-PT": {
+        "prompt": "A julgar pela sua cor natural, que estrela tem a superfície mais quente?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Vermelha"
+          },
+          {
+            "id": "b",
+            "text": "Azul"
+          },
+          {
+            "id": "c",
+            "text": "Cor de laranja"
+          },
+          {
+            "id": "d",
+            "text": "Amarela"
+          }
+        ],
+        "explanation": "Uma estrela mais quente emite uma maior fração da luz em comprimentos de onda curtos e parece mais azul."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "space",
+      "stars"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/exoplanets/stars/"
+      ]
+    }
+  },
+  {
+    "id": "science-0149",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "physics"
+    ],
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Gravity pulls a stable star inwards. What keeps it from collapsing?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Outward pressure"
+          },
+          {
+            "id": "b",
+            "text": "Its planets’ gravity"
+          },
+          {
+            "id": "c",
+            "text": "Its motion in the galaxy"
+          },
+          {
+            "id": "d",
+            "text": "A solid crust"
+          }
+        ],
+        "explanation": "Heat from fusion helps maintain the pressure that pushes outwards against gravity."
+      },
+      "pt-PT": {
+        "prompt": "A gravidade puxa a matéria de uma estrela estável para dentro. O que evita o colapso?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Pressão para fora"
+          },
+          {
+            "id": "b",
+            "text": "Gravidade dos planetas"
+          },
+          {
+            "id": "c",
+            "text": "Movimento na galáxia"
+          },
+          {
+            "id": "d",
+            "text": "Uma crosta sólida"
+          }
+        ],
+        "explanation": "O calor da fusão ajuda a manter a pressão que contraria a força da gravidade."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "space",
+      "stars"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/sun/facts/",
+        "https://science.nasa.gov/universe/stars/"
+      ]
+    }
+  },
+  {
+    "id": "science-0150",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "Which star usually spends the longest time fusing hydrogen in its core?",
+        "options": [
+          {
+            "id": "a",
+            "text": "A massive blue star"
+          },
+          {
+            "id": "b",
+            "text": "A low-mass red dwarf"
+          },
+          {
+            "id": "c",
+            "text": "A star like the Sun"
+          },
+          {
+            "id": "d",
+            "text": "A hot white star"
+          }
+        ],
+        "explanation": "A red dwarf has less fuel than a massive star but uses it much more slowly."
+      },
+      "pt-PT": {
+        "prompt": "Qual destas estrelas costuma passar mais tempo a fundir hidrogénio no núcleo?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Uma estrela azul massiva"
+          },
+          {
+            "id": "b",
+            "text": "Uma anã vermelha leve"
+          },
+          {
+            "id": "c",
+            "text": "Uma estrela como o Sol"
+          },
+          {
+            "id": "d",
+            "text": "Uma estrela branca quente"
+          }
+        ],
+        "explanation": "Uma anã vermelha tem menos combustível do que uma estrela massiva, mas gasta-o muito mais devagar."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "space",
+      "stars"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/universe/stars/",
+        "https://science.nasa.gov/universe/stars/types/"
+      ]
+    }
+  },
+  {
+    "id": "science-0151",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "What will the Sun become as its outer layers swell after the hydrogen in its core runs out?",
+        "options": [
+          {
+            "id": "a",
+            "text": "A red giant"
+          },
+          {
+            "id": "b",
+            "text": "A neutron star"
+          },
+          {
+            "id": "c",
+            "text": "A black hole"
+          },
+          {
+            "id": "d",
+            "text": "A red dwarf"
+          }
+        ],
+        "explanation": "The core contracts and heats up while hydrogen fusion continues in a shell around it."
+      },
+      "pt-PT": {
+        "prompt": "Em que se tornará o Sol ao expandir-se depois de esgotar o hidrogénio no núcleo?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Numa gigante vermelha"
+          },
+          {
+            "id": "b",
+            "text": "Numa estrela de neutrões"
+          },
+          {
+            "id": "c",
+            "text": "Num buraco negro"
+          },
+          {
+            "id": "d",
+            "text": "Numa anã vermelha"
+          }
+        ],
+        "explanation": "O núcleo contrai-se e aquece. A fusão do hidrogénio continua numa camada em seu redor."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "space",
+      "stars"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/universe/stars/types/"
+      ]
+    }
+  },
+  {
+    "id": "science-0152",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "What will remain of the Sun’s core after it sheds its outer layers?",
+        "options": [
+          {
+            "id": "a",
+            "text": "A pulsar"
+          },
+          {
+            "id": "b",
+            "text": "A brown dwarf"
+          },
+          {
+            "id": "c",
+            "text": "A black hole"
+          },
+          {
+            "id": "d",
+            "text": "A white dwarf"
+          }
+        ],
+        "explanation": "A white dwarf is roughly the size of Earth. It slowly cools as it releases stored heat."
+      },
+      "pt-PT": {
+        "prompt": "O que restará do núcleo do Sol depois de perder as camadas exteriores?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Um pulsar"
+          },
+          {
+            "id": "b",
+            "text": "Uma anã castanha"
+          },
+          {
+            "id": "c",
+            "text": "Um buraco negro"
+          },
+          {
+            "id": "d",
+            "text": "Uma anã branca"
+          }
+        ],
+        "explanation": "Uma anã branca tem aproximadamente o tamanho da Terra. Arrefece devagar ao libertar o calor acumulado."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "space",
+      "stars"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/universe/stars/types/"
+      ]
+    }
+  },
+  {
+    "id": "science-0153",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "What do we call the spectacular explosion that can follow the collapse of a massive star’s core?",
+        "options": [
+          {
+            "id": "a",
+            "text": "A transit"
+          },
+          {
+            "id": "b",
+            "text": "A solar flare"
+          },
+          {
+            "id": "c",
+            "text": "A supernova"
+          },
+          {
+            "id": "d",
+            "text": "An eclipse"
+          }
+        ],
+        "explanation": "The explosion throws material into space. The core can leave behind a neutron star or a black hole."
+      },
+      "pt-PT": {
+        "prompt": "Como se chama a explosão que pode seguir-se ao colapso do núcleo de uma estrela de grande massa?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Trânsito"
+          },
+          {
+            "id": "b",
+            "text": "Erupção solar"
+          },
+          {
+            "id": "c",
+            "text": "Supernova"
+          },
+          {
+            "id": "d",
+            "text": "Eclipse"
+          }
+        ],
+        "explanation": "A explosão lança matéria para o espaço. Do núcleo pode restar uma estrela de neutrões ou um buraco negro."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "space",
+      "stars"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/universe/stars/types/",
+        "https://science.nasa.gov/universe/black-holes/types/"
+      ]
+    }
+  },
+  {
+    "id": "science-0154",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "Why do we see regular pulses from a pulsar?",
+        "options": [
+          {
+            "id": "a",
+            "text": "It explodes repeatedly"
+          },
+          {
+            "id": "b",
+            "text": "Its core stops spinning"
+          },
+          {
+            "id": "c",
+            "text": "It changes its orbit"
+          },
+          {
+            "id": "d",
+            "text": "A rotating beam sweeps by"
+          }
+        ],
+        "explanation": "A pulsar is a spinning neutron star. Its beam sweeps past us like the light from a lighthouse."
+      },
+      "pt-PT": {
+        "prompt": "Porque recebemos impulsos regulares de um pulsar?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Explode várias vezes"
+          },
+          {
+            "id": "b",
+            "text": "O núcleo deixa de girar"
+          },
+          {
+            "id": "c",
+            "text": "Muda de órbita"
+          },
+          {
+            "id": "d",
+            "text": "Um feixe rotativo passa"
+          }
+        ],
+        "explanation": "Um pulsar é uma estrela de neutrões em rotação. O seu feixe passa por nós como a luz de um farol."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "space",
+      "stars"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/universe/stars/types/"
+      ]
+    }
+  },
+  {
+    "id": "science-0155",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "physics"
+    ],
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "If a star is 50 light-years away, when did the light reaching us today leave it?",
+        "options": [
+          {
+            "id": "a",
+            "text": "50 days ago"
+          },
+          {
+            "id": "b",
+            "text": "50 minutes ago"
+          },
+          {
+            "id": "c",
+            "text": "50 years ago"
+          },
+          {
+            "id": "d",
+            "text": "This morning"
+          }
+        ],
+        "explanation": "Light takes a year to travel one light-year, so we see the star as it was 50 years ago."
+      },
+      "pt-PT": {
+        "prompt": "Se uma estrela está a 50 anos-luz, quando partiu de lá a luz que hoje nos chega?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Há 50 dias"
+          },
+          {
+            "id": "b",
+            "text": "Há 50 minutos"
+          },
+          {
+            "id": "c",
+            "text": "Há 50 anos"
+          },
+          {
+            "id": "d",
+            "text": "Hoje de manhã"
+          }
+        ],
+        "explanation": "A luz leva um ano a percorrer um ano-luz. Vemos a estrela como era há 50 anos."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "space",
+      "stars"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/mission/webb/science-overview/science-explainers/how-does-webb-see-back-in-time/"
+      ]
+    }
+  },
+  {
+    "id": "science-0156",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "physics"
+    ],
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "Why does a black hole look black?",
+        "options": [
+          {
+            "id": "a",
+            "text": "It is made of dark dust"
+          },
+          {
+            "id": "b",
+            "text": "Light cannot escape it"
+          },
+          {
+            "id": "c",
+            "text": "It is colder than ice"
+          },
+          {
+            "id": "d",
+            "text": "It reflects all light"
+          }
+        ],
+        "explanation": "Once light crosses the event horizon inwards, it cannot get back out to reach us."
+      },
+      "pt-PT": {
+        "prompt": "Porque é que um buraco negro parece negro?",
+        "options": [
+          {
+            "id": "a",
+            "text": "É feito de poeira escura"
+          },
+          {
+            "id": "b",
+            "text": "A luz não consegue sair"
+          },
+          {
+            "id": "c",
+            "text": "É mais frio do que o gelo"
+          },
+          {
+            "id": "d",
+            "text": "Reflete toda a luz"
+          }
+        ],
+        "explanation": "Depois de atravessar o horizonte de acontecimentos para dentro, a luz já não pode voltar a sair."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "space",
+      "black-holes"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/universe/black-holes/",
+        "https://science.nasa.gov/universe/black-holes/anatomy/"
+      ]
+    }
+  },
+  {
+    "id": "science-0157",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "What is the hot, swirling material around a feeding black hole called?",
+        "options": [
+          {
+            "id": "a",
+            "text": "An accretion disc"
+          },
+          {
+            "id": "b",
+            "text": "An event horizon"
+          },
+          {
+            "id": "c",
+            "text": "A planetary nebula"
+          },
+          {
+            "id": "d",
+            "text": "A solar wind"
+          }
+        ],
+        "explanation": "Gas heats up as it spirals in. The disc can shine brilliantly even though the black hole is dark."
+      },
+      "pt-PT": {
+        "prompt": "Como se chama a estrutura de matéria quente que gira em torno de um buraco negro ativo?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Disco de acreção"
+          },
+          {
+            "id": "b",
+            "text": "Horizonte de eventos"
+          },
+          {
+            "id": "c",
+            "text": "Nebulosa planetária"
+          },
+          {
+            "id": "d",
+            "text": "Vento solar"
+          }
+        ],
+        "explanation": "O gás aquece ao aproximar-se em espiral. O disco pode brilhar intensamente em torno do buraco negro."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "space",
+      "black-holes"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/universe/black-holes/anatomy/"
+      ]
+    }
+  },
+  {
+    "id": "science-0158",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "physics"
+    ],
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "If a black hole of the same mass replaced the Sun, what would happen to Earth’s orbit?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Earth would fall in"
+          },
+          {
+            "id": "b",
+            "text": "It would stay the same"
+          },
+          {
+            "id": "c",
+            "text": "Earth would fly away"
+          },
+          {
+            "id": "d",
+            "text": "Its period would double"
+          }
+        ],
+        "explanation": "At Earth’s distance the pull would be the same. We would lose sunlight but keep our orbit."
+      },
+      "pt-PT": {
+        "prompt": "Se um buraco negro com a massa do Sol o substituísse, o que aconteceria à órbita da Terra?",
+        "options": [
+          {
+            "id": "a",
+            "text": "A Terra cairia a direito"
+          },
+          {
+            "id": "b",
+            "text": "Ficaria na mesma"
+          },
+          {
+            "id": "c",
+            "text": "A Terra escaparia"
+          },
+          {
+            "id": "d",
+            "text": "O período duplicaria"
+          }
+        ],
+        "explanation": "À distância da Terra, a atração seria a mesma. Perderíamos a luz do Sol, mas manteríamos a órbita."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "space",
+      "black-holes"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/universe/black-holes/"
+      ]
+    }
+  },
+  {
+    "id": "science-0159",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "What is Sagittarius A* at the centre of the Milky Way?",
+        "options": [
+          {
+            "id": "a",
+            "text": "A supermassive black hole"
+          },
+          {
+            "id": "b",
+            "text": "A star like the Sun"
+          },
+          {
+            "id": "c",
+            "text": "A giant planet"
+          },
+          {
+            "id": "d",
+            "text": "A cluster of comets"
+          }
+        ],
+        "explanation": "Its mass is about four million times that of the Sun, all in a tiny part of our galaxy."
+      },
+      "pt-PT": {
+        "prompt": "O que é Sagitário A*, no centro da Via Láctea?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Buraco negro supermassivo"
+          },
+          {
+            "id": "b",
+            "text": "Uma estrela como o Sol"
+          },
+          {
+            "id": "c",
+            "text": "Um planeta gigante"
+          },
+          {
+            "id": "d",
+            "text": "Um grupo de cometas"
+          }
+        ],
+        "explanation": "Tem cerca de quatro milhões de vezes a massa do Sol, concentrada numa região minúscula da galáxia."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "space",
+      "black-holes"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/universe/black-holes/types/"
+      ]
+    }
+  },
+  {
+    "id": "science-0160",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "What did astronomers track to reveal an unseen giant mass at the centre of our galaxy?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Phases of the Moon"
+          },
+          {
+            "id": "b",
+            "text": "Ice in comets"
+          },
+          {
+            "id": "c",
+            "text": "Spots on the Sun"
+          },
+          {
+            "id": "d",
+            "text": "Orbits of nearby stars"
+          }
+        ],
+        "explanation": "Stars racing around a tiny region revealed the strong gravity of a supermassive black hole."
+      },
+      "pt-PT": {
+        "prompt": "O que seguiram os astrónomos para detetar uma enorme massa invisível no centro da nossa galáxia?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Fases da Lua"
+          },
+          {
+            "id": "b",
+            "text": "Gelo dos cometas"
+          },
+          {
+            "id": "c",
+            "text": "Manchas no Sol"
+          },
+          {
+            "id": "d",
+            "text": "Órbitas das estrelas"
+          }
+        ],
+        "explanation": "O movimento rápido de estrelas numa região minúscula revelou a gravidade de um buraco negro supermassivo."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "space",
+      "black-holes"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/universe/black-holes/"
+      ]
+    }
+  },
+  {
+    "id": "science-0161",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "physics"
+    ],
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "What effect can make a distant star look distorted as its light passes near a black hole?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Nuclear fusion"
+          },
+          {
+            "id": "b",
+            "text": "Magnetic shielding"
+          },
+          {
+            "id": "c",
+            "text": "Gravitational lensing"
+          },
+          {
+            "id": "d",
+            "text": "Atmospheric refraction"
+          }
+        ],
+        "explanation": "Mass curves space-time, bending the path the light follows on its way to us."
+      },
+      "pt-PT": {
+        "prompt": "Que efeito pode distorcer a imagem de uma estrela cuja luz passa perto de um buraco negro?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Fusão nuclear"
+          },
+          {
+            "id": "b",
+            "text": "Blindagem magnética"
+          },
+          {
+            "id": "c",
+            "text": "Lente gravitacional"
+          },
+          {
+            "id": "d",
+            "text": "Refração atmosférica"
+          }
+        ],
+        "explanation": "A massa curva o espaço-tempo e desvia o trajeto da luz que nos chega."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "space",
+      "black-holes"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/universe/black-holes/",
+        "https://science.nasa.gov/universe/black-holes/anatomy/"
+      ]
+    }
+  },
+  {
+    "id": "science-0162",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "Where does the material in a black hole’s powerful jets come from?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Inside the black hole"
+          },
+          {
+            "id": "b",
+            "text": "The central singularity"
+          },
+          {
+            "id": "c",
+            "text": "The far side of the galaxy"
+          },
+          {
+            "id": "d",
+            "text": "Outside the event horizon"
+          }
+        ],
+        "explanation": "Some material near the inner edge of the disc is diverted into jets before it falls in."
+      },
+      "pt-PT": {
+        "prompt": "De onde vem a matéria dos jatos potentes de um buraco negro?",
+        "options": [
+          {
+            "id": "a",
+            "text": "De dentro do buraco negro"
+          },
+          {
+            "id": "b",
+            "text": "Da singularidade central"
+          },
+          {
+            "id": "c",
+            "text": "Do outro lado da galáxia"
+          },
+          {
+            "id": "d",
+            "text": "De fora do horizonte"
+          }
+        ],
+        "explanation": "Parte da matéria junto ao bordo interior do disco é desviada para os jatos antes de cair no buraco negro."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "space",
+      "black-holes"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/universe/black-holes/anatomy/"
+      ]
+    }
+  },
+  {
+    "id": "science-0163",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "physics"
+    ],
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Two black holes spiral together and merge. What ripples in space-time can reach Earth?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Sound waves"
+          },
+          {
+            "id": "b",
+            "text": "Ocean tides"
+          },
+          {
+            "id": "c",
+            "text": "Gravitational waves"
+          },
+          {
+            "id": "d",
+            "text": "Solar winds"
+          }
+        ],
+        "explanation": "As the waves pass, they stretch and squeeze distances by tiny amounts that detectors can measure."
+      },
+      "pt-PT": {
+        "prompt": "Dois buracos negros aproximam-se em espiral e fundem-se. Que ondulações do espaço-tempo nos chegam?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Ondas sonoras"
+          },
+          {
+            "id": "b",
+            "text": "Marés oceânicas"
+          },
+          {
+            "id": "c",
+            "text": "Ondas gravitacionais"
+          },
+          {
+            "id": "d",
+            "text": "Ventos solares"
+          }
+        ],
+        "explanation": "Ao passarem, as ondas esticam e comprimem distâncias em quantidades minúsculas que conseguimos medir."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "space",
+      "black-holes"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/universe/black-holes/"
+      ]
+    }
+  },
+  {
+    "id": "science-0164",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "Which galaxy contains our solar system?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Andromeda"
+          },
+          {
+            "id": "b",
+            "text": "The Milky Way"
+          },
+          {
+            "id": "c",
+            "text": "The Large Magellanic Cloud"
+          },
+          {
+            "id": "d",
+            "text": "The Whirlpool Galaxy"
+          }
+        ],
+        "explanation": "The pale band we see on a dark night is our view through the disc of our own galaxy."
+      },
+      "pt-PT": {
+        "prompt": "Em que galáxia fica o Sistema Solar?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Andrómeda"
+          },
+          {
+            "id": "b",
+            "text": "Via Láctea"
+          },
+          {
+            "id": "c",
+            "text": "Grande Nuvem de Magalhães"
+          },
+          {
+            "id": "d",
+            "text": "Galáxia do Rodopio"
+          }
+        ],
+        "explanation": "A faixa esbranquiçada que vemos numa noite escura é o disco da nossa galáxia visto de dentro."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "space",
+      "galaxies"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/universe/galaxies/"
+      ]
+    }
+  },
+  {
+    "id": "science-0165",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "What shape would the Milky Way have if we could see it from above?",
+        "options": [
+          {
+            "id": "a",
+            "text": "A barred spiral"
+          },
+          {
+            "id": "b",
+            "text": "A smooth ellipse"
+          },
+          {
+            "id": "c",
+            "text": "An irregular cloud"
+          },
+          {
+            "id": "d",
+            "text": "A hollow ring"
+          }
+        ],
+        "explanation": "A bar of stars crosses the centre of our galaxy, with spiral arms winding outwards."
+      },
+      "pt-PT": {
+        "prompt": "Que forma teria a Via Láctea se a víssemos de cima?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Espiral barrada"
+          },
+          {
+            "id": "b",
+            "text": "Elipse lisa"
+          },
+          {
+            "id": "c",
+            "text": "Nuvem irregular"
+          },
+          {
+            "id": "d",
+            "text": "Anel oco"
+          }
+        ],
+        "explanation": "Uma barra de estrelas atravessa o centro da galáxia e os braços em espiral estendem-se para fora."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "space",
+      "galaxies"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/universe/galaxies/types/"
+      ]
+    }
+  },
+  {
+    "id": "science-0166",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "physics"
+    ],
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "What holds a galaxy’s stars, gas and dust together?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Air pressure"
+          },
+          {
+            "id": "b",
+            "text": "Gravity"
+          },
+          {
+            "id": "c",
+            "text": "Sunlight"
+          },
+          {
+            "id": "d",
+            "text": "Electric currents"
+          }
+        ],
+        "explanation": "All the mass in a galaxy contributes to its gravitational pull, including unseen dark matter."
+      },
+      "pt-PT": {
+        "prompt": "O que mantém unidos o gás, a poeira e as estrelas de uma galáxia?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Pressão do ar"
+          },
+          {
+            "id": "b",
+            "text": "Gravidade"
+          },
+          {
+            "id": "c",
+            "text": "Luz do Sol"
+          },
+          {
+            "id": "d",
+            "text": "Correntes elétricas"
+          }
+        ],
+        "explanation": "Toda a massa de uma galáxia contribui para a atração gravitacional, incluindo a matéria escura."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "space",
+      "galaxies"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/universe/galaxies/",
+        "https://science.nasa.gov/universe/dark-matter-dark-energy/"
+      ]
+    }
+  },
+  {
+    "id": "science-0167",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Which large spiral galaxy is our neighbour about 2.5 million light-years away?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Andromeda"
+          },
+          {
+            "id": "b",
+            "text": "The Milky Way"
+          },
+          {
+            "id": "c",
+            "text": "The Sombrero Galaxy"
+          },
+          {
+            "id": "d",
+            "text": "The Whirlpool Galaxy"
+          }
+        ],
+        "explanation": "Andromeda and the Milky Way are both members of a family of galaxies called the Local Group."
+      },
+      "pt-PT": {
+        "prompt": "Que grande galáxia espiral é nossa vizinha e fica a cerca de 2,5 milhões de anos-luz?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Andrómeda"
+          },
+          {
+            "id": "b",
+            "text": "Via Láctea"
+          },
+          {
+            "id": "c",
+            "text": "Galáxia do Sombrero"
+          },
+          {
+            "id": "d",
+            "text": "Galáxia do Rodopio"
+          }
+        ],
+        "explanation": "Andrómeda e a Via Láctea pertencem a uma família de galáxias chamada Grupo Local."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "space",
+      "galaxies"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/universe/galaxies/",
+        "https://science.nasa.gov/mission/webb/science-overview/science-explainers/how-does-webb-see-back-in-time/"
+      ]
+    }
+  },
+  {
+    "id": "science-0168",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Roughly how long ago did the Big Bang take place?",
+        "options": [
+          {
+            "id": "a",
+            "text": "4.6 billion years ago"
+          },
+          {
+            "id": "b",
+            "text": "13.8 million years ago"
+          },
+          {
+            "id": "c",
+            "text": "460 million years ago"
+          },
+          {
+            "id": "d",
+            "text": "13.8 billion years ago"
+          }
+        ],
+        "explanation": "The early universe was extremely hot and dense. As it expanded, it cooled."
+      },
+      "pt-PT": {
+        "prompt": "Há quanto tempo ocorreu o Big Bang, aproximadamente?",
+        "options": [
+          {
+            "id": "a",
+            "text": "4,6 mil milhões de anos"
+          },
+          {
+            "id": "b",
+            "text": "13,8 milhões de anos"
+          },
+          {
+            "id": "c",
+            "text": "460 milhões de anos"
+          },
+          {
+            "id": "d",
+            "text": "13,8 mil milhões de anos"
+          }
+        ],
+        "explanation": "O Universo era muito quente e denso no início. Ao expandir-se, foi arrefecendo."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "space",
+      "cosmology"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/universe/overview/"
+      ]
+    }
+  },
+  {
+    "id": "science-0169",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "Which two elements made up most of the ordinary matter in the universe before the first stars?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Carbon and oxygen"
+          },
+          {
+            "id": "b",
+            "text": "Iron and nickel"
+          },
+          {
+            "id": "c",
+            "text": "Hydrogen and helium"
+          },
+          {
+            "id": "d",
+            "text": "Nitrogen and oxygen"
+          }
+        ],
+        "explanation": "Most early atomic nuclei were hydrogen or helium. Stars later made heavier elements such as carbon."
+      },
+      "pt-PT": {
+        "prompt": "Que dois elementos formavam a maior parte da matéria comum do Universo antes das primeiras estrelas?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Carbono e oxigénio"
+          },
+          {
+            "id": "b",
+            "text": "Ferro e níquel"
+          },
+          {
+            "id": "c",
+            "text": "Hidrogénio e hélio"
+          },
+          {
+            "id": "d",
+            "text": "Azoto e oxigénio"
+          }
+        ],
+        "explanation": "Predominavam os núcleos de hidrogénio e hélio. Mais tarde, as estrelas formaram elementos como o carbono."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "space",
+      "cosmology"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/universe/overview/",
+        "https://science.nasa.gov/universe/stars/"
+      ]
+    }
+  },
+  {
+    "id": "science-0170",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "physics"
+    ],
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "The cosmic microwave background is a faint glow from what source?",
+        "options": [
+          {
+            "id": "a",
+            "text": "The Sun’s outer layers"
+          },
+          {
+            "id": "b",
+            "text": "Dust in the Milky Way"
+          },
+          {
+            "id": "c",
+            "text": "Earth’s atmosphere"
+          },
+          {
+            "id": "d",
+            "text": "The early universe"
+          }
+        ],
+        "explanation": "This light began travelling freely about 380,000 years after the Big Bang, when neutral atoms formed."
+      },
+      "pt-PT": {
+        "prompt": "De onde vem o brilho ténue a que chamamos radiação cósmica de fundo em micro-ondas?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Do exterior do Sol"
+          },
+          {
+            "id": "b",
+            "text": "Da poeira da Via Láctea"
+          },
+          {
+            "id": "c",
+            "text": "Da atmosfera terrestre"
+          },
+          {
+            "id": "d",
+            "text": "Do Universo primitivo"
+          }
+        ],
+        "explanation": "Esta luz passou a viajar livremente cerca de 380 000 anos após o Big Bang, ao formarem-se átomos neutros."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "space",
+      "cosmology"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/universe/overview/",
+        "https://science.nasa.gov/universe/the-big-bang/"
+      ]
+    }
+  },
+  {
+    "id": "science-0171",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "physics"
+    ],
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "What happens to the wavelength of light as it travels through expanding space?",
+        "options": [
+          {
+            "id": "a",
+            "text": "It shortens"
+          },
+          {
+            "id": "b",
+            "text": "It stays the same"
+          },
+          {
+            "id": "c",
+            "text": "It stretches"
+          },
+          {
+            "id": "d",
+            "text": "It drops to zero"
+          }
+        ],
+        "explanation": "Longer wavelengths shift visible light towards the red end of the spectrum. This is cosmic redshift."
+      },
+      "pt-PT": {
+        "prompt": "O que acontece ao comprimento de onda da luz ao atravessar o espaço em expansão?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Diminui"
+          },
+          {
+            "id": "b",
+            "text": "Mantém-se"
+          },
+          {
+            "id": "c",
+            "text": "Aumenta"
+          },
+          {
+            "id": "d",
+            "text": "Passa a zero"
+          }
+        ],
+        "explanation": "O aumento do comprimento de onda desloca a luz para o vermelho. É o desvio cosmológico para o vermelho."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "space",
+      "cosmology"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/mission/hubble/science/science-behind-the-discoveries/hubble-cosmological-redshift/"
+      ]
+    }
+  },
+  {
+    "id": "science-0172",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "physics"
+    ],
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "How do scientists detect dark matter if it gives off no visible light?",
+        "options": [
+          {
+            "id": "a",
+            "text": "By the heat it radiates"
+          },
+          {
+            "id": "b",
+            "text": "By its gravity"
+          },
+          {
+            "id": "c",
+            "text": "By its visible colour"
+          },
+          {
+            "id": "d",
+            "text": "By its radio broadcasts"
+          }
+        ],
+        "explanation": "Its gravitational pull affects the motion of stars and can bend light from distant galaxies."
+      },
+      "pt-PT": {
+        "prompt": "Como detetam os cientistas a matéria escura se esta não emite luz visível?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Pelo calor que irradia"
+          },
+          {
+            "id": "b",
+            "text": "Pela sua gravidade"
+          },
+          {
+            "id": "c",
+            "text": "Pela sua cor visível"
+          },
+          {
+            "id": "d",
+            "text": "Pelas emissões de rádio"
+          }
+        ],
+        "explanation": "A sua gravidade afeta o movimento das estrelas e pode desviar a luz de galáxias distantes."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "space",
+      "cosmology"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/universe/dark-matter-dark-energy/"
+      ]
+    }
+  },
+  {
+    "id": "science-0173",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "What name do scientists give to the unknown cause of the accelerating expansion of the universe?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Dark energy"
+          },
+          {
+            "id": "b",
+            "text": "Dark matter"
+          },
+          {
+            "id": "c",
+            "text": "Solar wind"
+          },
+          {
+            "id": "d",
+            "text": "Cosmic rays"
+          }
+        ],
+        "explanation": "The expansion has been speeding up for billions of years. What drives that acceleration is still unknown."
+      },
+      "pt-PT": {
+        "prompt": "Que nome se dá à causa ainda desconhecida da expansão acelerada do Universo?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Energia escura"
+          },
+          {
+            "id": "b",
+            "text": "Matéria escura"
+          },
+          {
+            "id": "c",
+            "text": "Vento solar"
+          },
+          {
+            "id": "d",
+            "text": "Raios cósmicos"
+          }
+        ],
+        "explanation": "A expansão acelera há milhares de milhões de anos. Ainda se investiga o que provoca essa aceleração."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "space",
+      "cosmology"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/universe/overview/",
+        "https://science.nasa.gov/dark-energy/"
+      ]
+    }
+  },
+  {
+    "id": "science-0174",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "technology",
+      "physics"
+    ],
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "How can a rocket speed up in empty space with no air to push against?",
+        "options": [
+          {
+            "id": "a",
+            "text": "It pulls on sunlight"
+          },
+          {
+            "id": "b",
+            "text": "It throws gas backwards"
+          },
+          {
+            "id": "c",
+            "text": "It pushes on the vacuum"
+          },
+          {
+            "id": "d",
+            "text": "It needs a tailwind"
+          }
+        ],
+        "explanation": "The rocket pushes exhaust one way. The exhaust pushes the rocket the other way with equal force."
+      },
+      "pt-PT": {
+        "prompt": "Como pode um foguetão acelerar no espaço vazio sem ar contra o qual empurrar?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Puxa a luz do Sol"
+          },
+          {
+            "id": "b",
+            "text": "Expulsa gás para trás"
+          },
+          {
+            "id": "c",
+            "text": "Empurra o vazio"
+          },
+          {
+            "id": "d",
+            "text": "Precisa de vento a favor"
+          }
+        ],
+        "explanation": "O foguetão empurra o gás num sentido. O gás empurra o foguetão no sentido oposto com a mesma força."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "space",
+      "rockets"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.nasa.gov/learning-resources/for-kids-and-students/what-is-a-rocket/",
+        "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/propulsion-system/"
+      ]
+    }
+  },
+  {
+    "id": "science-0175",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "technology"
+    ],
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Why can a chemical rocket burn fuel above Earth’s atmosphere?",
+        "options": [
+          {
+            "id": "a",
+            "text": "It carries an oxidiser"
+          },
+          {
+            "id": "b",
+            "text": "It collects solar wind"
+          },
+          {
+            "id": "c",
+            "text": "It turns heat into oxygen"
+          },
+          {
+            "id": "d",
+            "text": "It catches air in its fins"
+          }
+        ],
+        "explanation": "A rocket can carry liquid oxygen to react with its fuel, so it needs no air from outside."
+      },
+      "pt-PT": {
+        "prompt": "Como pode um foguetão químico queimar combustível acima da atmosfera terrestre?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Leva um oxidante"
+          },
+          {
+            "id": "b",
+            "text": "Recolhe vento solar"
+          },
+          {
+            "id": "c",
+            "text": "Converte calor em oxigénio"
+          },
+          {
+            "id": "d",
+            "text": "Capta ar nas aletas"
+          }
+        ],
+        "explanation": "Um foguetão pode levar oxigénio líquido para reagir com o combustível, dispensando o ar exterior."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "space",
+      "rockets"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.nasa.gov/learning-resources/for-kids-and-students/what-is-a-rocket/",
+        "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/propulsion-system/"
+      ]
+    }
+  },
+  {
+    "id": "science-0176",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "technology",
+      "physics"
+    ],
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "At liftoff, how must a rocket’s upward thrust compare with its weight to accelerate upwards?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Exactly equal"
+          },
+          {
+            "id": "b",
+            "text": "Less than its weight"
+          },
+          {
+            "id": "c",
+            "text": "Half its weight"
+          },
+          {
+            "id": "d",
+            "text": "Greater than its weight"
+          }
+        ],
+        "explanation": "If thrust only balanced weight, the net force would be zero and the rocket would stay on the pad."
+      },
+      "pt-PT": {
+        "prompt": "Na descolagem, como deve a força de propulsão vertical comparar-se com o peso para o foguetão subir?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Tem de ser igual"
+          },
+          {
+            "id": "b",
+            "text": "Tem de ser inferior"
+          },
+          {
+            "id": "c",
+            "text": "Deve ser metade do peso"
+          },
+          {
+            "id": "d",
+            "text": "Tem de superar o peso"
+          }
+        ],
+        "explanation": "Se a propulsão apenas equilibrasse o peso, a força resultante seria nula e o foguetão não subiria."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "space",
+      "rockets"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/flight-to-orbit/"
+      ]
+    }
+  },
+  {
+    "id": "science-0177",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "technology"
+    ],
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Why do many launch rockets drop a stage once it has used up its propellant?",
+        "options": [
+          {
+            "id": "a",
+            "text": "To increase gravity"
+          },
+          {
+            "id": "b",
+            "text": "To refill the upper stage"
+          },
+          {
+            "id": "c",
+            "text": "To shed unnecessary mass"
+          },
+          {
+            "id": "d",
+            "text": "To slow the upper stage"
+          }
+        ],
+        "explanation": "The next stage has less mass to accelerate once it stops carrying empty tanks and engines."
+      },
+      "pt-PT": {
+        "prompt": "Porque largam muitos foguetões um andar quando este esgota o propelente?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Para aumentar a gravidade"
+          },
+          {
+            "id": "b",
+            "text": "Para encher outro depósito"
+          },
+          {
+            "id": "c",
+            "text": "Para reduzir a massa"
+          },
+          {
+            "id": "d",
+            "text": "Para travar o andar acima"
+          }
+        ],
+        "explanation": "Sem os depósitos vazios e os motores do andar anterior, o andar seguinte tem menos massa para acelerar."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "space",
+      "rockets"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/flight-to-orbit/"
+      ]
+    }
+  },
+  {
+    "id": "science-0178",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "technology"
+    ],
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "A rocket launches a weather satellite. What do engineers call the satellite it carries?",
+        "options": [
+          {
+            "id": "a",
+            "text": "The propellant"
+          },
+          {
+            "id": "b",
+            "text": "The launcher"
+          },
+          {
+            "id": "c",
+            "text": "The booster"
+          },
+          {
+            "id": "d",
+            "text": "The payload"
+          }
+        ],
+        "explanation": "The payload is what the mission aims to deliver. It might be a satellite, a probe or a crew capsule."
+      },
+      "pt-PT": {
+        "prompt": "Um foguetão lança um satélite meteorológico. Que nome recebe o satélite que transporta?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Propelente"
+          },
+          {
+            "id": "b",
+            "text": "Lançador"
+          },
+          {
+            "id": "c",
+            "text": "Propulsor auxiliar"
+          },
+          {
+            "id": "d",
+            "text": "Carga útil"
+          }
+        ],
+        "explanation": "A carga útil é o que a missão pretende transportar. Pode ser um satélite, uma sonda ou uma cápsula."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "space",
+      "rockets"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/rocket-parts/"
+      ]
+    }
+  },
+  {
+    "id": "science-0179",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "technology"
+    ],
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "What is the job of the protective shell around a satellite at the top of a rocket?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Make oxygen"
+          },
+          {
+            "id": "b",
+            "text": "Steer the satellite"
+          },
+          {
+            "id": "c",
+            "text": "Shield it during launch"
+          },
+          {
+            "id": "d",
+            "text": "Generate electricity"
+          }
+        ],
+        "explanation": "The shell, called a fairing, protects the payload from hazards such as intense noise during ascent."
+      },
+      "pt-PT": {
+        "prompt": "Para que serve a cobertura que envolve o satélite no topo de um foguetão?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Produzir oxigénio"
+          },
+          {
+            "id": "b",
+            "text": "Guiar o satélite"
+          },
+          {
+            "id": "c",
+            "text": "Protegê-lo no lançamento"
+          },
+          {
+            "id": "d",
+            "text": "Gerar eletricidade"
+          }
+        ],
+        "explanation": "A cobertura chama-se carenagem e protege a carga útil de efeitos como o ruído intenso da subida."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "space",
+      "rockets"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://science.nasa.gov/resource/mars-science-laboratory-and-its-payload-fairing/"
+      ]
+    }
+  },
+  {
+    "id": "science-0180",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "technology",
+      "physics"
+    ],
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "What does the bell-shaped nozzle of a rocket engine do to the hot exhaust?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Stores it as fuel"
+          },
+          {
+            "id": "b",
+            "text": "Speeds it up"
+          },
+          {
+            "id": "c",
+            "text": "Turns it into liquid"
+          },
+          {
+            "id": "d",
+            "text": "Stops it escaping"
+          }
+        ],
+        "explanation": "The gas expands and accelerates as it flows out of the nozzle, producing thrust."
+      },
+      "pt-PT": {
+        "prompt": "Que efeito tem o bocal em forma de sino de um motor de foguetão nos gases quentes?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Guarda-os como combustível"
+          },
+          {
+            "id": "b",
+            "text": "Acelera-os"
+          },
+          {
+            "id": "c",
+            "text": "Transforma-os em líquido"
+          },
+          {
+            "id": "d",
+            "text": "Impede a saída dos gases"
+          }
+        ],
+        "explanation": "Os gases expandem-se e aceleram ao sair do bocal, gerando a força de propulsão."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "space",
+      "rockets"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/propulsion-system/",
+        "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/nozzle-design/"
+      ]
+    }
+  },
+  {
+    "id": "science-0181",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "technology",
+      "physics"
+    ],
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "How can tilting a rocket engine help steer a spacecraft in a vacuum?",
+        "options": [
+          {
+            "id": "a",
+            "text": "It redirects thrust"
+          },
+          {
+            "id": "b",
+            "text": "It creates air resistance"
+          },
+          {
+            "id": "c",
+            "text": "It increases gravity"
+          },
+          {
+            "id": "d",
+            "text": "It magnetises the hull"
+          }
+        ],
+        "explanation": "Changing the direction of the push can turn the spacecraft even where there is no air."
+      },
+      "pt-PT": {
+        "prompt": "Como pode a inclinação do motor de um foguetão ajudar a orientar uma nave no vazio?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Muda a direção da força"
+          },
+          {
+            "id": "b",
+            "text": "Cria resistência do ar"
+          },
+          {
+            "id": "c",
+            "text": "Aumenta a gravidade"
+          },
+          {
+            "id": "d",
+            "text": "Magnetiza o casco"
+          }
+        ],
+        "explanation": "Ao mudar a direção da força de propulsão, é possível rodar a nave mesmo sem ar."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "space",
+      "rockets"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/rocket-control/"
+      ]
+    }
+  },
+  {
+    "id": "science-0182",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "technology",
+      "physics"
+    ],
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Why does a rocket heading for orbit gradually turn away from the vertical?",
+        "options": [
+          {
+            "id": "a",
+            "text": "To find denser air"
+          },
+          {
+            "id": "b",
+            "text": "To gain sideways speed"
+          },
+          {
+            "id": "c",
+            "text": "To switch off gravity"
+          },
+          {
+            "id": "d",
+            "text": "To aim at the North Pole"
+          }
+        ],
+        "explanation": "With enough sideways speed, the spacecraft falls around Earth as the surface curves away beneath it."
+      },
+      "pt-PT": {
+        "prompt": "Porque se inclina um foguetão depois de subir na vertical a caminho da órbita?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Para procurar ar denso"
+          },
+          {
+            "id": "b",
+            "text": "Para acelerar de lado"
+          },
+          {
+            "id": "c",
+            "text": "Para anular a gravidade"
+          },
+          {
+            "id": "d",
+            "text": "Para apontar ao polo norte"
+          }
+        ],
+        "explanation": "Com velocidade lateral suficiente, a nave cai em torno da Terra e a superfície curva-se por baixo dela."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "space",
+      "rockets"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/flight-to-orbit/",
+        "https://www.nasa.gov/learning-resources/for-kids-and-students/what-is-microgravity-2/"
+      ]
+    }
+  },
+  {
+    "id": "science-0183",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "physics"
+    ],
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "Why do astronauts float inside a space station orbiting Earth?",
+        "options": [
+          {
+            "id": "a",
+            "text": "They fall with the station"
+          },
+          {
+            "id": "b",
+            "text": "There is no gravity"
+          },
+          {
+            "id": "c",
+            "text": "They have lost their mass"
+          },
+          {
+            "id": "d",
+            "text": "The cabin is a vacuum"
+          }
+        ],
+        "explanation": "Gravity still acts on them. The station and everything inside it are in free fall together."
+      },
+      "pt-PT": {
+        "prompt": "Porque flutuam os astronautas numa estação espacial em órbita da Terra?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Caem com a estação"
+          },
+          {
+            "id": "b",
+            "text": "Não há gravidade"
+          },
+          {
+            "id": "c",
+            "text": "Perderam a massa"
+          },
+          {
+            "id": "d",
+            "text": "A cabina está no vazio"
+          }
+        ],
+        "explanation": "A gravidade continua a atuar. A estação e tudo o que está lá dentro estão em queda livre em conjunto."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "space",
+      "orbits"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.nasa.gov/learning-resources/for-kids-and-students/what-is-microgravity-2/"
+      ]
+    }
+  },
+  {
+    "id": "science-0184",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "technology"
+    ],
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "Which rocket system uses sensors and computers to keep a launch on course?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Thermal insulation"
+          },
+          {
+            "id": "b",
+            "text": "Payload fairing"
+          },
+          {
+            "id": "c",
+            "text": "Landing gear"
+          },
+          {
+            "id": "d",
+            "text": "Guidance system"
+          }
+        ],
+        "explanation": "The guidance system uses measurements of the rocket’s motion to work out how to steer it."
+      },
+      "pt-PT": {
+        "prompt": "Que sistema do foguetão usa sensores e computadores para manter a trajetória prevista?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Isolamento térmico"
+          },
+          {
+            "id": "b",
+            "text": "Carenagem da carga útil"
+          },
+          {
+            "id": "c",
+            "text": "Trem de aterragem"
+          },
+          {
+            "id": "d",
+            "text": "Sistema de orientação"
+          }
+        ],
+        "explanation": "O sistema de orientação usa medições do movimento do foguetão para determinar como o dirigir."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "space",
+      "rockets"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/rocket-parts/",
+        "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/flight-to-orbit/"
+      ]
+    }
+  },
+  {
+    "id": "science-0185",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "physics"
+    ],
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Which force opposes a rocket’s motion through air but disappears in a vacuum?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Gravity"
+          },
+          {
+            "id": "b",
+            "text": "Thrust"
+          },
+          {
+            "id": "c",
+            "text": "Aerodynamic drag"
+          },
+          {
+            "id": "d",
+            "text": "Magnetic attraction"
+          }
+        ],
+        "explanation": "Drag comes from moving through a fluid such as air. With no air around the rocket, there is no air drag."
+      },
+      "pt-PT": {
+        "prompt": "Que força se opõe ao movimento do foguetão através do ar e desaparece no vazio?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Gravidade"
+          },
+          {
+            "id": "b",
+            "text": "Propulsão"
+          },
+          {
+            "id": "c",
+            "text": "Resistência aerodinâmica"
+          },
+          {
+            "id": "d",
+            "text": "Atração magnética"
+          }
+        ],
+        "explanation": "A resistência resulta do movimento num fluido como o ar. No vazio não há ar para travar o foguetão."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "space",
+      "rockets"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/four-rocket-forces/"
+      ]
+    }
   }
 ]
