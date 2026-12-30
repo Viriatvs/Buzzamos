@@ -11,7 +11,7 @@ import {catalogChanged,changePack,createPack,saveHost,total,useCatalog,voiceCont
 
 function HostDefaults({pt}:{pt:boolean}){
  const {host,packs,writable}=useCatalog()
- const choices=presenterChoices(host.profiles,packs)
+ const choices=presenterChoices(host,packs)
  const [presenter,choose]=useState('')
  const current=choices.find(p=>p.id===presenter)??defaultChoice(choices,host)
  const [status,setStatus]=useState<'saving'|'saved'|'error'>()
@@ -162,32 +162,44 @@ export function PackLibrary({ui,setUI,edit}:{ui:Lang;setUI:(lang:Lang)=>void;edi
    </div>}
    {changeFailed&&<p role="alert">{t('Could not update pack. Refresh and try again.','Não foi possível atualizar o pacote. Atualiza a página e tenta novamente.')}</p>}
    <div className="packCards">{packs.map(p=>{
-    const invalidName=!nextName||new TextEncoder().encode(nextName).length>64||
-     ['gabriel','algaraviada','gibberish'].includes(nextName.toLowerCase())||
-     packs.some(other=>other!==p&&other.lang===p.lang&&other.name.toLowerCase()===nextName.toLowerCase())
-    return (
-    <article key={p.lang+p.name}>
-    <button className="openPack" disabled={saving} onClick={()=>edit(p)}>
-     <small>{p.lang==='en'?'EN · English':'PT · Português'}</small>
-     <strong>{p.name}</strong>
+    const canManage=!projectMissing&&(!p.shared||writable)
+    const editing=canManage&&renaming?.name===p.name&&renaming.lang===p.lang
+    const language=<small>{p.lang==='en'?'EN · English':'PT · Português'}</small>
+    const details=<>
      <progress value={p.active.size} max={total}/>
      <span>{p.active.size} / {total} · {p.complete?t('Ready','Disponível'):t('In progress','Em preparação')}</span>
      {!voiceContributor&&<span className="packCreator">{p.owner?t('Created by ','Criado por ')+p.owner:
       p.author?t('Package author: ','Autor do pacote: ')+p.author:t('Creator unknown','Criador desconhecido')}</span>}
-     <ChevronRight/>
-    </button>
-    {!projectMissing&&(!p.shared||writable)&&<div className="packActions">
-     {renaming?.name===p.name&&renaming.lang===p.lang?
-      <form onSubmit={e=>{e.preventDefault();if(!invalidName&&nextName!==p.name&&!saving)void update(p,nextName)}}>
-       <input autoFocus aria-label={t('New pack name','Novo nome do pacote')} value={replacement} onChange={e=>setReplacement(e.target.value)}/>
+    </>
+    const invalidName=editing&&(!nextName||new TextEncoder().encode(nextName).length>64||
+     ['gabriel','algaraviada','gibberish'].includes(nextName.toLowerCase())||
+     packs.some(other=>other!==p&&other.lang===p.lang&&other.name.toLowerCase()===nextName.toLowerCase()))
+    return (
+    <article key={p.lang+p.name}>
+    {editing?
+     <form className="renamePack" onSubmit={e=>{e.preventDefault();if(!invalidName&&nextName!==p.name&&!saving)void update(p,nextName)}}
+      onKeyDown={e=>{if(e.key==='Escape'&&!saving)setRenaming(undefined)}}>
+      {language}
+      <input autoFocus aria-label={t('New pack name','Novo nome do pacote')} value={replacement}
+       onFocus={e=>e.target.select()} onChange={e=>setReplacement(e.target.value)} readOnly={saving}/>
        {invalidName&&<small role="alert">{t('Choose a short, unique name.','Escolhe um nome curto e único.')}</small>}
+      {details}
+      <div className="packActions">
        <button className="primary" disabled={saving||invalidName||nextName===p.name}>{t('Save','Guardar')}</button>
        <button type="button" disabled={saving} onClick={()=>setRenaming(undefined)}>{t('Cancel','Cancelar')}</button>
-      </form>:<>
+      </div>
+     </form>:<>
+     <button className="openPack" disabled={saving} onClick={()=>edit(p)}>
+      {language}
+      <strong>{p.name}</strong>
+      {details}
+      <ChevronRight/>
+     </button>
+     {canManage&&<div className="packActions">
        <button disabled={saving} onClick={()=>{setRenaming(p);setReplacement(p.name);setChangeFailed(false)}}>{t('Rename','Mudar nome')}</button>
        <button disabled={saving} onClick={()=>void update(p)}>{t('Delete','Eliminar')}</button>
-      </>}
-    </div>}
+     </div>}
+    </>}
     {writable&&<PackSync pack={p} pt={pt} locked={saving} setBusy={setSaving} refresh={catalogChanged}/>}
     </article>
    )})}</div>

@@ -39,3 +39,19 @@
  .presenterPicker{font-size:11px}
  .display .frontman{bottom:15%}
 }
+
+.studio .presenterLibrary h3{margin:22px 0 8px;font-size:18px}
+.builtInList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
+.studio .builtInList button{text-align:left;padding:12px;gap:8px}
+.builtInList .gabriel{width:62px;flex:none}
+.builtInList b{display:block;font-size:18px}
+.builtInList button span span{display:block;color:#d7c8f9;font-size:14px}
+.builtInList .hostState{margin-top:8px}
+.hostState:before{content:'';display:inline-block;vertical-align:middle;width:32px;height:18px;border-radius:12px;margin-right:6px;background:radial-gradient(circle at 9px,#fff 5px,transparent 6px),#756495}
+.builtInList [aria-checked=true] .hostState{color:var(--mint)}
+[aria-checked=true] .hostState:before{background:radial-gradient(circle at 23px,#211034 5px,transparent 6px),var(--mint)}
+.studio .builtInList [aria-checked=false]{background:#241644}
+.builtInList [aria-checked=false] .gabriel{opacity:.55}
+.profileList article{display:grid;min-width:0;max-width:100%;border-radius:12px;background:#352264;border:1px solid #765ba9}
+.studio .profileList article button{border:0;min-width:0}
+.studio .profileList .removeProfile{border-radius:0 0 11px 11px;background:#29194e;color:#ffc1d2;font-size:14px;justify-content:center}

@@ -1,7 +1,7 @@
 import {createContext,useContext,useState} from 'react'
-import {ChevronLeft,ChevronRight,Plus,Bot} from 'lucide-react'
+import {ChevronLeft,ChevronRight,Plus,Bot,Trash2} from 'lucide-react'
 import type {Lang} from '../shared'
-import {languages,saveHost,useCatalog,type Pack} from './voiceCatalog'
+import {catalogChanged,languages,saveHost,useCatalog,type Pack} from './voiceCatalog'
 import {avatars,type Avatar,type Profile,type HostSettings} from '../hostSettings'
 import {silence} from './sound'
 import './presenters.css'
@@ -24,8 +24,9 @@ function profiles(project:Profile[]){
 }
 type Choice={id:string;name:string;avatar:Avatar;lang?:Lang;pack?:string}
 const profileId=(name:string,lang:Lang)=>JSON.stringify(['profile',name,lang])
-export function presenterChoices(saved:Profile[],packs:Pack[]){
- const robots:Choice[]=(Object.keys(avatars) as Avatar[]).map(avatar=>({
+const builtIns=Object.keys(avatars) as Avatar[]
+export function presenterChoices({profiles:saved,inactiveHosts=[]}:HostSettings,packs:Pack[]){
+ const robots:Choice[]=builtIns.map(avatar=>({
   id:avatars[avatar],name:avatars[avatar],avatar
  }))
  const ready=new Set(packs.filter(p=>p.complete).map(p=>p.lang+':'+p.name))
@@ -36,7 +37,9 @@ export function presenterChoices(saved:Profile[],packs:Pack[]){
    if(pack&&ready.has(lang+':'+pack))voiced.push({id:profileId(name,lang),name,avatar,lang,pack})
   }
  }
- return [robots[0],...voiced,...robots.slice(1)]
+ const active=[robots[0],...voiced,...robots.slice(1)].filter(p=>p.lang||!inactiveHosts.includes(p.avatar))
+ // A recording may become unavailable after the last built-in host was disabled.
+ return active.length?active:[robots[0]]
 }
 export function defaultChoice(list:Choice[],host:HostSettings){
  const matches=list.filter(p=>p.name===host.presenter)
@@ -52,7 +55,7 @@ export function PresenterName(){
 }
 export function usePresenters(persist=true){
  const {host,packs}=useCatalog()
- const list=presenterChoices(profiles(host.profiles),packs)
+ const list=presenterChoices({...host,profiles:profiles(host.profiles)},packs)
  const initial=defaultChoice(list,host)
  const [id,setId]=useState(()=>localStorage.getItem('presenterDefault')===initial.id?localStorage.getItem(chosen):null)
  const current=list.find(p=>p.id===id)??initial
@@ -123,6 +126,34 @@ export function PresenterLibrary({pt}:{pt:boolean}){
  const t=(en:string,port:string)=>pt?port:en
  const automatic=t('No pack','Sem pacote')
  const duplicate=[{name:'Gabriel'},...list.filter((_,i)=>i!==editing)].some(p=>p.name.toLowerCase()===name.trim().toLowerCase())
+ const choices=presenterChoices(host,packs)
+ const locked=saving||editing!==undefined
+ async function changePresenters(next:HostSettings,removed?:string){
+  setSaving(true)
+  setError('')
+  try{
+   const available=presenterChoices(next,packs)
+   const current=defaultChoice(choices,host)
+   const selected=available.find(p=>p.id===current.id)??available[0]
+   if(!selected.lang&&next.inactiveHosts?.includes(selected.avatar)){
+    next.inactiveHosts=next.inactiveHosts.filter(id=>id!==selected.avatar)
+   }
+   if(selected.id!==current.id||next.presenter===removed||!available.some(p=>p.name===next.presenter)){
+    next.presenter=selected.name
+    next.voices={en:'','pt-PT':''}
+    if(selected.lang)next.voices[selected.lang]=selected.pack??''
+   }
+   await saveHost(next)
+  }catch{setError(t('Could not update presenters.','Não foi possível atualizar os apresentadores.'));return false}
+  finally{setSaving(false)}
+  return true
+ }
+ async function removeProfile(p:Profile,local:boolean){
+  if(!confirm(t('Delete presenter "'+p.name+'"? Voice packs will be kept.','Eliminar o apresentador "'+p.name+'"? Os pacotes de voz serão mantidos.')))return
+  if(!local&&!await changePresenters({...host,profiles:host.profiles.filter(item=>item!==p)},p.name))return
+  localStorage.setItem(key,JSON.stringify(browserProfiles().filter(item=>item.name.toLowerCase()!==p.name.toLowerCase())))
+  if(local)await catalogChanged()
+ }
  function start(i:number){
   const p=list[i]
   setName(p?.name||'');setAvatar(p?.avatar||'');setError('')
@@ -131,8 +162,25 @@ export function PresenterLibrary({pt}:{pt:boolean}){
  }
  return <section className="presenterLibrary">
   <div className="packsTitle"><h2>{t('Presenters','Apresentadores')}</h2>
-   {editing===undefined&&<button className="primary" onClick={()=>start(list.length)}><Plus/>{t('New presenter','Novo apresentador')}</button>}
+   {editing===undefined&&<button className="primary" disabled={saving} onClick={()=>start(list.length)}><Plus/>{t('New presenter','Novo apresentador')}</button>}
   </div>
+  <h3>{t('Built-in presenters','Apresentadores de origem')}</h3>
+  <div className="builtInList">{builtIns.map(id=>{
+   const active=choices.some(p=>!p.lang&&p.avatar===id)
+   return <button key={id} role="switch" aria-label={avatars[id]} aria-checked={active}
+    disabled={locked||!writable||(active&&choices.length===1)}
+    onClick={()=>{
+     const inactiveHosts=builtIns.filter(other=>other===id?active:!choices.some(p=>!p.lang&&p.avatar===other))
+     void changePresenters({...host,inactiveHosts})
+    }}>
+    <PresenterSprite avatar={id} pose="idle"/>
+    <span><b>{avatars[id]}</b><span>{t('Gibberish','Algaraviada')}</span>
+     <span className="hostState">{active?t('Active','Ativo'):t('Inactive','Inativo')}</span></span>
+   </button>
+  })}</div>
+  {choices.length===1&&!choices[0].lang&&<p>{t('Keep one presenter active until a custom presenter has a complete voice pack.','Mantém um apresentador ativo até um apresentador personalizado ter um pacote de voz completo.')}</p>}
+  {editing===undefined&&error&&<p role="alert">{error}</p>}
+  <h3>{t('Custom presenters','Apresentadores personalizados')}</h3>
   <p>{t('Assign a complete voice pack to appear on the home screen. Each linked language shows the presenter’s name and its flag.','Associa um pacote de voz completo para o apresentador aparecer no menu principal. Cada idioma associado mostra o nome do apresentador e a respetiva bandeira.')}</p>
   {editing!==undefined&&<form className="newPack profileForm" onSubmit={async e=>{
    e.preventDefault()
@@ -165,9 +213,15 @@ export function PresenterLibrary({pt}:{pt:boolean}){
    <button type="button" disabled={saving} onClick={()=>edit(undefined)}>{t('Cancel','Cancelar')}</button>
    {(error||duplicate)&&<p role="alert">{error||t('Name already used','Nome já utilizado')}</p>}
   </form>}
-  <div className="profileList">{list.map((p,i)=><button key={p.name} disabled={editing!==undefined} onClick={()=>start(i)}>
+  <div className="profileList">{list.map((p,i)=><article key={p.name}>
+   <button disabled={locked} onClick={()=>start(i)}>
    <PresenterSprite avatar={p.avatar} pose="present"/><span><b>{p.name}</b><br/>{languages.map(lang=><span key={lang}><Flag lang={lang}/> {p.voices[lang]||automatic}<br/></span>)}
    {i>=host.profiles.length&&<small>{t('Browser only','Apenas no navegador')}</small>}</span>
-  </button>)}</div>
+   </button>
+   <button className="removeProfile" disabled={locked||(!writable&&i<host.profiles.length)}
+    aria-label={t('Delete presenter ','Eliminar apresentador ')+p.name} onClick={()=>void removeProfile(p,i>=host.profiles.length)}>
+    <Trash2/>{t('Delete','Eliminar')}
+   </button>
+  </article>)}</div>
  </section>
 }

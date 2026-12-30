@@ -25,7 +25,7 @@
 .packSettings h2,.packsTitle h2{margin:4px 0;font-size:clamp(23px,2.4vw,32px)}
 .studio .voiceSelector,.studio .newPack label{display:grid;min-width:0;font-weight:700}
 .voiceSelector select,.newPack :is(input,select){min-width:0;width:100%}
-.newPack input{padding:10px 15px;border:1px solid #765ba9;background:#110930;border-radius:10px}
+.newPack input,.renamePack input{color:#fff;padding:10px 15px;border:1px solid #765ba9;background:#110930;border-radius:10px}
 .newPack{grid-template-columns:1fr 1fr auto auto;margin-top:18px}
 .newPack p{grid-column:1/-1}
 .zipImport{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;border-top:1px solid var(--line);padding-top:16px}
@@ -90,7 +90,10 @@
  .studio header select{max-width:50%}
 }
 
-.packActions,.packActions form{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.packActions{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
 .packActions{padding:0 20px 16px}
-.packActions input,.packActions small{width:100%;min-width:0}
+.renamePack{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:23px 23px 16px;border:1px solid #765ba9;border-radius:16px;font-weight:700}
+.renamePack input{min-width:0;width:100%;font-size:20px;caret-color:var(--mint)}
+.renamePack .packActions{padding:6px 0 0}
+.renamePack small[role=alert]{color:#ffbbc9;text-transform:none;letter-spacing:normal;font-size:14px}
 .packCreator{overflow-wrap:anywhere}
