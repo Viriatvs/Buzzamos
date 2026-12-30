@@ -1,5 +1,5 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react'
-import type {BubbleSettings} from '../shared'
+import type {BubblePhrase,BubbleSettings} from '../shared'
 import './bubble.css'
 
 export function Bubble({text}:{text:string}){
@@ -31,21 +31,43 @@ export function Bubble({text}:{text:string}){
 
 export default function HomeBubble({pt}:{pt:boolean}){
  const [config,setConfig]=useState<BubbleSettings>()
- const [paused,setPaused]=useState(false)
- const [index,setIndex]=useState(0)
  useEffect(()=>{
   const controller=new AbortController()
   fetch('/api/bubbles',{signal:controller.signal}).then(r=>r.ok?r.json():undefined).then(setConfig).catch(()=>{})
   return ()=>controller.abort()
  },[])
- const lines=config?.[pt?'pt-PT':'en']??[]
+ const lang=pt?'pt-PT':'en'
+ if(!config?.enabled||!config[lang].length)return null
+ return <Rotation key={lang} lines={config[lang]} durationSeconds={config.durationSeconds} randomize={config.randomize}/>
+}
+
+function shuffle(lines:BubblePhrase[],last?:BubblePhrase){
+ const order=[...lines]
+ for(let i=order.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1))
+  ;[order[i],order[j]]=[order[j],order[i]]
+ }
+ if(order.length>1&&order[0]===last){
+  const j=1+Math.floor(Math.random()*(order.length-1))
+  ;[order[0],order[j]]=[order[j],order[0]]
+ }
+ return order
+}
+
+function Rotation({lines,durationSeconds,randomize}:{lines:BubblePhrase[];durationSeconds:number;randomize:boolean}){
+ const [paused,setPaused]=useState(false)
+ const [order,setOrder]=useState(()=>randomize?shuffle(lines):lines)
+ const [index,setIndex]=useState(0)
+ const phrase=order[index]
  useEffect(()=>{
   if(paused||lines.length<2)return
-  const timer=setInterval(()=>setIndex(i=>i+1),6500)
-  return ()=>clearInterval(timer)
- },[lines.length,paused])
- const phrase=lines[index%lines.length]
- if(!phrase)return null
+  const timer=setTimeout(()=>{
+   const next=(index+1)%lines.length
+   if(next===0&&randomize)setOrder(shuffle(lines,phrase))
+   setIndex(next)
+  },durationSeconds*1000)
+  return ()=>clearTimeout(timer)
+ },[lines,paused,index,randomize,durationSeconds,phrase])
  const content=<Bubble text={phrase.text}/>
  return <div className="homeBubble" onMouseEnter={()=>setPaused(true)} onMouseLeave={()=>setPaused(false)}
   onFocus={()=>setPaused(true)} onBlur={()=>setPaused(false)}>

@@ -147,7 +147,7 @@ function Sample({mode,config,pt,close,sample:q}:Props&{sample:SampleQuestion}){
         return mode!=='leap'&&i>shown?<div key={i} className="sampleSlot" aria-hidden/>:
          <button key={i} disabled={!open||paused} onClick={()=>answer(i)}
           className={'choice c'+i+(correct?' correct':'')+(selected?' selected':'')}>
-          <span>{'ABCD'[i]}</span><b>{revealText(mode,option,shown)}</b>
+          <span>{'ABCD'[i]}</span><b>{option}</b>
           {correct||selected&&social(mode)?<Check/>:selected?<X/>:null}
          </button>
        })}

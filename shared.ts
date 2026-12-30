@@ -69,7 +69,7 @@ export const modes = {
  friend:['Ask a Friend','Pede Ajuda','Pick a friend on your phone. Only they answer. Both earn 500 if correct.','Escolhe um amigo no telemóvel. Só ele responde. Se acertar, ambos recebem 500.'],
  hit:['Hitman','Escudos','Each correct answer earns 100 points. The fastest correct player throws a pie at a rival. Each pie costs one shield. Lose both shields and you’re out until the next round.','Cada resposta certa vale 100 pontos. O mais rápido a acertar atira uma tarte a um rival. Cada tarte tira um escudo. Se perderes os dois, ficas de fora até à próxima ronda.'],
  steal:['Point Stealer','Rouba Pontos',`Buzz once on the right tile. The first correct buzz ends the question. Only that player steals up to ${stealLimit} points from a rival.`,`Prime o vermelho uma única vez. O primeiro acerto termina a pergunta. Só quem acertou primeiro rouba até ${stealLimit} pontos a um rival.`],
- leap:['Look Before You Leap','Olha Antes de Saltar','The question and all four answers appear a little at a time. Answer correctly sooner to earn more points.','A pergunta e as quatro respostas aparecem aos poucos. Quanto mais depressa acertares, mais pontos ganhas.'],
+ leap:['Look Before You Leap','Olha Antes de Saltar','All four answers are visible from the start. The question appears a little at a time. Answer correctly sooner to earn more points.','As quatro respostas estão visíveis desde o início. A pergunta aparece aos poucos. Quanto mais depressa acertares, mais pontos ganhas.'],
  stakes:['High Stakes','Grandes Apostas','Stake up to half your score before the question. Win 1,000 plus your stake or lose the stake.','Aposta até metade dos pontos antes da pergunta. Ganha 1 000 mais a aposta ou perde o valor apostado.'],
  majority:['Majority Rules','Maioria','Vote for the option you expect to win. Every joint favourite pays 500.','Vota na opção que achas mais popular. Todas as opções mais votadas valem 500.'],
  double:['Double or Nothing','Dobro ou Nada','Risk your last gain or play safe. A correct answer pays 1,000 plus the risk. A miss loses the risk.','Arrisca o último ganho ou joga pelo seguro. Um acerto vale 1 000 mais o risco. Se errares, perdes a aposta.'],
@@ -256,7 +256,8 @@ export type Phase = "category"|"bet"|"target"|"vote"|"lobby" | "intro" | "previe
 export const bubbleLimit=20,phraseLimit=36
 export const coffeeURL='https://buymeacoffee.com/mauzinni'
 export type BubblePhrase={text:string;url?:string}
-export type BubbleSettings={enabled:boolean;en:BubblePhrase[];'pt-PT':BubblePhrase[]}
+export const bubbleDuration={min:1,max:3600,default:6.5}
+export type BubbleSettings={enabled:boolean;durationSeconds:number;randomize:boolean;en:BubblePhrase[];'pt-PT':BubblePhrase[]}
 export function validBubbleURL(value:string){
  try{
   const url=new URL(value)

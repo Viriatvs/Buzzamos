@@ -107,7 +107,7 @@ Nas variantes, podes mudar a entoação ou as palavras, mantendo o sentido e as 
 
 “Rouba Pontos”  “Rouba Pontos! Prime o vermelho uma única vez. O primeiro acerto termina a pergunta. Só quem acertou primeiro rouba até 200 pontos a um rival.”  —  intro_rouba_pontos_X.mp3
 
-“Olha Antes de Saltar”  “Olha Antes de Saltar! A pergunta e as quatro respostas aparecem aos poucos. Quanto mais depressa acertares, mais pontos ganhas.”  —  intro_olha_antes_de_saltar_X.mp3
+“Olha Antes de Saltar”  “Olha Antes de Saltar! As quatro respostas estão visíveis desde o início. A pergunta aparece aos poucos. Quanto mais depressa acertares, mais pontos ganhas.”  —  intro_olha_antes_de_saltar_X.mp3
 
 “Grandes Apostas”  “Grandes Apostas! Aposta até metade dos pontos antes da pergunta. Ganha 1 000 mais a aposta ou perde o valor apostado.”  —  intro_grandes_apostas_X.mp3
 

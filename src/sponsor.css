@@ -4,6 +4,16 @@
 .spotBody,.spotStage footer{display:flex;align-items:center;justify-content:center;gap:3vw;min-height:0}
 .spotScreen{height:100%;aspect-ratio:16/9;min-width:0;background:#100829;border:3px solid #aa8cff;box-shadow:0 6px #331763,0 0 36px #5726bb88;border-radius:1em;overflow:hidden}
 .spotScreen :is(img,video){display:block;width:100%;height:100%;object-fit:contain}
+.spotSample{position:relative}
+.spotSample img{filter:brightness(.62)}
+.spotSample strong{position:absolute;inset:0;display:grid;place-items:center;color:#ffdf40;font-size:clamp(20px,4vw,8vh);text-shadow:0 .08em #301858}
+@media(prefers-reduced-motion:no-preference){
+ .display:not(.low) .spotScreen{animation:spotReveal .38s ease-out both}
+ .display:not(.low) .spotHost{animation:spotEntrance .44s ease-out both}
+ .spotSample strong{animation:spotReveal .5s .25s ease-out both}
+}
+@keyframes spotReveal{from{opacity:0;transform:scale(.94)}}
+@keyframes spotEntrance{from{opacity:0;transform:translateX(15%)}}
 .spotHost{flex:none;width:min(23vw,40vh);filter:drop-shadow(0 1em 2em #120530)}
 .spotStage progress{width:min(47vw,75vh);accent-color:#6affef;height:.65em}
 .display .spotStage button{background:#ffdf40;color:#200d42;font-weight:900;padding:.65em 1em;border-radius:.65em;display:flex;align-items:center;gap:.45em;box-shadow:0 .2em #ae622e}

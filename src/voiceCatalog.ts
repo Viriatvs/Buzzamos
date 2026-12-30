@@ -29,7 +29,9 @@ function drafts():Identity[]{
   return rows.filter(p=>languages.includes(p?.lang)&&typeof p.name==='string')
  }catch{return []}
 }
-function collect(local:Take[],project:ProjectTake[]){
+export let voiceContributor=false
+export function restrictVoiceLibrary(){voiceContributor=true}
+function collect(local:Take[],project:ProjectTake[],registered:Identity[]=[]){
  const packs:Pack[]=[]
  function get(lang:Lang,name:string){
   let pack=packs.find(p=>p.lang===lang&&p.name===name)
@@ -39,7 +41,8 @@ function collect(local:Take[],project:ProjectTake[]){
   }
   return pack
  }
- for(const p of drafts())get(p.lang,p.name)
+ for(const p of registered)get(p.lang,p.name)
+ if(!voiceContributor)for(const p of drafts())get(p.lang,p.name)
  for(const c of local)get(c.lang,packName(c)).local.push(c)
  for(const c of project)get(c.lang,packName(c)).project.push(c)
  for(const p of packs){
@@ -60,7 +63,9 @@ export async function refreshCatalog(){
  const version=++revision
  const [local,project]=await Promise.all([takes().catch(()=>null),loadProject().catch(()=>null)])
  if(version!==revision)return
- const packs=collect(local??[],project?.clips??[])
+ const registered=project?.registered??[]
+ const visible=voiceContributor?local?.filter(c=>registered.some(p=>p.lang===c.lang&&p.name===packName(c))):local
+ const packs=collect(visible??[],project?.clips??[],registered)
  const host=project?.host??defaultHost
  snapshot={host,packs,writable:project?.writable??false,projectMissing:!project,storageMissing:!local}
  notify()
@@ -82,8 +87,11 @@ window.addEventListener('storage',e=>{
  if(e.key===revisionKey||!e.key)void refreshCatalog()
 })
 export async function createPack(lang:Lang,name:string,clips:Take[]=[]){
+ if(snapshot.writable||voiceContributor){
+  const response=await fetch('/api/voices',{method:'POST',headers:{'X-Host':'1','Content-Type':'application/json'},body:JSON.stringify({name,lang})})
+  if(!response.ok)throw Error('Pack registration failed')
+ }else localStorage.setItem(listKey,JSON.stringify([...drafts(),{lang,name}]))
  if(clips.length)await saveTakes(clips.map(c=>({...c,pack:name})))
- localStorage.setItem(listKey,JSON.stringify([...drafts(),{lang,name}]))
  await catalogChanged()
 }
 const previous=new Map<string,string>()

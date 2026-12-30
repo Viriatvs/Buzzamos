@@ -28,7 +28,7 @@ export default function SponsorBreak({ad,pt,voice,volume,paused,elapsed,returnin
  const video=useRef<HTMLVideoElement>(null)
  const failure=useRef(failed)
  failure.current=failed
- const src=mediaUrl(ad.media)
+ const src=ad.media?mediaUrl(ad.media):'/sky.png'
  const line=returning??'intro'
  useEffect(()=>{
   setTime(elapsed)
@@ -74,9 +74,10 @@ export default function SponsorBreak({ad,pt,voice,volume,paused,elapsed,returnin
    <h1>{returning?(pt?'De volta ao jogo!':'Back to the game!'):(pt?'Uma palavra dos nossos patrocinadores':'A word from our sponsors')}</h1>
   </div>
   <div className="spotBody">
-   {!returning&&<div className="spotScreen">
+   {!returning&&<div className={'spotScreen'+(ad.media?'':' spotSample')}>
     {videoFile(ad.media)?<video ref={video} onEnded={ended} playsInline src={src} onError={failed} aria-label={ad.name}/>:
      <img ref={image} src={src} alt={ad.name} onError={failed}/>}
+    {!ad.media&&<strong>{pt?'O teu anúncio aqui':'Your ad here'}</strong>}
    </div>}
    {ad.presenter&&<div className="spotHost"><Gabriel pose={talk?'talk':returning?'win':'present'}/></div>}
   </div>

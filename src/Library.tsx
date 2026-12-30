@@ -10,7 +10,7 @@ const headers={'X-Library':'1'}
 const types=['text','picture','social'] as const
 const levels=['easy','medium','hard']
 const mine=(item:LibraryEntry)=>item.customized||item.id.startsWith('user-')
-export default function Library({initial}:{initial:Lang}){
+export default function Library({initial,contributor}:{initial:Lang;contributor:boolean}){
  const [lang,language]=useState(initial)
  const pt=lang==='pt-PT', t=(en:string,ptLabel:string)=>pt?ptLabel:en
  const [items,set]=useState<LibraryEntry[]>([]),[status,message]=useState('…')
@@ -67,19 +67,19 @@ export default function Library({initial}:{initial:Lang}){
   finally{setDeleting(false)}
  }
  return <main className="lib"><div className="libwrap">
- <nav><a href="/admin"><ArrowLeft size={18}/> Admin</a><a href="/import">{t('Import','Importar')}</a><button onClick={()=>language(pt?'en':'pt-PT')}>{pt?'EN':'PT'}</button></nav>
+ <nav><a href="/admin"><ArrowLeft size={18}/> Admin</a>{!contributor&&<a href="/import">{t('Import','Importar')}</a>}<button onClick={()=>language(pt?'en':'pt-PT')}>{pt?'EN':'PT'}</button></nav>
  <header><div><small>★ {items.length} {t('ENTRIES','REGISTOS')}</small><h1>{t('Question library','Biblioteca de perguntas')}</h1></div>
- <div className="libactions">{kind!=='social'&&<button disabled={!!status} onClick={()=>create(true)}><Plus size={18}/>{t('New category','Nova categoria')}</button>}
+ <div className="libactions">{!contributor&&kind!=='social'&&<button disabled={!!status} onClick={()=>create(true)}><Plus size={18}/>{t('New category','Nova categoria')}</button>}
  <button className="libgold" disabled={!!status} onClick={()=>{notice(false);setContentLang(lang);edit(true)}}><Plus/>{t('Add question','Adicionar pergunta')}</button></div></header>
  {storage==='project'&&<p>{t('Changes are saved on the server.','As alterações são guardadas no servidor.')}</p>}
- <QuestionDatabase pt={pt} writable={storage==='project'} refresh={()=>{notice(false);reset();reload(n=>n+1)}}/>
+ {!contributor&&<QuestionDatabase pt={pt} writable={storage==='project'} refresh={()=>{notice(false);reset();reload(n=>n+1)}}/>}
  {storage==='legacy'&&<p role="alert">{t('Restart the local server before editing to save changes in the project.','Reinicia o servidor local antes de editar para guardar as alterações no projeto.')}</p>}
- <section className="libtabs">{types.map((k,i)=>{const Icon=[Type,Images,Users][i];return <button key={k} aria-pressed={kind===k} onClick={()=>{reset();tab(k)}}><Icon size={18}/>{names[i]} <b>{items.filter(x=>x.kind===k).length}</b></button>})}</section>
+ <section className="libtabs">{types.filter(k=>!contributor||k!=='social').map((k,i)=>{const Icon=[Type,Images,Users][i];return <button key={k} aria-pressed={kind===k} onClick={()=>{reset();tab(k)}}><Icon size={18}/>{names[i]} <b>{items.filter(x=>x.kind===k).length}</b></button>})}</section>
  <div className="libfilters">
  <label><Search size={19}/><input aria-label={t('Search','Pesquisar')} type="search" placeholder={t('Search questions and answers','Pesquisar perguntas e respostas')} value={query} onChange={e=>{search(e.target.value);go(0)}}/></label>
  <select aria-label={t('Category','Categoria')} value={cat} onChange={e=>{filter(e.target.value);go(0)}}>{Object.entries(labels).filter(([id])=>kind!=='social'||id==='all'||items.some(x=>x.kind==='social'&&inCategory(x,id))).map(([id,label])=><option key={id} value={id}>{id==='all'?t('All categories','Todas as categorias'):label[+pt]}</option>)}</select>
  {kind!=='social'&&<><select aria-label={t('Difficulty','Dificuldade')} value={level} onChange={e=>{difficulty(e.target.value);go(0)}}><option value="">{t('All levels','Todos os níveis')}</option>{levels.map(l=><option key={l} value={l}>{levelName(l)}</option>)}</select>
- <button aria-pressed={own} onClick={()=>{onlyMine(!own);go(0)}}><BookOpen size={17}/>{t('My questions','As minhas perguntas')}</button></>}
+ {!contributor&&<button aria-pressed={own} onClick={()=>{onlyMine(!own);go(0)}}><BookOpen size={17}/>{t('My questions','As minhas perguntas')}</button>}</>}
  </div>
  {saved&&<p role="status">{saved==='deleted'?t('Question deleted.','Pergunta apagada.'):t('Saved! Players can choose a category before each round.','Guardada! Os jogadores podem escolher uma categoria antes de cada ronda.')}</p>}
  {status?<p>{status}</p>:!visible.length?<p>{t('No matches','Sem resultados')} <button onClick={reset}>{t('Clear filters','Limpar filtros')}</button></p>:<>
@@ -106,7 +106,7 @@ export default function Library({initial}:{initial:Lang}){
  <p>{shown.detail}</p>{selected.image&&shown.answers.length===1&&<p>{t('The game picks three other choices, prioritising this category.','O jogo escolhe mais três opções, dando prioridade a esta categoria.')}</p>}
  <section className="libactions">
  {selected.kind!=='social'&&<button className="libgold" onClick={()=>edit(true)}><Pencil size={18}/>{t('Edit question','Editar pergunta')}</button>}
- <button className="libdelete" onClick={()=>confirmDelete(true)}><Trash2 size={18}/>{t('Delete question','Apagar pergunta')}</button>
+ {!contributor&&<button className="libdelete" onClick={()=>confirmDelete(true)}><Trash2 size={18}/>{t('Delete question','Apagar pergunta')}</button>}
  </section></article>}
  {editing&&<Editor initialLang={contentLang} entry={selected} custom={custom} initialCategory={cat} initialPicture={kind==='picture'} pt={pt} t={t} levelName={levelName} done={k=>{
   close();reload(revision+1)

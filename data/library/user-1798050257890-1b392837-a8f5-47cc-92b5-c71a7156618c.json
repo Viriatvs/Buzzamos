@@ -10,7 +10,7 @@
     "wrong": [
       "The Martian",
       "Stowaway",
-      "Project Hailmary"
+      "Project Hail Mary"
     ]
   },
   "translations": {
@@ -20,7 +20,7 @@
         "Interstellar",
         "The Martian",
         "Stowaway",
-        "Project Hailmary"
+        "Project Hail Mary"
       ],
       "detail": "What movie is this frame from?"
     },
@@ -29,10 +29,10 @@
       "answers": [
         "Interstellar",
         "The Martian",
-        "Project Hailmary",
-        "Stowaway"
+        "Stowaway",
+        "Project Hail Mary"
       ],
-      "detail": "De que filme pertence este frame?"
+      "detail": "De que filme é esta imagem?"
     }
   },
   "frames": [

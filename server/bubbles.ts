@@ -2,7 +2,7 @@ import express from 'express'
 import {existsSync,mkdirSync,readFileSync,renameSync,writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {z} from 'zod'
-import {coffeeURL,validBubbleURL,bubbleLimit,phraseLimit,type BubbleSettings} from '../shared'
+import {coffeeURL,validBubbleURL,bubbleLimit,bubbleDuration,phraseLimit,type BubbleSettings} from '../shared'
 
 const text=z.string().trim().min(1).max(phraseLimit).regex(/^[^\r\n]+$/)
 const phrase=z.object({text,url:z.string().trim().refine(validBubbleURL).optional()}).strict()
@@ -10,7 +10,11 @@ const phrase=z.object({text,url:z.string().trim().refine(validBubbleURL).optiona
 const list=z.array(z.union([phrase,text.transform(text=>
  /^(Buy me a coffee|Paga-me um café)!?$/i.test(text)?{text,url:coffeeURL}:{text}
 )])).max(bubbleLimit)
-const schema=z.object({enabled:z.boolean(),en:list,'pt-PT':list}).strict()
+const schema=z.object({
+ enabled:z.boolean(),en:list,'pt-PT':list,
+ durationSeconds:z.number().min(bubbleDuration.min).max(bubbleDuration.max).default(bubbleDuration.default),
+ randomize:z.boolean().default(false)
+}).strict()
 
 export function mountBubbles(web:express.Express,root:string|null,guard:express.RequestHandler){
  const file=root&&join(root,'bubbles.json')

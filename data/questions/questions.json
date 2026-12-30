@@ -3476,7 +3476,7 @@
     "difficulty": "medium",
     "translations": {
       "en": {
-        "prompt": "Which number is both a square and a cube?",
+        "prompt": "Which of these numbers is both a perfect square and a perfect cube?",
         "options": [
           {
             "id": "a",
@@ -3498,7 +3498,7 @@
         "explanation": "64 is 8 × 8 and also 4 × 4 × 4."
       },
       "pt-PT": {
-        "prompt": "Que número é ao mesmo tempo um quadrado e um cubo perfeito?",
+        "prompt": "Qual destes números é simultaneamente um quadrado perfeito e um cubo perfeito?",
         "options": [
           {
             "id": "a",
@@ -5700,7 +5700,7 @@
         "explanation": "A raisin is a dried grape. A dried plum is a prune."
       },
       "pt-PT": {
-        "prompt": "Com que fruto se fazem as pequenas passas que se comem nas doze badaladas?",
+        "prompt": "Que fruto se seca para fazer as passas que se comem nas doze badaladas?",
         "options": [
           {
             "id": "a",
@@ -8009,7 +8009,7 @@
     "difficulty": "medium",
     "translations": {
       "en": {
-        "prompt": "Four friends each shake hands with every other friend once. How many handshakes?",
+        "prompt": "Four friends shake hands once with each other. How many handshakes are there in total?",
         "options": [
           {
             "id": "a",
@@ -8072,7 +8072,7 @@
     "difficulty": "hard",
     "translations": {
       "en": {
-        "prompt": "Socks come in four colours. How many must you grab in the dark to guarantee two of one colour?",
+        "prompt": "Socks come in four colours. How many blind draws, at minimum, guarantee two of one colour?",
         "options": [
           {
             "id": "a",
@@ -8094,7 +8094,7 @@
         "explanation": "The first four could all differ, but the fifth must match a colour."
       },
       "pt-PT": {
-        "prompt": "Há meias de quatro cores numa gaveta. Às escuras, quantas tiras para garantir duas da mesma cor?",
+        "prompt": "Há meias de 4 cores. No escuro, quantas tens de tirar, no mínimo, para garantir duas da mesma cor?",
         "options": [
           {
             "id": "a",
@@ -9391,7 +9391,7 @@
     "difficulty": "hard",
     "translations": {
       "en": {
-        "prompt": "You paint a cube on all sides and cut it into 27 identical cubes. How many have two painted faces?",
+        "prompt": "A painted cube is cut into 27 equal cubes. How many have exactly two painted faces?",
         "options": [
           {
             "id": "a",
@@ -9413,7 +9413,7 @@
         "explanation": "Only the centre cube of each of the 12 edges has two painted faces."
       },
       "pt-PT": {
-        "prompt": "Pintas um cubo e cortas em 27 cubos iguais. Quantos têm exatamente duas faces pintadas?",
+        "prompt": "Um cubo pintado por fora é dividido em 27 cubos iguais. Quantos têm exatamente duas faces pintadas?",
         "options": [
           {
             "id": "a",
@@ -18893,7 +18893,7 @@
     "difficulty": "easy",
     "translations": {
       "en": {
-        "prompt": "You overtake the runner in second place. Where are you now?",
+        "prompt": "You overtake the runner in second place. What position are you in now?",
         "options": [
           {
             "id": "a",
@@ -19270,7 +19270,7 @@
     "difficulty": "medium",
     "translations": {
       "en": {
-        "prompt": "A drawer holds black and white socks. How many blind picks guarantee two of one colour?",
+        "prompt": "Socks are black or white. How many blind draws, at minimum, guarantee two of one colour?",
         "options": [
           {
             "id": "a",
@@ -19292,7 +19292,7 @@
         "explanation": "If the first two differ, the third matches one of them."
       },
       "pt-PT": {
-        "prompt": "Uma gaveta tem meias pretas e brancas. Quantas tiras às cegas para garantir duas da mesma cor?",
+        "prompt": "Só há meias pretas e brancas. Às cegas, quantas tiras, no mínimo, para garantir duas da mesma cor?",
         "options": [
           {
             "id": "a",
@@ -19333,7 +19333,7 @@
     "difficulty": "medium",
     "translations": {
       "en": {
-        "prompt": "Five machines make five toys in five minutes. How long do 20 identical machines need for 20 toys?",
+        "prompt": "5 machines make 5 toys in 5 minutes. How long do 20 identical machines take to make 20 toys?",
         "options": [
           {
             "id": "a",
@@ -19355,7 +19355,7 @@
         "explanation": "Each machine makes one toy in five minutes. They work in parallel."
       },
       "pt-PT": {
-        "prompt": "Cinco máquinas fazem cinco brinquedos em 5 minutos. Quanto levam 20 iguais a fazer 20 brinquedos?",
+        "prompt": "5 máquinas fazem 5 brinquedos em 5 min. Quanto tempo levam 20 máquinas iguais a fazer 20 brinquedos?",
         "options": [
           {
             "id": "a",
@@ -19396,7 +19396,7 @@
     "difficulty": "medium",
     "translations": {
       "en": {
-        "prompt": "A bell rings 4 times in 6 seconds at equal intervals. How long for 7 rings at that rate?",
+        "prompt": "A bell rings at equal intervals. From ring 1 to ring 4 takes 6 s. How long from ring 1 to ring 7?",
         "options": [
           {
             "id": "a",
@@ -19418,7 +19418,7 @@
         "explanation": "Four rings span three gaps of two seconds. Seven rings span six gaps."
       },
       "pt-PT": {
-        "prompt": "Um sino dá 4 badaladas em 6 segundos a ritmo constante. Quanto tempo levam 7 badaladas?",
+        "prompt": "Um sino toca a intervalos iguais. Da 1.ª à 4.ª badalada passam 6 s. E da 1.ª à 7.ª?",
         "options": [
           {
             "id": "a",
@@ -19458,7 +19458,7 @@
     "difficulty": "medium",
     "translations": {
       "en": {
-        "prompt": "Only one of Ana and Rui is lying. Ana says it is raining. Rui says it is dry. What can we tell?",
+        "prompt": "Ana says it is raining. Rui says it is not raining. Exactly one is lying. What can we conclude?",
         "options": [
           {
             "id": "a",
@@ -19466,7 +19466,7 @@
           },
           {
             "id": "b",
-            "text": "It is dry"
+            "text": "It is not raining"
           },
           {
             "id": "c",
@@ -19710,7 +19710,7 @@
     "difficulty": "hard",
     "translations": {
       "en": {
-        "prompt": "One of 9 coins is heavier. What's the fewest balance weighings that guarantee finding it?",
+        "prompt": "One of 9 coins is heavier. What is the minimum number of balance weighings guaranteed to find it?",
         "options": [
           {
             "id": "a",
@@ -33515,7 +33515,7 @@
         "explanation": "Remove the €10 difference. The remaining euro covers two equal shares of 50 cents."
       },
       "pt-PT": {
-        "prompt": "Um taco e uma bola custam 11 € no total. O taco custa mais 10 € do que a bola. E a bola?",
+        "prompt": "Um taco e uma bola custam 11 € no total. O taco custa mais 10 € do que a bola. Quanto custa a bola?",
         "options": [
           {
             "id": "a",
@@ -33619,7 +33619,7 @@
     "difficulty": "medium",
     "translations": {
       "en": {
-        "prompt": "A knockout cup has 16 teams. Each match eliminates one. How many matches decide the winner?",
+        "prompt": "In a 16-team tournament, each match eliminates one team. How many matches leave just one team?",
         "options": [
           {
             "id": "a",
@@ -33641,7 +33641,7 @@
         "explanation": "One team stays. Eliminating the other 15 takes exactly 15 matches, regardless of pairings."
       },
       "pt-PT": {
-        "prompt": "Num torneio com 16 equipas, cada jogo elimina uma. Quantos jogos dão um vencedor?",
+        "prompt": "Num torneio com 16 equipas, cada jogo elimina uma. Quantos jogos são precisos até só restar uma?",
         "options": [
           {
             "id": "a",
@@ -33933,11 +33933,11 @@
     "difficulty": "hard",
     "translations": {
       "en": {
-        "prompt": "A box is empty or holds a prize. Which label alone is true? “Empty”, “Has a prize”, “Not empty”.",
+        "prompt": "A box is empty or holds a prize. Only one label is true: “Empty”, “Has a prize”, “Not empty”. Which?",
         "options": [
           {
             "id": "a",
-            "text": "Prize"
+            "text": "Has a prize"
           },
           {
             "id": "b",
@@ -33955,7 +33955,7 @@
         "explanation": "A prize would make two claims true. An empty box makes just the first one true."
       },
       "pt-PT": {
-        "prompt": "Caixa vazia ou com prémio. Qual é a única etiqueta verdadeira? «Vazia», «Com prémio» ou «Não vazia»?",
+        "prompt": "Caixa vazia ou com prémio. Só uma frase é verdadeira: «Vazia», «Com prémio», «Não vazia». Qual?",
         "options": [
           {
             "id": "a",
@@ -38628,7 +38628,7 @@
     "difficulty": "easy",
     "translations": {
       "en": {
-        "prompt": "Name the talking black cat who lives with Sabrina the Teenage Witch.",
+        "prompt": "What is the name of the talking black cat in Sabrina the Teenage Witch?",
         "options": [
           {
             "id": "a",
@@ -41197,7 +41197,7 @@
     "difficulty": "easy",
     "translations": {
       "en": {
-        "prompt": "Complete the proverb: better late than what?",
+        "prompt": "Which word completes the proverb “Better late than …”?",
         "options": [
           {
             "id": "a",
@@ -41219,7 +41219,7 @@
         "explanation": "Better late than never."
       },
       "pt-PT": {
-        "prompt": "Completa o provérbio «Mais vale tarde do que…»",
+        "prompt": "Que palavra completa o provérbio «Mais vale tarde do que…»?",
         "options": [
           {
             "id": "a",
@@ -61764,7 +61764,7 @@
           },
           {
             "id": "d",
-            "text": "1"
+            "text": "r"
           }
         ],
         "explanation": "Delta means final value minus initial value."
@@ -93570,7 +93570,7 @@
           },
           {
             "id": "d",
-            "text": "Um feixe rotativo passa"
+            "text": "O feixe roda e atinge-nos"
           }
         ],
         "explanation": "Um pulsar é uma estrela de neutrões em rotação. O seu feixe passa por nós como a luz de um farol."

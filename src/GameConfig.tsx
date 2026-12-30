@@ -192,7 +192,7 @@ export default function GameConfigPage({initial}:{initial:Lang}){
        </>}
        {mode==='final'&&timing('speed',t('Clock speed','Velocidade do relógio'),t('100% is real time.','100% é tempo real.'),25,400)}
        {timing('seconds',t('Time per question','Tempo por pergunta'),reel(mode)?t('At least 30 s. The correct choice appears at least three times.','Mínimo de 30 s. A opção certa aparece pelo menos três vezes.'):leap?t('All four buttons unlock together, 3–60 s.','As quatro cores ficam disponíveis ao mesmo tempo, 3–60 s.'):t('From the first option, 3–60 s.','Desde a primeira opção, 3–60 s.'),minSeconds(mode),60)}
-       {timing('preview',leap?t('Reading time','Tempo de leitura'):t('Delay before options','Espera pelas opções'),leap?t('First part of each text, 0–30 s.','Início da pergunta e das respostas, 0–30 s.'):t('Question alone, 0–30 s.','Só a pergunta, 0–30 s.'),0,30)}
+       {timing('preview',leap?t('Reading time','Tempo de leitura'):t('Delay before options','Espera pelas opções'),leap?t('Partial question and full answers, 0–30 s.','Início da pergunta e respostas completas, 0–30 s.'):t('Question alone, 0–30 s.','Só a pergunta, 0–30 s.'),0,30)}
        {timing('interval',leap?t('Time between stages','Intervalo entre etapas'):t('Time between options','Intervalo entre opções'),reel(mode)?t('Use 0 for 0.9 s.','Usa 0 para 0,9 s.'):leap?
          t('Use 0 for four equal intervals.','Usa 0 para quatro intervalos iguais.'):t('Use 0 to show all at once.','Usa 0 para mostrar todas de uma vez.'),0,maxGap)}
        {timing('reveal',t('Answer reading time','Leitura da resposta'),t('After answers lock, 0.5–30 s.','Após a resposta, 0,5–30 s.'),0.5,30)}
@@ -200,7 +200,7 @@ export default function GameConfigPage({initial}:{initial:Lang}){
       {reversed&&<p role="alert">{t('Minimum fuse must not exceed maximum.','O mínimo não pode exceder o máximo.')}</p>}
       {tooSlow?<p role="alert">{t('Use at most','Usa no máximo')} {maxGap} s {leap?t('between stages.','entre etapas.'):t('between options.','entre opções.')}</p>:
        reel(mode)?<small>{t('Choices rotate randomly until time runs out.','As opções mudam aleatoriamente até o tempo acabar.')}</small>:<div className="gameSequence">
-        <span>{leap?t('Question and answers expand at','A pergunta e as respostas avançam aos'):t('Options appear at','As opções aparecem aos')}</span>
+        <span>{leap?t('More of the question appears at','A pergunta avança aos'):t('Options appear at','As opções aparecem aos')}</span>
         {times.map((time,i)=><span key={i}><b>{leap?(i+2)*20+'%':'ABCD'[i]}</b>{time.toLocaleString(pt?'pt-PT':'en')} s</span>)}
        </div>}
      </section>

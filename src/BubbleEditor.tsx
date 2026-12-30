@@ -1,12 +1,14 @@
 import {useEffect,useState} from 'react'
 import {ArrowLeft,Save} from 'lucide-react'
-import {validBubbleURL,type BubblePhrase,bubbleLimit,phraseLimit,type BubbleSettings,type Lang} from '../shared'
+import {validBubbleURL,type BubblePhrase,bubbleLimit,bubbleDuration,phraseLimit,type BubbleSettings,type Lang} from '../shared'
 import {Bubble} from './Bubble'
 
 const api='/api/admin/bubbles'
 export default function BubbleEditor({lang}:{lang:Lang}){
  const t=(en:string,pt:string)=>lang==='en'?en:pt
  const [enabled,setEnabled]=useState(false)
+ const [duration,setDuration]=useState('')
+ const [randomize,setRandomize]=useState(false)
  const [draft,setDraft]=useState<Record<Lang,BubblePhrase[]>>()
  const [preview,setPreview]=useState(lang)
  const [index,setIndex]=useState(0)
@@ -15,6 +17,8 @@ export default function BubbleEditor({lang}:{lang:Lang}){
  function populate(data:BubbleSettings){
   setDraft({en:data.en,'pt-PT':data['pt-PT']})
   setEnabled(data.enabled)
+  setDuration(String(data.durationSeconds))
+  setRandomize(data.randomize)
  }
  useEffect(()=>{
   fetch(api).then(r=>r.json()).then(populate).catch(()=>setStatus(t('Could not load messages.','Erro ao carregar as mensagens.')))
@@ -29,7 +33,12 @@ export default function BubbleEditor({lang}:{lang:Lang}){
  }
  async function save(){
   if(!draft)return
-  const data={enabled,...draft}
+  const durationSeconds=Number(duration)
+  const {min,max}=bubbleDuration
+  if(!Number.isFinite(durationSeconds)||durationSeconds<min||durationSeconds>max){
+   setStatus(t(`Enter a duration between ${min} and ${max} seconds.`,`Indica uma duração entre ${min} e ${max} segundos.`));return
+  }
+  const data={enabled,durationSeconds,randomize,...draft}
   if([...data.en,...data['pt-PT']].some(row=>!row.text.trim()||row.url&&!validBubbleURL(row.url))){
    setStatus(t('Enter a message for each row and use http:// or https:// for links.','Escreve uma mensagem por linha e usa http:// ou https:// nas ligações.'));return
   }
@@ -48,7 +57,13 @@ export default function BubbleEditor({lang}:{lang:Lang}){
   <div role="status">{status}</div>
   {draft&&<section>
    <label className="librow"><input type="checkbox" checked={enabled} disabled={busy} onChange={()=>{setEnabled(!enabled);setStatus('')}}/>{t('Show on home screen','Mostrar no ecrã inicial')}</label>
-   <p>{t('Links open in a new tab. Messages rotate every 6.5 seconds. Leave a language blank to hide its bubble.','As ligações abrem num novo separador. As mensagens mudam a cada 6,5 segundos. Deixa um idioma vazio para ocultar o balão.')}</p>
+   <div className="bubbleTiming">
+    <label className="librow">{t('Seconds per message','Segundos por mensagem')}
+     <input type="number" min={bubbleDuration.min} max={bubbleDuration.max} step="any" disabled={busy} value={duration} onChange={e=>{setDuration(e.target.value);setStatus('')}}/>
+    </label>
+    <label className="librow"><input type="checkbox" checked={randomize} disabled={busy} onChange={e=>{setRandomize(e.target.checked);setStatus('')}}/>{t('Randomize message order','Ordem aleatória das mensagens')}</label>
+   </div>
+   <p>{t('Links open in a new tab. Leave a language blank to hide its bubble.','As ligações abrem num novo separador. Deixa um idioma vazio para ocultar o balão.')}</p>
    <p>{bubbleLimit} {t('messages per language','mensagens por idioma')} · {phraseLimit} {t('characters per message','carateres por mensagem')}</p>
    <div className="bubbleFields">
     {(['en','pt-PT'] as const).map(id=>{

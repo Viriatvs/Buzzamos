@@ -1044,7 +1044,7 @@ export function asHost(r:Room,bank:Bank,joinUrl:string,now:number):HostState {
     const shown=state.tile
     const stage=r.phase==='reveal'?3:shown??-1
     const prompt=revealText(m,text,stage)
-    const visible=m==='leap'?options.map(o=>revealText(m,o,stage)):
+    const visible=m==='leap'?options:
       r.phase==='preview'||m==='visual'?[]:
       reel(m)?[options[r.phase==='reveal'?correct:tile(r)]]:
       options.map((o,i)=>shown===undefined||i<=shown?o:'')

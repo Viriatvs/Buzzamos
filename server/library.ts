@@ -123,7 +123,12 @@ export function mountLibrary(web:express.Express,bank:Bank,contentRoot:string|nu
  const host={bank,contentRoot,gameActive,imageFrames,catalog:()=>catalog,commit,remove,insert,changed}
  mountImports(web,host)
  mountDatabase(web,host,()=>entries(bank,'en'))
- web.get(path,(req,res)=>{res.set('X-Library-Storage',directory?'project':'memory').json(entries(bank,req.query.lang==='pt-PT'?'pt-PT':'en'))})
+ web.get(path,(req,res)=>{
+  const rows=entries(bank,req.query.lang==='pt-PT'?'pt-PT':'en')
+  const user=res.locals.user
+  res.set('X-Library-Storage',directory?'project':'memory').json(user?.role==='questions'?
+   rows.filter(row=>catalog.owners?.[row.id]===user.name):rows)
+ })
  web.get(path+'/categories',(_req,res)=>{res.json(catalog.labels)})
  web.delete(path+'/:id',(req,res)=>{
   const id=req.params.id
@@ -171,6 +176,10 @@ export function mountLibrary(web:express.Express,bank:Bank,contentRoot:string|nu
  web.post(path,json,save)
  web.put(path+'/:id',json,save)
  async function save(req:express.Request,res:express.Response){
+  const user=res.locals.user
+  if(user?.role==='questions'&&req.method==='PUT'&&catalog.owners?.[String(req.params.id)]!==user.name){
+   res.sendStatus(403);return
+  }
   const parsed=fields.safeParse(req.body)
   if(!parsed.success){res.sendStatus(400);return}
   const d=parsed.data
@@ -209,6 +218,9 @@ export function mountLibrary(web:express.Express,bank:Bank,contentRoot:string|nu
   const duplicate=d.kind==='picture'?[...cards.values()].some(c=>c.id!==item.id&&c.category===d.category&&[c.en,c['pt-PT']].some(n=>titles.includes(n.toLowerCase()))):
    [...bank.values()].some(q=>q.id!==item.id&&Object.values(q.translations).some(t=>titles.includes(t.prompt.toLowerCase())))
   if(duplicate){res.sendStatus(409);return}
+  if(req.method==='POST'&&user?.role==='questions'){
+   commit({...catalog,owners:{...catalog.owners,[item.id]:user.name}})
+  }
   if(existingText){
    const assignments={...catalog.assignments}
    delete assignments[item.id]

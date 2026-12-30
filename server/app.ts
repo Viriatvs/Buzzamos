@@ -103,6 +103,8 @@ export async function makeApp(port=3000, file?:string, admission={create:60,look
   const requireAdmin=adminAccess()
   web.use([...adminPages,...oldHostPages,'/admin-assets','/Buzzamos-Creator.zip',
     '/api/sponsors','/api/library','/api/game_config','/api/rotation','/api/host','/api/game-history'],requireAdmin)
+  web.get('/api/admin/session',requireAdmin,(_req,res)=>{res.json(res.locals.user??{name:'admin',role:'admin'})})
+  web.post('/api/voices',requireAdmin)
   web.get('/api/game-history',async(req,res)=>{
     const page=Number(req.query.page??0)
     if(!Number.isSafeInteger(page)||page<0||page>1_000_000){res.sendStatus(400);return}

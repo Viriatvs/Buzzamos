@@ -1,4 +1,6 @@
 import {useEffect,useState} from 'react'
+import {Play,RotateCcw,X} from 'lucide-react'
+import {Scene} from './Art'
 import {makeSpot,mediaUrl,videoFile,type Campaign,type Report,type SponsorConfig,type Take} from '../sponsors'
 import {Presenter,usePresenters} from './Presenters'
 import SponsorBreak from './SponsorBreak'
@@ -35,6 +37,7 @@ export default function SponsorManager({pt}:{pt:boolean}){
  const [message,status]=useState('')
  const [busy,lock]=useState(false)
  const [preview,show]=useState<Campaign>()
+ const [run,replay]=useState(0)
  const [returning,back]=useState<'return'|'skip'>()
  const [lang,language]=useState<Take['lang']>(pt?'pt-PT':'en')
  const [line,selectLine]=useState<Take['line']>('intro')
@@ -44,12 +47,14 @@ export default function SponsorManager({pt}:{pt:boolean}){
  },[])
  useEffect(()=>{
   if(!preview)return
+  const escape=(event:KeyboardEvent)=>{if(event.key==='Escape')show(undefined)}
+  window.addEventListener('keydown',escape)
   const timer=setTimeout(()=>{
    if(returning||!data?.presenter||!data.outro)show(undefined)
    else back('return')
   },returning?1600:preview.seconds*1000)
-  return ()=>clearTimeout(timer)
- },[preview,returning])
+  return ()=>{clearTimeout(timer);window.removeEventListener('keydown',escape)}
+ },[preview,returning,run])
  if(!data)return <div className="connecting">{message||'…'}</div>
  const c=data
  const change=(patch:Partial<SponsorConfig>)=>{set({...c,...patch});status('')}
@@ -77,17 +82,30 @@ export default function SponsorManager({pt}:{pt:boolean}){
  const person=people.current
  const addTake=(f:File)=>upload(f,file=>change({takes:[...c.takes,{file,lang,line,presenter:person.name,campaign:campaign||undefined}]}))
  const selected=c.campaigns.find(a=>a.id===campaign)
+ function startPreview(a=selected??c.campaigns.find(item=>item.media)??c.campaigns[0]){
+  back(undefined)
+  show(a??{id:'sample',name:'',media:'',lang:'both',seconds:c.imageSeconds,skip:5,sound:false,active:false,start:'',end:'',weight:1})
+ }
  if(preview){
   const close=()=>show(undefined)
-  return <Presenter.Provider value={person}><div className="display sponsor">
-   <button className="icon configure" onClick={close}>× {t('Close preview','Fechar pré-visualização')}</button>
-   <SponsorBreak key={returning||'ad'} ad={makeSpot(preview,c,lang)} pt={lang==='pt-PT'} voice volume={.5} paused={false} elapsed={0}
+  const spoken=preview.lang==='both'?lang:preview.lang
+  const ad=makeSpot(preview,c,spoken)
+  if(!ad.name.trim())ad.name=spoken==='pt-PT'?'Exemplo':'Sample sponsor'
+  return <Presenter.Provider value={person}><div className="display sponsor spotPreview">
+   <Scene home={false}/>
+   <div className="bar flex items-center justify-between">
+    <button className="icon configure" onClick={()=>{back(undefined);replay(n=>n+1)}}><RotateCcw/>{t('Replay','Repetir')}</button>
+    <button className="icon configure" onClick={close}><X/>{t('Close preview','Fechar pré-visualização')}</button>
+   </div>
+   <SponsorBreak key={run+'-'+(returning||'ad')} ad={ad} pt={spoken==='pt-PT'} voice volume={.5} paused={false} elapsed={0}
     returning={returning} ended={()=>c.presenter&&c.outro?back('return'):close()} skip={()=>c.presenter&&c.outro?back('skip'):close()} failed={()=>{status(t('Cannot play media','Erro de reprodução'));close()}}/>
   </div></Presenter.Provider>
  }
  return <form className="spotAdmin" onSubmit={e=>{e.preventDefault();void save()}}>
   <header><a href="/admin">← Admin</a><strong>{t('Sponsors','Patrocinadores')}</strong>
-   <span role="status">{message}</span><button disabled={busy}>{t('Save','Guardar')}</button></header>
+   <span role="status">{message}</span>
+   <button type="button" className="previewSponsor" disabled={busy} onClick={()=>startPreview()}><Play size={16} fill="currentColor"/>{t('Preview sponsor break','Pré-visualizar intervalo')}</button>
+   <button disabled={busy}>{t('Save','Guardar')}</button></header>
   <fieldset disabled={busy}>
    <section><h2>{t('Commercial breaks','Intervalos publicitários')}</h2>
     <div>{toggle('enabled',t('Enabled','Ativar'))}{toggle('party',t('Multiplayer','Multijogador'))}{toggle('solo','Solo')}{toggle('debug','Debug')}</div>
@@ -126,7 +144,7 @@ export default function SponsorManager({pt}:{pt:boolean}){
        const f=e.target.files?.[0]
        if(f)void upload(f,media=>edit({media,seconds:videoFile(media)?15:c.imageSeconds}))
       }}/></label>
-       {a.media&&<button type="button" onClick={()=>{back(undefined);if(a.lang!=='both')language(a.lang);show(a)}}>{t('Preview','Pré-visualizar')}</button>}
+       <button type="button" className="previewSponsor" onClick={()=>startPreview(a)}><Play size={16} fill="currentColor"/>{t('Preview','Pré-visualizar')}</button>
        {videoFile(a.media)&&<label><input type="checkbox" checked={a.sound} onChange={()=>edit({sound:!a.sound})}/>{t('Video sound','Som do vídeo')}</label>}
       </div>
       {a.media&&<MediaDetails key={a.media} file={a.media} pt={pt}/>}

@@ -9,7 +9,8 @@ import './styles.css'
 import './library.css'
 import './admin.css'
 import {PresenterSprite} from './Presenters'
-import {refreshCatalog} from './voiceCatalog'
+import {refreshCatalog,restrictVoiceLibrary} from './voiceCatalog'
+import {useVoiceAccount} from './voicePack'
 import Host from './HostStudio'
 import Library from './Library'
 import ImportPage from './ImportPage'
@@ -23,7 +24,8 @@ const initial=localStorage.getItem('lang')==='pt-PT'?'pt-PT':'en'
 const route=location.pathname.replace(/\/$/,'').toLowerCase()
 const root=createRoot(document.getElementById('root')!)
 
-function Admin(){
+type Role='admin'|'questions'|'voices'
+function Admin({role}:{role:Role}){
  const [pt,setPt]=useState(initial==='pt-PT')
  const t=(en:string,port:string)=>pt?port:en
  const pages=[
@@ -53,8 +55,8 @@ function Admin(){
    </div>
   </header>
   <section className="adminLinks">
-   {pages.map(({href,Icon,name,description})=><a href={href} key={href} aria-label={name}>
-    <Icon aria-hidden="true" size={32}/><strong>{name}<ArrowRight/></strong><span>{description}</span>
+   {pages.filter(p=>role==='admin'||p.href===(role==='questions'?'/library':'/host')).map(({href,Icon,name,description})=><a href={href} key={href} aria-label={name}>
+    <Icon aria-hidden="true" size={32}/><strong>{name}<ArrowRight/></strong><span>{role==='questions'?t('Add and edit your questions.','Adiciona e edita as tuas perguntas.'):role==='voices'?t('Create and edit your voice packs.','Cria e edita os teus pacotes de voz.'):description}</span>
    </a>)}
   </section>
  </div></main>
@@ -62,6 +64,13 @@ function Admin(){
 
 async function render(){
  document.documentElement.lang=initial
+ const response=await fetch('/api/admin/session')
+ if(!response.ok)throw Error()
+ const {role,name}:{role:Role;name:string}=await response.json()
+ if(role==='voices'){
+  restrictVoiceLibrary()
+  useVoiceAccount(name)
+ }
  if(route==='/sponsors'){
   document.title='Sponsors · Buzz’a-mos'
   await refreshCatalog()
@@ -73,7 +82,7 @@ async function render(){
   root.render(<Host initial={initial}/>)
  }else if(route==='/library'){
   document.title='Library · Buzz’a-mos'
-  root.render(<Library initial={initial}/>)
+  root.render(<Library initial={initial} contributor={role==='questions'}/>)
  }else if(route==='/import'){
   document.title='Import · Buzz’a-mos'
   root.render(<ImportPage initial={initial}/>)
@@ -89,7 +98,7 @@ async function render(){
  }else if(route==='/game_config'){
   document.title='Game config · Buzz’a-mos'
   root.render(<GameConfig initial={initial}/>)
- }else root.render(<Admin/>)
+ }else root.render(<Admin role={role}/>)
 }
 void render().catch(()=>root.render(<div role="alert" className="connecting">
  {initial==='en'?'Could not open this page.':'Não foi possível abrir esta página.'} <a href="/admin">Admin</a>

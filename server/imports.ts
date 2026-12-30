@@ -12,6 +12,7 @@ import {pictures} from './pictures'
 
 export type Item={translations?:Record<Lang,LibraryWording>;id:string;data:z.infer<typeof fields>;frames?:string[];titles?:Record<Lang,string>}
 export type Catalog={
+ owners?:Record<string,string>
  deleted?:string[];edits?:Record<string,Item>;labels:CategoryLabels
  assignments:Record<string,z.infer<typeof membership>>;imports?:Record<string,ImportRecord>
 }

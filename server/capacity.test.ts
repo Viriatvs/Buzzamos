@@ -78,6 +78,49 @@ async function makeTestProxy(t:import('node:test').TestContext){
   t.after(async()=>{proxy.close();await app.close()})
   return url
 }
+test('contributors can edit only their own content and cannot change admin settings',async t=>{
+  const users=['writer','writer2','actor','actor2'].map(name=>({name,password,role:name.startsWith('w')?'questions':'voices'}))
+  const {url}=await fixture(t,{BUZZ_CONTRIBUTORS:JSON.stringify(users)})
+  function call(name:string,path:string,method='GET',body?:object){
+    const Authorization='Basic '+Buffer.from(name+':'+password).toString('base64')
+    return fetch(url+path,{method,headers:{Authorization,Origin:url,'X-Library':'1','X-Host':'1','X-Gabriel':'1',
+      'Content-Type':Buffer.isBuffer(body)?'audio/wav':'application/json'},
+      body:Buffer.isBuffer(body)?new Uint8Array(body):JSON.stringify(body)})
+  }
+  for(const name of ['writer','actor']){
+    assert.equal((await call(name,'/api/admin/session')).status,200)
+    for(const path of ['/admin/capacity/status','/api/library/import','/api/game-history','/import',name==='writer'?'/host':'/library'])
+      assert.equal((await call(name,path)).status,403,path)
+    assert.equal((await call(name,'/api/host','PUT',{})).status,403)
+  }
+  const question={kind:'text',title:'Who owns this question?',category:'general',difficulty:'easy',answers:['A','B','C','D'],correct:1,detail:''}
+  const library='/api/library'
+  assert.equal((await call('actor',library,'POST',question)).status,403)
+  const created=await call('writer',library,'POST',question)
+  assert.equal(created.status,201)
+  const path=library+'/'+(await created.json()).id
+  assert.deepEqual(await (await call('writer2',library)).json(),[])
+  assert.equal((await call('writer2',path,'PUT',question)).status,403)
+  assert.equal((await call('writer',path,'DELETE')).status,403)
+  assert.equal((await call('writer',path+'/categories','PUT',{})).status,403)
+  for(const name of ['writer','admin','writer'])assert.equal((await call(name,path,'PUT',{...question,title:name+' question?'})).status,200)
+
+  const pack={lang:'en',name:'Test voice'}
+  const register=(user:string)=>call(user,'/api/voices','POST',pack)
+  assert.equal((await register('writer')).status,403)
+  assert.equal((await register('actor')).status,201)
+  assert.equal((await register('actor2')).status,409)
+  const clip='/api/gabriel/en.welcome.1-2-3-4.'+Buffer.from(pack.name).toString('hex')+'.wav'
+  const wav=Buffer.from('524946462600000057415645666d74201000000001000100c05d000080bb00000200100064617461020000000000','hex')
+  assert.equal((await call('actor',clip,'PUT',wav)).status,204)
+  for(const name of ['writer','actor2']){
+    assert.equal((await call(name,clip,'PUT',wav)).status,403)
+    assert.equal((await call(name,clip,'DELETE')).status,403)
+  }
+  assert.equal((await call('actor','/api/gabriel/en.welcome.1-2-3-4.wav','PUT',wav)).status,403)
+  assert.equal((await call('actor',clip,'DELETE')).status,204)
+  assert.deepEqual((await (await call('actor','/api/voices')).json()).registered,[pack])
+})
 test('missing credentials disable remote access',async t=>{
   const {url}=await fixture(t,{NODE_ENV:'production',BUZZ_ADMIN_PASSWORD:''})
   assert.equal((await fetch(url+'/admin/capacity/status',{headers:{'X-Forwarded-Proto':'https'}})).status,404)

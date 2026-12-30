@@ -14,6 +14,9 @@
 .spotAdmin input[type=checkbox]{accent-color:#69f6db;width:1.25em;height:1.25em}
 .spotAdmin button{font-weight:700;background:#51348f;padding:.6em 1em}
 .spotAdmin header button{background:#ffdf40;color:#241045}
+.spotAdmin button.previewSponsor{display:inline-flex;align-items:center;gap:.45em;background:#76f6df;color:#180e36}
+.spotPreview .bar{display:flex;justify-content:space-between;align-items:center}
+@media(max-width:540px){.spotAdmin header .previewSponsor{order:1;width:100%;justify-content:center}}
 .spotAdmin button:hover{filter:brightness(1.2)}
 .spotAdmin #spotFormats{line-height:1.6}
 .spotAdmin #spotFormats strong,.spotAdmin .spotDetails{color:white}

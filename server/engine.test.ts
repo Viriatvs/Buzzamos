@@ -188,7 +188,7 @@ test("Single device plays five different games in one category, then goes straig
       assert.notEqual(current.correct,previousColor)
       previousColor=current.correct
       assert.equal(current.options[current.correct],source.translations.en.options.find(o=>o.id===source.correctOptionId)!.text)
-      if(mode(r)==='leap')assert.ok(host(r).question!.options.every(o=>o.endsWith('…')))
+      if(mode(r)==='leap')assert.deepEqual(host(r).question!.options,current.options)
       const answer:Cmd={type:"answer",choice:r.current!.correct,phaseId:r.phaseId}
       if(round===1&&n===1)wake(r) // Timeout
       else act(r,answer)

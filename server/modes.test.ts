@@ -380,7 +380,7 @@ test('friend, shields and team protection',()=>{
  step(h)
  assert.equal(h.phase,'standings')
 })
-test('Leap reveals the prompt and all answers together and unlocks all colors at once',()=>{
+test('Leap shows full answers while revealing the prompt and unlocks all colors at once',()=>{
  for(const intervalMs of [0,750]){
   const r=setup('leap',1,{leap:{...defaultGame('leap'),intervalMs}})
   const q=r.current!
@@ -391,7 +391,7 @@ test('Leap reveals the prompt and all answers together and unlocks all colors at
   for(let n=1;n<=5;n++){
    const fragment=(s:string)=>n===5?s:s.slice(0,Math.ceil(s.length*n/5))+'…'
    assert.equal(tv(r).question!.text,fragment(q.text))
-   assert.deepEqual(tv(r).question!.options,q.options.map(fragment))
+   assert.deepEqual(tv(r).question!.options,q.options)
    assert.equal(tv(r).question!.correct,undefined)
    if(n===2){
     assert.deepEqual(phone(r,0).mask,[0,1,2,3])

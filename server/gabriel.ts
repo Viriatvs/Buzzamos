@@ -1,5 +1,5 @@
 import express from 'express'
-import {existsSync,mkdirSync,readdirSync,unlinkSync,writeFileSync} from 'node:fs'
+import {existsSync,mkdirSync,readdirSync,readFileSync,renameSync,unlinkSync,writeFileSync} from 'node:fs'
 import {resolve} from 'node:path'
 import {situations} from '../src/voicePack'
 import {localAdmin} from './localAdmin'
@@ -28,12 +28,40 @@ export function mountGabriel(web:express.Express,contentRoot:string|null){
  const root=resolve(contentRoot??'data','gabriel')
  const scratch=new Map<string,Buffer>()
  const host=mountHost(web,contentRoot)
- web.get(['/api/gabriel','/api/voices'],(req,res)=>{
+ const registry=resolve(root,'packs.json')
+ type Pack={lang:string;name:string;owner:string}
+ const packs:Pack[]=!memory&&existsSync(registry)?JSON.parse(readFileSync(registry,'utf8')):[]
+ function recordings(){
   const files=memory?[...scratch.keys()]:existsSync(root)?readdirSync(root):[]
-  const clips=files.map(describe).filter(Boolean)
+  return files.map(describe).filter(c=>c!==undefined)
+ }
+ web.post('/api/voices',express.json({limit:'2kb'}),(req,res)=>{
+  if(req.get('X-Host')!=='1'||!req.headers.origin){res.sendStatus(403);return}
+  const {name,lang}=req.body??{}
+  if(!['en','pt-PT'].includes(lang)||typeof name!=='string'||!name||name!==name.trim().normalize('NFC')||
+    Buffer.byteLength(name)>64||Buffer.from(name).toString()!==name||
+    ['gabriel','algaraviada','gibberish'].includes(name.toLowerCase())){res.sendStatus(400);return}
+  const matches=(language:string,title:string)=>language===lang&&title.normalize('NFC').toLowerCase()===name.toLowerCase()
+  if(packs.some(p=>matches(p.lang,p.name))||recordings().some(c=>matches(c.lang,c.pack??'Gabriel'))){
+   res.sendStatus(409);return
+  }
+  const pack={lang,name,owner:res.locals.user?.name??'admin'}
+  if(!memory){
+   mkdirSync(root,{recursive:true})
+   writeFileSync(registry+'.tmp',JSON.stringify([...packs,pack],null,2)+'\n')
+   renameSync(registry+'.tmp',registry)
+  }
+  packs.push(pack)
+  res.sendStatus(201)
+ })
+ web.get(['/api/gabriel','/api/voices'],(req,res)=>{
+  const user=res.locals.user
+  const registered=res.locals.voiceEditor?packs.filter(p=>user?.role!=='voices'||p.owner===user.name)
+   .map(({lang,name})=>({lang,name})):undefined
+  const clips=recordings().filter(c=>user?.role!=='voices'||registered?.some(p=>p.lang===c.lang&&p.name===c.pack))
   res.set('X-Project-Writable',res.locals.voiceEditor||localAdmin(req)?'1':'0').set('Cache-Control','no-store')
   // Keep the original clip list compatible with older displays.
-  res.json(req.path==='/api/gabriel'?clips:{clips,host:host()})
+  res.json(req.path==='/api/gabriel'?clips:{clips,host:host(),registered})
  })
  web.use('/api/gabriel/:file',(req,res,next)=>{
   if(req.method!=='GET'&&req.method!=='HEAD'){
@@ -41,7 +69,12 @@ export function mountGabriel(web:express.Express,contentRoot:string|null){
     res.sendStatus(403);return
    }
   }
-  if(!describe(req.params.file)){res.sendStatus(400);return}
+  const clip=describe(req.params.file)
+  if(!clip){res.sendStatus(400);return}
+  const user=res.locals.user
+  if(user?.role==='voices'&&!packs.some(p=>p.owner===user.name&&p.lang===clip.lang&&p.name===clip.pack)){
+   res.sendStatus(403);return
+  }
   next()
  })
  web.get('/api/gabriel/:file',(req,res)=>{

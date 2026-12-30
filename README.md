@@ -39,6 +39,17 @@ The server stores configuration, uploads and reports under `sponsors/` in `BUZZ_
 
 Open [online Admin](https://buzzamos.party/admin) with username **admin** and the server's `BUZZ_ADMIN_PASSWORD` (at least 16 characters). The admin tools share this login. The HTTPS proxy must set the forwarded protocol and preserve the configured public host. Keep the internal server port private.
 
+To give contributors limited access at `/admin`, set `BUZZ_ADMIN_PASSWORD` and add a single line like this to the server's private `.env`. Replace both placeholders with different random passwords of at least 16 characters. Restart the server or recreate the Compose game container.
+
+```dotenv
+BUZZ_CONTRIBUTORS='[{"name":"writer","role":"questions","password":"<writer>"},{"name":"speaker","role":"voices","password":"<speaker>"}]'
+```
+
+- **questions** opens Library to create and edit the account's own text and picture questions. Only the admin can delete questions or manage shared categories and imports.
+- **voices** opens Host to create packs and manage recordings in the account's own packs. The admin controls presenters and defaults. Players can hear published recordings.
+
+Usernames are case-sensitive and identify owners. Keep them stable when rotating passwords. Remove an account to revoke access and avoid reusing its username for someone else. The admin retains full access, including to all pre-existing content. Leave `BUZZ_CONTRIBUTORS` empty to disable contributor logins.
+
 In **Host**, choose **Default presenter** and **Save defaults**. A changed default takes precedence over a previous browser choice when the game next loads. Players can still cycle through hosts.
 
 Compose initializes the `admin_content` volume from the packaged library, recordings, host and game settings on first use. Back up this volume alongside PostgreSQL. Rebuilding the image preserves these edits and does not replace them with repository changes.

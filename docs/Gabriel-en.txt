@@ -105,7 +105,7 @@ For extra takes, vary the delivery or wording while preserving the rules.
 
 “Point Stealer”  “Point Stealer! Buzz once on the right tile. The first correct buzz ends the question. Only that player steals up to 200 points from a rival.”  —  intro_point_stealer_X.mp3
 
-“Look Before You Leap”  “Look Before You Leap! The question and all four answers appear a little at a time. Answer correctly sooner to earn more points.”  —  intro_look_before_you_leap_X.mp3
+“Look Before You Leap”  “Look Before You Leap! All four answers are visible from the start. The question appears a little at a time. Answer correctly sooner to earn more points.”  —  intro_look_before_you_leap_X.mp3
 
 “High Stakes”  “High Stakes! Stake up to half your score before the question. Win 1,000 plus your stake or lose the stake.”  —  intro_high_stakes_X.mp3
 

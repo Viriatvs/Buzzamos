@@ -4,6 +4,30 @@ import {readFileSync} from 'node:fs'
 import {makeApp} from '../server/app'
 import {defaultGame,modes} from '../shared'
 
+test('sponsor break preview works before upload, replays and preserves the draft',async({page},info)=>{
+ const editor=await start(info.outputPath('sample.db'))
+ try{
+  await page.goto(editor.origin+'/sponsors')
+  await page.getByRole('button',{name:'Preview sponsor break'}).click()
+  await expect(page.locator('.spotPreview .scene')).toBeVisible()
+  await expect(page.locator('.spotSample')).toContainText('Your ad here')
+  await expect(page.locator('.spotHost .gabriel')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await page.getByRole('button',{name:'New sponsor'}).click()
+  const name=page.getByLabel('Name',{exact:true})
+  await name.fill('Draft sponsor')
+  await page.getByLabel('Skip after (s)').fill('0')
+  await page.getByRole('button',{name:'Preview',exact:true}).click()
+  await expect(page.locator('.spotTitle')).toContainText('Draft sponsor')
+  await page.getByRole('button',{name:'Skip & continue'}).click()
+  await expect(page.locator('.spotTitle h1')).toHaveText('Back to the game!')
+  await page.getByRole('button',{name:'Replay'}).click()
+  await expect(page.locator('.spotSample')).toBeVisible()
+  await page.getByRole('button',{name:'Close preview'}).click()
+  await expect(name).toHaveValue('Draft sponsor')
+ }finally{await editor.close()}
+})
+
 test('sponsor recorder reviews, retries and saves a take alongside GIF media',async({page},info)=>{
  const editor=await start(info.outputPath('recorder.db'))
  try{
@@ -411,7 +435,7 @@ test('Countdown preview animates the prize each second down to zero',async({page
  await expect(prize).toHaveText('0 pts')
 })
 
-test('Leap preview reveals all answers in sync and accepts D at the first opportunity',async({page})=>{
+test('Leap preview shows full answers from the start and accepts D at the first opportunity',async({page})=>{
  await page.clock.install({time:new Date('2026-01-01T10:00:00Z')})
  await page.goto('/game_config')
  await page.getByRole('combobox',{name:'Game',exact:true}).selectOption('leap')
@@ -425,7 +449,7 @@ test('Leap preview reveals all answers in sync and accepts D at the first opport
  const buttons=dialog.locator('button.choice')
  const texts=dialog.locator('.sampleBoard h3,button.choice b')
  const full=[sample.text,...sample.options]
- const partial=(step:number)=>full.map(s=>Array.from(s).slice(0,Math.ceil(Array.from(s).length*step/5)).join('')+'…')
+ const partial=(step:number)=>[Array.from(sample.text).slice(0,Math.ceil(Array.from(sample.text).length*step/5)).join('')+'…',...sample.options]
  await expect(texts).toHaveText(partial(1))
  await expect(buttons.last()).toBeDisabled()
  await page.clock.runFor(1000)
@@ -640,6 +664,13 @@ test('Speech bubble saves, rotates and can be hidden',async({page,request},info)
   await page.getByLabel('English 1').fill('Welcome!')
   await page.getByLabel('English URL 1').fill('https://example.org/welcome')
   await page.getByLabel('Português 1').fill('Olá!')
+  const duration=page.getByLabel('Seconds per message')
+  await expect(duration).toHaveValue('6.5')
+  await expect(page.getByLabel('Randomize message order')).not.toBeChecked()
+  await duration.fill('0')
+  await page.getByRole('button',{name:'Save'}).click()
+  await expect(page.getByRole('status')).toContainText('Enter a duration')
+  await duration.fill('1.5')
   await page.getByRole('button',{name:'Save'}).click()
   await expect(page.getByRole('status')).toContainText('Saved')
   await game.close()
@@ -649,7 +680,7 @@ test('Speech bubble saves, rotates and can be hidden',async({page,request},info)
   await expect(bubble).toHaveText('Welcome!')
   await expect(bubble.getByRole('link')).toHaveAttribute('href','https://example.org/welcome')
   await expect(bubble.getByRole('link')).toHaveAttribute('target','_blank')
-  await expect(bubble).toHaveText('New questions added!',{timeout:10000})
+  await expect(bubble).toHaveText('New questions added!',{timeout:4000})
   await expect(bubble.getByRole('link')).toHaveCount(0)
   for(const [width,height] of [[1366,768],[390,844],[900,900],[1842,887]]){
    await page.setViewportSize({width,height})
@@ -657,7 +688,20 @@ test('Speech bubble saves, rotates and can be hidden',async({page,request},info)
    await page.screenshot({path:info.outputPath('bubble'+width+'.jpg')})
   }
   await page.goto(game.origin+'/bubbles')
-  await page.getByRole('checkbox').uncheck()
+  await expect(duration).toHaveValue('1.5')
+  await page.getByLabel('Randomize message order').check()
+  await page.getByRole('button',{name:'Add message'}).first().click()
+  await page.getByLabel('English 3').fill('Third!')
+  await page.getByRole('button',{name:'Save'}).click()
+  await expect(page.getByRole('status')).toContainText('Saved')
+  await page.addInitScript(()=>{Math.random=()=>0.1})
+  await page.goto(game.origin)
+  await expect(bubble).toHaveText('New questions added!')
+  await expect(bubble).toHaveText('Third!')
+  await expect(bubble).toHaveText('Welcome!')
+  await page.goto(game.origin+'/bubbles')
+  await expect(page.getByLabel('Randomize message order')).toBeChecked()
+  await page.getByLabel('Show on home screen').uncheck()
   await page.getByRole('button',{name:'Save'}).click()
   await expect(page.getByRole('status')).toContainText('Saved')
   expect(await (await request.get(game.origin+'/api/bubbles')).json()).toEqual({enabled:false,en:[],'pt-PT':[]})

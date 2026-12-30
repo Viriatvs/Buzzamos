@@ -7,7 +7,7 @@ import {scriptText} from './voiceScript'
 import {PackSync} from './PackSync'
 import {copyPhrases} from './projectVoice'
 import type {Take} from './voicePack'
-import {catalogChanged,createPack,saveHost,total,useCatalog,type Pack} from './voiceCatalog'
+import {catalogChanged,createPack,saveHost,total,useCatalog,voiceContributor,type Pack} from './voiceCatalog'
 
 function HostDefaults({pt}:{pt:boolean}){
  const {host,packs,writable}=useCatalog()
@@ -69,7 +69,7 @@ export function PackLibrary({ui,setUI,edit}:{ui:Lang;setUI:(lang:Lang)=>void;edi
  },[zip,lang,pt])
  const title=name.trim().normalize('NFC')
  const duplicate=packs.some(p=>p.lang===lang&&p.name.toLowerCase()===title.toLowerCase())
- const reserved=['algaraviada','gibberish'].includes(title.toLowerCase())
+ const reserved=['gabriel','algaraviada','gibberish'].includes(title.toLowerCase())
  const long=new TextEncoder().encode(title).length>64
  const invalid=!title||!lang||duplicate||reserved||long||saving||!!zip&&(!clips.length||!!progress||clips[0].lang!==lang)
  useEffect(()=>{document.documentElement.lang=ui},[ui])
@@ -78,7 +78,7 @@ export function PackLibrary({ui,setUI,edit}:{ui:Lang;setUI:(lang:Lang)=>void;edi
    <header>
     <a href="/admin"><ArrowLeft/> Admin</a>
     <a href="/">Buzz’a-mos</a>
-    <a href="/import">{t('Import','Importar')}</a>
+    {!voiceContributor&&<a href="/import">{t('Import','Importar')}</a>}
     <select aria-label={t('Page language','Idioma da página')} value={ui} onChange={e=>setUI(e.target.value as Lang)}>
      <option value="en">English</option><option value="pt-PT">Português (Portugal)</option>
     </select>
@@ -87,15 +87,15 @@ export function PackLibrary({ui,setUI,edit}:{ui:Lang;setUI:(lang:Lang)=>void;edi
     <div className="studioPortrait"><Gabriel pose="present"/></div>
     <div><small>BUZZ’A-MOS</small><h1>{t('Host','Apresentador')}</h1></div>
    </div>
-   <HostDefaults pt={pt}/>
-   <PresenterLibrary pt={pt}/>
+   {!voiceContributor&&<><HostDefaults pt={pt}/><PresenterLibrary pt={pt}/></>}
    <div className="packsTitle">
     <h2>{t('Voice packs','Pacotes de voz')}</h2>
     {!creating&&<button className="primary" onClick={()=>{showForm(true);setName('');setLang('');setFailed(false)}}><Plus/>{t('New voice pack','Novo pacote de voz')}</button>}
    </div>
    <p>{t('Record all '+total+' situations for full coverage. The two category prompts are optional and stay silent if missing.','Grava as '+total+' situações para cobrir todo o jogo. As duas frases de escolha de categoria são opcionais. Sem gravação, ficam em silêncio.')}</p>
    <p>{writable?t('Recordings saved on the server can be heard by all players.','Todos os jogadores podem ouvir as gravações guardadas no servidor.'):t('New recordings stay in this browser. Run the updated local server and open localhost to save to the project.','As novas gravações ficam neste navegador. Inicia o servidor local atualizado e abre localhost para guardar no projeto.')}</p>
-   {(storageMissing||failed)&&<p role="alert">{t('Browser storage unavailable.','O armazenamento do navegador não está disponível.')}</p>}
+   {storageMissing&&<p role="alert">{t('Browser storage unavailable.','O armazenamento do navegador não está disponível.')}</p>}
+   {failed&&<p role="alert">{t('Could not create pack. Check the connection or try a different name.','Não foi possível criar o pacote. Verifica a ligação ou tenta outro nome.')}</p>}
    {projectMissing&&<p role="alert">{t('Could not load project recordings.','Não foi possível carregar as gravações do projeto.')}</p>}
    {creating&&<form className="newPack" onSubmit={async e=>{
     e.preventDefault()
