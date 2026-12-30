@@ -4,6 +4,7 @@ import {existsSync,mkdirSync,readFileSync,renameSync,writeFileSync} from 'node:f
 import {writeFile} from 'node:fs/promises'
 import {join,resolve} from 'node:path'
 import {z} from 'zod'
+import {validWebURL} from '../shared'
 import type {Room} from './engine'
 import {inWindow,makeSpot,sponsorDefaults,type Report,type SponsorConfig,type Spot} from '../sponsors'
 
@@ -17,6 +18,7 @@ const config=z.object({
  rounds:z.array(int(1)).max(100),imageSeconds:int(5,30),
  campaigns:z.array(z.object({
   id:z.string().uuid(),name,media:file.regex(/\.(png|jpg|gif|webp|mp4|webm)$/),
+  url:z.string().trim().refine(url=>!url||validWebURL(url)).optional(),
   seconds:int(5,30),skip:int(0,10),sound:flag,active:flag,weight:int(1),
   lang:z.enum(['en','pt-PT','both']),start:date,end:date
  }).refine(c=>c.skip<=c.seconds&&(!c.end||c.start<=c.end))).max(100),
@@ -77,7 +79,7 @@ export function mountSponsors(web:express.Express,root:string|null){
  })
  web.put('/api/sponsors',express.json({limit:'512kb'}),(req,res)=>{
   const result=config.safeParse(req.body)
-  if(!result.success){res.status(400).send('Check campaign names, media, dates and skip times.');return}
+  if(!result.success){res.status(400).send('Check campaign names, media, links, dates and skip times.');return}
   const c=result.data
   if([...c.campaigns.map(a=>a.media),...c.takes.map(t=>t.file)].some(f=>!dir||!existsSync(join(dir,f)))){
    res.status(400).send('Missing sponsor file');return

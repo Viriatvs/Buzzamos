@@ -1,8 +1,9 @@
 import express from 'express'
-import {existsSync,mkdirSync,readdirSync,readFileSync,renameSync,unlinkSync,writeFileSync} from 'node:fs'
+import {existsSync,mkdirSync,mkdtempSync,rmSync,readdirSync,readFileSync,renameSync,unlinkSync,writeFileSync} from 'node:fs'
 import {resolve} from 'node:path'
-import {situations} from '../src/voicePack'
+import {projectUrl,situations,type ProjectTake} from '../src/voicePack'
 import {localAdmin} from './localAdmin'
+import type {ImportRecord} from '../contributions'
 import {mountHost} from './host'
 
 const scenes=new Set(situations(false).flatMap(group=>group.items.map(item=>item.id)))
@@ -23,45 +24,111 @@ export function validWav(b:Buffer){
   b.toString('latin1',36,40)==='data'&&b.readUInt32LE(40)===b.length-44
 }
 
-export function mountGabriel(web:express.Express,contentRoot:string|null){
+export function mountGabriel(web:express.Express,contentRoot:string|null,imports:()=>ImportRecord[]){
  const memory=contentRoot===null
  const root=resolve(contentRoot??'data','gabriel')
  const scratch=new Map<string,Buffer>()
  const host=mountHost(web,contentRoot)
  const registry=resolve(root,'packs.json')
- type Pack={lang:string;name:string;owner:string}
+ type Pack={lang:string;name:string;owner?:string;author?:string}
  const packs:Pack[]=!memory&&existsSync(registry)?JSON.parse(readFileSync(registry,'utf8')):[]
  function recordings(){
   const files=memory?[...scratch.keys()]:existsSync(root)?readdirSync(root):[]
   return files.map(describe).filter(c=>c!==undefined)
  }
- web.post('/api/voices',express.json({limit:'2kb'}),(req,res)=>{
-  if(req.get('X-Host')!=='1'||!req.headers.origin){res.sendStatus(403);return}
-  const {name,lang}=req.body??{}
-  if(!['en','pt-PT'].includes(lang)||typeof name!=='string'||!name||name!==name.trim().normalize('NFC')||
-    Buffer.byteLength(name)>64||Buffer.from(name).toString()!==name||
-    ['gabriel','algaraviada','gibberish'].includes(name.toLowerCase())){res.sendStatus(400);return}
-  const matches=(language:string,title:string)=>language===lang&&title.normalize('NFC').toLowerCase()===name.toLowerCase()
-  if(packs.some(p=>matches(p.lang,p.name))||recordings().some(c=>matches(c.lang,c.pack??'Gabriel'))){
-   res.sendStatus(409);return
-  }
-  const pack={lang,name,owner:res.locals.user?.name??'admin'}
+ function importedAuthor(lang:string,name:string){
+  return imports().find(item=>item.voice?.lang===lang&&item.voice.name===name)?.author
+ }
+ function savePacks(next:Pack[]){
   if(!memory){
    mkdirSync(root,{recursive:true})
-   writeFileSync(registry+'.tmp',JSON.stringify([...packs,pack],null,2)+'\n')
+   writeFileSync(registry+'.tmp',JSON.stringify(next,null,2)+'\n')
    renameSync(registry+'.tmp',registry)
   }
-  packs.push(pack)
-  res.sendStatus(201)
- })
+  packs.splice(0,packs.length,...next)
+ }
+ web.route('/api/voices').all(express.json({limit:'2kb'})).post(change).patch(change).delete(change)
+ function change(req:express.Request,res:express.Response){
+  if(req.get('X-Host')!=='1'||!req.headers.origin){res.sendStatus(403);return}
+  const {name,lang,newName}=req.body??{}
+  const create=req.method==='POST',remove=req.method==='DELETE'
+  const title=create?name:newName
+  if(!['en','pt-PT'].includes(lang)||typeof name!=='string'||!name||
+    !remove&&(typeof title!=='string'||!title||title!==title.trim().normalize('NFC')||
+    Buffer.byteLength(title)>64||Buffer.from(title).toString()!==title||
+    ['gabriel','algaraviada','gibberish'].includes(title.toLowerCase()))){res.sendStatus(400);return}
+  const clips=recordings()
+  const source=(p:Pack)=>p.lang===lang&&p.name===name
+  const current=packs.find(source)
+  const user=res.locals.user
+  if(!create&&user?.role==='voices'&&current?.owner!==user.name){res.sendStatus(403);return}
+  const files=clips.filter(c=>c.lang===lang&&(c.pack??'Gabriel')===name)
+  if(!create&&!current&&!files.length){res.sendStatus(404);return}
+  if(!remove){
+   const conflict=(language:string,value:string)=>language===lang&&(create||value!==name)&&
+    value.normalize('NFC').toLowerCase()===title.toLowerCase()
+   if(packs.some(p=>conflict(p.lang,p.name))||clips.some(c=>conflict(c.lang,c.pack??'Gabriel'))){
+    res.sendStatus(409);return
+   }
+  }
+  if(create){
+   savePacks([...packs,{lang,name,owner:res.locals.user?.name??'admin'}])
+   res.sendStatus(201);return
+  }
+  const next=packs.filter(p=>!source(p))
+  if(!remove)next.push({lang,name:title,owner:current?.owner,author:current?.author??(current?undefined:importedAuthor(lang,name))})
+  const previous=host.get(),updated=structuredClone(previous)
+  for(const {voices} of [updated,...updated.profiles]){
+   const language=lang as keyof typeof updated.voices
+   if(voices[language]===name)voices[language]=remove?'':title
+  }
+  // Stage deletions outside the catalog until both metadata writes succeed.
+  const trash=!memory&&remove&&files.length?mkdtempSync(resolve(root,'.removed-')):null
+  const moved:[string,string][]=[]
+  try{
+   for(const c of files){
+    const from=projectUrl(c as ProjectTake).split('/').at(-1)!
+    const to=remove?from:projectUrl({...c,lang,pack:title}).split('/').at(-1)!
+    if(memory){
+     if(!remove)scratch.set(to,scratch.get(from)!)
+     scratch.delete(from)
+    }else{
+     const target=resolve(trash??root,to)
+     if(existsSync(target))throw Error('Recording already exists')
+     renameSync(resolve(root,from),target)
+     moved.push([target,resolve(root,from)])
+    }
+   }
+   if(JSON.stringify(previous)!==JSON.stringify(updated))host.save(updated)
+   savePacks(next)
+  }catch(error){
+   for(const [target,original] of moved.reverse())renameSync(target,original)
+   if(host.get()!==previous)host.save(previous)
+   throw error
+  }
+  if(trash)rmSync(trash,{recursive:true})
+  res.sendStatus(204)
+ }
  web.get(['/api/gabriel','/api/voices'],(req,res)=>{
   const user=res.locals.user
-  const registered=res.locals.voiceEditor?packs.filter(p=>user?.role!=='voices'||p.owner===user.name)
-   .map(({lang,name})=>({lang,name})):undefined
-  const clips=recordings().filter(c=>user?.role!=='voices'||registered?.some(p=>p.lang===c.lang&&p.name===c.pack))
+  const contributor=user?.role==='voices'
+  const owned=contributor?packs.filter(p=>p.owner===user.name):packs
+  let clips=recordings()
+  if(contributor)clips=clips.filter(c=>owned.some(p=>p.lang===c.lang&&p.name===c.pack))
+  // Only authenticated admin editors receive attribution. Public displays use clips alone.
+  const registered:Pack[]|undefined=!res.locals.voiceEditor?undefined:contributor?owned.map(({lang,name})=>({lang,name})):[...packs]
+  if(registered&&!contributor){
+   for(const item of imports()){
+    const voice=item.voice
+    if(voice&&!registered.some(p=>p.lang===voice.lang&&p.name===voice.name)&&
+     clips.some(c=>c.lang===voice.lang&&c.pack===voice.name)){
+     registered.push({...voice,author:item.author})
+    }
+   }
+  }
   res.set('X-Project-Writable',res.locals.voiceEditor||localAdmin(req)?'1':'0').set('Cache-Control','no-store')
   // Keep the original clip list compatible with older displays.
-  res.json(req.path==='/api/gabriel'?clips:{clips,host:host(),registered})
+  res.json(req.path==='/api/gabriel'?clips:{clips,host:contributor?undefined:host.get(),registered})
  })
  web.use('/api/gabriel/:file',(req,res,next)=>{
   if(req.method!=='GET'&&req.method!=='HEAD'){

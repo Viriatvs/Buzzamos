@@ -1,6 +1,8 @@
 .spotAdmin{min-height:100vh;background:#140932;color:white;padding:0 max(4vw,50vw - 530px) 5vh}
 .spotAdmin header,.spotAdmin :is(section,article)>div,.spotAdmin label{display:flex;align-items:center;flex-wrap:wrap;gap:.8em}
 .spotAdmin header{position:sticky;top:0;background:#140932;padding:1em 0;z-index:1}
+.spotAdmin .spotLinkField input{flex:1 1 260px;min-width:0}
+.spotAdmin .spotLinkField+small{display:block;color:#8df7ec;margin-top:.5em}
 .spotAdmin header strong{font-size:1.6em}
 .spotAdmin header span{flex:1}
 .spotAdmin a,.spotAdmin p{color:#8df7ec}

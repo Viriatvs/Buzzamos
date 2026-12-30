@@ -41,6 +41,7 @@ function Admin({role}:{role:Role}){
  ]
  return <main className="lib admin"><div className="libwrap">
   <nav><a href="/"><ArrowLeft size={18}/>Buzz’a-mos</a>
+   <form action="/api/admin/logout" method="post"><button>{t('Log out','Terminar sessão')}</button></form>
    <button onClick={()=>{
     const next=pt?'en':'pt-PT'
     document.documentElement.lang=next
@@ -100,6 +101,7 @@ async function render(){
   root.render(<GameConfig initial={initial}/>)
  }else root.render(<Admin role={role}/>)
 }
+window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()})
 void render().catch(()=>root.render(<div role="alert" className="connecting">
  {initial==='en'?'Could not open this page.':'Não foi possível abrir esta página.'} <a href="/admin">Admin</a>
 </div>))

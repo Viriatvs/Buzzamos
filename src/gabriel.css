@@ -89,3 +89,8 @@
  .studioTake strong{min-width:100%}
  .studio header select{max-width:50%}
 }
+
+.packActions,.packActions form{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.packActions{padding:0 20px 16px}
+.packActions input,.packActions small{width:100%;min-width:0}
+.packCreator{overflow-wrap:anywhere}

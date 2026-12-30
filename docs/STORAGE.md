@@ -21,7 +21,7 @@ The standalone server reads process environment variables. Set them in the shell
 
 ## Server capacity
 
-Open **Admin → Server capacity** locally. Online, `/admin` redirects to `/admin/capacity/` and exposes only the monitor. The page, its script, statistics and room limit control require the username `admin` and the password in `BUZZ_ADMIN_PASSWORD`. Generate a unique random password of at least 16 characters and store it as a server secret. A missing or shorter password disables remote access. The browser may remember HTTP Basic credentials until you close it. Use a private window on shared machines.
+Open **Admin → Server capacity** with the username `admin` and the password in `BUZZ_ADMIN_PASSWORD`. Generate a unique random password of at least 16 characters and store it as a server secret. A missing or shorter password disables remote access. Choose **Log out** on Admin to end the browser session.
 
 For online access set `NODE_ENV=production` and `PUBLIC_URL` to the exact public HTTPS origin, including any nonstandard port. Terminate TLS at a trusted reverse proxy, preserve the public Host, overwrite `X-Forwarded-Proto` with `https` for HTTPS traffic and block direct public access to the application port. Redirect HTTP to HTTPS at the proxy. The game server speaks HTTP internally. Keep the local editing bundle outside public static directories. A monitor password grants no access to the other tools. See [HTTP authentication and HTTPS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Authentication).
 

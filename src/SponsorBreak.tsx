@@ -1,5 +1,6 @@
 import {useContext,useEffect,useRef,useState} from 'react'
-import {ArrowRight} from 'lucide-react'
+import {validWebURL} from '../shared'
+import {ArrowRight,ExternalLink} from 'lucide-react'
 import {mediaUrl,videoFile,type Spot} from '../sponsors'
 import {Presenter} from './Presenters'
 import {Gabriel} from './Art'
@@ -77,6 +78,9 @@ export default function SponsorBreak({ad,pt,voice,volume,paused,elapsed,returnin
    {!returning&&<div className={'spotScreen'+(ad.media?'':' spotSample')}>
     {videoFile(ad.media)?<video ref={video} onEnded={ended} playsInline src={src} onError={failed} aria-label={ad.name}/>:
      <img ref={image} src={src} alt={ad.name} onError={failed}/>}
+    {ad.url&&validWebURL(ad.url)&&<a className="spotDestination" href={ad.url} target="_blank" rel="noopener noreferrer">
+     <span>{new URL(ad.url).host} <ExternalLink size={16}/></span>
+    </a>}
     {!ad.media&&<strong>{pt?'O teu anúncio aqui':'Your ad here'}</strong>}
    </div>}
    {ad.presenter&&<div className="spotHost"><Gabriel pose={talk?'talk':returning?'win':'present'}/></div>}

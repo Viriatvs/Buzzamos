@@ -91,7 +91,7 @@ export function projectUrl(c:ProjectTake){
 export async function loadProject(){
  const response=await fetch('/api/voices',{headers:location.pathname.toLowerCase().replace(/\/$/,'')==='/host'?{'X-Host':'1'}:{},signal:AbortSignal.timeout(4000)})
  if(!response.ok)throw Error('Voice library unavailable')
- const catalog=await response.json() as {clips:ProjectTake[];host:HostSettings;registered?:{lang:Lang;name:string}[]}
+ const catalog=await response.json() as {clips:ProjectTake[];host?:HostSettings;registered?:{lang:Lang;name:string;owner?:string;author?:string}[]}
  return {...catalog,writable:response.headers.get('X-Project-Writable')==='1'}
 }
 let databaseName='buzzamos-gabriel'

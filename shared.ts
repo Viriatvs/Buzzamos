@@ -102,6 +102,8 @@ export function modeGroups(pt:boolean){
  ]
 }
 export const minQuestions=(mode:Mode)=>mode==='hit'?8:1
+// Bomb counts timed cycles, which can include extra questions.
+export const teamRoundMode=(m:Regular)=>m!=='bomb'&&!social(m)&&minQuestions(m)<=6
 export const minSeconds=(mode:Mode)=>reel(mode)?30:3
 // Three separate target appearances and one of each other option.
 export const minSlots=(mode:Mode)=>reel(mode)?6:4
@@ -258,16 +260,17 @@ export const coffeeURL='https://buymeacoffee.com/mauzinni'
 export type BubblePhrase={text:string;url?:string}
 export const bubbleDuration={min:1,max:3600,default:6.5}
 export type BubbleSettings={enabled:boolean;durationSeconds:number;randomize:boolean;en:BubblePhrase[];'pt-PT':BubblePhrase[]}
-export function validBubbleURL(value:string){
+export function validWebURL(value:string){
  try{
   const url=new URL(value)
   return /^https?:\/\//i.test(value)&&!url.username&&!url.password&&value.length<=2048
  }catch{return false}
 }
+export const validBubbleURL=validWebURL
 export const gameHistoryPageSize=30
 export type GameRecord={code:string;startedAt:number;duration:number;players:number;scores:{name:string;score:number}[];origin:string|null;modes:Mode[]}
 export interface Round { mode: Regular; count:number; seconds:number; category:string; difficulty:string; topic?:Topic } // undefined topic mixes the category
-export interface Settings { lang: Lang; teams:number; rounds:Round[] } // teams=0 for individual
+export interface Settings { lang: Lang; teams:number; teamPreset?:boolean; rounds:Round[] } // teams=0 for individual
 export const standardRound=(mode:Regular,games?:GameConfig):Round=>({
  mode,count:Math.max(5,minQuestions(mode)),seconds:Math.max(minSeconds(mode),games?.[mode]?.seconds||defaultGame(mode).seconds||gameTiming.seconds),category:'all',difficulty:'all'
 })
@@ -281,6 +284,7 @@ export interface Player {
  id:string; name:string; avatar:string; team:number; connected:boolean; ready:boolean; ok:boolean; locked:boolean; out:boolean
 } // png data url; team=0 unassigned, teams 1..4
 export interface Contestant extends Player {
+ teamTurn?:boolean; teamPoints?:number
  shields?:number; streak?:number; score:number; rank:number; bank:number; running:boolean; delta:number; choice:number|null
 } // bank remaining ms at serverNow. choice public at reveal only. rank=final rank at podium
 export interface Common {
@@ -289,7 +293,9 @@ export interface Common {
  categoryName?:string
  categoryDraw?:"tie"|"timeout"
  code:string;settings:Settings; phase:Phase; phaseId:string; paused:boolean; mode:Mode; round:number; number:number; serverNow:number; deadline:number|null} // round,number 1-based
-export interface PhoneState extends Common {breakScore?:number; snapAnswer?:string; categoryVote?:number; hasBomb?:boolean; mask?:number[]; targets?:Target[]; letter?:string; me:Player; teamCounts:number[] } // teamCounts[0]=team1
+export interface PhoneState extends Common {
+ sponsorLink?:{name:string;url:string;skipAt:number}
+ teamResponder?:string; breakScore?:number; snapAnswer?:string; categoryVote?:number; hasBomb?:boolean; mask?:number[]; targets?:Target[]; letter?:string; me:Player; teamCounts:number[] } // teamCounts[0]=team1
 export interface HostState extends Common {
  spotElapsed?:number
  spot?:import('./sponsors').Spot

@@ -2,7 +2,7 @@ import { networkInterfaces } from "node:os"
 import sharp from "sharp"
 import { z } from "zod"
 import { codePattern, RuleError } from "./config"
-import { minQuestions,minSeconds,topicIds,topicsFor,modes,pictureMode,pictureSets,type Regular } from "../shared"
+import { teamRoundMode,minQuestions,minSeconds,topicIds,topicsFor,modes,pictureMode,pictureSets,type Regular } from "../shared"
 
 const token = z.string().regex(/^[A-Za-z0-9_-]{43}$/)
 const lang = z.enum(["en","pt-PT"])
@@ -14,7 +14,7 @@ const team = z.number().int().min(0).max(4)
 const phaseId = z.string().uuid()
 const category = z.string().regex(/^[a-z0-9_-]{1,32}$/)
 const settings = z.object({
-  lang, teams:team.refine(n=>n!==1),
+  lang, teamPreset:z.literal(true).optional(), teams:team.refine(n=>n!==1),
   rounds:z.array(z.object({
     mode:z.enum(Object.keys(modes) as [Regular,...Regular[]]),
     count:z.number().int().min(1).max(20),
@@ -23,7 +23,7 @@ const settings = z.object({
     topic:z.enum(topicIds).optional(),
     difficulty:z.enum(["all","easy","medium","hard"])
   }).refine(r=>r.count>=minQuestions(r.mode)&&r.seconds>=minSeconds(r.mode)).refine(r=>!pictureMode(r.mode)||r.category==="custom"||/^cat-[a-f0-9]{16}$/.test(r.category)||Object.hasOwn(pictureSets,r.category)).refine(r=>!r.topic || topicsFor(r.category).includes(r.topic))).min(1).max(17)
-})
+}).refine(s=>!s.teamPreset || (s.teams>=2 && s.rounds.length===5 && s.rounds.every(r=>r.count===6&&teamRoundMode(r.mode))))
 export const input = z.union([
   z.object({type:z.literal("create"),lang,hostToken:token.optional(),solo:z.boolean().optional(),debug:z.boolean().optional()}),
   z.object({type:z.literal("restore"),code,token,role:z.enum(["host","phone"])}),

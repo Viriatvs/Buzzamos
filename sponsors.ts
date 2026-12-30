@@ -2,7 +2,7 @@ import type {Lang} from './shared'
 
 export type Take={presenter:string,lang:Lang,line:'intro'|'return'|'skip',file:string,campaign?:string}
 export type Campaign={
- id:string,name:string,media:string,seconds:number,skip:number,sound:boolean,
+ id:string,name:string,media:string,url?:string,seconds:number,skip:number,sound:boolean,
  lang:Lang|'both',weight:number,active:boolean,start:string,end:string
 }
 export type SponsorConfig={
@@ -14,7 +14,7 @@ export const sponsorDefaults:SponsorConfig={
  enabled:false,party:true,solo:true,debug:false,frequency:'once',interval:3,rounds:[],
  limit:1,minimum:3,imageSeconds:10,presenter:true,intro:true,outro:true,campaigns:[],takes:[]
 }
-export type Spot=Pick<Campaign,'id'|'name'|'media'|'seconds'|'skip'|'sound'|'start'|'end'> &
+export type Spot=Pick<Campaign,'id'|'name'|'media'|'url'|'seconds'|'skip'|'sound'|'start'|'end'> &
  Pick<SponsorConfig,'presenter'|'intro'|'outro'|'takes'>
 export type Report={views:number,audience:number,completed:number,skipped:number,failed:number,ms:number}
 export const videoFile=(file:string)=>/\.(mp4|webm)$/.test(file)

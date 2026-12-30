@@ -473,7 +473,7 @@ test('Studio keeps the page language and prevents duplicate names within one lan
  await page.getByLabel('Idioma do pacote').selectOption('pt-PT')
  await createButton.click()
  await page.getByRole('button',{name:'Pacotes de voz'}).click()
- await expect(page.locator('.packCards button')).toHaveCount(2)
+ await expect(page.locator('.packCards article')).toHaveCount(2)
 })
 
 test('Gabriel records a microphone stream, releases it and saves a Portuguese lobby phrase',async({page})=>{
@@ -499,4 +499,62 @@ test('Gabriel records a microphone stream, releases it and saves a Portuguese lo
  await page.getByRole('button',{name:/Marta/}).click()
  await page.getByRole('button',{name:/Sala de espera/}).click()
  await expect(page.locator('.studioTake audio')).toHaveCount(1)
+})
+
+test('admin logout and contributor voice pack ownership',async({page},info)=>{
+ const original=process.env
+ const password='local-test-password'
+ process.env={...original,BUZZ_ADMIN_PASSWORD:password,BUZZ_CONTRIBUTORS:JSON.stringify([{name:'actor',password,role:'voices'}])}
+ const server=await makeApp(0,info.outputPath('accounts.db')).finally(()=>{process.env=original})
+ server.http.listen(0,'127.0.0.1')
+ await once(server.http,'listening')
+ try{
+  const address=server.http.address()
+  if(!address||typeof address==='string')throw Error()
+  const origin='http://127.0.0.1:'+address.port
+  async function login(name:string){
+   await page.goto(origin+'/admin')
+   await page.getByLabel('Username').fill(name)
+   await page.getByLabel('Password').fill(password)
+   await page.getByRole('button',{name:'Sign in'}).click()
+   await page.getByRole('link',{name:'Host',exact:true}).click()
+  }
+  await login('admin')
+  await create(page,'Admin pack')
+  await page.getByRole('button',{name:'Voice packs'}).click()
+  await page.getByRole('link',{name:'Admin'}).click()
+  await page.getByRole('button',{name:'Log out'}).click()
+  await expect(page).toHaveURL(origin+'/')
+  await login('actor')
+  const adminCard=page.locator('.packCards article').filter({hasText:'Admin pack'})
+  await expect(page.locator('.emptyPacks')).toBeVisible()
+  await expect(adminCard).toHaveCount(0)
+  await create(page,'Spare')
+  await page.getByRole('button',{name:'Voice packs'}).click()
+  await create(page,'Example')
+  const clip=(name:string)=>origin+'/api/gabriel/en.welcome.1-2-3-4.'+Buffer.from(name).toString('hex')+'.wav'
+  const wav=Buffer.from('524946462600000057415645666d74201000000001000100c05d000080bb00000200100064617461020000000000','hex')
+  expect((await page.request.put(clip('Example'),{headers:{Origin:origin,'X-Gabriel':'1','Content-Type':'audio/wav'},data:wav})).status()).toBe(204)
+  await page.getByRole('button',{name:'Voice packs'}).click()
+  await page.locator('article').filter({hasText:'Example'}).getByRole('button',{name:'Rename'}).click()
+  await page.getByLabel('New pack name').fill('Updated')
+  await page.getByRole('button',{name:'Save',exact:true}).click()
+  const updated=page.locator('.packCards article').filter({hasText:'Updated'})
+  await expect(updated).toBeVisible()
+  expect(await (await page.request.get(clip('Updated'))).body()).toEqual(wav)
+  expect((await page.request.get(clip('Example'))).status()).toBe(404)
+  page.once('dialog',dialog=>dialog.accept())
+  await updated.getByRole('button',{name:'Delete'}).click()
+  await expect(updated).toHaveCount(0)
+  expect((await page.request.get(clip('Updated'))).status()).toBe(404)
+  await page.reload()
+  await expect(page.locator('.openPack')).toHaveText(/Spare/)
+  await expect(adminCard).toHaveCount(0)
+  await page.getByRole('link',{name:'Admin'}).click()
+  await page.getByRole('button',{name:'Log out'}).click()
+  await expect(page).toHaveURL(origin+'/')
+  await login('admin')
+  await expect(adminCard).toContainText('Created by admin')
+  await expect(page.locator('.packCards article').filter({hasText:'Spare'})).toContainText('Created by actor')
+ }finally{await server.close()}
 })

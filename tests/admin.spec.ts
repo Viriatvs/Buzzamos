@@ -2,7 +2,9 @@ import {expect,test} from '@playwright/test'
 import {once} from 'node:events'
 import {readFileSync} from 'node:fs'
 import {makeApp} from '../server/app'
-import {defaultGame,modes} from '../shared'
+import {defaultGame,modes,standardRound,type HostState} from '../shared'
+import {io} from 'socket.io-client'
+import sharp from 'sharp'
 
 test('sponsor break preview works before upload, replays and preserves the draft',async({page},info)=>{
  const editor=await start(info.outputPath('sample.db'))
@@ -93,6 +95,11 @@ test('sponsor editor, preview and solo break share a skippable presenter page',a
   await page.getByLabel('After rounds').fill('1')
   await page.getByRole('button',{name:'New sponsor'}).click()
   await page.getByLabel('Name',{exact:true}).fill('Test campaign')
+  const link=page.getByLabel('Sponsor link (optional)')
+  await link.fill('javascript:alert(1)')
+  await expect(link).toHaveJSProperty('willValidate',true)
+  expect(await link.evaluate((el:HTMLInputElement)=>el.checkValidity())).toBe(false)
+  await link.fill('https://example.com/offer')
   await page.getByLabel('Media',{exact:true}).setInputFiles('public/sky.png')
   const preview=page.getByRole('button',{name:'Preview',exact:true})
   await expect(preview).toBeVisible()
@@ -102,6 +109,7 @@ test('sponsor editor, preview and solo break share a skippable presenter page',a
   await preview.click()
   await expect(page.locator('.spotHost .gabriel')).toBeVisible()
   await expect(page.locator('.spotScreen img')).toHaveJSProperty('complete',true)
+  await expect(page.locator('.spotDestination')).toHaveAttribute('href','https://example.com/offer')
   await page.goto(editor.origin+'/')
   await page.getByRole('button',{name:'Play solo'}).click()
   await page.getByRole('button',{name:'Start game'}).click()
@@ -116,6 +124,7 @@ test('sponsor editor, preview and solo break share a skippable presenter page',a
   await expect(page.getByRole('button',{name:'Continue',exact:true})).toBeVisible()
   await page.goto(editor.origin+'/sponsors')
   await expect(page.locator('article')).toContainText('Skipped 1')
+  await expect(link).toHaveValue('https://example.com/offer')
  }finally{await editor.close()}
 })
 
@@ -160,6 +169,62 @@ test('sponsor preview plays a short video with dedicated audio and exits on vide
   await expect(page.locator('.spotTitle h1')).toHaveText('Back to the game!')
   await expect(preview).toBeVisible()
  }finally{await editor.close()}
+})
+
+test('sponsor phone link opens separately and skip dismisses only this phone',async({page},info)=>{
+ const site=await start(info.outputPath('mobile.db'))
+ const host=io(site.origin,{transports:['websocket']})
+ const player=io(site.origin,{transports:['websocket']})
+ let state:HostState
+ host.on('host',data=>state=data)
+ try{
+  await page.goto(site.origin+'/sponsors')
+  await page.getByLabel('Enabled').check()
+  await page.getByLabel('Frequency').selectOption('custom')
+  await page.getByLabel('After rounds').fill('1')
+  await page.getByRole('button',{name:'New sponsor'}).click()
+  await page.getByLabel('Name',{exact:true}).fill('Coffee shop')
+  await page.getByLabel('Sponsor link (optional)').fill(site.origin+'/health')
+  await page.getByLabel('Skip after (s)').fill('3')
+  await page.getByLabel('Duration (s)').fill('20')
+  await page.getByLabel('Media',{exact:true}).setInputFiles('public/sky.png')
+  await expect(page.locator('.spotDetails')).toContainText('PNG')
+  await page.getByLabel('Duration (s)').fill('20')
+  await page.getByRole('button',{name:'Save',exact:true}).click()
+  await expect(page.getByRole('status')).toContainText('Saved')
+  const send=async(socket:typeof host,cmd:object)=>{
+   const reply=await socket.timeout(4000).emitWithAck('cmd',cmd)
+   expect(reply.ok,reply.error).toBe(true)
+   return reply
+  }
+  const {code}=await send(host,{type:'create',lang:'en'})
+  const rounds=Array(3).fill({...standardRound('point'),category:'geography',count:1})
+  await send(host,{type:'settings',settings:{lang:'en',teams:0,rounds}})
+  const png=await sharp({create:{width:8,height:8,channels:3,background:'red'}}).png().toBuffer()
+  const {token}=await send(player,{type:'join',code,name:'Sam',avatar:'data:image/png;base64,'+png.toString('base64'),team:0})
+  await send(player,{type:'ready',ready:true})
+  await expect.poll(()=>state.canStart).toBe(true)
+  await send(host,{type:'start',phaseId:state!.phaseId})
+  await send(player,{type:'ok',phaseId:state!.phaseId})
+  await expect.poll(()=>state.phase,{timeout:10000}).toBe('answer')
+  await send(player,{type:'answer',choice:0,phaseId:state!.phaseId})
+  await page.evaluate(({code,token})=>localStorage.setItem('phone-'+code,token),{code,token})
+  player.disconnect()
+  await page.setViewportSize({width:360,height:740})
+  await page.goto(site.origin+'/join?code='+code)
+  const popup=page.getByRole('dialog',{name:'Coffee shop'})
+  await expect(popup).toBeVisible({timeout:18000})
+  await expect(popup.getByRole('button')).toBeDisabled()
+  const tab=page.waitForEvent('popup')
+  await popup.getByRole('link').click()
+  const sponsor=await tab
+  await expect(sponsor).toHaveURL(site.origin+'/health')
+  await sponsor.close()
+  await popup.getByRole('button',{name:'Skip',exact:true}).click()
+  await expect(popup).toBeHidden()
+  await expect(page.getByText('Commercial break')).toBeVisible()
+  expect(state!.phase).toBe('sponsor')
+ }finally{host.disconnect();player.disconnect();await site.close()}
 })
 
 async function start(db:string){

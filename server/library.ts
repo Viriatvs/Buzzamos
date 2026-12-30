@@ -235,4 +235,5 @@ export function mountLibrary(web:express.Express,bank:Bank,contentRoot:string|nu
   changed()
   res.status(previous||existingText?200:201).json({id:item.id})
  }
+ return ()=>Object.values(catalog.imports??{})
 }

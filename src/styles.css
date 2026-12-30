@@ -106,6 +106,10 @@ button:disabled{cursor:default}
 .setupRow input,.setupRow select{width:100%;color:white;background:#14082f;border:2px solid #7258a4;border-radius:.36em;padding:.5em .4em;margin-top:.25em}
 .setup fieldset{margin:.8em 0 0;border:.13em solid #6746a0;border-radius:.45em;padding:.5em .75em .1em}
 .setup legend{color:var(--gold);font-weight:700}
+.randomSetup{background:#321967;border-radius:.6em;padding:.8em;margin-bottom:1em;color:#e0d9fc}
+.randomSetup h3{color:var(--gold);margin-bottom:.5em}
+.randomSetup .setupRow label:first-child{flex:.6}
+.display .randomSetup .option{width:auto;margin:0;background:#54329a;padding:.55em .9em}
 .setup p{color:#e0d9fc;font-size:.92em}
 .setup [role=alert]{color:#ff98b8}
 .dialog:has(.setup){scroll-padding-bottom:5em}
@@ -131,7 +135,7 @@ button:disabled{cursor:default}
 .seat small{color:#d8baff}
 .seat.on{border-color:#47dfcb;background:#11435a}
 .seat button{color:#cebeec}
-.seat svg{width:1em;height:1em}
+.seat svg:not(.cabinet){width:1em;height:1em}
 .packed .seat{padding:.15em;gap:.28em}
 .lineup{display:flex;gap:.45em 1em;flex-wrap:wrap;font-size:.87em;max-height:12vh;overflow:auto}
 .lineup span:last-child,.lineup b{color:var(--gold)}
@@ -151,7 +155,7 @@ button:disabled{cursor:default}
 .checks>div{position:relative;display:grid;justify-items:center;width:11%;min-width:0}
 .checks img{width:3.1em;background:#251447;border:.13em solid #a68bde;border-radius:.4em}
 .checks .done img{border-color:var(--ice);box-shadow:0 0 .6em #00f9e446}
-.checks svg{position:absolute;top:0;right:.1em;background:#17dcab;color:#180627;border-radius:50%;stroke-width:3}
+.checks svg:not(.cabinet){position:absolute;top:0;right:.1em;background:#17dcab;color:#180627;border-radius:50%;stroke-width:3}
 .checks small{max-width:100%;margin-top:.2em}
 .checks b{color:#7dffdf}
 .board{position:absolute;inset:0;display:grid;grid-template-rows:14% 64% 22%}
@@ -252,7 +256,7 @@ button:disabled{cursor:default}
 .rankList>div:first-child{background:#532982;box-shadow:0 0 0 2px var(--gold)}
 .rankList b{color:var(--gold)}
 .rankList img{height:1.7em;max-height:100%}
-.rankList span{flex:1;text-align:left}
+.rankList span:not(.teamIcon){flex:1;text-align:left}
 .scene u{width:.42em;height:.9em;position:absolute;top:-5%;z-index:1;animation:fall 3s linear infinite}
 @keyframes fall{to{transform:translate(5vw,110vh) rotate(630deg)}}
 .results{text-align:center;position:absolute;inset:15% 0 5%;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
@@ -264,7 +268,7 @@ button:disabled{cursor:default}
 .place img{width:12vh;animation:hop 1s steps(5) infinite}
 .place strong,.place span{padding:.1em .6em;color:white;background:#140727e6;border-radius:.25em;max-width:100%;overflow-wrap:anywhere}
 .place strong{font-size:1.28em}
-.place svg{width:4vh;height:4vh;fill:var(--gold);stroke:var(--gold)}
+.place svg:not(.cabinet){width:4vh;height:4vh;fill:var(--gold);stroke:var(--gold)}
 .place div{width:100%;height:17vh;display:grid;place-items:center;background:linear-gradient(175deg,#301a64,#160c3f);color:var(--medal);font:2.2em var(--pixel);border:.12em solid var(--medal);box-shadow:inset 0 .14em #9256e8,0 .1em #180d2b}
 .place1 div{height:12vh}
 .place2 div{height:9vh}
@@ -429,3 +433,14 @@ button:disabled{cursor:default}
 .slotQueue p{margin:18px auto;font-size:19px;line-height:1.45}
 .slotQueue strong{display:block;color:#77f5d9;font-size:52px}
 .slotQueue button{margin:12px auto 0}
+
+.teamIcon{display:block;flex:none;aspect-ratio:84/98}
+.teamIcon .cabinet{height:100%;width:100%;animation:none}
+.seat .teamIcon{height:90%;max-width:23%}
+.person .teamIcon{width:min(35%,3.2em)}
+.large .person .teamIcon{width:2.1em}
+.rankList .teamIcon{height:2em;max-height:100%}
+.place .teamIcon,.place>.cabinet{width:11vh}
+
+.checks .teamIcon{width:3.1em}
+.crowd .checks .teamIcon{width:2.55em}

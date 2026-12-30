@@ -1,5 +1,6 @@
 import {useEffect,useState} from 'react'
 import {Play,RotateCcw,X} from 'lucide-react'
+import {validWebURL} from '../shared'
 import {Scene} from './Art'
 import {makeSpot,mediaUrl,videoFile,type Campaign,type Report,type SponsorConfig,type Take} from '../sponsors'
 import {Presenter,usePresenters} from './Presenters'
@@ -148,6 +149,14 @@ export default function SponsorManager({pt}:{pt:boolean}){
        {videoFile(a.media)&&<label><input type="checkbox" checked={a.sound} onChange={()=>edit({sound:!a.sound})}/>{t('Video sound','Som do vídeo')}</label>}
       </div>
       {a.media&&<MediaDetails key={a.media} file={a.media} pt={pt}/>}
+      <label className="spotLinkField">{t('Sponsor link (optional)','Link do patrocinador (opcional)')}
+       <input type="url" maxLength={2048} placeholder="https://example.com" value={a.url??''} onChange={e=>{
+        const url=e.target.value.trim()
+        e.target.setCustomValidity(!url||validWebURL(url)?'':t('Enter an HTTP or HTTPS link without login details.','Insere um link HTTP ou HTTPS sem credenciais.'))
+        edit({url})
+       }}/>
+      </label>
+      <small>{t('Opens from the image or video and appears on players’ phones during the break.','Abre na imagem ou no vídeo e aparece nos telemóveis durante o intervalo.')}</small>
       <div>{number(t('Duration (s)','Duração (s)'),a.seconds,seconds=>edit({seconds}),5,30)}
        {number(t('Skip after (s)','Saltar após (s)'),a.skip,skip=>edit({skip}),0,Math.min(10,a.seconds))}
        <label>{t('Start','Início')}<input type="date" value={a.start} onChange={e=>edit({start:e.target.value})}/></label>

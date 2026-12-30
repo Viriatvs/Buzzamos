@@ -16,7 +16,7 @@ import { existsSync } from "node:fs"
 import express from "express"
 import { Server, type Socket } from "socket.io"
 import {gameHistoryPageSize,type Cmd,type Reply} from "../shared"
-import { addPlayer, advance, asHost, asPhone, command, createRoom, findByName, inPlay, nextWake, teamCounts, type Room } from "./engine"
+import { refreshTeamTurns, addPlayer, advance, asHost, asPhone, command, createRoom, findByName, inPlay, nextWake, teamCounts, type Room } from "./engine"
 import { readBank } from "./content"
 import { digest, freshCode, reject, RuleError, secret } from "./config"
 import { input, avatarPng, publicOrigin } from "./input"
@@ -100,11 +100,11 @@ export async function makeApp(port=3000, file?:string, admission={create:60,look
   // The normal server shares authored content through Git. Embedded test servers
   // use their own temporary directory or memory, never the working tree.
   const contentRoot=(file??process.env.BUZZ_DB)===':memory:'?null:file?dirname(file):resolve(process.env.BUZZ_CONTENT_DIR||'data')
-  const requireAdmin=adminAccess()
+  const requireAdmin=adminAccess(web)
   web.use([...adminPages,...oldHostPages,'/admin-assets','/Buzzamos-Creator.zip',
     '/api/sponsors','/api/library','/api/game_config','/api/rotation','/api/host','/api/game-history'],requireAdmin)
   web.get('/api/admin/session',requireAdmin,(_req,res)=>{res.json(res.locals.user??{name:'admin',role:'admin'})})
-  web.post('/api/voices',requireAdmin)
+  web.route('/api/voices').post(requireAdmin).patch(requireAdmin).delete(requireAdmin)
   web.get('/api/game-history',async(req,res)=>{
     const page=Number(req.query.page??0)
     if(!Number.isSafeInteger(page)||page<0||page>1_000_000){res.sendStatus(400);return}
@@ -130,15 +130,15 @@ export async function makeApp(port=3000, file?:string, admission={create:60,look
     return {players,hosts}
   })
   mountBubbles(web,contentRoot,requireAdmin)
-  mountGabriel(web,contentRoot)
   const sponsors=mountSponsors(web,contentRoot)
   const gameConfig=mountGameConfig(web,contentRoot,bank)
   web.get("/health",(_req,res)=>{res.json({ok:true})})
   const pendingGames=new Set<Room>()
-  mountLibrary(web,bank,contentRoot,
+  const imports=mountLibrary(web,bank,contentRoot,
     ()=>{for(const cell of rooms.values())if(cell.room.phase==='lobby')notify(cell)},
     id=>[...rooms.values()].some(({room})=>["preview","answer","reveal"].includes(room.phase)&&room.current?.images?.includes(id)),
     ()=>pendingGames.size>0||[...rooms.values()].some(({room})=>inPlay(room)))
+  mountGabriel(web,contentRoot,imports)
   web.use('/api/rotation',(req,res,next)=>{
     if(req.headers['x-rotation']!=='1'||(req.method!=='GET'&&!req.headers.origin)){res.sendStatus(403);return}
     next()
@@ -280,6 +280,7 @@ export async function makeApp(port=3000, file?:string, admission={create:60,look
         if (p) {
           p.connected=false
           p.disconnectedAt=r.at
+          refreshTeamTurns(r)
           if (r.phase==="lobby") p.ready=false
         }
       }
@@ -382,6 +383,7 @@ export async function makeApp(port=3000, file?:string, admission={create:60,look
           member.auth=hash
           member.connected=true
           member.disconnectedAt=null
+          refreshTeamTurns(r)
         }
         await commit(cell,r,()=>attach(cell,id,s))
         return {ok:true,token,code}

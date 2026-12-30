@@ -136,8 +136,50 @@ test('contributors can edit only their own content and cannot change admin setti
     assert.equal((await call(name,clip,'DELETE')).status,403)
   }
   assert.equal((await call('actor','/api/gabriel/en.welcome.1-2-3-4.wav','PUT',wav)).status,403)
-  assert.equal((await call('actor',clip,'DELETE')).status,204)
-  assert.deepEqual((await (await call('actor','/api/voices')).json()).registered,[pack])
+  const other=await (await call('actor2','/api/voices')).json()
+  assert.deepEqual(other.registered,[])
+  assert.deepEqual(other.clips,[])
+  assert.deepEqual((await (await call('admin','/api/voices')).json()).registered,[{...pack,owner:'actor'}])
+  assert.equal((await (await fetch(url+'/api/voices')).json()).registered,undefined)
+  const voices={en:pack.name,'pt-PT':''}
+  assert.equal((await call('admin','/api/host','PUT',{profiles:[{name:'Test',avatar:'ines',voices}],presenter:'Test',voices})).status,204)
+  const rename={...pack,newName:'Renamed'}
+  assert.equal((await call('writer','/api/voices','PATCH',rename)).status,403)
+  assert.equal((await call('actor2','/api/voices','PATCH',{...pack,newName:'Gabriel'})).status,400)
+  assert.equal((await call('actor2','/api/voices','PATCH',rename)).status,403)
+  assert.equal((await call('actor2','/api/voices','DELETE',pack)).status,403)
+  const second={...pack,name:'Second'}
+  assert.equal((await call('actor','/api/voices','POST',second)).status,201)
+  assert.equal((await call('actor','/api/voices','PATCH',rename)).status,204)
+  const moved='/api/gabriel/en.welcome.1-2-3-4.'+Buffer.from(rename.newName).toString('hex')+'.wav'
+  assert.equal((await call('actor',clip)).status,404)
+  assert.deepEqual(Buffer.from(await (await call('actor',moved)).arrayBuffer()),wav)
+  const adminCatalog=async()=>await (await call('admin','/api/voices')).json()
+  const catalog=async()=>await (await call('actor','/api/voices')).json()
+  assert.equal((await adminCatalog()).host.profiles[0].voices.en,rename.newName)
+  assert.equal((await adminCatalog()).host.voices.en,rename.newName)
+  assert.equal((await call('actor','/api/voices','DELETE',{...pack,name:rename.newName})).status,204)
+  assert.deepEqual((await catalog()).registered,[second])
+  assert.equal((await call('admin','/api/voices','PATCH',{...second,newName:'Other'})).status,204)
+  assert.deepEqual((await catalog()).registered,[{...second,name:'Other'}])
+  assert.equal((await call('admin','/api/voices','DELETE',{...second,name:'Other'})).status,204)
+  assert.equal((await call('actor',moved)).status,404)
+  assert.equal((await adminCatalog()).host.profiles[0].voices.en,'')
+  assert.deepEqual((await catalog()).registered,[])
+})
+test('admin logout revokes the browser session',async t=>{
+  const {url}=await fixture(t,{})
+  const page=await fetch(url+'/admin',{headers:{Accept:'text/html'}})
+  assert.match(await page.text(),/Sign in/)
+  const login=await fetch(url+'/api/admin/login',{method:'POST',redirect:'manual',headers:{Origin:url},
+    body:new URLSearchParams({name:'admin',password,next:'/host'})})
+  assert.equal(login.headers.get('location'),'/host')
+  const Cookie=login.headers.get('set-cookie')!.split(';')[0]
+  const session=()=>fetch(url+'/api/admin/session',{headers:{Cookie}})
+  assert.equal((await session()).status,200)
+  const logout=await fetch(url+'/api/admin/logout',{method:'POST',redirect:'manual',headers:{Cookie,Origin:url}})
+  assert.equal(logout.status,303)
+  assert.equal((await session()).status,401)
 })
 test('missing credentials disable remote access',async t=>{
   const {url}=await fixture(t,{NODE_ENV:'production',BUZZ_ADMIN_PASSWORD:''})

@@ -25,13 +25,16 @@ export function mountHost(web:express.Express,root:string|null){
  },express.json(),(req,res)=>{
   const parsed=settings.safeParse(req.body)
   if(!parsed.success){res.sendStatus(400);return}
-  if(root&&file){
-   mkdirSync(root,{recursive:true})
-   writeFileSync(file+'.tmp',JSON.stringify(parsed.data,null,2)+'\n')
-   renameSync(file+'.tmp',file)
-  }
-  host=parsed.data
+  save(parsed.data)
   res.sendStatus(204)
  })
- return ()=>host
+ function save(next:HostSettings){
+  if(root&&file){
+   mkdirSync(root,{recursive:true})
+   writeFileSync(file+'.tmp',JSON.stringify(next,null,2)+'\n')
+   renameSync(file+'.tmp',file)
+  }
+  host=next
+ }
+ return {get:()=>host,save}
 }

@@ -1,5 +1,5 @@
-import {ArrowLeft, Images, Play, Settings2, Shuffle, Trophy} from 'lucide-react'
-import {activeModes,pictureModes,social,defaultGame,modeGroups,modeName,type Mode,type Lang} from '../shared'
+import {ArrowLeft, Users, Play, Settings2, Shuffle, Trophy} from 'lucide-react'
+import {activeModes,teamRoundMode,modeAllowed,social,defaultGame,modeGroups,modeName,type Mode,type Lang} from '../shared'
 import './modeGuide.css'
 
 export default function ModeGuide({pt,explanations}:{pt:boolean;explanations:Partial<Record<Mode,Record<Lang,string>|null>>}){
@@ -12,8 +12,9 @@ export default function ModeGuide({pt,explanations}:{pt:boolean;explanations:Par
  const presets=[
   {Icon:Play,title:'Casual',text:!active('point')||!active('speed')?t('Play a short set of active rounds.','Joga uma sequência curta de rondas ativas.'):t('Start with Point Builder, then race the clock in Fastest Finger.','Começa com Soma Pontos e depois joga contra o relógio em Dedo Veloz.')},
   {Icon:Shuffle,title:t('Classic','Clássico'),hidden:!specials.length||pool.length-specials.length<4,text:specials.length===1?t('Four random rounds and ','Quatro rondas aleatórias e ')+modeName(specials[0],pt):t('Play three random rounds, then Pass the Bomb or Point Stealer, followed by one more random round.','Joga três rondas aleatórias, depois Passa a Bomba ou Rouba Pontos e mais uma ronda aleatória.')},
-  {Icon:Images,title:"Pictor'a'ma",hidden:!pictureModes.some(active),text:!pictureModes.every(active)?t('Play all active picture rounds.','Joga todas as rondas de imagens ativas.'):t('Play all six picture rounds. Spot details, identify images and time your buzz.','Joga as seis rondas de imagens. Repara nos pormenores, identifica as imagens e prime o botão no momento certo.')},
-  {Icon:Settings2,title:t('Custom','Personalizado'),text:t('Choose the rounds, their order, the number of questions and the time to answer.','Escolhe as rondas, a ordem, o número de perguntas e o tempo de resposta.')}
+  {Icon:Users,title:t('Teams','Equipas'),hidden:!pool.some(m=>teamRoundMode(m)&&modeAllowed(m,0)),text:t('Choose 2, 3 or 4 teams. Players join balanced teams at random. After five rounds of six questions, team points buy shared time. One randomly selected teammate answers each Time Bank question.','Escolhe 2, 3 ou 4 equipas. As equipas são equilibradas por sorteio. Após cinco rondas de seis perguntas, os pontos da equipa valem tempo em conjunto. Em cada pergunta do Banco de Tempo, um jogador da equipa é sorteado para responder.')},
+  {Icon:Shuffle,title:t('5 or 10 random rounds','5 ou 10 rondas aleatórias'),text:t('Draw from active modes with a random question count for each round.','Sorteia modos ativos e o número de perguntas de cada ronda.')},
+  {Icon:Settings2,title:t('Custom','Personalizado'),text:t('Pick each round or generate a random set with your choice of rounds and questions per round.','Escolhe cada ronda ou gera rondas aleatórias com o número de rondas e de perguntas por ronda que quiseres.')}
  ]
  const back=<a href="/"><ArrowLeft aria-hidden/>{t('Back to home','Voltar ao início')}</a>
  return <main className="modeGuide">

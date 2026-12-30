@@ -5,7 +5,9 @@ test('Reopen game modes without losing the room or players',async({page,browser,
  const button=(name:string|RegExp)=>page.getByRole('button',{name})
  await page.goto('/')
  await button('Create room').click()
- await button(/^Pictor/).click()
+ await expect(button(/^Pictor/)).toHaveCount(0)
+ await button(/^Teams/).click()
+ await button('2 teams').click()
  const code=await page.locator('.roomCode').innerText()
  const phone=await browser.newPage({baseURL})
  try{
@@ -15,7 +17,13 @@ test('Reopen game modes without losing the room or players',async({page,browser,
   await expect(button('Remove Rita')).toBeVisible()
   await button('Game modes').click()
   await page.keyboard.press('Escape')
-  await expect(page.locator('.lineup > span')).toHaveCount(7)
+  await expect(page.locator('.lineup > span')).toHaveCount(6)
+  await expect(phone.getByRole('button',{name:/Team/})).toHaveCount(0)
+  const team=phone.getByText(/^Team [12]$/)
+  await expect(team).toBeVisible()
+  await expect(page.locator('.seat small').first()).toContainText(await team.innerText())
+  await phone.getByRole('button',{name:'Ready'}).click()
+  await expect(button('Start game')).toBeDisabled()
   await button('Game modes').click()
   await button(/^Casual/).click()
   await expect(page.locator('.lineup > span')).toHaveText([/Point Builder/,/Fastest Finger/,/Time Bank/])
@@ -28,10 +36,11 @@ test('Reopen game modes without losing the room or players',async({page,browser,
  }finally{await phone.close()}
 })
 
-for(const preset of ['Casual','Classic',"Pictor'a'ma"]){
+for(const preset of ['Casual','Classic','2 teams','3 teams','4 teams','5 random rounds','10 random rounds']){
  test(preset+' configures the waiting room and survives reload',async({page})=>{
   await page.goto('/')
   await page.getByRole('button',{name:'Create room'}).click()
+  if(preset.endsWith('teams'))await page.getByRole('button',{name:/^Teams/}).click()
   await page.getByRole('button',{name:new RegExp('^'+preset)}).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(page.getByRole('button',{name:'Start game'})).toBeDisabled()
@@ -45,13 +54,41 @@ for(const preset of ['Casual','Classic',"Pictor'a'ma"]){
    expect(special).toContain(names.splice(3,1)[0])
    expect(names.filter(n=>special.includes(n))).toEqual([])
    expect(new Set(names).size).toBe(4)
-  }else expect(names).toEqual(['Picture Points','Pixel Reveal','Picture Countdown','Zoom Out','Picture Streak','Visual Snap'])
+  }else if(preset.endsWith('random rounds')){
+   expect(names).toHaveLength(parseInt(preset))
+   expect(new Set(names).size).toBe(names.length)
+   expect(names.slice(0,3)).not.toContain('Point Stealer')
+  }else {
+   expect(new Set(names).size).toBe(5)
+   await expect(lineup.locator('b')).toHaveText(Array(5).fill('×6'))
+   await expect(page.locator('.lobbyHeading')).toContainText(preset)
+  }
   const saved=await lineup.allTextContents()
   await page.reload()
   await expect(lineup).toHaveText(saved)
   await expect(page.getByRole('dialog')).toHaveCount(0)
  })
 }
+
+test('Generate editable rounds in Custom and replace them in Game settings',async({page})=>{
+ const button=(name:string|RegExp)=>page.getByRole('button',{name,exact:true})
+ await page.goto('/')
+ await button('Create room').click()
+ await button(/^Custom/).click()
+ for(const [count,questions] of [[17,2],[4,8]]){
+  await page.getByRole('combobox',{name:'Rounds',exact:true}).selectOption(String(count))
+  await page.getByRole('combobox',{name:'Questions per round'}).selectOption(String(questions))
+  await button('Random').click()
+  const rows=page.locator('fieldset')
+  await expect(rows).toHaveCount(count)
+  expect(await rows.evaluateAll(items=>items.map(row=>row.querySelector('input')!.valueAsNumber))).toEqual(Array(count).fill(questions))
+  await rows.first().locator('input').first().fill('6')
+  await button('Save settings').click()
+  await expect(page.locator('.lineup > span')).toHaveCount(count+1)
+  await expect(page.locator('.lineup > span').first()).toContainText('×6')
+  if(count===17)await button('Game settings').click()
+ }
+})
 
 test('Point Stealer stays out of the first three rounds when editing the lineup',async({page})=>{
  await page.goto('/')

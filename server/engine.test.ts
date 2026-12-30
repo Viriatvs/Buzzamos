@@ -10,14 +10,14 @@ import assert from "node:assert/strict"
 import { input } from "./input"
 import { defaultGame, defaults, topicsFor, type Cmd, type Regular, multiplayerOnly, modes } from "../shared"
 import { matches, plan, readBank } from "./content"
-import { addPlayer, advance, asHost, asPhone, command, configure, createRoom, mode, nextWake, speedPoints, standings, type Room } from "./engine"
+import { refreshTeamTurns, addPlayer, advance, asHost, asPhone, command, configure, createRoom, mode, nextWake, speedPoints, standings, type Room } from "./engine"
 import { RuleError } from "./config"
 
 import {schedule as sponsorSchedule} from './sponsors'
 import {sponsorDefaults,type Campaign} from '../sponsors'
 const bank=readBank()
 
-const campaign:Campaign={id:'a',name:'Test',media:'test.png',lang:'both',seconds:10,skip:5,
+const campaign:Campaign={id:'a',name:'Test',media:'test.png',url:'https://example.com/sale',lang:'both',seconds:10,skip:5,
  active:true,weight:1,start:'',end:'',sound:false}
 const ads={...sponsorDefaults,enabled:true,campaigns:[campaign]}
 test('sponsor placement excludes short games, adjacent breaks, duplicate campaigns and the finale',()=>{
@@ -55,17 +55,21 @@ test('only the host can skip after five seconds, pause freezes the remaining tim
  const skip={type:'skipSponsor',phaseId} as const
  assert.ok(input.safeParse(skip).success)
  assert.equal(host(r).spot?.name,'Test')
+ const phone=()=>asPhone(r,r.players[0].id,r.at)
+ assert.deepEqual(phone().sponsorLink,{name:'Test',url:campaign.url,skipAt:r.at+5000})
  assert.equal('spot' in asPhone(r,r.players[0].id,r.at),false)
  assert.throws(()=>act(r,skip))
  advance(r,r.at+4999,bank)
  act(r,{type:'pause',phaseId})
  command(r,null,{type:'resume',phaseId},bank,r.at+10000)
  assert.equal(host(r).spotElapsed,4999)
+ assert.equal(phone().sponsorLink!.skipAt-phone().serverNow,1)
  assert.throws(()=>act(r,skip))
  advance(r,r.at+1,bank)
  assert.throws(()=>act(r,skip,0))
  act(r,skip)
  assert.equal(host(r).returning,'skip')
+ assert.equal(phone().sponsorLink,undefined)
  assert.throws(()=>act(r,skip))
  wake(r)
  assert.equal(r.phase,'category')
@@ -678,4 +682,92 @@ test('Cooldown counts distinct matches per host and can be disabled independentl
  await db.setCooldown(0)
  assert.deepEqual((await db.rotation('a')).y,[0,2,200])
  assert.equal((await db.statistics()).counts.get('x')?.total,2)
+})
+
+function teamRoom(count:number,teams=2){
+ const r=lobby(count)
+ const rounds=Array.from({length:5},()=>({...r.settings.rounds[0],count:6}))
+ configure(r,{...r.settings,teams,teamPreset:true,rounds})
+ return r
+}
+test('Teams assigns and rebalances automatically, ignoring requested seats',()=>{
+ for(const n of [2,3,4]){
+  const r=teamRoom(1,n)
+  const balanced=()=>{
+   const sizes=Array.from({length:n},(_,i)=>r.players.filter(p=>p.team===i+1).length)
+   assert.equal(sizes.reduce((a,b)=>a+b),r.players.length)
+   assert.ok(Math.max(...sizes)-Math.min(...sizes)<=1)
+  }
+  for(let i=1;i<n*4;i++){
+   addPlayer(r,'New '+i,'',1,'new'+i)
+   balanced()
+  }
+  assert.throws(()=>act(r,{type:'team',team:1},0),RuleError)
+  for(let i=0;i<3;i++){
+   act(r,{type:'kick',id:r.players.find(p=>p.team===1)!.id})
+   balanced()
+  }
+ }
+})
+function teamTimeBank(){
+ const r=teamRoom(6)
+ for(const p of r.players)p.ready=true
+ act(r,{type:'start',phaseId:r.phaseId})
+ let questions=0
+ for(let step=0;step<150&&mode(r)!=='final';step++){
+  if(r.phase==='intro')for(const i of r.players.keys())act(r,{type:'ok',phaseId:r.phaseId},i)
+  else {
+   if(r.phase==='answer')questions++
+   if(r.phase==='standings')for(const p of r.players)p.score=p.team===1?2000:1000
+   wake(r)
+  }
+ }
+ assert.equal(questions,30)
+ assert.equal(mode(r),'final')
+ for(const p of r.players)assert.equal(p.bank,p.team===1?60000:30000)
+ open(r)
+ return r
+}
+const responders=(r:Room)=>r.players.flatMap((p,i)=>asPhone(r,p.id,r.at).mask?.length?[i]:[])
+test('Teams rotates a single controller per team and freezes the whole team clock',()=>{
+ const r=teamTimeBank()
+ const turns:number[][]=[[],[],[]]
+ for(let q=0;q<7;q++){
+  const playing=responders(r)
+  assert.deepEqual(playing.map(i=>r.players[i].team).sort(),[1,2])
+  const benched=r.players.findIndex((_,i)=>!playing.includes(i))
+  assert.throws(()=>choose(r,benched),RuleError)
+  for(const i of playing){
+   const history=turns[r.players[i].team]
+   assert.notEqual(history.at(-1),i)
+   history.push(i)
+   if(history.length%3===0)assert.equal(new Set(history.slice(-3)).size,3)
+   choose(r,i)
+   advance(r,r.at+100,bank)
+   assert.equal(new Set(r.players.filter(p=>p.team===r.players[i].team).map(p=>p.bank)).size,1)
+  }
+  wake(r)
+  wake(r)
+ }
+})
+test('Time Bank hands off a disconnect, applies one shared penalty and ranks by survival',()=>{
+ const r=teamTimeBank()
+ const i=responders(r).find(i=>r.players[i].team===1)!
+ r.players[i].connected=false
+ refreshTeamTurns(r)
+ const replacement=responders(r).find(j=>r.players[j].team===1)!
+ assert.notEqual(i,replacement)
+ r.players[i].connected=true
+ refreshTeamTurns(r)
+ assert.ok(!responders(r).includes(i))
+ choose(r,replacement,false)
+ for(const p of r.players.filter(p=>p.team===1))assert.equal(p.bank,60000-r.tuning.penaltyMs)
+ choose(r,responders(r)[0])
+ while(r.phase!=='podium'){
+  wake(r)
+  if(String(r.phase)==='answer')for(const j of responders(r))if(r.players[j].team===2)choose(r,j)
+ }
+ for(const p of standings(r))assert.equal(p.rank,p.team===2?1:2)
+ act(r,{type:'replay',phaseId:r.phaseId})
+ assert.equal(r.teamFinal,undefined)
 })

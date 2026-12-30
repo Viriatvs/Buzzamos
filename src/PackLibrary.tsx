@@ -7,7 +7,7 @@ import {scriptText} from './voiceScript'
 import {PackSync} from './PackSync'
 import {copyPhrases} from './projectVoice'
 import type {Take} from './voicePack'
-import {catalogChanged,createPack,saveHost,total,useCatalog,voiceContributor,type Pack} from './voiceCatalog'
+import {catalogChanged,changePack,createPack,saveHost,total,useCatalog,voiceContributor,type Pack} from './voiceCatalog'
 
 function HostDefaults({pt}:{pt:boolean}){
  const {host,packs,writable}=useCatalog()
@@ -43,6 +43,10 @@ function HostDefaults({pt}:{pt:boolean}){
 
 export function PackLibrary({ui,setUI,edit}:{ui:Lang;setUI:(lang:Lang)=>void;edit:(pack:Pick<Pack,'name'|'lang'>)=>void}){
  const {packs,storageMissing,projectMissing,writable}=useCatalog()
+ const [renaming,setRenaming]=useState<Pack>()
+ const [replacement,setReplacement]=useState('')
+ const [changeFailed,setChangeFailed]=useState(false)
+ const nextName=replacement.trim().normalize('NFC')
  const [creating,showForm]=useState(false)
  const [name,setName]=useState('')
  const [lang,setLang]=useState<Lang|''>('')
@@ -50,6 +54,15 @@ export function PackLibrary({ui,setUI,edit}:{ui:Lang;setUI:(lang:Lang)=>void;edi
  const [failed,setFailed]=useState(false)
  const pt=ui==='pt-PT'
  const t=(en:string,port:string)=>pt?port:en
+ async function update(pack:Pack,value?:string){
+  if(!value&&!confirm(t('Delete "'+pack.name+'" ('+pack.lang+') and all its recordings? This cannot be undone.',
+   'Eliminar "'+pack.name+'" ('+pack.lang+') e todas as suas gravações? Esta ação é irreversível.')))return
+  setSaving(true)
+  setChangeFailed(false)
+  try{await changePack(pack,value);setRenaming(undefined)}
+  catch{setChangeFailed(true)}
+  finally{setSaving(false)}
+ }
  const [zip,setZip]=useState<File>()
  const [clips,setClips]=useState<Take[]>([])
  const [issue,setIssue]=useState('')
@@ -147,18 +160,37 @@ export function PackLibrary({ui,setUI,edit}:{ui:Lang;setUI:(lang:Lang)=>void;edi
     <Mic/><h3>{t('No voice packs yet','Ainda não há pacotes de voz')}</h3>
     <p>{t('Create a pack to start recording or uploading phrases.','Cria um pacote para começares a gravar ou a enviar frases.')}</p>
    </div>}
-   <div className="packCards">{packs.map(p=>
+   {changeFailed&&<p role="alert">{t('Could not update pack. Refresh and try again.','Não foi possível atualizar o pacote. Atualiza a página e tenta novamente.')}</p>}
+   <div className="packCards">{packs.map(p=>{
+    const invalidName=!nextName||new TextEncoder().encode(nextName).length>64||
+     ['gabriel','algaraviada','gibberish'].includes(nextName.toLowerCase())||
+     packs.some(other=>other!==p&&other.lang===p.lang&&other.name.toLowerCase()===nextName.toLowerCase())
+    return (
     <article key={p.lang+p.name}>
     <button className="openPack" disabled={saving} onClick={()=>edit(p)}>
      <small>{p.lang==='en'?'EN · English':'PT · Português'}</small>
      <strong>{p.name}</strong>
      <progress value={p.active.size} max={total}/>
      <span>{p.active.size} / {total} · {p.complete?t('Ready','Disponível'):t('In progress','Em preparação')}</span>
+     {!voiceContributor&&<span className="packCreator">{p.owner?t('Created by ','Criado por ')+p.owner:
+      p.author?t('Package author: ','Autor do pacote: ')+p.author:t('Creator unknown','Criador desconhecido')}</span>}
      <ChevronRight/>
     </button>
+    {!projectMissing&&(!p.shared||writable)&&<div className="packActions">
+     {renaming?.name===p.name&&renaming.lang===p.lang?
+      <form onSubmit={e=>{e.preventDefault();if(!invalidName&&nextName!==p.name&&!saving)void update(p,nextName)}}>
+       <input autoFocus aria-label={t('New pack name','Novo nome do pacote')} value={replacement} onChange={e=>setReplacement(e.target.value)}/>
+       {invalidName&&<small role="alert">{t('Choose a short, unique name.','Escolhe um nome curto e único.')}</small>}
+       <button className="primary" disabled={saving||invalidName||nextName===p.name}>{t('Save','Guardar')}</button>
+       <button type="button" disabled={saving} onClick={()=>setRenaming(undefined)}>{t('Cancel','Cancelar')}</button>
+      </form>:<>
+       <button disabled={saving} onClick={()=>{setRenaming(p);setReplacement(p.name);setChangeFailed(false)}}>{t('Rename','Mudar nome')}</button>
+       <button disabled={saving} onClick={()=>void update(p)}>{t('Delete','Eliminar')}</button>
+      </>}
+    </div>}
     {writable&&<PackSync pack={p} pt={pt} locked={saving} setBusy={setSaving} refresh={catalogChanged}/>}
     </article>
-   )}</div>
+   )})}</div>
   </div>
  </main>
 }

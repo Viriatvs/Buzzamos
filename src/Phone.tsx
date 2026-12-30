@@ -1,11 +1,11 @@
 import {CoffeeFooter} from './Support'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react"
 import {
-  ArrowLeft, ArrowRight, Check, ChevronRight, Eye, Gamepad2, LoaderCircle, LockKeyhole,
+  ArrowLeft, ArrowRight, ExternalLink, Check, ChevronRight, Eye, Gamepad2, LoaderCircle, LockKeyhole,
   Pause, Pencil, Radio, Signal, Trophy, Tv, Users, WifiOff,
 } from "lucide-react"
-import { reel, type Cmd, type Lang, type PhoneState, type Reply, type Send } from "../shared"
-import { Cabinet, Title } from "./Art"
+import { validWebURL, reel, type Cmd, type Lang, type PhoneState, type Reply, type Send } from "../shared"
+import { Cabinet, Title, teamColor, PlayerIcon } from "./Art"
 import { FaceEditor, faces } from "./PhoneAvatars"
 import { LitBomb } from "./Bomb"
 import "./phone.css"
@@ -223,15 +223,16 @@ function Lobby({ state, pt, action, disabled, error }: {
   return <div className="ph-card ph-lobby">
     <Room code={state.code} pt={pt} />
     <div className="ph-banner">
-      <img className={"ph-mascot" + (me.ready ? " ph-lit" : "")} alt="" src={me.avatar} />
+      {settings.teamPreset?<Cabinet player={me}/>:<img className={"ph-mascot" + (me.ready ? " ph-lit" : "")} alt="" src={me.avatar} />}
     </div>
     <Heading text={me.ready ? pt ? "Tudo pronto! Aguarda pelo anfitrião." : "You’re ready! Waiting for the host."
       : needsTeam ? pt ? "Escolhe uma equipa." : "Choose a team."
       : pt ? "Pronto para jogar?" : "Ready to play?"}>{me.name}</Heading>
-    {!!settings.teams && <div className="ph-teams">
+    {settings.teamPreset && <strong style={{color:teamColor(me.team)}}>{pt?'Equipa ':'Team '}{me.team}</strong>}
+    {!!settings.teams && !settings.teamPreset && <div className="ph-teams">
       {Array.from({ length: settings.teams }, (_, i) =>
         <button key={i} disabled={disabled || (teamCounts[i] >= 4 && me.team !== i+1)}
-                aria-pressed={me.team === i+1} type="button"
+                style={{color:teamColor(i+1),borderColor:teamColor(i+1)}} aria-pressed={me.team === i+1} type="button"
                 onClick={() => { if (me.team !== i+1) action({type:"team", team:i+1}) }}>
           {pt ? "Equipa" : "Team"} {i + 1}
           <small><Users size={14} /> {teamCounts[i] || 0}/4</small>
@@ -290,6 +291,9 @@ function Keypad({ state, connected, pt, send }: {
     locked ? <><LockKeyhole /> {pt ? "Resposta registada" : "Answer locked"}</> :
     press ? <><LoaderCircle className="ph-spinner" />{pt ? "A enviar…" : "Sending…"}</> :
     error ? <>{error}</> :
+    state.teamResponder && (phase==='preview'||phase==='answer') && state.teamResponder!==me.name ?
+      <><Tv />{pt?'Responde '+state.teamResponder:state.teamResponder+' is answering'}</> :
+    state.teamResponder && phase==='preview' ? <><Gamepad2 />{pt?'É a tua vez!':'Your turn!'}</> :
     active && reel(state.mode) ? <><Gamepad2 />{pt ? "Olha para a TV" : "Watch the TV"}</> :
     active ? <><Gamepad2 />{pt ? "Responde agora!" : "Answer now!"}</> :
     phase === "preview" ? <><Tv />{pt ? "Prepara-te" : "Get ready"}</> :
@@ -320,8 +324,37 @@ function Keypad({ state, connected, pt, send }: {
   </div>
 }
 
+function SponsorPopup({link,serverNow,pt,dismiss}:{
+ link:NonNullable<PhoneState['sponsorLink']>;serverNow:number;pt:boolean;dismiss:()=>void
+}){
+ const remaining=link.skipAt-serverNow
+ const [wait,setWait]=useState(Math.max(0,Math.ceil(remaining/1000)))
+ useEffect(()=>{
+  const unlock=performance.now()+remaining
+  let timer:number
+  function tick(){
+   const ms=unlock-performance.now()
+   setWait(Math.max(0,Math.ceil(ms/1000)))
+   if(ms>0)timer=window.setTimeout(tick,ms%1000||1000)
+  }
+  tick()
+  return ()=>clearTimeout(timer)
+ },[remaining])
+ return <div className="ph-card ph-sponsor" role="dialog" aria-labelledby="ph-sponsor-title">
+  <small>{pt?'PATROCÍNIO':'SPONSORED'}</small>
+  <h2 id="ph-sponsor-title">{link.name}</h2>
+  <a href={link.url} target="_blank" rel="noopener noreferrer">
+   <span>{new URL(link.url).host}</span><ExternalLink size={19}/>
+  </a>
+  <button type="button" disabled={wait>0} onClick={dismiss}>
+   {wait?(pt?'Saltar em ':'Skip in ')+wait+'s':pt?'Saltar':'Skip'} <ArrowRight size={18}/>
+  </button>
+ </div>
+}
+
 function Connected({ state, connected, send, home }: Props & { state: PhoneState }) {
-  const { me, phase, paused, phaseId } = state
+  const { me, phase, paused, phaseId, sponsorLink } = state
+  const [dismissed,dismiss]=useState<string>()
   const pt = state.settings.lang === "pt-PT"
   const [error, setError] = useState("")
   const [waiting, setWaiting] = useState(false)
@@ -346,13 +379,15 @@ function Connected({ state, connected, send, home }: Props & { state: PhoneState
   const podium = phase === "podium"
   return <div className={"ph-wrap" + (remote ? " ph-inplay" : "")}>
     <div className="ph-top">
-      {lobby ? <Brand /> : <div className="ph-player"><img src={me.avatar} alt="" /><span>{me.name}</span></div>}
+      {lobby ? <Brand /> : <div className="ph-player"><PlayerIcon player={me}/><span>{me.name}{!!me.team&&<small style={{color:teamColor(me.team)}}>{pt?"Equipa ":"Team "}{me.team}</small>}</span></div>}
       <LinkStatus connected={connected} pt={pt} />
       {state.hasBomb && <span className="ph-bomb" role="img" aria-label={pt ? "Tens a bomba" : "You have the bomb"}><LitBomb/></span>}
     </div>
     {lobby ? <Lobby state={state} pt={pt} disabled={disabled} action={action} error={error} /> :
     (phase==="vote"||phase==="target")&&!paused&&!me.out?<Picker key={phaseId} {...{state,disabled,pt,action,error}}/>:
     remote ? <Keypad key={phaseId} state={state} connected={connected} send={send} pt={pt} /> :
+    phase==='sponsor'&&connected&&!paused&&dismissed!==phaseId&&sponsorLink&&validWebURL(sponsorLink.url)?
+    <SponsorPopup key={phaseId} link={sponsorLink} serverNow={state.serverNow} pt={pt} dismiss={()=>dismiss(phaseId)}/>:
     <div className="ph-card ph-message" role="status">
       {ended ? <>
         <Tv />

@@ -8,7 +8,7 @@ const scenes=situations(false).flatMap(group=>group.items.map(item=>item.id))
 export const total=scenes.length
 type Identity={lang:Lang;name:string}
 export type Pack=Identity & {
- local:Take[]; project:ProjectTake[]; recorded:Set<string>; active:Set<string>; complete:boolean
+ shared?:boolean; owner?:string; author?:string; local:Take[]; project:ProjectTake[]; recorded:Set<string>; active:Set<string>; complete:boolean
 }
 const listKey='gabrielPacks'
 const revisionKey='gabrielRevision'
@@ -66,6 +66,12 @@ export async function refreshCatalog(){
  const registered=project?.registered??[]
  const visible=voiceContributor?local?.filter(c=>registered.some(p=>p.lang===c.lang&&p.name===packName(c))):local
  const packs=collect(visible??[],project?.clips??[],registered)
+ for(const pack of packs){
+  const entry=registered.find(p=>p.lang===pack.lang&&p.name===pack.name)
+  pack.shared=!!pack.project.length||!!entry
+  pack.owner=entry?.owner
+  pack.author=entry?.author
+ }
  const host=project?.host??defaultHost
  snapshot={host,packs,writable:project?.writable??false,projectMissing:!project,storageMissing:!local}
  notify()
@@ -93,6 +99,22 @@ export async function createPack(lang:Lang,name:string,clips:Take[]=[]){
  }else localStorage.setItem(listKey,JSON.stringify([...drafts(),{lang,name}]))
  if(clips.length)await saveTakes(clips.map(c=>({...c,pack:name})))
  await catalogChanged()
+}
+export async function changePack(pack:Pack,newName?:string){
+ const {lang,name}=pack
+ if(pack.shared){
+  const response=await fetch('/api/voices',{method:newName?'PATCH':'DELETE',
+   headers:{'X-Host':'1','Content-Type':'application/json'},body:JSON.stringify({lang,name,newName})})
+  if(!response.ok)throw Error('Pack change failed')
+ }
+ try{
+  if(pack.local.length)await saveTakes(pack.local.map(c=>({...c,pack:newName})),!newName)
+  if(!voiceContributor){
+   const rows=drafts().filter(p=>p.lang!==lang||p.name!==name)
+   if(!pack.shared&&newName)rows.push({lang,name:newName})
+   localStorage.setItem(listKey,JSON.stringify(rows))
+  }
+ }finally{await catalogChanged()}
 }
 const previous=new Map<string,string>()
 export async function recording(lang:Lang,scene:string,name:string){

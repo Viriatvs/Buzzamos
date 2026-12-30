@@ -8,17 +8,21 @@ import {useEffect,useMemo,useRef,useState} from 'react'
 import {ArrowRight,X,Check,Clock3,Home,RotateCcw,Trophy,WifiOff} from 'lucide-react'
 import type {Contestant,HostState} from '../shared'
 import type {GameProps} from './Display'
-import {Gabriel,Cabinet} from './Art'
+import {Gabriel,Cabinet,PlayerIcon,teamColor} from './Art'
 import {PresenterName} from './Presenters'
 import {cue} from './sound'
 import {BombPlayers,Explosion} from './Bomb'
 function teamResults(s:HostState,pt:boolean){
- const teams=Array.from({length:s.settings.teams},(_,n)=>({name:(pt?'Equipa ':'Team ')+(n+1),score:s.players.filter(p=>p.team===n+1).reduce((a,p)=>a+p.score,0)}))
+ const teams=Array.from({length:s.settings.teams},(_,n)=>{
+  const members=s.players.filter(p=>p.team===n+1)
+  return {team:n+1,name:(pt?'Equipa ':'Team ')+(n+1),score:members[0]?.teamPoints??members.reduce((a,p)=>a+p.score,0),rank:members[0]?.rank??Infinity}
+ }).filter(t=>t.rank!==Infinity)
+ if(s.settings.teamPreset&&s.mode==='final'&&s.phase==='podium')return teams.sort((a,b)=>a.rank-b.rank)
  return teams.sort((a,b)=>b.score-a.score).map((t,i,ts)=>({...t,rank:ts.findIndex(v=>v.score===t.score)+1}))
 }
 function Teams({s,pt}:Pick<GameProps,'s'|'pt'>){
  if(!s.settings.teams)return null
- return <div className="teams">{teamResults(s,pt).map(t=><span key={t.name}>{t.name} <b>{t.score}</b></span>)}</div>
+ return <div className="teams">{teamResults(s,pt).map(t=><span key={t.name} style={{color:teamColor(t.team)}}>{t.name} <b>{t.score}</b></span>)}</div>
 }
 function instructions(s:HostState,pt:boolean){
  if(s.debug&&s.mode==='final'){
@@ -27,6 +31,7 @@ function instructions(s:HostState,pt:boolean){
  }
  if(s.debug&&s.mode==='bomb')return pt?'Uma pergunta para cada jogador. Acerta para passar a bomba antes de explodir!':'One question per player. Answer correctly to pass the bomb before it explodes!'
  if(s.debug&&s.mode==='friend'&&!s.gameExplanation)return pt?'Escolhe quem responde por ti. Se acertar, ambos ganham 500 pontos.':'Choose who answers for you. If they get it right, you both earn 500 points.'
+ if(s.mode==='final'&&s.settings.teamPreset)return pt?'Os pontos da equipa dão tempo a todos. Em cada pergunta, só joga quem for sorteado. Acerta para parar o relógio da equipa. Ganha a última equipa com tempo!':'Team points buy shared time. One teammate is picked at random for each question. Answer correctly to stop your clock. The last team with time left wins!'
  if(s.gameExplanation)return s.gameExplanation[pt?'pt-PT':'en']
  if(s.mode==='final'&&s.players.length===1)return pt?'Cada 100 pontos valem 1 segundo. Acerta para parar o relógio. Cada erro custa 10 segundos. Joga até o tempo acabar!':'Every 100 points buys 1 second. Correct answers stop the clock. Each mistake costs 10 seconds. Keep going until time runs out!'
  return s.mode==='final'?(pt?'Cada 100 pontos valem 1 segundo. Acerta para parar o relógio. Se errares, perdes mais 10 segundos. Ganha quem resistir até ao fim!':'Every 100 points buys 1 second. Get it right to stop your clock. A wrong answer costs 10 extra seconds. Last player standing wins!'):
@@ -44,8 +49,14 @@ export function gabrielLine(s:HostState,pt:boolean){
   case 'preview':case 'answer':return s.question?.text||''
   case 'reveal':return s.explosion?s.note||'':[s.note,s.question?.explanation].filter(Boolean).join('. ')
   case 'standings':return modeName(s.mode,pt)+(pt?' Classificação!':' Standings!')
-  case 'podium':return s.solo?(pt?'Pontuação final!':'Here’s your score!'):(s.players.find(p=>p.rank===1)?.name||'')+(pt?' Vitória!':' wins!')
-  case 'exhausted':return pt?'Esgotaram-se as perguntas!':'Out of fresh questions!'
+  case 'podium':{
+   if(s.settings.teamPreset){
+    const teams=teamResults(s,pt)
+    return teams[1]?.rank===1?(pt?'Empate!':'It’s a tie!'):teams[0].name+(pt?' venceu!':' wins!')
+   }
+   return s.solo?(pt?'Pontuação final!':'Here’s your score!'):(s.players.find(p=>p.rank===1)?.name||'')+(pt?' Vitória!':' wins!')
+  }
+ case 'exhausted':return pt?'Esgotaram-se as perguntas!':'Out of fresh questions!'
   default:return ''
  }
 }
@@ -86,7 +97,7 @@ function Intro({s,pt,send}:GameProps){
    <p>{text}</p>
    {s.debug?<button className="arc gold debugNext" onClick={()=>send({type:'ok',phaseId:s.phaseId})}>{pt?'Continuar':'Continue'}<ArrowRight/></button>:
     <div className="confirm">{pt?'Carrega em OK no telemóvel':'Press OK on your phone'} · {s.players.filter(p=>p.ok&&!p.out).length}/{s.players.filter(p=>!p.out).length}</div>}
-   <div className="checks">{s.players.map(p=><div key={p.id} className={p.ok?'done':''}><img alt={p.name} title={p.name} src={p.avatar}/>{!p.connected?<WifiOff/>:p.ok?<Check/>:null}<small>{p.name}</small>{final&&<b>{p.out?(pt?'FIM':'OUT'):(p.bank/1000).toFixed(1)+'s'}</b>}</div>)}</div>
+   <div className="checks">{s.players.map(p=><div key={p.id} className={p.ok?'done':''}><PlayerIcon player={p}/>{!p.connected?<WifiOff/>:p.ok?<Check/>:null}<small>{p.name}</small>{final&&<b>{p.out?(pt?'FIM':'OUT'):(p.bank/1000).toFixed(1)+'s'}</b>}</div>)}</div>
    {s.canSkip&&<button className="option" onClick={()=>send({type:'skip',phaseId:s.phaseId})}>{pt?'Continuar sem os jogadores desligados':'Continue without disconnected players'}</button>}
   </div>
  </main>
@@ -127,23 +138,27 @@ function Shields({left,pt}:{left:number;pt:boolean}){
 function ScoreStrip({s,pt,elapsed}:{s:HostState;pt:boolean;elapsed:number}){
  const final=s.mode==='final'
  const penalty=s.wrongAnswerSeconds??gameTiming.wrongAnswerSeconds
- return <div className={'strip '+(s.players.length>8?'large':'')}>
+ const players=final&&s.settings.teamPreset?teamResults(s,pt).map(t=>{
+  const members=s.players.filter(p=>p.team===t.team)
+  return members.find(p=>p.teamTurn)??members[0]
+ }):s.players
+ return <div className={'strip '+(players.length>8?'large':'')}>
   {!final&&<Teams s={s} pt={pt}/>}
   <div className="contestants">
-  {s.players.map(p=>{
+  {players.map(p=>{
    const time=Math.max(0,p.bank-(p.running?elapsed*(s.bankSpeedPercent??125)/100:0))
    const reveal=s.phase==='reveal'
    const result=outcome(s,p),right=result==='hit'
    return <div key={p.id} className={'person '+(p.out?'out':right?'hit':p.locked&&!reveal?'locked':result==='miss'?'miss':'')}>
-    <img alt="" src={p.avatar}/>
-    <div><div className="playerName"><span>{p.team&&!final?'T'+p.team+' ':''}{p.name}</span>
+    <PlayerIcon player={p}/>
+    <div><div className="playerName"><span style={{color:teamColor(p.team)}}>{p.team?(p.teamPoints!==undefined?(pt?'Equipa ':'Team '):'T')+p.team+' · ':''}{p.name}</span>
      {p.shields!==undefined&&<Shields left={p.shields} pt={pt}/>}</div>
     <b>{p.streak?'×'+Math.min(2,.75+p.streak*.25)+' ':''}{final?(p.out?(pt?'FIM':'OUT'):(time/1000).toFixed(1)+'s'):p.score.toLocaleString(s.settings.lang)}</b></div>
     {!p.connected?<WifiOff/>:right||p.locked&&!reveal?<Check/>:result==='miss'?<X/>:null}
     {reveal&&!!p.delta&&!final&&<strong className={p.delta<0?'loss':''}>{p.delta>0?'+':''}{p.delta}</strong>}
     {reveal&&final&&penalty>0&&!right&&p.choice!==null&&<strong className="loss">−{penalty}s</strong>}
     {p.locked&&final&&!p.running&&!p.out&&s.phase==='answer'&&<small>❄</small>}
-    {final&&!p.out&&<i style={{width:Math.min(100,time/Math.max(1,p.score*1000/(s.pointsPerSecond??gameTiming.pointsPerSecond))*100)+'%'}}/>}
+    {final&&!p.out&&<i style={{width:Math.min(100,time/Math.max(1,(p.teamPoints??p.score)*1000/(s.pointsPerSecond??gameTiming.pointsPerSecond))*100)+'%'}}/>}
    </div>
   })}
   </div>
@@ -250,17 +265,17 @@ function Playfield({s,pt,send}:GameProps){
 function Ranking({s,pt}:GameProps){
  const sorted=[...s.players].sort((a,b)=>a.rank-b.rank)
  return <main className="panel ranks">
-  {sorted.length<=4&&<div className="leader"><Cabinet face={sorted[0].avatar}/></div>}
+  {sorted.length<=4&&<div className="leader"><Cabinet player={sorted[0]}/></div>}
   <div className="eye">{pt?'RONDA':'ROUND'} {s.round} · {modeName(s.mode,pt)}</div>
   <h1>{pt?'Classificação':'Standings'}</h1>
   {s.mode==='hit'&&<b>{s.note}</b>}<Teams s={s} pt={pt}/>
   <div className={'rankList '+(sorted.length>5?'double':'')} style={{gridTemplateRows:'repeat('+Math.ceil(sorted.length/(sorted.length>5?2:1))+', 1fr)'}}>
-  {sorted.map((p,i)=><div key={p.id} style={{animationDelay:i*.055+'s'}}><b>#{p.rank}</b><img alt="" src={p.avatar}/><span>{p.name}{!!p.team&&' · T'+p.team}</span><b>{p.score.toLocaleString(s.settings.lang)}</b></div>)}
+  {sorted.map((p,i)=><div key={p.id} style={{animationDelay:i*.055+'s'}}><b>#{p.rank}</b><PlayerIcon player={p}/><span>{p.name}{!!p.team&&' · T'+p.team}</span><b>{p.score.toLocaleString(s.settings.lang)}</b></div>)}
   </div>
  </main>
 }
 function Podium({s,pt,send,next}:GameProps&{next?:()=>void}){
- const [team,setTeam]=useState(false)
+ const [team,setTeam]=useState(!!s.settings.teamPreset)
  const people=[...s.players].sort((a,b)=>a.rank-b.rank)
  const winners=team?teamResults(s,pt):people
  return <main className="results">
@@ -269,8 +284,8 @@ function Podium({s,pt,send,next}:GameProps&{next?:()=>void}){
    <div className="podiumRow">
     {winners.slice(0,3).map((p,i)=><div key={p.name} className={'place place'+i}>
      {i===0&&<Trophy/>}
-     {!team&&<img alt="" src={(p as Contestant).avatar}/>}
-     <strong>{p.name}</strong><span>{p.score.toLocaleString(s.settings.lang)} pts</span>
+     {team?<Cabinet team={p.team}/>:<PlayerIcon player={p as Contestant}/>}
+     <strong style={{color:teamColor(p.team)}}>{p.name}</strong><span>{p.score.toLocaleString(s.settings.lang)} pts</span>
      <div>#{p.rank}</div>
     </div>)}
    </div>

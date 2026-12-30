@@ -284,8 +284,16 @@
 .phone .ph-palette [aria-pressed=true] { box-shadow: 0 0 0 2px #1f164b, 0 0 0 4px white; }
 .phone .ph-teams { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
 .phone .ph-teams button { background: #110b2a80; border: 2px solid #8874db; border-radius: 9px; min-height: 64px; flex-direction: column; gap: 4px; }
-.phone .ph-teams [aria-pressed=true] { border-color: var(--ph-cyan); color: var(--ph-cyan); background: #2565bd55; }
+.phone .ph-teams [aria-pressed=true] { box-shadow: inset 0 0 0 2px currentColor; background: #433285; }
 .phone .ph-teams small { font-size: 14px; font-weight: 500; display: flex; gap: 5px; align-items: center; }
+.phone .ph-sponsor { width: min(100%, 340px); align-self: center; text-align: center; gap: 12px; }
+.phone .ph-sponsor small { color: var(--ph-cyan); font-weight: 900; letter-spacing: .14em; }
+.phone .ph-sponsor h2 { font-size: 1.4em; overflow-wrap: anywhere; margin: 0; }
+.phone .ph-sponsor a { display: flex; justify-content: center; gap: 8px; align-items: center; min-height: 48px; padding: 10px 12px; background: var(--ph-gold); border-radius: 10px; text-decoration: none; font-weight: 900; color: var(--ph-jet); }
+.phone .ph-sponsor a span { overflow-wrap: anywhere; }
+.phone .ph-sponsor a svg { flex: none; }
+.phone .ph-sponsor button { min-height: 44px; font-variant-numeric: tabular-nums; }
+.phone .ph-sponsor button:disabled { opacity: 1; color: var(--ph-pale); }
 .phone .ph-message { justify-items: center; }
 .phone .ph-message > svg { width: 56px; height: 56px; color: var(--ph-gold); filter: drop-shadow(0 4px #892cb2); animation: ph-bob 2s steps(4) infinite; }
 .phone .ph-ok { min-height: min(30vh, 185px); font: 34px var(--ph-pixel); }
@@ -398,3 +406,6 @@
   .phone *, .phone *::before, .phone *::after { animation: none !important; transition: none !important; }
 }
 
+
+.phone .ph-player .teamIcon { width: 36px; flex: none; }
+.phone .ph-player small { display: block; font-size: 13px; }

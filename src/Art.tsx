@@ -46,33 +46,43 @@ export function Gabriel({pose='idle',burglar=false}:{pose?:Pose;burglar?:boolean
  const person=useContext(Presenter)
  return <PresenterSprite avatar={person?.avatar??'gabriel'} name={person?.name||'Gabriel'} pose={pose} burglar={burglar}/>
 }
-export function Cabinet({face}:{face?:string}){
+const hues=[0,344,198,148,42]
+export const teamColor=(team:number)=>team?'hsl('+hues[team]+' 95% 70%)':undefined
+type CabinetPlayer={id:string;avatar:string;team:number}
+export function PlayerIcon({player}:{player:CabinetPlayer}){
+ return player.team?<span className="teamIcon"><Cabinet player={player}/></span>:<img alt="" src={player.avatar}/>
+}
+export function Cabinet({player,team=player?.team}:{player?:CabinetPlayer;team?:number}){
+ const face=player?.avatar
+ // UUIDs give each cabinet a stable shade across devices and reconnects.
+ const offset=player?(parseInt(player.id.slice(0,4),16)%11-5)||0:0
+ const paint=(original:string,light:number)=>team?'hsl('+(hues[team]+offset)+' 86% '+light+'%)':original
  return <svg className="cabinet" aria-hidden viewBox="0 0 84 98" shapeRendering="crispEdges">
   <ellipse cx="42" cy="94" rx="33" ry="3" fill="#180536" opacity=".58"/>
-  <g stroke="#130b36" strokeWidth="3" fill="#8552ef">
+  <g stroke="#130b36" strokeWidth="3" fill={paint("#8552ef",53)}>
    <path d="M25 79v10h-6v5h17V79zm23 0v15h17v-5h-6V79z"/>
    <path d="M14 54H6v5H3v9h4v4h7zM69 54h8v4h4v10h-4v4h-8z"/>
    <path d="M11 13h62v19h-4v18l5 8v22h-4v4H14v-4h-4V58l5-8V32h-4z"/>
    <path d="M28 12L19 3M56 12L65 3"/>
-   <path fill="#fa5286" d="M16 1h6v6h-6zM62 1h6v6h-6z"/>
+   <path fill={paint("#fa5286",70)} d="M16 1h6v6h-6zM62 1h6v6h-6z"/>
   </g>
-  <path fill="#49258d" d="M15 29h54v24H15zM12 64h60v15h-4v3H16v-3h-4z"/>
-  <path fill="#ff579a" d="M13 15h58v12H13z"/>
+  <path fill={paint("#49258d",29)} d="M15 29h54v24H15zM12 64h60v15h-4v3H16v-3h-4z"/>
+  <path fill={paint("#ff579a",59)} d="M13 15h58v12H13z"/>
   <path fill="#ffbb6c" d="M13 15h58v2H13z"/>
   <path fill="#ffec65" d="M25 19h4v5h-4zm8 0h4v5h-4zm8 0h4v5h-4zm8 0h4v5h-4zm8 0h4v5h-4z"/>
   <path fill="#35deff" d="M18 29h48v24H18z"/>
   <path fill="#171043" d="M20 30h44v22H20z"/>
-  {face?<><path fill="#130935" d="M17 23h50v32H17z"/><path fill="#39f8e2" d="M19 24h46v30H19z"/><path fill="#201443" d="M21 25h42v28H21z"/><image href={face} x={28} y={25} width={28} height={28}/></>:<>
+  {face?<><path fill="#130935" d="M17 23h50v32H17z"/><path fill={paint("#39f8e2",78)} d="M19 24h46v30H19z"/><path fill="#201443" d="M21 25h42v28H21z"/><image href={face} x={28} y={25} width={28} height={28}/></>:<>
    <path fill="#36ffe1" className="blink" d="M29 34h5v9h-5zM50 34h5v9h-5z"/>
    <path fill="#36ffe1" d="M37 43h2v2h6v-2h2v3h-2v2h-6v-2h-2z"/>
    <path fill="#ff5594" d="M26 44h6v2h-6zM52 44h6v2h-6z"/>
   </>}
-  <path fill="#b983ff" d="M16 55h52l4 5H12z"/>
+  <path fill={paint("#b983ff",74)} d="M16 55h52l4 5H12z"/>
   <path fill="#54eaff" d="M12 61h60v2H12z"/>
   <path fill="#1e0e49" d="M24 50h3v7h-3zM28 68h28v12H28z"/>
   <path fill="#ff366b" d="M21 47h9v7h-9zM43 56h6v3h-6z"/>
   <path fill="#fff599" d="M22 48h4v2h-4zM53 56h6v3h-6zM35 72h14v2H35z"/>
-  <path fill="#ea55bd" d="M12 65h60v2H12zM17 69h6v8h-6zM61 69h6v8h-6z"/>
+  <path fill={paint("#ea55bd",56)} d="M12 65h60v2H12zM17 69h6v8h-6zM61 69h6v8h-6z"/>
  </svg>
 }
 const stages = ['/sky.png', '/dino-wizards.png', '/factory.png']
