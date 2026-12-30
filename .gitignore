@@ -1,6 +1,7 @@
 node_modules/
 dist/
 dist-admin/
+data/sponsors/
 data/host.json.tmp
 data/game_config.json.tmp
 .buzzamos/

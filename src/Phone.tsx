@@ -368,6 +368,10 @@ function Connected({ state, connected, send, home }: Props & { state: PhoneState
         <CoffeeFooter pt={pt}/>
       </> : paused || phase === "exhausted" ? <>
         <Pause /><Heading>{pt ? "Em pausa" : "Game paused"}</Heading>
+      </> : phase==="sponsor" ? <>
+        <Tv/>
+        <Heading text={pt?'Voltamos já!':'We’ll be right back!'}>{pt?'Intervalo publicitário':'Commercial break'}</Heading>
+        <strong>{pt?'Pontuação':'Your score'} · {state.breakScore}</strong>
       </> : phase==="category" ? <>
         <Heading>{me.locked?(pt?"Voto registado":"Vote locked"):state.chooser&&state.chooser!==me.id?
           (pt?"À espera da escolha":"Waiting for the pick"):state.chooser?(pt?"Escolhe a categoria":"Choose a category"):(pt?"Vota na categoria":"Vote for a category")}</Heading>

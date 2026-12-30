@@ -1,4 +1,5 @@
 import {capacity} from './capacity'
+import {mountSponsors} from './sponsors'
 import {adminAccess} from './adminAccess'
 import {mountMonitor} from './monitor'
 import {clientAddress,hostOrigin} from './clientAddress'
@@ -101,7 +102,7 @@ export async function makeApp(port=3000, file?:string, admission={create:60,look
   const contentRoot=(file??process.env.BUZZ_DB)===':memory:'?null:file?dirname(file):resolve(process.env.BUZZ_CONTENT_DIR||'data')
   const requireAdmin=adminAccess()
   web.use([...adminPages,...oldHostPages,'/admin-assets','/Buzzamos-Creator.zip',
-    '/api/library','/api/game_config','/api/rotation','/api/host','/api/game-history'],requireAdmin)
+    '/api/sponsors','/api/library','/api/game_config','/api/rotation','/api/host','/api/game-history'],requireAdmin)
   web.get('/api/game-history',async(req,res)=>{
     const page=Number(req.query.page??0)
     if(!Number.isSafeInteger(page)||page<0||page>1_000_000){res.sendStatus(400);return}
@@ -128,6 +129,7 @@ export async function makeApp(port=3000, file?:string, admission={create:60,look
   })
   mountBubbles(web,contentRoot,requireAdmin)
   mountGabriel(web,contentRoot)
+  const sponsors=mountSponsors(web,contentRoot)
   const gameConfig=mountGameConfig(web,contentRoot,bank)
   web.get("/health",(_req,res)=>{res.json({ok:true})})
   const pendingGames=new Set<Room>()
@@ -243,6 +245,7 @@ export async function makeApp(port=3000, file?:string, admission={create:60,look
     if(inPlay(r))pendingGames.add(r)
     // Debug runs are local to this process and never appear in match history.
     try{if(!r.debug)await db.commit(r,cell.room)}finally{pendingGames.delete(r)}
+    sponsors.record(cell.room,r)
     cell.room=r
     cell.lastUse=Date.now()
     bind?.()
@@ -384,7 +387,10 @@ export async function makeApp(port=3000, file?:string, admission={create:60,look
       const active=requireSession(cell,s)
       if(cmd.type==='start'&&active.id===null&&r.phase==='lobby'&&!r.debug)r.rotation=await db.rotation(r.host)
       command(r,active.id,cmd,bank,now)
-      if(cmd.type==='start')r.hostOrigin=hostOrigin(s.request)
+      if(cmd.type==='start'){
+        r.hostOrigin=hostOrigin(s.request)
+        r.spots=sponsors.schedule(r)
+      }
       await commit(cell,r,cmd.type==="kick" ? ()=>detach(cell,cmd.id,true) : undefined)
       return {ok:true}
     })

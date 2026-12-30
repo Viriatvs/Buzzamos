@@ -50,7 +50,7 @@ export const Presenter=createContext<Choice|null>(null)
 export function PresenterName(){
  return <>{(useContext(Presenter)?.name||'Gabriel').toUpperCase()}</>
 }
-export function usePresenters(){
+export function usePresenters(persist=true){
  const {host,packs}=useCatalog()
  const list=presenterChoices(profiles(host.profiles),packs)
  const initial=defaultChoice(list,host)
@@ -59,8 +59,10 @@ export function usePresenters(){
  function cycle(step:number){
   const next=list[(list.indexOf(current)+step+list.length)%list.length]
   silence()
-  localStorage.setItem('presenterDefault',initial.id)
-  localStorage.setItem(chosen,next.id)
+  if(persist){
+   localStorage.setItem('presenterDefault',initial.id)
+   localStorage.setItem(chosen,next.id)
+  }
   setId(next.id)
  }
  return {current,cycle,empty:list.length<2}

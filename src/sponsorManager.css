@@ -1,0 +1,17 @@
+.spotAdmin{min-height:100vh;background:#140932;color:white;padding:0 max(4vw,50vw - 530px) 5vh}
+.spotAdmin header,.spotAdmin :is(section,article)>div,.spotAdmin label{display:flex;align-items:center;flex-wrap:wrap;gap:.8em}
+.spotAdmin header{position:sticky;top:0;background:#140932;padding:1em 0;z-index:1}
+.spotAdmin header strong{font-size:1.6em}
+.spotAdmin header span{flex:1}
+.spotAdmin a,.spotAdmin p{color:#8df7ec}
+.spotAdmin fieldset{margin:0;border:0;padding:0;min-width:0}
+.spotAdmin section{background:#25134b;border:1px solid #554188;padding:1.25em;border-radius:1em;margin-bottom:1em}
+.spotAdmin article{border-top:1px solid #6c5498;margin-top:1.25em}
+.spotAdmin h2{margin:0 0 .6em}
+.spotAdmin :is(section,article)>div{margin:1em 0;gap:1.1em}
+.spotAdmin :is(input,button,select){background:#150a32;border:1px solid #8164be;border-radius:.5em;padding:.5em;color:white;color-scheme:dark;max-width:100%}
+.spotAdmin input[type=number]{width:5em}
+.spotAdmin input[type=checkbox]{accent-color:#69f6db;width:1.25em;height:1.25em}
+.spotAdmin button{font-weight:700;background:#51348f;padding:.6em 1em}
+.spotAdmin header button{background:#ffdf40;color:#241045}
+.spotAdmin button:hover{filter:brightness(1.2)}

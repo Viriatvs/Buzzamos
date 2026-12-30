@@ -13,7 +13,76 @@ import { matches, plan, readBank } from "./content"
 import { addPlayer, advance, asHost, asPhone, command, configure, createRoom, mode, nextWake, speedPoints, standings, type Room } from "./engine"
 import { RuleError } from "./config"
 
+import {schedule as sponsorSchedule} from './sponsors'
+import {sponsorDefaults,type Campaign} from '../sponsors'
 const bank=readBank()
+
+const campaign:Campaign={id:'a',name:'Test',media:'test.png',lang:'both',seconds:10,skip:5,
+ active:true,weight:1,start:'',end:'',sound:false}
+const ads={...sponsorDefaults,enabled:true,campaigns:[campaign]}
+test('sponsor placement excludes short games, adjacent breaks, duplicate campaigns and the finale',()=>{
+ const r=lobby()
+ assert.equal(sponsorSchedule(ads,r),undefined)
+ r.settings.rounds=Array(6).fill(r.settings.rounds[0])
+ assert.deepEqual(Object.keys(sponsorSchedule(ads,r)!),['3'])
+ assert.equal(sponsorSchedule({...ads,enabled:false},r),undefined)
+ assert.equal(sponsorSchedule({...ads,campaigns:[{...campaign,lang:'pt-PT'},{...campaign,start:'2030-01-01'}]},r),undefined)
+ const c={...ads,campaigns:['a','b','c'].map(id=>({...campaign,id})),limit:3}
+ const plan=sponsorSchedule({...c,frequency:'custom',rounds:[2,3,4,6]},r)!
+ assert.deepEqual(Object.keys(plan),['2','4'])
+ assert.notEqual(plan[2].id,plan[4].id)
+})
+
+function commercial(){
+ const r=lobby()
+ r.settings.rounds.push({...r.settings.rounds[0]})
+ act(r,{type:'start',phaseId:r.phaseId})
+ r.spots=sponsorSchedule(ads,r)
+ for(let i=0;i<2;i++){
+  open(r)
+  choose(r,0);choose(r,1)
+  wake(r)
+  assert.equal(r.phase,'standings')
+  wake(r)
+ }
+ assert.equal(r.phase,'sponsor')
+ return r
+}
+test('only the host can skip after five seconds, pause freezes the remaining time',()=>{
+ const r=commercial()
+ const scores=r.players.map(p=>p.score)
+ const phaseId=r.phaseId
+ const skip={type:'skipSponsor',phaseId} as const
+ assert.ok(input.safeParse(skip).success)
+ assert.equal(host(r).spot?.name,'Test')
+ assert.equal('spot' in asPhone(r,r.players[0].id,r.at),false)
+ assert.throws(()=>act(r,skip))
+ advance(r,r.at+4999,bank)
+ act(r,{type:'pause',phaseId})
+ command(r,null,{type:'resume',phaseId},bank,r.at+10000)
+ assert.equal(host(r).spotElapsed,4999)
+ assert.throws(()=>act(r,skip))
+ advance(r,r.at+1,bank)
+ assert.throws(()=>act(r,skip,0))
+ act(r,skip)
+ assert.equal(host(r).returning,'skip')
+ assert.throws(()=>act(r,skip))
+ wake(r)
+ assert.equal(r.phase,'category')
+ assert.equal(r.round,3)
+ assert.deepEqual(r.players.map(p=>p.score),scores)
+})
+test('sponsor times out automatically or advances immediately on failed media',()=>{
+ for(const failed of [false,true]){
+  const r=commercial()
+  if(failed)act(r,{type:'sponsorFailed',phaseId:r.phaseId})
+  else {wake(r);assert.equal(host(r).returning,'return');wake(r)}
+  assert.equal(r.phase,'category')
+  assert.equal(r.round,3)
+  assert.equal(host(r).spot,undefined)
+ }
+})
+
 const lobby=(count=2,teams=0)=>{
   const r=createRoom("X234YZ","host","en",10_000)
   r.tuning={...r.tuning,regularMs:0,msPerPoint:10,finalQuestionMs:12000}

@@ -13,6 +13,7 @@ import {refreshCatalog} from './voiceCatalog'
 import Host from './HostStudio'
 import Library from './Library'
 import ImportPage from './ImportPage'
+import SponsorManager from './SponsorManager'
 import GameConfig from './GameConfig'
 import GameHistory from './GameHistory'
 import BubbleEditor from './BubbleEditor'
@@ -29,6 +30,7 @@ function Admin(){
   {href:'/admin/capacity/',Icon:Monitor,name:t('Server capacity','Capacidade do servidor'),description:t('Monitor rooms, waiting groups and server health. Password required.','Vê as salas, a fila e o estado do servidor. Requer palavra-passe.')},
   {href:'/game-history',Icon:History,name:t('Game history','Histórico de partidas'),description:t('See completed games, duration and host location.','Consulta as partidas concluídas, a duração e a localização do anfitrião.')},
   {href:'/bubbles',Icon:MessageCircle,name:t('Speech bubble','Balão de fala'),description:t('Edit the messages shown beside the presenter on the home screen.','Edita as mensagens do apresentador no ecrã inicial.')},
+  {href:'/sponsors',Icon:Monitor,name:t('Sponsors','Patrocinadores'),description:t('Manage commercial breaks, sponsor audio and results.','Gere intervalos, áudio de patrocínio e resultados.')},
   {href:'/host',Icon:Mic,name:t('Host','Apresentador'),description:t('Choose a presenter, set voices and record phrases.','Escolhe o apresentador, configura as vozes e grava frases.')},
   {href:'/library',Icon:BookOpen,name:t('Library','Biblioteca'),description:t('Edit questions, pictures and categories.','Edita perguntas, imagens e categorias.')},
   {href:'/import',Icon:FileArchive,name:t('Import','Importar'),description:t('Download Creator or review and import a ZIP.','Descarrega o Creator ou revê e importa um ZIP.')},
@@ -60,7 +62,11 @@ function Admin(){
 
 async function render(){
  document.documentElement.lang=initial
- if(route==='/host'){
+ if(route==='/sponsors'){
+  document.title='Sponsors · Buzz’a-mos'
+  await refreshCatalog()
+  root.render(<SponsorManager pt={initial==='pt-PT'}/>)
+ }else if(route==='/host'){
   document.title='Host · Buzz’a-mos'
   root.render(<div className="connecting">{initial==='en'?'Loading…':'A carregar…'}</div>)
   await refreshCatalog()

@@ -1,4 +1,5 @@
 import {defaultDeduction,activeModes,inCategory,categories,pictureSets,pictureMode,modes,multiplayerOnly,standardRound,optionInterval,gameTiming,type GameConfig} from '../shared'
+import {inWindow,videoFile,type Spot} from '../sponsors'
 import {digest} from './config'
 import {pictureFrame} from './pictures'
 import {minQuestions,minSeconds,reelOrder,optionIndex,pictureStep,revealText,countdownPrize,picturePrize} from '../shared'
@@ -60,6 +61,9 @@ export interface Room {
   settings:Settings
   tuning:Rules
   players:Member[]
+  spotOutcome?:'skip'|'failed'|'return'
+  spots?:Record<number,Spot>
+  returning?:'skip'|'return'
   phase:Phase
   phaseId:string
   round:number
@@ -573,6 +577,28 @@ function checkAnswered(r:Room){
  }
  if(gameOver(r)||!alive(r).some(p=>mask(r,p).length))resolve(r)
 }
+function betweenRounds(r:Room,bank:Bank){
+ const ad=r.spots?.[r.round]
+ const next=r.settings.rounds[r.round]
+ if(ad&&next&&inWindow(ad,r.at)&&(!social(next.mode)||r.players.length>=3||r.debug)){
+  r.special={}
+  delete r.spotOutcome
+  enter(r,'sponsor',ad.seconds*1000)
+ }else nextRound(r,bank)
+}
+function nextRound(r:Room,bank:Bank){
+ delete r.returning
+ if(!finalReserve(r)&&r.round===r.settings.rounds.length)finish(r)
+ else {r.round++;intro(r,bank)}
+}
+function leaveSpot(r:Room,bank:Bank,line:'return'|'skip'|'failed'){
+ r.spotOutcome=line
+ const ad=r.spots![r.round]
+ if(!r.returning&&line!=='failed'&&ad.presenter&&ad.outro){
+  r.returning=line
+  enter(r,'sponsor',1600)
+ }else nextRound(r,bank)
+}
 function transition(r:Room,bank:Bank){
  switch(r.phase){
   case 'intro':preview(r,bank);return
@@ -594,8 +620,7 @@ function transition(r:Room,bank:Bank){
    if(last||r.number>=activeRound(r).count){
     if(r.singleDevice){
      if(r.debug&&social(m))r.players.pop()
-     if(!finalReserve(r)&&r.round===r.settings.rounds.length)finish(r)
-     else {r.round++;intro(r,bank)}
+     betweenRounds(r,bank)
      return
     }
     if(m==='hit'){
@@ -614,9 +639,8 @@ function transition(r:Room,bank:Bank){
    }else preview(r,bank)
    return
   }
-  case 'standings':
-   if(!finalReserve(r)&&r.round===r.settings.rounds.length)finish(r)
-   else {r.round++;intro(r,bank)}
+  case 'standings':betweenRounds(r,bank);return
+  case 'sponsor':leaveSpot(r,bank,'return');return
  }
 }
 function disconnectedDeadline(r:Room) {
@@ -715,7 +739,7 @@ function removePlayer(r:Room,id:string,bank:Bank,offlineOnly=false){
   finish(r)
   return
  }
- if(r.phase==='standings')return
+ if(r.phase==='standings'||r.phase==='sponsor')return
  if(social(m)&&r.players.length<3){
   // Drop only the unused slots belonging to this round.
   r.deck.splice(0,activeRound(r).count-r.number)
@@ -854,6 +878,16 @@ function applyCommand(r:Room,playerId:string|null,cmd:Cmd,bank:Bank,now:number) 
       r.special={}
       enter(r,"ended")
       return
+    case 'sponsorEnded':
+      if(r.phase!=='sponsor'||r.returning||!videoFile(r.spots![r.round].media))stale(r)
+      leaveSpot(r,bank,'return')
+      return
+    case 'skipSponsor':
+    case 'sponsorFailed':
+      if(r.phase!=='sponsor'||r.returning)stale(r)
+      if(cmd.type==='skipSponsor'&&r.at-r.began<r.spots![r.round].skip*1000)stale(r)
+      leaveSpot(r,bank,cmd.type==='skipSponsor'?'skip':'failed')
+      return
     case "skip":
       if (!canSkip(r)) stale(r)
       preview(r,bank)
@@ -890,6 +924,8 @@ function applyCommand(r:Room,playerId:string|null,cmd:Cmd,bank:Bank,now:number) 
     }
     case "replay":
       if (r.phase!=="podium" && r.phase!=="exhausted") stale(r)
+      delete r.spots
+      delete r.returning
       delete r.results
       delete r.selected
       delete r.ballot
@@ -940,7 +976,7 @@ export function asPhone(r:Room,id:string,now:number):PhoneState {
   const p=r.players.find(p=>p.id===id)!
   const letter=mode(r)==='impostor'&&['preview','answer'].includes(r.phase)?
     (id===r.special.spy?r.special.minority:r.special.minority==='A'?'B':'A'):undefined
-  return {...common(r,now),me:asPlayer(p),categoryVote:r.phase==='category'?r.ballot?.votes[id]:undefined,teamCounts:teamCounts(r),mask:mask(r,p),letter,
+  return {...common(r,now),me:asPlayer(p),breakScore:r.phase==="sponsor"?p.score:undefined,categoryVote:r.phase==='category'?r.ballot?.votes[id]:undefined,teamCounts:teamCounts(r),mask:mask(r,p),letter,
     snapAnswer:mode(r)==='snap'&&p.pick&&(r.phase==='answer'||r.phase==='reveal')?r.current?.options[p.pick.choice]:undefined,
     hasBomb:mode(r)==='bomb'&&r.special.fuse!==undefined&&id===r.special.actor,
     targets:targets(r,p).map(({id,name,avatar})=>({id,name,avatar}))}
@@ -966,6 +1002,10 @@ export function asHost(r:Room,bank:Bank,joinUrl:string,now:number):HostState {
     bankSpeedPercent:mode(r)==='final'?bankSpeedPercent(r):undefined,
     games:partyLobby||r.debug&&r.phase==='lobby'?r.games:undefined,
     modePoints:modePoints(r),modeDeduction:modeDeduction(r),gameExplanation:game(r)?.explanation,
+    spotElapsed:r.phase==='sponsor'?r.at-r.began:undefined,
+    spot:r.phase==='sponsor'?r.spots?.[r.round]:undefined,
+    returning:r.phase==='sponsor'?r.returning:undefined,
+    preloadSpot:inPlay(r)&&r.phase!=='sponsor'?r.spots?.[r.round]?.media:undefined,
     durationMs:r.timer===null?undefined:r.timer-r.began,
     customCategories:inventory?bank.customCategories:undefined,
     ...common(r,now),players:standings(r),results:r.results,joinUrl,reason,canStart:!!inventory&&!reason,canSkip:canSkip(r),

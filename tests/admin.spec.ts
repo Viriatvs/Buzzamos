@@ -4,6 +4,89 @@ import {readFileSync} from 'node:fs'
 import {makeApp} from '../server/app'
 import {defaultGame,modes} from '../shared'
 
+test('sponsor editor, preview and solo break share a skippable presenter page',async({page},info)=>{
+ const editor=await start(info.outputPath('sponsor.db'))
+ try{
+  const timing=await page.request.put(editor.origin+'/api/game_config/point',{
+   headers:{'X-Game-Config':'1',Origin:editor.origin},
+   data:{...defaultGame('point'),previewMs:100,intervalMs:0,revealMs:500}
+  })
+  expect(timing.ok()).toBeTruthy()
+  await page.goto(editor.origin+'/sponsors')
+  await page.getByLabel('Enabled').check()
+  await page.getByLabel('Frequency').selectOption('custom')
+  await page.getByLabel('After rounds').fill('1')
+  await page.getByRole('button',{name:'New sponsor'}).click()
+  await page.getByLabel('Name',{exact:true}).fill('Test campaign')
+  await page.getByLabel('Media',{exact:true}).setInputFiles('public/sky.png')
+  const preview=page.getByRole('button',{name:'Preview',exact:true})
+  await expect(preview).toBeVisible()
+  await page.getByLabel('Skip after (s)').fill('2')
+  await page.getByRole('button',{name:'Save',exact:true}).click()
+  await expect(page.getByRole('status')).toContainText('Saved')
+  await preview.click()
+  await expect(page.locator('.spotHost .gabriel')).toBeVisible()
+  await expect(page.locator('.spotScreen img')).toHaveJSProperty('complete',true)
+  await page.goto(editor.origin+'/')
+  await page.getByRole('button',{name:'Play solo'}).click()
+  await page.getByRole('button',{name:'Start game'}).click()
+  for(let n=1;n<=5;n++){
+   await expect(page.locator('.display.answer .soloMeta span')).toHaveText('Question '+n+'/5')
+   await page.locator('.soloButtons button').first().click()
+  }
+  await expect(page.locator('.spotStage button')).toBeDisabled()
+  await page.screenshot({path:info.outputPath('sponsor.png')})
+  await page.getByRole('button',{name:'Skip & continue'}).click()
+  await expect(page.locator('.spotTitle h1')).toHaveText('Back to the game!')
+  await expect(page.getByRole('button',{name:'Continue',exact:true})).toBeVisible()
+  await page.goto(editor.origin+'/sponsors')
+  await expect(page.locator('article p')).toContainText('Skipped 1')
+ }finally{await editor.close()}
+})
+
+test('sponsor preview plays a short video with dedicated audio and exits on video end',async({page},info)=>{
+ const editor=await start(info.outputPath('video.db'))
+ try{
+  await page.goto(editor.origin+'/sponsors')
+  await page.getByRole('button',{name:'New sponsor'}).click()
+  const bytes=await page.evaluate(async()=>{
+   const canvas=document.createElement('canvas')
+   const ctx=canvas.getContext('2d')!
+   const stream=canvas.captureStream(12)
+   const recorder=new MediaRecorder(stream,{mimeType:'video/webm'})
+   const file=new Promise<Blob>(resolve=>recorder.ondataavailable=e=>resolve(e.data))
+   recorder.start()
+   for(let i=0;i<18;i++){
+    ctx.fillRect(i*10,0,10,50)
+    await new Promise(resolve=>setTimeout(resolve,90))
+   }
+   recorder.stop()
+   return Array.from(new Uint8Array(await (await file).arrayBuffer()))
+  })
+  await page.getByLabel('Media',{exact:true}).setInputFiles({name:'spot.webm',mimeType:'video/webm',buffer:Buffer.from(bytes)})
+  const preview=page.getByRole('button',{name:'Preview',exact:true})
+  await expect(preview).toBeEnabled()
+  const wav=Buffer.alloc(8044)
+  wav.write('RIFF');wav.writeUInt32LE(8036,4);wav.write('WAVEfmt ',8);wav.writeUInt32LE(16,16)
+  wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);wav.writeUInt32LE(8000,24);wav.writeUInt32LE(8000,28)
+  wav.writeUInt16LE(1,32);wav.writeUInt16LE(8,34);wav.write('data',36);wav.writeUInt32LE(8000,40);wav.fill(128,44)
+  await page.getByLabel('Audio',{exact:true}).setInputFiles({name:'take.wav',mimeType:'audio/wav',buffer:wav})
+  await expect(page.locator('audio')).toHaveCount(1)
+  await page.evaluate(()=>{
+   const play=HTMLMediaElement.prototype.play
+   HTMLMediaElement.prototype.play=function(){
+    if(this instanceof HTMLAudioElement)document.documentElement.dataset.take=this.src
+    return play.call(this)
+   }
+  })
+  await preview.click()
+  await expect(page.locator('.spotScreen video')).toHaveJSProperty('paused',false)
+  await expect(page.locator('html')).toHaveAttribute('data-take',/sponsor-media.*wav$/)
+  await expect(page.locator('.spotTitle h1')).toHaveText('Back to the game!')
+  await expect(preview).toBeVisible()
+ }finally{await editor.close()}
+})
+
 async function start(db:string){
  const app=await makeApp(0,db)
  app.http.listen(0,'127.0.0.1')

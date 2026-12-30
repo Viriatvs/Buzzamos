@@ -1,6 +1,7 @@
 import HomeBubble from './Bubble'
 import {CoffeeFooter,Support,supportLine} from './Support'
 import {reactionPicker} from './reactions'
+import SponsorBreak,{useSponsorPreload} from './SponsorBreak'
 import {Commentator,reaction} from './Commentator'
 import {BookOpen,Bug,Gamepad2} from 'lucide-react'
 import {situation} from './voicePack'
@@ -78,7 +79,7 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
  const lastSpeech=useRef<HostState['phase']|undefined>(undefined)
  useEffect(()=>()=>silence(),[])
  useEffect(()=>{
-  if(!s||s.paused||!connected||!voice||!volume||(solo&&s.phase==='lobby')){
+  if(!s||s.phase==='sponsor'||s.paused||!connected||!voice||!volume||(solo&&s.phase==='lobby')){
    silence()
    lastSpeech.current=undefined
    return
@@ -125,6 +126,7 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
  const [motion,setMotion]=useState(()=>localStorage.getItem('motion')==='low'||matchMedia('(prefers-reduced-motion: reduce)').matches)
  const previous=useRef<HostState|null>(null)
  const creating=useRef(false)
+ useSponsorPreload(s?.preloadSpot)
  const current=s?.phase
  const onAir=s&&['preview','answer','reveal','target','vote','bet'].includes(s.phase)
  const active=s&&!['lobby','podium','ended','exhausted'].includes(s.phase)
@@ -240,7 +242,12 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
     {s&&s.phase!=='ended'&&tool(<LogOut/>,leaveLabel,end)}
    </div>
   </header>
-  {!s?<Home pt={pt} busy={busy} create={create} people={people}/>:soloView?
+  {!s?<Home pt={pt} busy={busy} create={create} people={people}/>:s.spot?
+   <SponsorBreak key={s.phaseId} ad={s.spot} pt={s.settings.lang==='pt-PT'} voice={voice} volume={volume}
+    paused={s.paused||!connected} returning={s.returning} elapsed={s.spotElapsed??0}
+    skip={()=>void send({type:'skipSponsor',phaseId:s.phaseId})}
+    ended={()=>void send({type:'sponsorEnded',phaseId:s.phaseId})}
+    failed={()=>void send({type:'sponsorFailed',phaseId:s.phaseId})}/>:soloView?
    <Solo s={s} pt={pt} send={act} connected={connected} pick={pickReaction} reducedMotion={motion} quit={quit}/>:
    s.phase==='lobby'?<Lobby s={s} pt={pt} send={act}/>:asking?
    <Support pt={pt} back={()=>setSupport({id:s.phaseId,visible:false})} replay={()=>hostAction('replay')}/>:
@@ -259,7 +266,7 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
     localStorage.setItem('gabrielVoice',voice?'off':'on')
     setVoice(!voice)
    }}>{person?(pt?'Voz de '+person.name:person.name+'’s voice'):(pt?'Voz do Gabriel':'Gabriel’s voice')}{voice?<Check/>:<VolumeX/>}</button>
-   <button className="option" disabled={!voice||!volume} onClick={welcome}>{(pt?'Ouvir ':'Preview ')+(person?.name||'Gabriel')}<Play/></button>
+   <button className="option" disabled={!voice||!volume||current==='sponsor'} onClick={welcome}>{(pt?'Ouvir ':'Preview ')+(person?.name||'Gabriel')}<Play/></button>
    <button className="option" aria-pressed={motion} onClick={()=>{localStorage.setItem('motion',!motion?'low':'full');setMotion(!motion)}}>{pt?'Reduzir movimento':'Reduce motion'}{motion&&<Check/>}</button>
   </Dialog>}
   {modal==='history'&&<Dialog title={pt?'Histórico':'Game history'} close={close}>

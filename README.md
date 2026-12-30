@@ -25,9 +25,19 @@ Use a trusted private network. The local game uses HTTP. Default recovery allows
 
 The default limit is 100 rooms. When full or under sustained load, new hosts see their live queue position and can leave at any time. Keep the tab connected to retain a place. Joining an existing room and reconnecting bypass the queue. [Configure the password, HTTPS proxy, limits and automatic cleanup](docs/STORAGE.md#server-capacity).
 
+## Sponsor breaks
+
+Open **Admin → Sponsors**, add a campaign, upload an image (PNG, JPEG or WebP) or video (MP4 or WebM), and preview it. Each upload is limited to 40 MB. Check **Enabled** and save to include breaks in new games. By default, games with at least three regular rounds get one break near the midpoint. The host can skip after five seconds. Video duration sets an upper limit and playback ends early if the video finishes.
+
+In **Sponsor audio**, choose the presenter, game language, campaign and line. Upload MP3, WAV, OGG, M4A or WebM clips. Keep return and skip lines under 1.6 seconds. Campaign recordings take priority over generic sponsor recordings. If neither exists, the display uses browser speech synthesis when available. Sponsor files stay separate from the voice packs.
+
+Campaigns are selected at game start. Dates are inclusive in UTC. Each campaign can appear once per game. Higher weights increase selection probability. Reports count server-side breaks and estimated connected players, not verified video views. Debug games and previews are excluded.
+
+The server stores configuration, uploads and reports under `sponsors/` in `BUZZ_CONTENT_DIR` (locally `data/sponsors/`). Back up this directory separately. Git and Docker builds exclude it. Upload files intended for public playback only. Removing a campaign leaves files available for games already in progress.
+
 ## Administration
 
-Open [online Admin](https://buzzamos.party/admin) with username **admin** and the server's `BUZZ_ADMIN_PASSWORD` (at least 16 characters). All six tools share this login. The HTTPS proxy must set the forwarded protocol and preserve the configured public host. Keep the internal server port private.
+Open [online Admin](https://buzzamos.party/admin) with username **admin** and the server's `BUZZ_ADMIN_PASSWORD` (at least 16 characters). The admin tools share this login. The HTTPS proxy must set the forwarded protocol and preserve the configured public host. Keep the internal server port private.
 
 In **Host**, choose **Default presenter** and **Save defaults**. A changed default takes precedence over a previous browser choice when the game next loads. Players can still cycle through hosts.
 
@@ -35,6 +45,7 @@ Compose initializes the `admin_content` volume from the packaged library, record
 
 Double-click **Start Buzzamos.cmd** and open [Admin](http://localhost:3000/admin) on the same PC. You can also use the **Admin** link beside the language selector on the local game screen. If you have an older server running, stop it first and run `npm.cmd run play` to rebuild and restart.
 
+- [Sponsors](http://localhost:3000/sponsors) manages commercial breaks, sponsor recordings and campaign reports.
 - [Host](http://localhost:3000/host) manages presenters and recordings. Local bookmarks for `/gabriel` and `/presenter` redirect here.
 - [Library](http://localhost:3000/library) manages questions, answers, pictures and categories.
 - [Import](http://localhost:3000/import) downloads the offline Creator and reviews incoming ZIP files.

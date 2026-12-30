@@ -252,7 +252,7 @@ export interface SampleQuestion {
  frames?:string[]
 }
 export type Target={id:string;name:string;avatar:string}
-export type Phase = "category"|"bet"|"target"|"vote"|"lobby" | "intro" | "preview" | "answer" | "reveal" | "standings" | "podium" | "exhausted" | "ended"
+export type Phase = "category"|"bet"|"target"|"vote"|"lobby" | "intro" | "preview" | "answer" | "reveal" | "sponsor" | "standings" | "podium" | "exhausted" | "ended"
 export const bubbleLimit=20,phraseLimit=36
 export const coffeeURL='https://buymeacoffee.com/mauzinni'
 export type BubblePhrase={text:string;url?:string}
@@ -287,8 +287,12 @@ export interface Common {
  categoryName?:string
  categoryDraw?:"tie"|"timeout"
  code:string;settings:Settings; phase:Phase; phaseId:string; paused:boolean; mode:Mode; round:number; number:number; serverNow:number; deadline:number|null} // round,number 1-based
-export interface PhoneState extends Common {snapAnswer?:string; categoryVote?:number; hasBomb?:boolean; mask?:number[]; targets?:Target[]; letter?:string; me:Player; teamCounts:number[] } // teamCounts[0]=team1
+export interface PhoneState extends Common {breakScore?:number; snapAnswer?:string; categoryVote?:number; hasBomb?:boolean; mask?:number[]; targets?:Target[]; letter?:string; me:Player; teamCounts:number[] } // teamCounts[0]=team1
 export interface HostState extends Common {
+ spotElapsed?:number
+ spot?:import('./sponsors').Spot
+ returning?:'skip'|'return'
+ preloadSpot?:string
  debug?:Pick<PhoneState,'mask'|'targets'|'letter'>
  games?:GameConfig
  bankSpeedPercent?:number
@@ -317,7 +321,7 @@ export type Cmd =
  | {type:"select";id:string;phaseId:string}
  | {type:"answer"; choice:number;phaseId:string}
  | {type:"start";phaseId:string;category?:string}
- | {type:"ok"|"skip"|"pause"|"resume"|"end"|"replay";phaseId:string}
+ | {type:"ok"|"skipSponsor"|"sponsorEnded"|"sponsorFailed"|"skip"|"pause"|"resume"|"end"|"replay";phaseId:string}
  | {type:"kick";id:string;offlineOnly?:boolean}
  | {type:"settings";settings:Settings}
  | {type:"history";hostToken:string}
