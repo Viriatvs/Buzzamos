@@ -15,3 +15,10 @@
 .spotAdmin button{font-weight:700;background:#51348f;padding:.6em 1em}
 .spotAdmin header button{background:#ffdf40;color:#241045}
 .spotAdmin button:hover{filter:brightness(1.2)}
+.spotAdmin #spotFormats{line-height:1.6}
+.spotAdmin #spotFormats strong,.spotAdmin .spotDetails{color:white}
+.spotAdmin .spotMic{display:inline-flex;gap:.5em;align-items:center;background:#ac2350;font-variant-numeric:tabular-nums}
+.spotRecorder{background:#25134b;color:white;border:1px solid #8164be;border-radius:1em;padding:1.5em;width:min(28em,92vw);overflow-wrap:anywhere}
+.spotRecorder::backdrop{background:#0b0427cb}
+.spotRecorder audio{width:100%}
+.spotRecorder>div{display:flex;flex-wrap:wrap;gap:.6em;margin-top:1em}

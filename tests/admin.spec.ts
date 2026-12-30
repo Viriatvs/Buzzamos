@@ -4,6 +4,57 @@ import {readFileSync} from 'node:fs'
 import {makeApp} from '../server/app'
 import {defaultGame,modes} from '../shared'
 
+test('sponsor recorder reviews, retries and saves a take alongside GIF media',async({page},info)=>{
+ const editor=await start(info.outputPath('recorder.db'))
+ try{
+  await page.goto(editor.origin+'/sponsors')
+  await page.evaluate(()=>{
+   const context=new AudioContext()
+   const source=context.createConstantSource()
+   source.offset.value=0
+   source.start()
+   navigator.mediaDevices.getUserMedia=async()=>{
+    await context.resume()
+    const output=context.createMediaStreamDestination()
+    source.connect(output)
+    output.stream.getAudioTracks()[0].addEventListener('ended',()=>source.disconnect(output))
+    return output.stream
+   }
+  })
+  await expect(page.locator('#spotFormats')).toContainText('1920 × 1080')
+  await page.getByRole('button',{name:'New sponsor'}).click()
+  await page.getByLabel('Name',{exact:true}).fill('GIF test')
+  await page.getByLabel('Media',{exact:true}).setInputFiles({
+   name:'test.gif',mimeType:'image/gif',buffer:Buffer.from('R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==','base64')
+  })
+  await expect(page.locator('.spotDetails')).toContainText('GIF · 1 × 1 px · 1 KB')
+  await page.getByLabel('Campaign',{exact:true}).selectOption({label:'GIF test'})
+  await page.getByRole('button',{name:'Record',exact:true}).click()
+  const dialog=page.getByRole('dialog')
+  await expect(dialog).toContainText('GIF test')
+  await expect(dialog.getByText(/Stop · 0\.[3-9]/)).toBeVisible()
+  await dialog.getByRole('button',{name:/Stop/}).click()
+  await expect(dialog.locator('audio')).toHaveJSProperty('readyState',4)
+  await dialog.getByText('Record again').click()
+  await dialog.getByText('Cancel').click()
+  await expect(page.locator('audio')).toHaveCount(0)
+  await page.getByLabel('Line',{exact:true}).selectOption('return')
+  await page.getByRole('button',{name:'Record',exact:true}).click()
+  await dialog.getByRole('button',{name:'Use recording'}).click()
+  await expect(dialog).not.toBeVisible()
+  await page.getByRole('button',{name:'Save',exact:true}).click()
+  await expect(page.getByRole('status')).toContainText('Saved')
+  await page.reload()
+  await expect(page.locator('.spotDetails')).toContainText('GIF · 1 × 1 px')
+  await expect(page.locator('audio')).toHaveCount(0)
+  await page.getByLabel('Campaign',{exact:true}).selectOption({label:'GIF test'})
+  await page.getByLabel('Line',{exact:true}).selectOption('return')
+  await expect(page.locator('audio')).toHaveJSProperty('readyState',4)
+  await page.getByRole('button',{name:'Preview',exact:true}).click()
+  await expect(page.locator('.spotScreen img')).toHaveJSProperty('naturalWidth',1)
+ }finally{await editor.close()}
+})
+
 test('sponsor editor, preview and solo break share a skippable presenter page',async({page},info)=>{
  const editor=await start(info.outputPath('sponsor.db'))
  try{
@@ -40,7 +91,7 @@ test('sponsor editor, preview and solo break share a skippable presenter page',a
   await expect(page.locator('.spotTitle h1')).toHaveText('Back to the game!')
   await expect(page.getByRole('button',{name:'Continue',exact:true})).toBeVisible()
   await page.goto(editor.origin+'/sponsors')
-  await expect(page.locator('article p')).toContainText('Skipped 1')
+  await expect(page.locator('article')).toContainText('Skipped 1')
  }finally{await editor.close()}
 })
 
@@ -527,6 +578,43 @@ test('Question rotation is configurable from Admin',async({page})=>{
  await expect(page.locator('tbody tr').first()).toContainText('Picture ·')
  await page.setViewportSize({width:360,height:740})
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(360)
+})
+
+test('Game history pages show 30 newest games and player scores on hover or focus',async({page},info)=>{
+ const file=info.outputPath('history.db')
+ const editor=await start(file)
+ try{
+  const {DatabaseSync}=await import('node:sqlite')
+  const db=new DatabaseSync(file)
+  try{
+   const insert=db.prepare('INSERT INTO result VALUES(?,?,?,?,?)')
+   const now=Date.now()
+   const players=[{name:'Ana',score:50,rank:1},{name:'Sam',score:200,rank:2},{name:'Leo',score:200,rank:3}]
+   for(let i=0;i<31;i++){
+    const ended=now-i*60000
+    insert.run(String(i),'host',ended,JSON.stringify({code:'ROOM'+String(i).padStart(2,'0'),players}),JSON.stringify({startedAt:ended-30000}))
+   }
+  }finally{db.close()}
+  await page.goto(editor.origin+'/game-history')
+  const rows=page.locator('tbody tr')
+  await expect(rows).toHaveCount(30)
+  await expect(rows.first()).toContainText('ROOM00')
+  await expect(rows.last()).toContainText('ROOM29')
+  const count=rows.first().getByRole('button')
+  await count.hover()
+  const scores=page.getByRole('region',{name:'Player scores'})
+  await expect(scores.locator('li')).toHaveText([/Sam.*200 pts/,/Leo.*200 pts/,/Ana.*50 pts/])
+  await page.keyboard.press('Escape')
+  await expect(scores).toBeHidden()
+  await page.getByRole('button',{name:'Older'}).click()
+  await expect(rows).toHaveCount(1)
+  await expect(rows.first()).toContainText('ROOM30')
+  await expect(page.getByRole('button',{name:'Older'})).toBeDisabled()
+  await count.focus()
+  await expect(scores).toBeVisible()
+  await page.getByRole('button',{name:'Newer'}).click()
+  await expect(rows).toHaveCount(30)
+ }finally{await editor.close()}
 })
 
 test('Game history shows elapsed time and host country',async({page})=>{

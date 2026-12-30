@@ -263,7 +263,8 @@ export function validBubbleURL(value:string){
   return /^https?:\/\//i.test(value)&&!url.username&&!url.password&&value.length<=2048
  }catch{return false}
 }
-export type GameRecord={code:string;startedAt:number;duration:number;players:number;origin:string|null;modes:Mode[]}
+export const gameHistoryPageSize=30
+export type GameRecord={code:string;startedAt:number;duration:number;players:number;scores:{name:string;score:number}[];origin:string|null;modes:Mode[]}
 export interface Round { mode: Regular; count:number; seconds:number; category:string; difficulty:string; topic?:Topic } // undefined topic mixes the category
 export interface Settings { lang: Lang; teams:number; rounds:Round[] } // teams=0 for individual
 export const standardRound=(mode:Regular,games?:GameConfig):Round=>({

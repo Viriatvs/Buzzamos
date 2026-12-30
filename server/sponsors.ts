@@ -10,13 +10,13 @@ import {inWindow,makeSpot,sponsorDefaults,type Report,type SponsorConfig,type Sp
 const flag=z.boolean(),name=z.string().trim().min(1).max(100)
 const int=(min:number,max=100)=>z.number().int().min(min).max(max)
 const date=z.union([z.literal(''),z.string().date()])
-const file=z.string().regex(/^[a-f0-9-]{36}\.(png|jpg|webp|mp4|webm|mp3|wav|ogg|m4a)$/)
+const file=z.string().regex(/^[a-f0-9-]{36}\.(png|jpg|gif|webp|mp4|webm|mp3|wav|ogg|m4a)$/)
 const config=z.object({
  enabled:flag,party:flag,solo:flag,debug:flag,presenter:flag,intro:flag,outro:flag,
  frequency:z.enum(['once','every','custom']),interval:int(2),limit:int(1),minimum:int(3),
  rounds:z.array(int(1)).max(100),imageSeconds:int(5,30),
  campaigns:z.array(z.object({
-  id:z.string().uuid(),name,media:file.regex(/\.(png|jpg|webp|mp4|webm)$/),
+  id:z.string().uuid(),name,media:file.regex(/\.(png|jpg|gif|webp|mp4|webm)$/),
   seconds:int(5,30),skip:int(0,10),sound:flag,active:flag,weight:int(1),
   lang:z.enum(['en','pt-PT','both']),start:date,end:date
  }).refine(c=>c.skip<=c.seconds&&(!c.end||c.start<=c.end))).max(100),

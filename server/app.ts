@@ -15,7 +15,7 @@ import { dirname, resolve } from "node:path"
 import { existsSync } from "node:fs"
 import express from "express"
 import { Server, type Socket } from "socket.io"
-import type { Cmd, Reply } from "../shared"
+import {gameHistoryPageSize,type Cmd,type Reply} from "../shared"
 import { addPlayer, advance, asHost, asPhone, command, createRoom, findByName, inPlay, nextWake, teamCounts, type Room } from "./engine"
 import { readBank } from "./content"
 import { digest, freshCode, reject, RuleError, secret } from "./config"
@@ -106,8 +106,8 @@ export async function makeApp(port=3000, file?:string, admission={create:60,look
   web.get('/api/game-history',async(req,res)=>{
     const page=Number(req.query.page??0)
     if(!Number.isSafeInteger(page)||page<0||page>1_000_000){res.sendStatus(400);return}
-    const rows=await db.gameHistory(page*50)
-    res.json({games:rows.slice(0,50),more:rows.length>50})
+    const rows=await db.gameHistory(page*gameHistoryPageSize)
+    res.json({games:rows.slice(0,gameHistoryPageSize),more:rows.length>gameHistoryPageSize})
   })
   web.use('/api/gabriel/:file',(req,res,next)=>{
     if(req.method==='GET'||req.method==='HEAD')next()

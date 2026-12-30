@@ -2,10 +2,31 @@ import {useEffect,useState} from 'react'
 import {makeSpot,mediaUrl,videoFile,type Campaign,type Report,type SponsorConfig,type Take} from '../sponsors'
 import {Presenter,usePresenters} from './Presenters'
 import SponsorBreak from './SponsorBreak'
+import SponsorRecorder from './SponsorRecorder'
 import './sponsorManager.css'
 
 const headers={'X-Sponsors':'1'}
 const url='/api/sponsors'
+function MediaDetails({file,pt}:{file:string,pt:boolean}){
+ const src=mediaUrl(file)
+ const [size,measure]=useState('')
+ const [bytes,count]=useState(0)
+ useEffect(()=>{
+  const controller=new AbortController()
+  fetch(src,{method:'HEAD',signal:controller.signal}).then(r=>{
+   if(r.ok)count(Number(r.headers.get('content-length')))
+  }).catch(()=>{})
+  return ()=>controller.abort()
+ },[src])
+ const failed=()=>measure(pt?'Não foi possível ler o ficheiro':'Cannot read this file')
+ return <p className="spotDetails">
+  {videoFile(file)?<video hidden preload="metadata" src={src} onError={failed}
+   onLoadedMetadata={({currentTarget:v})=>measure(v.videoWidth+' × '+v.videoHeight+' px')}/>:
+   <img hidden alt="" src={src} onError={failed} onLoad={({currentTarget:i})=>measure(i.naturalWidth+' × '+i.naturalHeight+' px')}/>}
+  {pt?'Ficheiro atual':'Current file'} · {file.split('.').pop()?.toUpperCase()}
+  {size&&' · '+size}{bytes>0&&' · '+(bytes>=1048576?(bytes/1048576).toFixed(2)+' MB':Math.ceil(bytes/1024)+' KB')}
+ </p>
+}
 export default function SponsorManager({pt}:{pt:boolean}){
  const t=(en:string,port:string)=>pt?port:en
  const people=usePresenters(false)
@@ -46,13 +67,16 @@ export default function SponsorManager({pt}:{pt:boolean}){
    const r=await fetch(url+'/upload?ext='+encodeURIComponent(ext),{method:'POST',headers:{...headers,'Content-Type':'application/octet-stream'},body:f})
    if(!r.ok)throw Error()
    done((await r.json()).file)
-  }catch{status(t('Upload failed. Check file type and 40 MB limit.','Erro de envio. Verifica o formato e limite de 40 MB.'))}finally{lock(false)}
+   return true
+  }catch{status(t('Upload failed. Check file type and 40 MB limit.','Erro de envio. Verifica o formato e limite de 40 MB.'));return false}finally{lock(false)}
  }
  const toggle=(key:'enabled'|'party'|'solo'|'debug'|'presenter'|'intro'|'outro',name:string)=>
   <label><input type="checkbox" checked={c[key]} onChange={()=>change({[key]:!c[key]})}/>{name}</label>
  const number=(label:string,value:number,onChange:(n:number)=>void,min=1,max=100)=>
   <label>{label}<input type="number" required min={min} max={max} value={value} onChange={e=>onChange(+e.target.value)}/></label>
  const person=people.current
+ const addTake=(f:File)=>upload(f,file=>change({takes:[...c.takes,{file,lang,line,presenter:person.name,campaign:campaign||undefined}]}))
+ const selected=c.campaigns.find(a=>a.id===campaign)
  if(preview){
   const close=()=>show(undefined)
   return <Presenter.Provider value={person}><div className="display sponsor">
@@ -81,6 +105,11 @@ export default function SponsorManager({pt}:{pt:boolean}){
     <p>{t('Each campaign runs at most once per game. Dates use UTC. Changes apply to new games.','Cada campanha aparece no máximo uma vez por jogo. Datas em UTC. Alterações válidas para novos jogos.')}</p>
    </section>
    <section><h2>{t('Campaigns','Campanhas')}</h2>
+    <p id="spotFormats">
+     {t('Recommended image or video size','Dimensões recomendadas para imagem ou vídeo')} <strong>1920 × 1080 px (16:9)</strong> · {t('Maximum 40 MB per file','Máximo de 40 MB por ficheiro')}<br/>
+     {t('Images','Imagens')} · JPG/JPEG, PNG, GIF ({t('including animated GIFs','incluindo GIF animado')}), WebP<br/>
+     {t('Video','Vídeo')} · MP4, WebM
+    </p>
     <button type="button" onClick={()=>change({campaigns:[...c.campaigns,{id:crypto.randomUUID(),name:'',media:'',seconds:c.imageSeconds,skip:5,sound:false,lang:'both',weight:1,active:true,start:'',end:''}]})}>+ {t('New sponsor','Novo patrocinador')}</button>
     {c.campaigns.map(a=>{
      const edit=(patch:Partial<Campaign>)=>change({campaigns:c.campaigns.map(b=>b===a?{...a,...patch}:b)})
@@ -93,13 +122,14 @@ export default function SponsorManager({pt}:{pt:boolean}){
        </select>
        {number(t('Weight','Peso'),a.weight,weight=>edit({weight}))}
       </div>
-      <div><label>{t('Media','Anúncio')}<input type="file" accept=".jpg,.jpeg,.png,.webp,.mp4,.webm" required={!a.media} onChange={e=>{
+      <div><label>{t('Media','Anúncio')}<input type="file" aria-describedby="spotFormats" accept=".jpg,.jpeg,.png,.gif,.webp,.mp4,.webm" required={!a.media} onChange={e=>{
        const f=e.target.files?.[0]
        if(f)void upload(f,media=>edit({media,seconds:videoFile(media)?15:c.imageSeconds}))
       }}/></label>
        {a.media&&<button type="button" onClick={()=>{back(undefined);if(a.lang!=='both')language(a.lang);show(a)}}>{t('Preview','Pré-visualizar')}</button>}
        {videoFile(a.media)&&<label><input type="checkbox" checked={a.sound} onChange={()=>edit({sound:!a.sound})}/>{t('Video sound','Som do vídeo')}</label>}
       </div>
+      {a.media&&<MediaDetails key={a.media} file={a.media} pt={pt}/>}
       <div>{number(t('Duration (s)','Duração (s)'),a.seconds,seconds=>edit({seconds}),5,30)}
        {number(t('Skip after (s)','Saltar após (s)'),a.skip,skip=>edit({skip}),0,Math.min(10,a.seconds))}
        <label>{t('Start','Início')}<input type="date" value={a.start} onChange={e=>edit({start:e.target.value})}/></label>
@@ -114,7 +144,7 @@ export default function SponsorManager({pt}:{pt:boolean}){
     })}
    </section>
    <section><h2>{t('Sponsor audio','Áudio de patrocínio')}</h2>
-    <p>{t('Preview uses this presenter. Upload alternate takes here. Without a matching clip the browser reads the line.','A pré-visualização usa este apresentador. Envia gravações alternativas aqui. Sem gravação, o navegador lê a frase.')}</p>
+    <p>{t('Choose the presenter, language, campaign and line. Record or upload a take, then save. Without a matching clip the browser reads the line.','Escolhe o apresentador, idioma, campanha e frase. Grava ou envia uma versão e guarda. Sem gravação, o navegador lê a frase.')}</p>
     <div>
      <button type="button" onClick={()=>people.cycle(1)}>{person.name} →</button>
      <select aria-label="Language" value={lang} onChange={e=>language(e.target.value as Take['lang'])}><option value="en">EN</option><option value="pt-PT">PT</option></select>
@@ -122,9 +152,13 @@ export default function SponsorManager({pt}:{pt:boolean}){
      <select aria-label="Line" value={line} onChange={e=>selectLine(e.target.value as Take['line'])}>
       <option value="intro">{t('Intro','Introdução')}</option><option value="return">{t('Return','Regresso')} (1.6s)</option><option value="skip">{t('Skip','Saltar')} (1.6s)</option>
      </select>
+    </div>
+    <div>
+     <SponsorRecorder pt={pt} add={addTake} limit={line==='intro'?selected?.seconds??30:1.6}
+      label={[person.name,lang,selected?.name||t('All sponsors','Todos'),line==='intro'?t('Intro','Introdução'):line==='return'?t('Return','Regresso'):t('Skip','Saltar')].join(' · ')}/>
      <input aria-label="Audio" type="file" accept=".wav,.mp3,.ogg,.m4a,.webm" onChange={e=>{
       const f=e.target.files?.[0]
-      if(f)void upload(f,file=>change({takes:[...c.takes,{file,lang,line,presenter:person.name,campaign:campaign||undefined}]}))
+      if(f)void addTake(f)
       e.target.value=''
      }}/>
     </div>

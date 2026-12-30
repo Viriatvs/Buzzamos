@@ -1,6 +1,56 @@
-import {useEffect,useState} from 'react'
-import {ArrowLeft,RefreshCw} from 'lucide-react'
-import {modeName,modes,type GameRecord,type Lang} from '../shared'
+import {useEffect,useId,useLayoutEffect,useRef,useState} from 'react'
+import {ArrowLeft,RefreshCw,Trophy,Users} from 'lucide-react'
+import {gameHistoryPageSize,modeName,modes,type GameRecord,type Lang} from '../shared'
+
+function PlayerScores({game,lang}:{game:GameRecord;lang:Lang}){
+ const [open,show]=useState(false)
+ const id=useId()
+ const button=useRef<HTMLButtonElement>(null)
+ const panel=useRef<HTMLDivElement>(null)
+ const pt=lang==='pt-PT'
+ useLayoutEffect(()=>{
+  const anchor=button.current,box=panel.current
+  if(!open||!anchor||!box)return
+  const position=()=>{
+   const r=anchor.getBoundingClientRect()
+   const above=r.top>innerHeight-r.bottom
+   box.style.maxHeight=Math.max(0,(above?r.top:innerHeight-r.bottom)-8)+'px'
+   box.style.left=Math.max(8,Math.min(innerWidth-box.offsetWidth-8,r.right-box.offsetWidth))+'px'
+   box.style.top=(above?r.top-box.offsetHeight:r.bottom)+'px'
+  }
+  position()
+  const dismiss=(e:Event)=>{
+   if(!(e.target instanceof Node)||(!box.contains(e.target)&&!anchor.contains(e.target)))show(false)
+  }
+  function escape(e:KeyboardEvent){if(e.key==='Escape')show(false)}
+  window.addEventListener('keydown',escape)
+  window.addEventListener('pointerdown',dismiss)
+  window.addEventListener('scroll',dismiss,true)
+  window.addEventListener('resize',position)
+  return ()=>{
+   window.removeEventListener('keydown',escape)
+   window.removeEventListener('pointerdown',dismiss)
+   window.removeEventListener('scroll',dismiss,true)
+   window.removeEventListener('resize',position)
+  }
+ },[open])
+ if(!game.scores?.length)return <>{game.players}</>
+ return <div className="historyPlayers" onMouseLeave={()=>show(false)}
+  onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))show(false)}}>
+  <button ref={button} aria-expanded={open} aria-controls={open?id:undefined}
+   aria-label={(pt?'Jogadores':'Players')+' · '+game.players+' · '+game.code}
+   onMouseEnter={()=>show(true)} onFocus={()=>show(true)} onClick={()=>show(true)}>
+   <Users size={16}/>{game.players}
+  </button>
+  {open&&<div className="historyScores" ref={panel} id={id} role="region" aria-label={pt?'Pontuações':'Player scores'} tabIndex={0}>
+   <strong>{game.code} · {pt?'Pontuações':'Player scores'}</strong>
+   <ol>{game.scores.map(({name,score},i)=><li key={i}>
+    {i===0?<Trophy size={17} aria-label={pt?'Melhor pontuação':'Top score'}/>:<span>{i+1}</span>}
+    <span>{name}</span><b>{score.toLocaleString(lang)} pts</b>
+   </li>)}</ol>
+  </div>}
+ </div>
+}
 
 function elapsed(ms:number){
  const seconds=Math.floor(ms/1000)
@@ -43,13 +93,13 @@ export default function GameHistory({lang}:{lang:Lang}){
    </tr></thead><tbody>
     {data.games.map((game,i)=><tr key={i}>
      <td><strong>{game.code}</strong><small>{game.modes.map(m=>m==='final'||Object.hasOwn(modes,m)?modeName(m,lang!=='en'):m).join(' · ')}</small></td>
-     <td>{dates.format(game.startedAt)}</td><td>{elapsed(game.duration)}</td><td>{game.players}</td><td>{location(game.origin)}</td>
+     <td>{dates.format(game.startedAt)}</td><td>{elapsed(game.duration)}</td><td><PlayerScores game={game} lang={lang}/></td><td>{location(game.origin)}</td>
     </tr>)}
    </tbody></table>
   </div>)}
   {data&&(data.page>0||data.more)&&<div className="libactions">
    <button disabled={busy||!data.page} onClick={()=>load(data.page-1)}>{t('Newer','Mais recentes')}</button>
-   <span>{data.page+1}</span>
+   <span>{t('Page','Página')} {data.page+1} · {data.page*gameHistoryPageSize+1}–{data.page*gameHistoryPageSize+data.games.length}</span>
    <button disabled={busy||!data.more} onClick={()=>load(data.page+1)}>{t('Older','Mais antigas')}</button>
   </div>}
  </div></main>

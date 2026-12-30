@@ -27,9 +27,9 @@ The default limit is 100 rooms. When full or under sustained load, new hosts see
 
 ## Sponsor breaks
 
-Open **Admin → Sponsors**, add a campaign, upload an image (PNG, JPEG or WebP) or video (MP4 or WebM), and preview it. Each upload is limited to 40 MB. Check **Enabled** and save to include breaks in new games. By default, games with at least three regular rounds get one break near the midpoint. The host can skip after five seconds. Video duration sets an upper limit and playback ends early if the video finishes.
+Open **Admin → Sponsors**, add a campaign, upload an image (JPG/JPEG, PNG, GIF or WebP) or video (MP4 or WebM), and preview it. Animated GIFs are supported. For the best fit, use 1920 × 1080 pixels (16:9). Each upload is limited to 40 MB. The editor shows the uploaded file's format, dimensions and size. Check **Enabled** and save to include breaks in new games. By default, games with at least three regular rounds get one break near the midpoint. The host can skip after five seconds. Video duration sets an upper limit and playback ends early if the video finishes.
 
-In **Sponsor audio**, choose the presenter, game language, campaign and line. Upload MP3, WAV, OGG, M4A or WebM clips. Keep return and skip lines under 1.6 seconds. Campaign recordings take priority over generic sponsor recordings. If neither exists, the display uses browser speech synthesis when available. Sponsor files stay separate from the voice packs.
+In **Sponsor audio**, choose the presenter, game language, campaign and line. On HTTPS or localhost, select **Record**, allow microphone access and press **Stop** when finished. Listen to the take, then choose **Record again** or **Use recording**. The latter uploads the clip. Select **Save** to apply it to new games. You can also upload MP3, WAV, OGG, M4A or WebM clips. Keep return and skip lines under 1.6 seconds. Campaign recordings take priority over generic sponsor recordings. If neither exists, the display uses browser speech synthesis when available. Sponsor files stay separate from the voice packs.
 
 Campaigns are selected at game start. Dates are inclusive in UTC. Each campaign can appear once per game. Higher weights increase selection probability. Reports count server-side breaks and estimated connected players, not verified video views. Debug games and previews are excluded.
 

@@ -1,7 +1,7 @@
 import { mkdirSync } from "node:fs"
 import { dirname } from "node:path"
 import { standings, type Room } from "./engine"
-import type { HistoryItem, Settings, GameRecord } from "../shared"
+import {gameHistoryPageSize,type HistoryItem,type Settings,type GameRecord} from "../shared"
 import type { Bank } from "./content"
 
 import {usageStore,usageChanges,postgresSQL} from './usage'
@@ -27,8 +27,10 @@ function summary(r:Room):HistoryItem {
 function gameRecord(row:Record<string,unknown>):GameRecord {
   const startedAt=Number(row.started)
   const rounds:Settings['rounds']=JSON.parse(String(row.rounds??'[]'))
+  const players:HistoryItem['players']=JSON.parse(String(row.players??'[]'))
+  const scores=players.sort((a,b)=>b.score-a.score||a.rank-b.rank).map(({name,score})=>({name,score}))
   return {code:String(row.code),startedAt,duration:Math.max(0,Number(row.finished)-startedAt),
-    players:Number(row.players),origin:typeof row.origin==='string'?row.origin:null,
+    players:scores.length,scores,origin:typeof row.origin==='string'?row.origin:null,
     modes:rounds.map(round=>round.mode)}
 }
 function transcript(r:Room) {
@@ -66,9 +68,9 @@ async function sqlite(bank:Bank, file:string):Promise<Store> {
   const archive=db.prepare("INSERT OR IGNORE INTO result VALUES(?,?,?,?,?)")
   const history=db.prepare("SELECT summary FROM result WHERE host=? AND ended>=? ORDER BY ended DESC LIMIT 50")
   const games=db.prepare(`SELECT summary->>'$.code' AS code,log->>'$.startedAt' AS started,
-    ended AS finished,json_array_length(summary,'$.players') AS players,
+    ended AS finished,summary->>'$.players' AS players,
     log->>'$.origin' AS origin,log->>'$.settings.rounds' AS rounds
-    FROM result WHERE ended>=? ORDER BY ended DESC,id DESC LIMIT 51 OFFSET ?`)
+    FROM result WHERE ended>=? ORDER BY ended DESC,id DESC LIMIT ? OFFSET ?`)
   // Commands within a room are serialized. Share the disk sync across
   // independent rooms, and acknowledge only after the outer COMMIT.
   type Pending={r:Room;previous:Room;done:()=>void;fail:(error:unknown)=>void}
@@ -110,7 +112,7 @@ async function sqlite(bank:Bank, file:string):Promise<Store> {
       })
     },
     async history(owner) {return history.all(owner,recent()).map(row=>JSON.parse(String(row.summary)))},
-    async gameHistory(offset){return games.all(recent(),offset).map(gameRecord)},
+    async gameHistory(offset){return games.all(recent(),gameHistoryPageSize+1,offset).map(gameRecord)},
     async close() {db.close()},
   }
 }
@@ -161,9 +163,9 @@ async function postgres(bank:Bank):Promise<Store> {
     async gameHistory(offset){
       const rows=await db.$queryRaw<Record<string,unknown>[]>`SELECT summary->>'code' AS code,
         log->>'startedAt' AS started,log->>'finishedAt' AS finished,
-        jsonb_array_length(summary->'players') AS players,log->>'origin' AS origin,
+        summary->>'players' AS players,log->>'origin' AS origin,
         log->'settings'->>'rounds' AS rounds FROM "MatchResult"
-        WHERE "endedAt">=${new Date(recent())} ORDER BY "endedAt" DESC,id DESC LIMIT 51 OFFSET ${offset}`
+        WHERE "endedAt">=${new Date(recent())} ORDER BY "endedAt" DESC,id DESC LIMIT ${gameHistoryPageSize+1} OFFSET ${offset}`
       return rows.map(gameRecord)
     },
     async history(host) {
