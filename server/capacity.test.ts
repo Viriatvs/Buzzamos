@@ -78,6 +78,24 @@ async function makeTestProxy(t:import('node:test').TestContext){
   t.after(async()=>{proxy.close();await app.close()})
   return url
 }
+test('invalid optional contributor settings keep the game online without granting partial access',async t=>{
+  const users=[{name:'writer',role:'questions',password},{name:'actor',role:'voices',password:'short'}]
+  for(const config of ['[bad JSON',JSON.stringify(users)]){
+    await t.test(config.startsWith('[bad')?'invalid JSON':'invalid second account',async t=>{
+      const {url}=await fixture(t,{BUZZ_CONTRIBUTORS:config})
+      assert.equal((await fetch(url+'/health')).status,200)
+      const session=(Authorization:string)=>fetch(url+'/api/admin/session',{headers:{Authorization}})
+      assert.equal((await session('')).status,401)
+      assert.equal((await session('Basic '+Buffer.from('writer:'+password).toString('base64'))).status,401)
+      assert.equal((await session(auth)).status,200)
+    })
+  }
+})
+test('contributors cannot enable administration without a valid admin password',async t=>{
+  const {url}=await fixture(t,{BUZZ_ADMIN_PASSWORD:'',BUZZ_CONTRIBUTORS:JSON.stringify([{name:'writer',role:'questions',password}])})
+  assert.equal((await fetch(url+'/health')).status,200)
+  assert.equal((await fetch(url+'/api/admin/session')).status,503)
+})
 test('contributors can edit only their own content and cannot change admin settings',async t=>{
   const users=['writer','writer2','actor','actor2'].map(name=>({name,password,role:name.startsWith('w')?'questions':'voices'}))
   const {url}=await fixture(t,{BUZZ_CONTRIBUTORS:JSON.stringify(users)})

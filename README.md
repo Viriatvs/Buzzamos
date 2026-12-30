@@ -50,6 +50,8 @@ BUZZ_CONTRIBUTORS='[{"name":"writer","role":"questions","password":"<writer>"},{
 
 Usernames are case-sensitive and identify owners. Keep them stable when rotating passwords. Remove an account to revoke access and avoid reusing its username for someone else. The admin retains full access, including to all pre-existing content. Leave `BUZZ_CONTRIBUTORS` empty to disable contributor logins.
 
+If contributor settings are invalid, the game still starts and all contributor logins stay disabled. A valid admin password continues to work. Check `docker logs --tail 60 buzzamos-game-1` for the configuration warning. Entry numbers start at 1. Correct the private `.env` file and recreate the game container to reload the settings. Keep passwords and the full JSON out of support messages.
+
 In **Host**, choose **Default presenter** and **Save defaults**. A changed default takes precedence over a previous browser choice when the game next loads. Players can still cycle through hosts.
 
 Compose initializes the `admin_content` volume from the packaged library, recordings, host and game settings on first use. Back up this volume alongside PostgreSQL. Rebuilding the image preserves these edits and does not replace them with repository changes.

@@ -25,16 +25,31 @@ export function adminAccess(){
   const expected=password&&password.trim().length>=16?credential('admin',password):null
   const accounts:{name:string;role:Role;digest:Buffer}[]=[]
   if(expected)accounts.push({name:'admin',role:'admin',digest:expected})
-  if(process.env.BUZZ_CONTRIBUTORS){
+  const contributors=process.env.BUZZ_CONTRIBUTORS?.trim()
+  if(contributors){
+    // Validate the entire list before enabling any account. Never log the input.
+    const pending:typeof accounts=[]
+    const names=new Set(['admin'])
+    let problem='expected a JSON array'
     try{
-      const users=JSON.parse(process.env.BUZZ_CONTRIBUTORS)
-      if(!expected||!Array.isArray(users))throw Error()
-      for(const {name,role,password:secret} of users){
-        if(typeof name!=='string'||!/^\w[\w.-]{0,63}$/.test(name)||accounts.some(a=>a.name===name)||
-          !['questions','voices'].includes(role)||typeof secret!=='string'||secret.trim().length<16)throw Error()
-        accounts.push({name,role,digest:credential(name,secret)})
+      const users=JSON.parse(contributors)
+      if(!Array.isArray(users))throw Error()
+      problem='BUZZ_ADMIN_PASSWORD must have at least 16 characters'
+      if(!expected)throw Error()
+      for(const [index,entry] of users.entries()){
+        const label='entry '+(index+1)
+        const {name,role,password:secret}=entry??{}
+        problem=label+' needs a valid, unique name other than admin'
+        if(typeof name!=='string'||!/^\w[\w.-]{0,63}$/.test(name)||names.has(name))throw Error()
+        names.add(name)
+        problem=label+' role must be questions or voices'
+        if(role!=='questions'&&role!=='voices')throw Error()
+        problem=label+' password must have at least 16 characters'
+        if(typeof secret!=='string'||secret.trim().length<16)throw Error()
+        pending.push({name,role,digest:credential(name,secret)})
       }
-    }catch{throw Error('Check BUZZ_CONTRIBUTORS and BUZZ_ADMIN_PASSWORD. See README for the required format.')}
+      accounts.push(...pending)
+    }catch{console.warn('Contributor logins disabled. Check BUZZ_CONTRIBUTORS — '+problem+'.')}
   }
   const url=process.env.PUBLIC_URL?new URL(process.env.PUBLIC_URL):null
   const attempts=new Map<string,{until:number;failures:number}>()
@@ -46,7 +61,7 @@ export function adminAccess(){
   const guard:express.RequestHandler=(req,res,next)=>{
     const local=localAdmin(req)
     res.set({'Cache-Control':'no-store','X-Frame-Options':'DENY','X-Content-Type-Options':'nosniff'})
-    if(local&&!password&&!req.originalUrl.toLowerCase().startsWith('/admin/capacity')){next();return}
+    if(local&&!password&&!contributors&&!req.originalUrl.toLowerCase().startsWith('/admin/capacity')){next();return}
     if(!local&&!online(req)){res.sendStatus(req.originalUrl.toLowerCase().startsWith('/api/')?403:404);return}
     if(!local&&(req.headers.origin||!['GET','HEAD'].includes(req.method))&&req.headers.origin!==url?.origin){
       res.sendStatus(403);return
