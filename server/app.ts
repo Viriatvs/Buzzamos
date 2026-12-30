@@ -1,10 +1,11 @@
 import {capacity} from './capacity'
 import {adminAccess} from './adminAccess'
 import {mountMonitor} from './monitor'
-import {clientAddress} from './clientAddress'
+import {clientAddress,hostOrigin} from './clientAddress'
 import {pictures} from './pictures'
 import {ballot,socialIds} from './ballots'
 import {mountLibrary} from './library'
+import {mountBubbles} from './bubbles'
 import {mountGameConfig} from './gameConfig'
 import {mountGabriel} from './gabriel'
 import {adminPages,localAdmin,oldHostPages} from './localAdmin'
@@ -100,7 +101,13 @@ export async function makeApp(port=3000, file?:string, admission={create:60,look
   const contentRoot=(file??process.env.BUZZ_DB)===':memory:'?null:file?dirname(file):resolve(process.env.BUZZ_CONTENT_DIR||'data')
   const requireAdmin=adminAccess()
   web.use([...adminPages,...oldHostPages,'/admin-assets','/Buzzamos-Creator.zip',
-    '/api/library','/api/game_config','/api/rotation','/api/host'],requireAdmin)
+    '/api/library','/api/game_config','/api/rotation','/api/host','/api/game-history'],requireAdmin)
+  web.get('/api/game-history',async(req,res)=>{
+    const page=Number(req.query.page??0)
+    if(!Number.isSafeInteger(page)||page<0||page>1_000_000){res.sendStatus(400);return}
+    const rows=await db.gameHistory(page*50)
+    res.json({games:rows.slice(0,50),more:rows.length>50})
+  })
   web.use('/api/gabriel/:file',(req,res,next)=>{
     if(req.method==='GET'||req.method==='HEAD')next()
     else requireAdmin(req,res,next)
@@ -119,6 +126,7 @@ export async function makeApp(port=3000, file?:string, admission={create:60,look
     }
     return {players,hosts}
   })
+  mountBubbles(web,contentRoot,requireAdmin)
   mountGabriel(web,contentRoot)
   const gameConfig=mountGameConfig(web,contentRoot,bank)
   web.get("/health",(_req,res)=>{res.json({ok:true})})
@@ -376,6 +384,7 @@ export async function makeApp(port=3000, file?:string, admission={create:60,look
       const active=requireSession(cell,s)
       if(cmd.type==='start'&&active.id===null&&r.phase==='lobby'&&!r.debug)r.rotation=await db.rotation(r.host)
       command(r,active.id,cmd,bank,now)
+      if(cmd.type==='start')r.hostOrigin=hostOrigin(s.request)
       await commit(cell,r,cmd.type==="kick" ? ()=>detach(cell,cmd.id,true) : undefined)
       return {ok:true}
     })

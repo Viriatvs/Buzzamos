@@ -1,4 +1,4 @@
-import {clientAddress} from './clientAddress'
+import {clientAddress,hostOrigin} from './clientAddress'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {once} from 'node:events'
@@ -127,7 +127,12 @@ test('player addresses require explicit private proxy mode and a valid forwarded
     host:'buzzamos.party','x-forwarded-proto':'https','x-real-ip':'203.0.113.8'
   }} as unknown as import('node:http').IncomingMessage
   assert.equal(clientAddress(req),'172.20.0.2')
+  req.headers['x-host-country']='PT'
+  assert.equal(hostOrigin(req),null)
   process.env.BUZZ_PRIVATE_NGINX='1'
+  assert.equal(hostOrigin(req),'PT')
+  req.headers['x-host-country']='XX'
+  assert.equal(hostOrigin(req),null)
   assert.equal(clientAddress(req),'203.0.113.8')
   req.headers['x-real-ip']='2001:db8::8'
   assert.equal(clientAddress(req),'2001:db8::8')

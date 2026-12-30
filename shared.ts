@@ -253,6 +253,17 @@ export interface SampleQuestion {
 }
 export type Target={id:string;name:string;avatar:string}
 export type Phase = "category"|"bet"|"target"|"vote"|"lobby" | "intro" | "preview" | "answer" | "reveal" | "standings" | "podium" | "exhausted" | "ended"
+export const bubbleLimit=20,phraseLimit=36
+export const coffeeURL='https://buymeacoffee.com/mauzinni'
+export type BubblePhrase={text:string;url?:string}
+export type BubbleSettings={enabled:boolean;en:BubblePhrase[];'pt-PT':BubblePhrase[]}
+export function validBubbleURL(value:string){
+ try{
+  const url=new URL(value)
+  return /^https?:\/\//i.test(value)&&!url.username&&!url.password&&value.length<=2048
+ }catch{return false}
+}
+export type GameRecord={code:string;startedAt:number;duration:number;players:number;origin:string|null;modes:Mode[]}
 export interface Round { mode: Regular; count:number; seconds:number; category:string; difficulty:string; topic?:Topic } // undefined topic mixes the category
 export interface Settings { lang: Lang; teams:number; rounds:Round[] } // teams=0 for individual
 export const standardRound=(mode:Regular,games?:GameConfig):Round=>({

@@ -54,6 +54,7 @@ export interface Room {
   host:string
   hostGoneAt:number|null
   gameId:string
+  hostOrigin?:string|null
   startedAt:number
   finishedAt:number|null
   settings:Settings

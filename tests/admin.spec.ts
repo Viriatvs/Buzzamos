@@ -18,7 +18,7 @@ test('Admin links to each local tool and keeps old Host bookmarks working',async
  await page.getByRole('link',{name:'Admin'}).click()
  await expect(page.getByRole('heading',{name:'Admin'})).toBeVisible()
  await page.screenshot({path:info.outputPath('admin.png')})
- for(const [name,title] of [['Host','Host'],['Library','Question library'],['Import','Import'],['Game config','Game config']]){
+ for(const [name,title] of [['Game history','Game history'],['Host','Host'],['Library','Question library'],['Import','Import'],['Game config','Game config']]){
   await page.getByRole('link',{name,exact:true}).click()
   await expect(page.getByRole('heading',{name:title,exact:true})).toBeVisible()
   if(name==='Host')await expect(page.locator('.studioPortrait')).toHaveCSS('width','104px')
@@ -444,4 +444,52 @@ test('Question rotation is configurable from Admin',async({page})=>{
  await expect(page.locator('tbody tr').first()).toContainText('Picture ·')
  await page.setViewportSize({width:360,height:740})
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(360)
+})
+
+test('Game history shows elapsed time and host country',async({page})=>{
+ await page.route('**/api/game-history?*',route=>route.fulfill({json:{more:false,games:[
+  {code:'ABCD',startedAt:1700000000000,duration:3723000,players:4,modes:['point'],origin:'PT'},
+  {code:'EFGH',startedAt:1699990000000,duration:55000,players:1,modes:['speed'],origin:null}
+ ]}}))
+ await page.goto('/game-history')
+ const row=page.getByRole('row').filter({hasText:'ABCD'})
+ await expect(row).toContainText('01:02:03')
+ await expect(row).toContainText('Portugal')
+ await expect(row).toContainText('Point Builder')
+ await expect(page.getByText('Unknown')).toBeVisible()
+})
+
+test('Speech bubble saves, rotates and can be hidden',async({page,request},info)=>{
+ const db=info.outputPath('messages.db')
+ let game=await start(db)
+ try{
+  await page.goto(game.origin+'/admin')
+  await page.getByRole('link',{name:'Speech bubble'}).click()
+  await expect(page.getByLabel('English URL 1')).toHaveValue('https://buymeacoffee.com/mauzinni')
+  await page.getByLabel('English 1').fill('Welcome!')
+  await page.getByLabel('English URL 1').fill('https://example.org/welcome')
+  await page.getByLabel('Português 1').fill('Olá!')
+  await page.getByRole('button',{name:'Save'}).click()
+  await expect(page.getByRole('status')).toContainText('Saved')
+  await game.close()
+  game=await start(db)
+  await page.goto(game.origin)
+  const bubble=page.locator('.homeBubble')
+  await expect(bubble).toHaveText('Welcome!')
+  await expect(bubble.getByRole('link')).toHaveAttribute('href','https://example.org/welcome')
+  await expect(bubble.getByRole('link')).toHaveAttribute('target','_blank')
+  await expect(bubble).toHaveText('New questions added!',{timeout:10000})
+  await expect(bubble.getByRole('link')).toHaveCount(0)
+  for(const [width,height] of [[1366,768],[390,844],[900,900],[1842,887]]){
+   await page.setViewportSize({width,height})
+   await page.waitForTimeout(600)
+   await page.screenshot({path:info.outputPath('bubble'+width+'.jpg')})
+  }
+  await page.goto(game.origin+'/bubbles')
+  await page.getByRole('checkbox').uncheck()
+  await page.getByRole('button',{name:'Save'}).click()
+  await expect(page.getByRole('status')).toContainText('Saved')
+  expect(await (await request.get(game.origin+'/api/bubbles')).json()).toEqual({enabled:false,en:[],'pt-PT':[]})
+  expect((await request.get(game.origin+'/api/admin/bubbles',{headers:{'x-forwarded-for':'10.0.0.1'}})).status()).toBe(403)
+ }finally{await game.close()}
 })

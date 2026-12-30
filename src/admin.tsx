@@ -1,6 +1,6 @@
 import {useState} from 'react'
 import {createRoot} from 'react-dom/client'
-import {ArrowLeft,ArrowRight,ChartColumn,BookOpen,FileArchive,Gamepad2,Mic,Monitor} from 'lucide-react'
+import {ArrowLeft,ArrowRight,ChartColumn,BookOpen,FileArchive,Gamepad2,History,MessageCircle,Mic,Monitor} from 'lucide-react'
 import '@fontsource/outfit/latin-500.css'
 import '@fontsource/outfit/latin-700.css'
 import '@fontsource/outfit/latin-900.css'
@@ -14,6 +14,8 @@ import Host from './HostStudio'
 import Library from './Library'
 import ImportPage from './ImportPage'
 import GameConfig from './GameConfig'
+import GameHistory from './GameHistory'
+import BubbleEditor from './BubbleEditor'
 import Rotation from './Rotation'
 
 const initial=localStorage.getItem('lang')==='pt-PT'?'pt-PT':'en'
@@ -25,6 +27,8 @@ function Admin(){
  const t=(en:string,port:string)=>pt?port:en
  const pages=[
   {href:'/admin/capacity/',Icon:Monitor,name:t('Server capacity','Capacidade do servidor'),description:t('Monitor rooms, waiting groups and server health. Password required.','Vê as salas, a fila e o estado do servidor. Requer palavra-passe.')},
+  {href:'/game-history',Icon:History,name:t('Game history','Histórico de partidas'),description:t('See completed games, duration and host location.','Consulta as partidas concluídas, a duração e a localização do anfitrião.')},
+  {href:'/bubbles',Icon:MessageCircle,name:t('Speech bubble','Balão de fala'),description:t('Edit the messages shown beside the presenter on the home screen.','Edita as mensagens do apresentador no ecrã inicial.')},
   {href:'/host',Icon:Mic,name:t('Host','Apresentador'),description:t('Choose a presenter, set voices and record phrases.','Escolhe o apresentador, configura as vozes e grava frases.')},
   {href:'/library',Icon:BookOpen,name:t('Library','Biblioteca'),description:t('Edit questions, pictures and categories.','Edita perguntas, imagens e categorias.')},
   {href:'/import',Icon:FileArchive,name:t('Import','Importar'),description:t('Download Creator or review and import a ZIP.','Descarrega o Creator ou revê e importa um ZIP.')},
@@ -67,6 +71,12 @@ async function render(){
  }else if(route==='/import'){
   document.title='Import · Buzz’a-mos'
   root.render(<ImportPage initial={initial}/>)
+ }else if(route==='/bubbles'){
+  document.title=initial==='en'?'Speech bubble':'Balão de fala'
+  root.render(<BubbleEditor lang={initial}/>)
+ }else if(route==='/game-history'){
+  document.title=initial==='en'?'Game history':'Histórico de partidas'
+  root.render(<GameHistory lang={initial}/>)
  }else if(route==='/rotation'){
   document.title=initial==='en'?'Question rotation':'Rotação de perguntas'
   root.render(<Rotation lang={initial}/>)

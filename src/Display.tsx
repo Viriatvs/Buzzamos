@@ -1,3 +1,4 @@
+import HomeBubble from './Bubble'
 import {CoffeeFooter,Support,supportLine} from './Support'
 import {reactionPicker} from './reactions'
 import {Commentator,reaction} from './Commentator'
@@ -42,6 +43,7 @@ function Home({pt,create,busy,people}:{pt:boolean;create:(solo:boolean)=>void;bu
    <button className="arc" onClick={()=>location.assign('/join')}><Smartphone/>{pt?'Entrar na sala':'Join room'}</button>
    <a className="guideLink" href="/modes"><BookOpen aria-hidden/>{pt?'Modos de jogo':'Game modes'}</a>
   </div>
+  <HomeBubble pt={pt}/>
   <div className="sidekick"><Cabinet/></div><div className="frontman"><Gabriel pose="present"/><PresenterPicker pt={pt} {...people}/></div>
  </main>
 }

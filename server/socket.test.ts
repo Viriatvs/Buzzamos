@@ -176,6 +176,13 @@ test("Live sockets, recovery, isolation, final, private history and replay",{tim
   assert.deepEqual(screen.host.players.map(p=>p.rank),[1,2])
   const history=await screen.send({type:"history",hostToken:hostToken!})
   assert.equal(history.history?.[0].players[0].name,"Ana")
+  const games=await (await fetch(site.url+'/api/game-history')).json()
+  assert.equal(games.games.length,1)
+  const [game]=games.games
+  assert.ok(game.startedAt>0&&game.duration>0)
+  assert.equal(game.startedAt+game.duration,Date.parse(history.history![0].date))
+  assert.deepEqual(game,{code,startedAt:game.startedAt,duration:game.duration,players:2,origin:'local',modes:[settings.rounds[0].mode]})
+  assert.equal((await fetch(site.url+'/api/game-history',{headers:{'x-forwarded-for':'10.0.0.1'}})).status,403)
   assert.equal((await other.send({type:"history",hostToken:otherRoom.token!})).history?.length,0)
   await screen.send({type:"replay",phaseId:screen.host.phaseId})
   assert.equal(screen.host.remaining,bank.size-2)

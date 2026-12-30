@@ -44,3 +44,9 @@
 .rotation .libfilters input[type=checkbox]{accent-color:var(--mint);width:18px;height:18px;flex:none}
 .rotation form label:not(.librow){display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:16px}
 .rotation form input[type=number]{width:85px}
+.bubbleFields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:22px;margin-top:24px}
+.bubbleFields fieldset{margin:12px 0;padding:10px;border:1px solid var(--line);border-radius:14px;min-width:0}
+.bubbleFields fieldset button{font-size:14px;margin:8px 0 0 auto;padding:5px 9px}
+.bubbleFields fieldset input{display:block;width:100%;border:1px solid var(--line);border-radius:10px;background:#1a0d39;padding:12px;margin-top:10px;font:inherit;line-height:1.6;resize:vertical}
+.bubbleFields .comicBubble{max-width:270px;margin:10px auto}
+.bubbleFields button{margin:auto}

@@ -1,0 +1,14 @@
+.comicBubble{position:relative;width:100%;aspect-ratio:1.75;color:#240938;filter:drop-shadow(0 .19em 0 #210938);transform-origin:90% 92%;animation:bubblePop .48s both}
+.comicBubble svg{position:absolute;inset:0;width:100%;height:100%}
+.comicBubble strong{position:absolute;inset:12% 12% 27%;display:grid;grid-template-columns:minmax(0,1fr);align-content:safe center;text-align:center;text-wrap:balance;overflow-wrap:anywhere;font:900 1em/1.04 Outfit,sans-serif;letter-spacing:-.025em}
+.homeBubble{position:absolute;pointer-events:none;left:65%;top:49%;width:13%;animation:bubbleFloat 3s ease-in-out infinite}
+.homeBubble a{display:block;pointer-events:auto;border-radius:50%;text-decoration:none}
+.homeBubble:is(:hover,:focus-within){animation-play-state:paused}
+.homeBubble a:is(:hover,:focus-visible) strong{text-decoration:underline}
+.display.start .home:has(.homeBubble) .frontman{right:3%}
+@keyframes bubblePop{0%{opacity:0;transform:scale(.3) rotate(9deg)}65%{opacity:1;transform:scale(1.06) rotate(-3deg)}100%{transform:scale(1)}}
+@keyframes bubbleFloat{50%{transform:translateY(-4%) rotate(-2deg)}}
+@media(min-aspect-ratio:2/1){.homeBubble{left:64%;top:49%;width:min(16vw,35vh)}}
+@media(max-aspect-ratio:5/4){.homeBubble{left:auto;right:9%;top:auto;bottom:min(54%,calc(12% + 34vw));width:20%}}
+@media(max-aspect-ratio:4/5){.homeBubble{left:27%;bottom:20%;width:39%}}
+@media(prefers-reduced-motion:reduce){.comicBubble,.homeBubble{animation:none}}

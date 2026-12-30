@@ -5,8 +5,9 @@ import {Gabriel} from './Art'
 import {PresenterName} from './Presenters'
 import './support.css'
 
-const address='buymeacoffee.com/mauzinni'
-const url='https://'+address
+import {coffeeURL as url} from '../shared'
+const address=url.slice('https://'.length)
+
 const external={href:url,target:'_blank',rel:'noopener noreferrer'}
 const title=(pt:boolean)=>pt?'Paga-me um café':'Buy me a coffee'
 const pitch=(pt:boolean)=>pt?'Gostaste do jogo? Oferece um café a quem criou o Buzz’a-mos!':'Enjoyed the game? Treat the creator of Buzz’a-mos to a coffee!'
