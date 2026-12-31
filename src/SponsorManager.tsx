@@ -93,7 +93,7 @@ export default function SponsorManager({pt}:{pt:boolean}){
   const ad=makeSpot(preview,c,spoken)
   if(!ad.name.trim())ad.name=spoken==='pt-PT'?'Exemplo':'Sample sponsor'
   return <Presenter.Provider value={person}><div className="display sponsor spotPreview">
-   <Scene home={false}/>
+   <Scene/>
    <div className="bar flex items-center justify-between">
     <button className="icon configure" onClick={()=>{back(undefined);replay(n=>n+1)}}><RotateCcw/>{t('Replay','Repetir')}</button>
     <button className="icon configure" onClick={close}><X/>{t('Close preview','Fechar pré-visualização')}</button>

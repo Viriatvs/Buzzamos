@@ -7,6 +7,9 @@ test('one browser can play five games, see the score and play again',async({page
  const errors:string[]=[]
  page.on('pageerror',error=>errors.push(error.message))
  await page.goto('/')
+ const scene=page.locator('.display .scene')
+ const background=await scene.evaluate(el=>getComputedStyle(el).backgroundImage)
+ expect(background).toMatch(/\/(sky|dino-wizards|factory|neon-city)\.png/)
  await button(page,'Play solo').click()
  const category=page.getByLabel('Choose a category')
  await expect(category).toHaveValue('')
@@ -21,6 +24,7 @@ test('one browser can play five games, see the score and play again',async({page
   for(let n=1;n<=5;n++){
    await expect(page.locator('.display.answer .soloMeta span')).toHaveText('Question '+n+'/5')
    await expect(answers(page)).toHaveCount(4)
+   if(n===1)await expect(scene).toHaveCSS('background-image',background)
    if(game===4&&n===1){
     await expect(answers(page).last()).toBeEnabled()
     await page.keyboard.press('d')
@@ -42,6 +46,7 @@ test('one browser can play five games, see the score and play again',async({page
  await page.getByRole('dialog').getByRole('button',{name:'Exit game'}).click()
  await page.getByRole('dialog').getByRole('button',{name:'Exit game'}).click()
  await expect(button(page,'Create room')).toBeVisible()
+ await expect(scene).toHaveCSS('background-image',background)
  expect(errors).toEqual([])
 })
 

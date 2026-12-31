@@ -220,7 +220,7 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
   <WifiOff/><span>{kickLabel}</span> {offline.length}
  </button>:null
  return <Presenter.Provider value={person}><div className={'display '+(soloView?'solo ':'')+(s?.debug?'debug ':'')+(showOffline?'hasOffline ':'')+(motion?'low ':'')+(current||'start')}>
-  <Scene home={!s} party={current==='podium'}/>
+  <Scene party={current==='podium'}/>
   <header className="bar flex items-center justify-between">
    {!s?<div className="tools flex items-center">
     <button className="icon language" onClick={()=>setModal('language')}><Globe2/>{pt?'PT':'EN'}<ChevronDown/></button>

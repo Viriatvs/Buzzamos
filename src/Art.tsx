@@ -85,11 +85,18 @@ export function Cabinet({player,team=player?.team}:{player?:CabinetPlayer;team?:
   <path fill={paint("#ea55bd",56)} d="M12 65h60v2H12zM17 69h6v8h-6zM61 69h6v8h-6z"/>
  </svg>
 }
-const stages = ['/sky.png', '/dino-wizards.png', '/factory.png']
-const gameStage = stages[Math.floor(Math.random() * stages.length)]
+const stages = ['/sky.png', '/dino-wizards.png', '/factory.png', '/neon-city.png']
+// Returning home after a game loads a new document in the same tab.
+function chooseStage(){
+ const saved = sessionStorage.getItem('buzzamos.stage')
+ if(saved && stages.includes(saved))return saved
+ const selected = stages[Math.floor(Math.random() * stages.length)]
+ sessionStorage.setItem('buzzamos.stage',selected)
+ return selected
+}
+const stage = chooseStage()
 
-export function Scene({home,party=false}:{home:boolean,party?:boolean}){
- const stage = home ? '/neon-city.png' : gameStage
+export function Scene({party=false}:{party?:boolean}){
  return <div className={stage === '/sky.png' ? 'scene' : 'scene framed'} style={{backgroundImage:`url(${stage})`}} aria-hidden>
   <div className="beam"/><div className="beam right"/>
   {Array.from({length:32},(_,i)=><i key={i} style={{left:(i*57%97)+'%',top:(i*23%56)+'%',animationDelay:-(i%10)*.68+'s'}}/>)}
