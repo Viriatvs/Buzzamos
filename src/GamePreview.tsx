@@ -65,6 +65,7 @@ function Sample({mode,config,pt,close,sample:q}:Props&{sample:SampleQuestion}){
  const visual=mode==='visual'
  const step=reveal?(visual?q.correct:7):pictureStep(mode,answerTime,limit,tile)
  const frame=q.frames?.[q.frames.length===1?0:step]
+ const rotation=reveal?0:q.rotation??0
  const shown=reveal?3:open?tile:-1
  const prize=mode==='countdown'?<CountdownPrize value={countdownPrize(answerTime,points)} maximum={points}/>:mode==='photoCountdown'?<strong>{picturePrize(answerTime,limit,points)} pts</strong>:null
 
@@ -131,7 +132,7 @@ function Sample({mode,config,pt,close,sample:q}:Props&{sample:SampleQuestion}){
   </div>:<>
    <div className={'samplePlay'+(frame?' withPicture':'')}>
     {frame&&<div className="samplePicture">
-     {open||reveal?<img src={frame} alt={reveal?q.options[q.correct]:t('Picture clue','Pista visual')}/>:<span>?</span>}
+     {open||reveal?<img src={frame} className={rotation%180?'sideways':undefined} style={{rotate:rotation+'deg'}} alt={reveal?q.options[q.correct]:t('Picture clue','Pista visual')}/>:<span>?</span>}
      <small>Twemoji · Twitter &amp; contributors · CC BY 4.0</small>
     </div>}
     <div className="sampleBoard">

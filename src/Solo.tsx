@@ -125,11 +125,11 @@ function Question({s,pt,send,pick,reducedMotion,connected}:Props){
 
 export function Solo(props:Props){
  const {s,pt,send,connected,quit}=props
- const [category,setCategory]=useState('')
+ const [category,setCategory]=useState('general')
  const [busy,setBusy]=useState(false)
  const rounds=s.settings.rounds
  const choices=s.solo?.categories??{}
- const selection=Object.hasOwn(choices,category)?category:''
+ const selection=Object.hasOwn(choices,category)?category:'general'
  const setup=s.phase==='lobby',done=s.phase==='podium',intro=s.phase==='intro'
  const count=rounds.reduce((n,r)=>n+r.count,0)
  async function proceed(){
@@ -151,9 +151,8 @@ export function Solo(props:Props){
    </>:setup?<><h1><label htmlFor="soloCategory">{pt?'Escolhe uma categoria':'Choose a category'}</label></h1>
     <p>{rounds.length} {pt?'jogos':'games'} · {rounds[0].count} {pt?'perguntas por jogo':'questions each'}</p>
     <div className="soloSelect">
-     {selection?<Star/>:<Shuffle/>}
+     {selection==='general'?<Shuffle/>:<Star/>}
      <select id="soloCategory" value={selection} onChange={event=>setCategory(event.target.value)}>
-      <option value="">{pt?'Aleatória':'Random'}</option>
       {Object.entries(choices).map(([id,label])=><option key={id} value={id}>{label[pt?1:0]}</option>)}
      </select>
      <ChevronDown/>

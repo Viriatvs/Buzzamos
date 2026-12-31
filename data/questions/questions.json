@@ -95684,5 +95684,2354 @@
         "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/four-rocket-forces/"
       ]
     }
+  },
+  {
+    "id": "quiz-mix-0001",
+    "type": "multiple_choice",
+    "category": "nerd",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Who kills Aslan at the Stone Table in Narnia?",
+        "options": [
+          {
+            "id": "a",
+            "text": "King Miraz"
+          },
+          {
+            "id": "b",
+            "text": "The White Witch"
+          },
+          {
+            "id": "c",
+            "text": "Prince Caspian"
+          },
+          {
+            "id": "d",
+            "text": "Mr Tumnus"
+          }
+        ],
+        "explanation": "The White Witch kills Aslan after he offers his life for Edmund’s."
+      },
+      "pt-PT": {
+        "prompt": "Quem mata Aslan na Mesa de Pedra em Nárnia?",
+        "options": [
+          {
+            "id": "a",
+            "text": "O Rei Miraz"
+          },
+          {
+            "id": "b",
+            "text": "A Feiticeira Branca"
+          },
+          {
+            "id": "c",
+            "text": "O Príncipe Caspian"
+          },
+          {
+            "id": "d",
+            "text": "O Sr. Tumnus"
+          }
+        ],
+        "explanation": "A Feiticeira Branca mata Aslan depois de ele oferecer a sua vida em troca da de Edmund."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "books"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
+  },
+  {
+    "id": "quiz-mix-0002",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Which type of rock covers most of Earth’s land surface?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Sedimentary"
+          },
+          {
+            "id": "b",
+            "text": "Metamorphic"
+          },
+          {
+            "id": "c",
+            "text": "Volcanic"
+          },
+          {
+            "id": "d",
+            "text": "Plutonic"
+          }
+        ],
+        "explanation": "Layers of sedimentary rock cover much of the older rock beneath the continents."
+      },
+      "pt-PT": {
+        "prompt": "Que tipo de rocha cobre a maior parte da superfície dos continentes?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Sedimentar"
+          },
+          {
+            "id": "b",
+            "text": "Metamórfica"
+          },
+          {
+            "id": "c",
+            "text": "Vulcânica"
+          },
+          {
+            "id": "d",
+            "text": "Plutónica"
+          }
+        ],
+        "explanation": "Camadas de rochas sedimentares cobrem grande parte das rochas mais antigas dos continentes."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "geology"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
+  },
+  {
+    "id": "quiz-mix-0003",
+    "type": "multiple_choice",
+    "category": "physics",
+    "alsoIn": [
+      "science"
+    ],
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "Which of Newton’s laws says that every action has an equal and opposite reaction?",
+        "options": [
+          {
+            "id": "a",
+            "text": "First law of motion"
+          },
+          {
+            "id": "b",
+            "text": "Second law of motion"
+          },
+          {
+            "id": "c",
+            "text": "Law of gravity"
+          },
+          {
+            "id": "d",
+            "text": "Third law of motion"
+          }
+        ],
+        "explanation": "The third law says two bodies exert forces of equal strength in opposite directions on each other."
+      },
+      "pt-PT": {
+        "prompt": "Qual das leis de Newton diz que a cada ação corresponde uma reação igual e oposta?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Primeira lei do movimento"
+          },
+          {
+            "id": "b",
+            "text": "Segunda lei do movimento"
+          },
+          {
+            "id": "c",
+            "text": "Lei da gravitação"
+          },
+          {
+            "id": "d",
+            "text": "Terceira lei do movimento"
+          }
+        ],
+        "explanation": "Pela terceira lei, dois corpos exercem entre si forças de igual intensidade e sentidos opostos."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "mechanics"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
+  },
+  {
+    "id": "quiz-mix-0004",
+    "type": "multiple_choice",
+    "category": "games",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "In which Winter Olympic sport do players slide stones towards a target called the house?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Skeleton"
+          },
+          {
+            "id": "b",
+            "text": "Bobsleigh"
+          },
+          {
+            "id": "c",
+            "text": "Curling"
+          },
+          {
+            "id": "d",
+            "text": "Ice hockey"
+          }
+        ],
+        "explanation": "In curling, players sweep the ice to influence how far and how straight the stone travels."
+      },
+      "pt-PT": {
+        "prompt": "Em que desporto olímpico de inverno se lançam pedras pelo gelo até um alvo chamado casa?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Skeleton"
+          },
+          {
+            "id": "b",
+            "text": "Bobsleigh"
+          },
+          {
+            "id": "c",
+            "text": "Curling"
+          },
+          {
+            "id": "d",
+            "text": "Hóquei no gelo"
+          }
+        ],
+        "explanation": "No curling, os jogadores varrem o gelo para controlar a distância e a trajetória da pedra."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "winter-sports"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
+  },
+  {
+    "id": "quiz-mix-0005",
+    "type": "multiple_choice",
+    "category": "general",
+    "alsoIn": [
+      "language"
+    ],
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "What kind of pattern can trigger trypophobia?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Coloured stripes"
+          },
+          {
+            "id": "b",
+            "text": "Concentric circles"
+          },
+          {
+            "id": "c",
+            "text": "Clusters of small holes"
+          },
+          {
+            "id": "d",
+            "text": "Parallel lines"
+          }
+        ],
+        "explanation": "Closely spaced holes, like those in a honeycomb, can cause fear or disgust."
+      },
+      "pt-PT": {
+        "prompt": "Que tipo de padrão pode provocar tripofobia?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Riscas coloridas"
+          },
+          {
+            "id": "b",
+            "text": "Círculos concêntricos"
+          },
+          {
+            "id": "c",
+            "text": "Grupos de pequenos furos"
+          },
+          {
+            "id": "d",
+            "text": "Linhas paralelas"
+          }
+        ],
+        "explanation": "Os pequenos orifícios de um favo de mel, muito próximos uns dos outros, podem causar medo ou repulsa."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "phobias"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
+  },
+  {
+    "id": "quiz-mix-0006",
+    "type": "multiple_choice",
+    "category": "geography",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Which independent country in South America is the smallest by area?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Ecuador"
+          },
+          {
+            "id": "b",
+            "text": "Suriname"
+          },
+          {
+            "id": "c",
+            "text": "Uruguay"
+          },
+          {
+            "id": "d",
+            "text": "Guyana"
+          }
+        ],
+        "explanation": "Suriname is slightly smaller than Uruguay. French Guiana is part of France."
+      },
+      "pt-PT": {
+        "prompt": "Qual é o país independente da América do Sul com menor área?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Equador"
+          },
+          {
+            "id": "b",
+            "text": "Suriname"
+          },
+          {
+            "id": "c",
+            "text": "Uruguai"
+          },
+          {
+            "id": "d",
+            "text": "Guiana"
+          }
+        ],
+        "explanation": "O Suriname é um pouco mais pequeno do que o Uruguai. A Guiana Francesa faz parte de França."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "countries"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
+  },
+  {
+    "id": "quiz-mix-0007",
+    "type": "multiple_choice",
+    "category": "language",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "What is the word “entamaphobia” used to describe?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Fear of doors"
+          },
+          {
+            "id": "b",
+            "text": "Fear of mirrors"
+          },
+          {
+            "id": "c",
+            "text": "Fear of stairs"
+          },
+          {
+            "id": "d",
+            "text": "Fear of windows"
+          }
+        ],
+        "explanation": "The term refers to a fear of doors or of passing through them."
+      },
+      "pt-PT": {
+        "prompt": "Que medo se designa pelo termo inglês «entamaphobia»?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Medo de portas"
+          },
+          {
+            "id": "b",
+            "text": "Medo de espelhos"
+          },
+          {
+            "id": "c",
+            "text": "Medo de escadas"
+          },
+          {
+            "id": "d",
+            "text": "Medo de janelas"
+          }
+        ],
+        "explanation": "O termo refere-se ao medo de portas ou de passar por elas."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "phobias"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.fearof.net/fear-of-doors-phobia-entamaphobia/"
+      ]
+    }
+  },
+  {
+    "id": "quiz-mix-0008",
+    "type": "multiple_choice",
+    "category": "geography",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Easter Island belongs to which country?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Peru"
+          },
+          {
+            "id": "b",
+            "text": "New Zealand"
+          },
+          {
+            "id": "c",
+            "text": "France"
+          },
+          {
+            "id": "d",
+            "text": "Chile"
+          }
+        ],
+        "explanation": "Also known as Rapa Nui, the island is part of Chile’s Valparaíso Region."
+      },
+      "pt-PT": {
+        "prompt": "A que país pertence a Ilha de Páscoa?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Peru"
+          },
+          {
+            "id": "b",
+            "text": "Nova Zelândia"
+          },
+          {
+            "id": "c",
+            "text": "França"
+          },
+          {
+            "id": "d",
+            "text": "Chile"
+          }
+        ],
+        "explanation": "Também conhecida como Rapa Nui, a ilha faz parte da região chilena de Valparaíso."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "islands"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
+  },
+  {
+    "id": "quiz-mix-0009",
+    "type": "multiple_choice",
+    "category": "movies",
+    "alsoIn": [
+      "history"
+    ],
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "Which Soviet sniper does Jude Law play in Enemy at the Gates?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Ivan Sidorenko"
+          },
+          {
+            "id": "b",
+            "text": "Semyon Nomokonov"
+          },
+          {
+            "id": "c",
+            "text": "Fyodor Okhlopkov"
+          },
+          {
+            "id": "d",
+            "text": "Vasily Zaitsev"
+          }
+        ],
+        "explanation": "The film follows Zaitsev during the Battle of Stalingrad."
+      },
+      "pt-PT": {
+        "prompt": "Que atirador de elite soviético interpreta Jude Law em Inimigo às Portas?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Ivan Sidorenko"
+          },
+          {
+            "id": "b",
+            "text": "Semyon Nomokonov"
+          },
+          {
+            "id": "c",
+            "text": "Fyodor Okhlopkov"
+          },
+          {
+            "id": "d",
+            "text": "Vassili Zaitsev"
+          }
+        ],
+        "explanation": "O filme acompanha Zaitsev durante a Batalha de Estalinegrado."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "other-movies"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://cinecartaz.publico.pt/filme/inimigo-as-portas-21665"
+      ]
+    }
+  },
+  {
+    "id": "quiz-mix-0010",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "language"
+    ],
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Which chemical element takes its name from the Greek word for the Sun?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Argon"
+          },
+          {
+            "id": "b",
+            "text": "Hydrogen"
+          },
+          {
+            "id": "c",
+            "text": "Helium"
+          },
+          {
+            "id": "d",
+            "text": "Neon"
+          }
+        ],
+        "explanation": "Helium was first detected in sunlight. Its name comes from the Greek word helios."
+      },
+      "pt-PT": {
+        "prompt": "Que elemento químico deve o nome à palavra grega que significa Sol?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Árgon"
+          },
+          {
+            "id": "b",
+            "text": "Hidrogénio"
+          },
+          {
+            "id": "c",
+            "text": "Hélio"
+          },
+          {
+            "id": "d",
+            "text": "Néon"
+          }
+        ],
+        "explanation": "O hélio foi detetado pela primeira vez na luz solar. O nome vem da palavra grega helios."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "elements"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
+  },
+  {
+    "id": "quiz-mix-0011",
+    "type": "multiple_choice",
+    "category": "science",
+    "alsoIn": [
+      "food"
+    ],
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "Which underground legume yields oil that can be used in making dynamite?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Peas"
+          },
+          {
+            "id": "b",
+            "text": "Peanuts"
+          },
+          {
+            "id": "c",
+            "text": "Chickpeas"
+          },
+          {
+            "id": "d",
+            "text": "Lentils"
+          }
+        ],
+        "explanation": "Peanut pods grow underground. Their oil is one possible source of glycerol."
+      },
+      "pt-PT": {
+        "prompt": "Que leguminosa dá vagens subterrâneas e um óleo que pode ser usado no fabrico de dinamite?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Ervilhas"
+          },
+          {
+            "id": "b",
+            "text": "Amendoim"
+          },
+          {
+            "id": "c",
+            "text": "Grão-de-bico"
+          },
+          {
+            "id": "d",
+            "text": "Lentilhas"
+          }
+        ],
+        "explanation": "As vagens do amendoim crescem debaixo da terra. O seu óleo é uma das fontes possíveis de glicerol."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "plants"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
+  },
+  {
+    "id": "quiz-mix-0012",
+    "type": "multiple_choice",
+    "category": "nerd",
+    "alsoIn": [
+      "games"
+    ],
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "Which Nintendo mascot was originally called Jumpman?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Mario"
+          },
+          {
+            "id": "b",
+            "text": "Link"
+          },
+          {
+            "id": "c",
+            "text": "Kirby"
+          },
+          {
+            "id": "d",
+            "text": "Yoshi"
+          }
+        ],
+        "explanation": "Mario appeared as Jumpman in the original Donkey Kong arcade game."
+      },
+      "pt-PT": {
+        "prompt": "Que mascote da Nintendo se chamava inicialmente Jumpman?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Mario"
+          },
+          {
+            "id": "b",
+            "text": "Link"
+          },
+          {
+            "id": "c",
+            "text": "Kirby"
+          },
+          {
+            "id": "d",
+            "text": "Yoshi"
+          }
+        ],
+        "explanation": "Mario apareceu como Jumpman no jogo de salão original Donkey Kong."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "videogames"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
+  },
+  {
+    "id": "quiz-mix-0013",
+    "type": "multiple_choice",
+    "category": "general",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "How many U-shaped bends does a standard Gem paper clip have?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Three"
+          },
+          {
+            "id": "b",
+            "text": "Two"
+          },
+          {
+            "id": "c",
+            "text": "Four"
+          },
+          {
+            "id": "d",
+            "text": "Five"
+          }
+        ],
+        "explanation": "Follow the wire from tip to tip. It turns back twice at one end and once at the other."
+      },
+      "pt-PT": {
+        "prompt": "Quantas curvas em U tem um clipe de papel clássico do tipo Gem?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Três"
+          },
+          {
+            "id": "b",
+            "text": "Duas"
+          },
+          {
+            "id": "c",
+            "text": "Quatro"
+          },
+          {
+            "id": "d",
+            "text": "Cinco"
+          }
+        ],
+        "explanation": "Segue o arame de ponta a ponta. Muda de sentido duas vezes numa extremidade e uma vez na outra."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "stationery"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
+  },
+  {
+    "id": "quiz-mix-0014",
+    "type": "multiple_choice",
+    "category": "history",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "In what year was the decree on the Rosetta Stone issued?",
+        "options": [
+          {
+            "id": "a",
+            "text": "44 BC"
+          },
+          {
+            "id": "b",
+            "text": "332 BC"
+          },
+          {
+            "id": "c",
+            "text": "30 BC"
+          },
+          {
+            "id": "d",
+            "text": "196 BC"
+          }
+        ],
+        "explanation": "The decree dates to 196 BC, during the reign of Ptolemy V in Egypt."
+      },
+      "pt-PT": {
+        "prompt": "Em que ano foi publicado o decreto inscrito na Pedra de Roseta?",
+        "options": [
+          {
+            "id": "a",
+            "text": "44 a.C."
+          },
+          {
+            "id": "b",
+            "text": "332 a.C."
+          },
+          {
+            "id": "c",
+            "text": "30 a.C."
+          },
+          {
+            "id": "d",
+            "text": "196 a.C."
+          }
+        ],
+        "explanation": "O decreto data de 196 a.C., durante o reinado de Ptolemeu V no Egito."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "egypt"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
+  },
+  {
+    "id": "quiz-mix-0015",
+    "type": "multiple_choice",
+    "category": "music",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "Which grunge band released Nevermind in 1991?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Soundgarden"
+          },
+          {
+            "id": "b",
+            "text": "Alice in Chains"
+          },
+          {
+            "id": "c",
+            "text": "Nirvana"
+          },
+          {
+            "id": "d",
+            "text": "Pearl Jam"
+          }
+        ],
+        "explanation": "Nevermind was Nirvana’s second studio album, following Bleach."
+      },
+      "pt-PT": {
+        "prompt": "Que banda de grunge lançou o álbum Nevermind em 1991?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Soundgarden"
+          },
+          {
+            "id": "b",
+            "text": "Alice in Chains"
+          },
+          {
+            "id": "c",
+            "text": "Nirvana"
+          },
+          {
+            "id": "d",
+            "text": "Pearl Jam"
+          }
+        ],
+        "explanation": "Nevermind foi o segundo álbum de estúdio dos Nirvana, depois de Bleach."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "grunge"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
+  },
+  {
+    "id": "quiz-mix-0016",
+    "type": "multiple_choice",
+    "category": "food",
+    "alsoIn": [
+      "language"
+    ],
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "When in a meal would you normally eat an hors d’œuvre?",
+        "options": [
+          {
+            "id": "a",
+            "text": "After coffee"
+          },
+          {
+            "id": "b",
+            "text": "At the beginning"
+          },
+          {
+            "id": "c",
+            "text": "With the main course"
+          },
+          {
+            "id": "d",
+            "text": "With dessert"
+          }
+        ],
+        "explanation": "An hors d’œuvre is a small appetiser served before the main course."
+      },
+      "pt-PT": {
+        "prompt": "Em que altura da refeição se costuma servir um hors d’œuvre?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Depois do café"
+          },
+          {
+            "id": "b",
+            "text": "No início"
+          },
+          {
+            "id": "c",
+            "text": "Com o prato principal"
+          },
+          {
+            "id": "d",
+            "text": "Com a sobremesa"
+          }
+        ],
+        "explanation": "Um hors d’œuvre é uma pequena entrada servida antes do prato principal."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "dining"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
+  },
+  {
+    "id": "quiz-mix-0017",
+    "type": "multiple_choice",
+    "category": "general",
+    "alsoIn": [
+      "music"
+    ],
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Which musical instrument appears on the Guinness beer label?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Flute"
+          },
+          {
+            "id": "b",
+            "text": "Harp"
+          },
+          {
+            "id": "c",
+            "text": "Violin"
+          },
+          {
+            "id": "d",
+            "text": "Bagpipes"
+          }
+        ],
+        "explanation": "The Guinness emblem is based on the medieval harp at Trinity College Dublin."
+      },
+      "pt-PT": {
+        "prompt": "Que instrumento musical aparece no rótulo da cerveja Guinness?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Flauta"
+          },
+          {
+            "id": "b",
+            "text": "Harpa"
+          },
+          {
+            "id": "c",
+            "text": "Violino"
+          },
+          {
+            "id": "d",
+            "text": "Gaita de foles"
+          }
+        ],
+        "explanation": "O emblema da Guinness inspira-se na harpa medieval do Trinity College, em Dublim."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "brands"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
+  },
+  {
+    "id": "quiz-mix-0018",
+    "type": "multiple_choice",
+    "category": "geography",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Monrovia is the capital of which African country?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Liberia"
+          },
+          {
+            "id": "b",
+            "text": "Sierra Leone"
+          },
+          {
+            "id": "c",
+            "text": "Guinea"
+          },
+          {
+            "id": "d",
+            "text": "Ghana"
+          }
+        ],
+        "explanation": "Monrovia lies on Liberia’s Atlantic coast."
+      },
+      "pt-PT": {
+        "prompt": "Monróvia é a capital de que país africano?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Libéria"
+          },
+          {
+            "id": "b",
+            "text": "Serra Leoa"
+          },
+          {
+            "id": "c",
+            "text": "Guiné"
+          },
+          {
+            "id": "d",
+            "text": "Gana"
+          }
+        ],
+        "explanation": "Monróvia fica na costa atlântica da Libéria."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "capitals"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
+  },
+  {
+    "id": "quiz-mix-0019",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "Which element is mixed with iron to make ordinary steel?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Copper"
+          },
+          {
+            "id": "b",
+            "text": "Zinc"
+          },
+          {
+            "id": "c",
+            "text": "Tin"
+          },
+          {
+            "id": "d",
+            "text": "Carbon"
+          }
+        ],
+        "explanation": "Steel is an alloy of iron and carbon. Other elements can give it special properties."
+      },
+      "pt-PT": {
+        "prompt": "Que elemento se junta ao ferro para produzir aço comum?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Cobre"
+          },
+          {
+            "id": "b",
+            "text": "Zinco"
+          },
+          {
+            "id": "c",
+            "text": "Estanho"
+          },
+          {
+            "id": "d",
+            "text": "Carbono"
+          }
+        ],
+        "explanation": "O aço é uma liga de ferro e carbono. Outros elementos podem conferir-lhe propriedades especiais."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "metals"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
+  },
+  {
+    "id": "quiz-mix-0020",
+    "type": "multiple_choice",
+    "category": "history",
+    "alsoIn": [
+      "geography"
+    ],
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Where was Tutankhamun’s tomb discovered?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Giza Plateau"
+          },
+          {
+            "id": "b",
+            "text": "Saqqara"
+          },
+          {
+            "id": "c",
+            "text": "Valley of the Kings"
+          },
+          {
+            "id": "d",
+            "text": "Valley of the Queens"
+          }
+        ],
+        "explanation": "Howard Carter found the tomb in the Valley of the Kings near Luxor in 1922."
+      },
+      "pt-PT": {
+        "prompt": "Onde foi descoberto o túmulo de Tutancámon?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Planalto de Gizé"
+          },
+          {
+            "id": "b",
+            "text": "Sacará"
+          },
+          {
+            "id": "c",
+            "text": "Vale dos Reis"
+          },
+          {
+            "id": "d",
+            "text": "Vale das Rainhas"
+          }
+        ],
+        "explanation": "Em 1922, Howard Carter descobriu o túmulo no Vale dos Reis, perto de Luxor."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "egypt"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
+  },
+  {
+    "id": "quiz-mix-0021",
+    "type": "multiple_choice",
+    "category": "games",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "How long must bull and bronco riders stay mounted to score in a standard pro rodeo ride?",
+        "options": [
+          {
+            "id": "a",
+            "text": "10 seconds"
+          },
+          {
+            "id": "b",
+            "text": "12 seconds"
+          },
+          {
+            "id": "c",
+            "text": "8 seconds"
+          },
+          {
+            "id": "d",
+            "text": "5 seconds"
+          }
+        ],
+        "explanation": "Riders must complete eight seconds on the animal for the judges to award a score."
+      },
+      "pt-PT": {
+        "prompt": "Num rodeio profissional, quanto tempo é preciso aguentar em cima do touro ou cavalo para pontuar?",
+        "options": [
+          {
+            "id": "a",
+            "text": "10 segundos"
+          },
+          {
+            "id": "b",
+            "text": "12 segundos"
+          },
+          {
+            "id": "c",
+            "text": "8 segundos"
+          },
+          {
+            "id": "d",
+            "text": "5 segundos"
+          }
+        ],
+        "explanation": "Para receberem uma pontuação dos juízes, os participantes têm de se manter em cima do animal 8 segundos."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "rodeo"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
+  },
+  {
+    "id": "quiz-mix-0022",
+    "type": "multiple_choice",
+    "category": "technology",
+    "alsoIn": [
+      "physics"
+    ],
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "What does a car’s radiator help prevent?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Fuel leaks"
+          },
+          {
+            "id": "b",
+            "text": "Engine overheating"
+          },
+          {
+            "id": "c",
+            "text": "Battery drain"
+          },
+          {
+            "id": "d",
+            "text": "Tyre wear"
+          }
+        ],
+        "explanation": "The radiator transfers heat from the engine coolant to the surrounding air."
+      },
+      "pt-PT": {
+        "prompt": "O que ajuda o radiador de um automóvel a evitar?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Fugas de combustível"
+          },
+          {
+            "id": "b",
+            "text": "Sobreaquecimento do motor"
+          },
+          {
+            "id": "c",
+            "text": "Descarga da bateria"
+          },
+          {
+            "id": "d",
+            "text": "Desgaste dos pneus"
+          }
+        ],
+        "explanation": "O radiador transfere o calor do líquido de refrigeração do motor para o ar."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "cars"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
+  },
+  {
+    "id": "quiz-mix-0023",
+    "type": "multiple_choice",
+    "category": "culture",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "What is the name of Thor’s hammer in Norse mythology?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Mjölnir"
+          },
+          {
+            "id": "b",
+            "text": "Gungnir"
+          },
+          {
+            "id": "c",
+            "text": "Gram"
+          },
+          {
+            "id": "d",
+            "text": "Excalibur"
+          }
+        ],
+        "explanation": "Thor wields the hammer Mjölnir, while his father Odin carries the spear Gungnir."
+      },
+      "pt-PT": {
+        "prompt": "Como se chama o martelo de Thor na mitologia nórdica?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Mjölnir"
+          },
+          {
+            "id": "b",
+            "text": "Gungnir"
+          },
+          {
+            "id": "c",
+            "text": "Gram"
+          },
+          {
+            "id": "d",
+            "text": "Excalibur"
+          }
+        ],
+        "explanation": "Thor empunha o martelo Mjölnir e o pai, Odin, usa a lança Gungnir."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "mythology"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
+  },
+  {
+    "id": "quiz-mix-0024",
+    "type": "multiple_choice",
+    "category": "games",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "What is the strongest possible hand in Texas hold’em poker?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Four of a kind"
+          },
+          {
+            "id": "b",
+            "text": "Full house"
+          },
+          {
+            "id": "c",
+            "text": "Three of a kind"
+          },
+          {
+            "id": "d",
+            "text": "Royal flush"
+          }
+        ],
+        "explanation": "A royal flush consists of the ten, jack, queen, king and ace of the same suit."
+      },
+      "pt-PT": {
+        "prompt": "Qual é a mão mais forte no póquer Texas hold’em?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Póquer"
+          },
+          {
+            "id": "b",
+            "text": "Full house"
+          },
+          {
+            "id": "c",
+            "text": "Trio"
+          },
+          {
+            "id": "d",
+            "text": "Royal flush"
+          }
+        ],
+        "explanation": "Um royal flush é formado pelo dez, valete, dama, rei e ás do mesmo naipe."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "poker"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
+  },
+  {
+    "id": "quiz-mix-0025",
+    "type": "multiple_choice",
+    "category": "technology",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "What does VHS stand for in home video recording?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Video High Speed"
+          },
+          {
+            "id": "b",
+            "text": "Visual Home Standard"
+          },
+          {
+            "id": "c",
+            "text": "Video Head System"
+          },
+          {
+            "id": "d",
+            "text": "Video Home System"
+          }
+        ],
+        "explanation": "Video Home System was the name JVC gave its home video cassette format."
+      },
+      "pt-PT": {
+        "prompt": "O que significa a sigla VHS nas cassetes de vídeo?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Video High Speed"
+          },
+          {
+            "id": "b",
+            "text": "Visual Home Standard"
+          },
+          {
+            "id": "c",
+            "text": "Video Head System"
+          },
+          {
+            "id": "d",
+            "text": "Video Home System"
+          }
+        ],
+        "explanation": "A JVC deu o nome Video Home System ao seu formato de cassetes de vídeo para uso doméstico."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "video"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://www.guinnessworldrecords.com/world-records/106836-first-computer-worm"
+      ]
+    }
+  },
+  {
+    "id": "quiz-mix-0026",
+    "type": "multiple_choice",
+    "category": "technology",
+    "alsoIn": [
+      "history"
+    ],
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "Which words came before “catch me if you can” in the message shown by the first computer worm?",
+        "options": [
+          {
+            "id": "a",
+            "text": "I’m the hopper"
+          },
+          {
+            "id": "b",
+            "text": "I’m the runner"
+          },
+          {
+            "id": "c",
+            "text": "I’m the creeper"
+          },
+          {
+            "id": "d",
+            "text": "I’m the crawler"
+          }
+        ],
+        "explanation": "The experimental program Creeper announced itself and challenged users to catch it."
+      },
+      "pt-PT": {
+        "prompt": "Que frase vinha antes de «catch me if you can» na mensagem do primeiro worm informático?",
+        "options": [
+          {
+            "id": "a",
+            "text": "I’m the hopper"
+          },
+          {
+            "id": "b",
+            "text": "I’m the runner"
+          },
+          {
+            "id": "c",
+            "text": "I’m the creeper"
+          },
+          {
+            "id": "d",
+            "text": "I’m the crawler"
+          }
+        ],
+        "explanation": "O programa experimental Creeper apresentava-se e desafiava os utilizadores a apanhá-lo."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "computing"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://catalog.afi.com/Catalog/moviedetails/57318"
+      ]
+    }
+  },
+  {
+    "id": "quiz-mix-0027",
+    "type": "multiple_choice",
+    "category": "movies",
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "Who was credited as “Boy in police station” in Ferris Bueller’s Day Off?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Judd Nelson"
+          },
+          {
+            "id": "b",
+            "text": "Charlie Sheen"
+          },
+          {
+            "id": "c",
+            "text": "Rob Lowe"
+          },
+          {
+            "id": "d",
+            "text": "Emilio Estevez"
+          }
+        ],
+        "explanation": "Charlie Sheen plays the young man Jeanie meets at the police station."
+      },
+      "pt-PT": {
+        "prompt": "Quem surge nos créditos de O Rei dos Gazeteiros como «Boy in police station»?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Judd Nelson"
+          },
+          {
+            "id": "b",
+            "text": "Charlie Sheen"
+          },
+          {
+            "id": "c",
+            "text": "Rob Lowe"
+          },
+          {
+            "id": "d",
+            "text": "Emilio Estevez"
+          }
+        ],
+        "explanation": "Charlie Sheen interpreta o rapaz que Jeanie conhece na esquadra."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "other-movies"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reference",
+      "sources": [
+        "https://bulbapedia.bulbagarden.net/wiki/Pok%C3%A9mon_Red_%28Japanese%29)"
+      ]
+    }
+  },
+  {
+    "id": "quiz-mix-0028",
+    "type": "multiple_choice",
+    "category": "nerd",
+    "alsoIn": [
+      "games"
+    ],
+    "difficulty": "hard",
+    "translations": {
+      "en": {
+        "prompt": "Which Pokémon was the first to have its name registered as a trademark in Japan?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Mew"
+          },
+          {
+            "id": "b",
+            "text": "Pikachu"
+          },
+          {
+            "id": "c",
+            "text": "Rhydon"
+          },
+          {
+            "id": "d",
+            "text": "Bulbasaur"
+          }
+        ],
+        "explanation": "An early Japanese spelling of Mew’s name was registered in 1994, before the games came out."
+      },
+      "pt-PT": {
+        "prompt": "Qual foi o primeiro Pokémon cujo nome foi registado como marca no Japão?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Mew"
+          },
+          {
+            "id": "b",
+            "text": "Pikachu"
+          },
+          {
+            "id": "c",
+            "text": "Rhydon"
+          },
+          {
+            "id": "d",
+            "text": "Bulbasaur"
+          }
+        ],
+        "explanation": "Uma grafia japonesa inicial do nome de Mew foi registada em 1994, antes do lançamento dos jogos."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "videogames"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
+  },
+  {
+    "id": "quiz-mix-0029",
+    "type": "multiple_choice",
+    "category": "geography",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "In which country is Mount Elbrus?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Russia"
+          },
+          {
+            "id": "b",
+            "text": "Georgia"
+          },
+          {
+            "id": "c",
+            "text": "Armenia"
+          },
+          {
+            "id": "d",
+            "text": "Turkey"
+          }
+        ],
+        "explanation": "Elbrus is in the Russian Caucasus, close to the border with Georgia."
+      },
+      "pt-PT": {
+        "prompt": "Em que país fica o monte Elbrus?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Rússia"
+          },
+          {
+            "id": "b",
+            "text": "Geórgia"
+          },
+          {
+            "id": "c",
+            "text": "Arménia"
+          },
+          {
+            "id": "d",
+            "text": "Turquia"
+          }
+        ],
+        "explanation": "O Elbrus fica na parte russa do Cáucaso, perto da fronteira com a Geórgia."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "mountains"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
+  },
+  {
+    "id": "quiz-mix-0030",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "Which mineral is the softest on the Mohs hardness scale?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Gypsum"
+          },
+          {
+            "id": "b",
+            "text": "Calcite"
+          },
+          {
+            "id": "c",
+            "text": "Quartz"
+          },
+          {
+            "id": "d",
+            "text": "Talc"
+          }
+        ],
+        "explanation": "Talc has a hardness of 1 on the Mohs scale. Even a fingernail can scratch it."
+      },
+      "pt-PT": {
+        "prompt": "Qual é o mineral mais macio na escala de dureza de Mohs?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Gesso"
+          },
+          {
+            "id": "b",
+            "text": "Calcite"
+          },
+          {
+            "id": "c",
+            "text": "Quartzo"
+          },
+          {
+            "id": "d",
+            "text": "Talco"
+          }
+        ],
+        "explanation": "O talco tem dureza 1 na escala de Mohs. Até uma unha o consegue riscar."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "minerals"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
+  },
+  {
+    "id": "quiz-mix-0031",
+    "type": "multiple_choice",
+    "category": "nerd",
+    "alsoIn": [
+      "culture"
+    ],
+    "difficulty": "medium",
+    "translations": {
+      "en": {
+        "prompt": "What is the name of Don Quixote’s horse?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Babieca"
+          },
+          {
+            "id": "b",
+            "text": "Pegasus"
+          },
+          {
+            "id": "c",
+            "text": "Rocinante"
+          },
+          {
+            "id": "d",
+            "text": "Bucephalus"
+          }
+        ],
+        "explanation": "In Cervantes’s novel, Don Quixote spends four days choosing the name Rocinante."
+      },
+      "pt-PT": {
+        "prompt": "Como se chama o cavalo de D. Quixote?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Babieca"
+          },
+          {
+            "id": "b",
+            "text": "Pégaso"
+          },
+          {
+            "id": "c",
+            "text": "Rocinante"
+          },
+          {
+            "id": "d",
+            "text": "Bucéfalo"
+          }
+        ],
+        "explanation": "No romance de Cervantes, D. Quixote passa quatro dias a escolher o nome Rocinante."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "books"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
+  },
+  {
+    "id": "quiz-mix-0032",
+    "type": "multiple_choice",
+    "category": "movies",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "In which film did Russell Crowe play Maximus Decimus Meridius?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Alexander"
+          },
+          {
+            "id": "b",
+            "text": "Gladiator"
+          },
+          {
+            "id": "c",
+            "text": "Troy"
+          },
+          {
+            "id": "d",
+            "text": "Spartacus"
+          }
+        ],
+        "explanation": "Crowe won the Oscar for Best Actor for playing Maximus in Gladiator."
+      },
+      "pt-PT": {
+        "prompt": "Em que filme interpretou Russell Crowe o papel de Maximus Decimus Meridius?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Alexandre, o Grande"
+          },
+          {
+            "id": "b",
+            "text": "Gladiador"
+          },
+          {
+            "id": "c",
+            "text": "Troia"
+          },
+          {
+            "id": "d",
+            "text": "Espártaco"
+          }
+        ],
+        "explanation": "Crowe ganhou o Óscar de Melhor Ator pelo papel de Maximus em Gladiador."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "gladiator"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
+  },
+  {
+    "id": "quiz-mix-0033",
+    "type": "multiple_choice",
+    "category": "maths",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "What is the smallest prime number?",
+        "options": [
+          {
+            "id": "a",
+            "text": "3"
+          },
+          {
+            "id": "b",
+            "text": "2"
+          },
+          {
+            "id": "c",
+            "text": "0"
+          },
+          {
+            "id": "d",
+            "text": "1"
+          }
+        ],
+        "explanation": "A prime has exactly two positive divisors. The first number to qualify is 2, divisible by 1 and 2."
+      },
+      "pt-PT": {
+        "prompt": "Qual é o menor número primo?",
+        "options": [
+          {
+            "id": "a",
+            "text": "3"
+          },
+          {
+            "id": "b",
+            "text": "2"
+          },
+          {
+            "id": "c",
+            "text": "0"
+          },
+          {
+            "id": "d",
+            "text": "1"
+          }
+        ],
+        "explanation": "Um primo tem exatamente dois divisores positivos. O primeiro é o 2, divisível por 1 e por 2."
+      }
+    },
+    "correctOptionId": "b",
+    "image": null,
+    "tags": [
+      "primes"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "reasoned",
+      "sources": []
+    }
+  },
+  {
+    "id": "quiz-mix-0034",
+    "type": "multiple_choice",
+    "category": "physics",
+    "alsoIn": [
+      "science"
+    ],
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "At standard sea-level pressure, at what temperature does pure water boil?",
+        "options": [
+          {
+            "id": "a",
+            "text": "100 °C (212 °F)"
+          },
+          {
+            "id": "b",
+            "text": "90 °C (194 °F)"
+          },
+          {
+            "id": "c",
+            "text": "80 °C (176 °F)"
+          },
+          {
+            "id": "d",
+            "text": "110 °C (230 °F)"
+          }
+        ],
+        "explanation": "At one atmosphere, water’s vapour pressure matches the surrounding pressure at about 100 °C."
+      },
+      "pt-PT": {
+        "prompt": "A que temperatura ferve a água pura à pressão atmosférica normal ao nível do mar?",
+        "options": [
+          {
+            "id": "a",
+            "text": "100 °C (212 °F)"
+          },
+          {
+            "id": "b",
+            "text": "90 °C (194 °F)"
+          },
+          {
+            "id": "c",
+            "text": "80 °C (176 °F)"
+          },
+          {
+            "id": "d",
+            "text": "110 °C (230 °F)"
+          }
+        ],
+        "explanation": "À pressão de uma atmosfera, a pressão do vapor de água iguala a pressão exterior a cerca de 100 °C."
+      }
+    },
+    "correctOptionId": "a",
+    "image": null,
+    "tags": [
+      "temperature"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
+  },
+  {
+    "id": "quiz-mix-0035",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "How many planets are in our Solar System?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Seven"
+          },
+          {
+            "id": "b",
+            "text": "Nine"
+          },
+          {
+            "id": "c",
+            "text": "Ten"
+          },
+          {
+            "id": "d",
+            "text": "Eight"
+          }
+        ],
+        "explanation": "There are four rocky planets and four giant planets. Pluto is a dwarf planet."
+      },
+      "pt-PT": {
+        "prompt": "Quantos planetas há no Sistema Solar?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Sete"
+          },
+          {
+            "id": "b",
+            "text": "Nove"
+          },
+          {
+            "id": "c",
+            "text": "Dez"
+          },
+          {
+            "id": "d",
+            "text": "Oito"
+          }
+        ],
+        "explanation": "Há quatro planetas rochosos e quatro planetas gigantes. Plutão é um planeta anão."
+      }
+    },
+    "correctOptionId": "d",
+    "image": null,
+    "tags": [
+      "astronomy"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
+  },
+  {
+    "id": "quiz-mix-0036",
+    "type": "multiple_choice",
+    "category": "science",
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "What is the largest organ in the human body?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Heart"
+          },
+          {
+            "id": "b",
+            "text": "Brain"
+          },
+          {
+            "id": "c",
+            "text": "Skin"
+          },
+          {
+            "id": "d",
+            "text": "Liver"
+          }
+        ],
+        "explanation": "The skin covers the entire body. The liver is the largest internal organ."
+      },
+      "pt-PT": {
+        "prompt": "Qual é o maior órgão do corpo humano?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Coração"
+          },
+          {
+            "id": "b",
+            "text": "Cérebro"
+          },
+          {
+            "id": "c",
+            "text": "Pele"
+          },
+          {
+            "id": "d",
+            "text": "Fígado"
+          }
+        ],
+        "explanation": "A pele cobre todo o corpo. O fígado é o maior órgão interno."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "anatomy"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
+  },
+  {
+    "id": "quiz-mix-0037",
+    "type": "multiple_choice",
+    "category": "animals",
+    "alsoIn": [
+      "science"
+    ],
+    "difficulty": "easy",
+    "translations": {
+      "en": {
+        "prompt": "How many bones does a shark have?",
+        "options": [
+          {
+            "id": "a",
+            "text": "About 100"
+          },
+          {
+            "id": "b",
+            "text": "Over 200"
+          },
+          {
+            "id": "c",
+            "text": "Zero"
+          },
+          {
+            "id": "d",
+            "text": "About 50"
+          }
+        ],
+        "explanation": "A shark’s skeleton is made of cartilage. Its teeth are not bones."
+      },
+      "pt-PT": {
+        "prompt": "Quantos ossos tem um tubarão?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Cerca de 100"
+          },
+          {
+            "id": "b",
+            "text": "Mais de 200"
+          },
+          {
+            "id": "c",
+            "text": "Zero"
+          },
+          {
+            "id": "d",
+            "text": "Cerca de 50"
+          }
+        ],
+        "explanation": "O esqueleto dos tubarões é feito de cartilagem. Os dentes não são ossos."
+      }
+    },
+    "correctOptionId": "c",
+    "image": null,
+    "tags": [
+      "wildlife"
+    ],
+    "review": {
+      "status": "checked",
+      "method": "general-knowledge",
+      "sources": []
+    }
   }
 ]

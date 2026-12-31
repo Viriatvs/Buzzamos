@@ -12,8 +12,8 @@ test('one browser can play five games, see the score and play again',async({page
  expect(background).toMatch(/\/(sky|dino-wizards|factory|neon-city)\.png/)
  await button(page,'Play solo').click()
  const category=page.getByLabel('Choose a category')
- await expect(category).toHaveValue('')
- await expect(category.locator('option:checked')).toHaveText('Random')
+ await expect(category).toHaveValue('general')
+ await expect(category.locator('option:checked')).toHaveText('General')
  await category.selectOption('geography')
  await button(page,'Start game').click()
  const games=new Set<string>()
@@ -50,13 +50,13 @@ test('one browser can play five games, see the score and play again',async({page
  expect(errors).toEqual([])
 })
 
-test('Portuguese touch play starts with Random on a single phone in either orientation',async({browser,baseURL})=>{
+test('Portuguese touch play starts with Geral on a single phone in either orientation',async({browser,baseURL})=>{
  const mobile=await browser.newPage({baseURL,isMobile:true,hasTouch:true,viewport:{width:320,height:568}})
  try{
   await mobile.addInitScript(()=>localStorage.setItem('lang','pt-PT'))
   await mobile.goto('/')
   await button(mobile,'Jogar a solo').tap()
-  await expect(mobile.locator('option:checked')).toHaveText('Aleatória')
+  await expect(mobile.locator('option:checked')).toHaveText('Geral')
   await button(mobile,'Começar').tap()
   await expect(mobile.locator('.soloKicker')).toHaveText(/Jogo 1\/5 · .+/)
   for(const [width,height] of [[320,568],[844,390],[390,844]]){

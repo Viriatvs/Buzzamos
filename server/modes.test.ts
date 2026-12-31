@@ -535,6 +535,10 @@ for(const m of ['pixel','zoom','visual'] as const)test(m+' limits image delivery
  assert.equal(tv(r).question?.correct,undefined)
  assert.equal(JSON.stringify(phone(r,0)).includes('base64'),false)
  assert.equal(original.total,m==='visual'?undefined:8)
+ if(m==='visual')assert.equal(original.rotation,undefined)
+ else {
+  assert.ok([0,90,180,270].includes(original.rotation!))
+ }
  const first=r.current!.id
  const answer=m==='visual'?0:r.current!.correct
  if(m==='visual'){
@@ -549,9 +553,18 @@ for(const m of ['pixel','zoom','visual'] as const)test(m+' limits image delivery
  command(r,null,{type:'pause',phaseId:r.phaseId},bank,r.at)
  command(r,null,{type:'resume',phaseId:r.phaseId},bank,r.at+3000)
  assert.deepEqual(tv(r).picture,snapshot)
+ if(m!=='visual'){
+  const start=r.began,end=r.timer!
+  for(let i=1;i<8;i++){
+   advance(r,start+Math.ceil((end-start)*i/8),bank)
+   assert.equal(tv(r).picture!.step,i)
+   assert.equal(tv(r).picture!.rotation,original.rotation)
+  }
+ }
  advance(r,r.timer!,bank)
  assert.equal(r.phase,'reveal')
  assert.equal(r.players[0].delta,1000)
+ assert.equal(tv(r).picture!.rotation,undefined)
  assert.equal(tv(r).picture!.alt,r.current!.options[r.current!.correct])
  assert.ok(tv(r).picture!.src.startsWith('data:image/png;base64,'))
  step(r)

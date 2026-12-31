@@ -67,3 +67,4 @@ body:has(.gamePreview[open]){overflow:hidden}
  .gamePreview .sampleFeedback{font-size:15px;padding:10px}
 }
 @media(prefers-reduced-motion:reduce){.gamePreview .choice{animation:none}}
+.samplePicture img.sideways{width:auto;max-width:100%;aspect-ratio:1}

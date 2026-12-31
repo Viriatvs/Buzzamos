@@ -217,6 +217,34 @@ test("Single device plays five different games in one category, then goes straig
   assert.equal(new Set(r.settings.rounds.map(round=>round.category)).size,1)
 })
 
+test("General mixes categories inside every solo game, including the default start",()=>{
+  for(const category of [undefined,'general']){
+    const r=createRoom("X234YZ","host","en",10_000,true)
+    act(r,{type:"start",phaseId:r.phaseId,category})
+    assert.equal(host(r).categoryName,"General")
+    const ids=[r.current!.id,...r.deck]
+    assert.equal(new Set(ids).size,25)
+    for(let i=0;i<25;i+=5){
+      assert.equal(new Set(ids.slice(i,i+5).map(id=>bank.get(id)!.category)).size,5)
+    }
+  }
+})
+
+test("General mixes eligible picture, social and text categories and reserves later rounds",()=>{
+  const settings=defaults('en')
+  const base={...settings.rounds[0],category:'general',count:4}
+  settings.rounds=[{...base,mode:'zoom'},{...base,mode:'majority'},
+    {...base,mode:'point',difficulty:'easy'},{...base,mode:'speed',category:'geography'}]
+  const {deck,enough}=plan(bank,settings,[],true,0)
+  assert.ok(enough)
+  assert.equal(new Set(deck).size,16)
+  assert.equal(new Set(deck.slice(0,4).map(id=>pictures(bank).cards.get(id)!.category)).size,4)
+  assert.equal(new Set(deck.slice(4,8).map(id=>ballotCategories(id)[0])).size,4)
+  assert.equal(new Set(deck.slice(8,12).map(id=>bank.get(id)!.category)).size,4)
+  assert.ok(deck.slice(8,12).every(id=>bank.get(id)!.difficulty==='easy'))
+  assert.ok(deck.slice(12).every(id=>matches(bank.get(id)!,settings.rounds[3])))
+})
+
 test("Single device accepts exactly 25 distinct questions including shared categories",()=>{
   const r=createRoom("X234YZ","host","pt-PT",100,true)
   const mini:typeof bank=new Map([...bank].slice(0,25).map(([id,q])=>[id,{...q,category:"general",alsoIn:["cat-a"]}]))

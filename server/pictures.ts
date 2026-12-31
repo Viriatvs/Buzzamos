@@ -1,4 +1,5 @@
 import {readFileSync} from 'node:fs'
+import {randomInt} from 'node:crypto'
 import {inCategory,pictureSets,type LibraryWording,type Lang,type Round,type Mode} from '../shared'
 import type {Bank} from './content'
 import {shuffle} from './config'
@@ -63,7 +64,7 @@ export function pictures(bank:object){
  return library
 }
 export function imagePool(round:Round,excluded:Set<string>,bank:object=pack){
- return [...pictures(bank).cards.values()].filter(c=>!excluded.has(c.id)&&(round.category==='all'||(round.category==='custom'&&c.customized)||inCategory(c,round.category))
+ return [...pictures(bank).cards.values()].filter(c=>!excluded.has(c.id)&&(round.category==='all'||round.category==='general'||(round.category==='custom'&&c.customized)||inCategory(c,round.category))
   &&(round.difficulty==='all'||round.difficulty===c.difficulty)).map(c=>c.id)
 }
 export function pictureQuestion(id:string,lang:Lang,snap:boolean,bank?:Bank){
@@ -98,12 +99,15 @@ export function pictureQuestion(id:string,lang:Lang,snap:boolean,bank?:Bank){
  const explanation=group+' · '+card[lang]
  return {id,text,options:options.map(c=>c[lang]),correct,explanation,images:options.map(c=>c.id)}
 }
+export function pictureRotation(mode:Mode){
+ return mode==='pixel'||mode==='zoom'?randomInt(4)*90:undefined
+}
 // Only export the displayed crop or thumbnail. The unrevealed art and labels stay server-side.
-export function pictureFrame(q:{id:string;images?:string[];correct:number},m:Mode,step:number,reveal:boolean,lang:Lang,bank:object=pack){
+export function pictureFrame(q:{id:string;images?:string[];correct:number;rotation?:number},m:Mode,step:number,reveal:boolean,lang:Lang,bank:object=pack){
  const {cards:byId,frames}=pictures(bank)
  const snap=m==='visual',total=snap?undefined:8
  const id=snap?q.images![reveal?q.correct:step]:q.id
  const slot=reveal||snap||step===7?7:m==='pixel'?step:step+8
  const alt=reveal?byId.get(id)![lang]:snap?(lang==='en'?'Picture':'Imagem'):(lang==='en'?'Picture ':'Imagem ')+(step+1)+' / '+total
- return {src:'data:image/png;base64,'+frames[id][slot],step:snap?0:reveal?7:step,total,alt}
+ return {src:'data:image/png;base64,'+frames[id][slot],step:snap?0:reveal?7:step,total,alt,rotation:reveal?undefined:q.rotation}
 }

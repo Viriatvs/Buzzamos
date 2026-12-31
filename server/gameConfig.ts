@@ -4,7 +4,7 @@ import {join} from 'node:path'
 import {z} from 'zod'
 import {defaultPoints,maxModePoints,minSeconds,minSlots,reel,defaultGame,maxExplanation,modes,standardRound,pictureMode,type GameConfig,type Mode,type SampleQuestion} from '../shared'
 import {plan,prepareQuestion,type Bank} from './content'
-import {pictureFrame} from './pictures'
+import {pictureFrame,pictureRotation} from './pictures'
 
 const mode=z.enum(['final',...Object.keys(modes)] as [Mode,...Mode[]])
 const text=z.string().trim().min(1).max(maxExplanation)
@@ -73,6 +73,7 @@ export function mountGameConfig(web:express.Express,root:string|null,bank:Bank){
   const {text,options,correct,explanation}=q
   const sample:SampleQuestion={text,options,correct,explanation}
   if(pictureMode(m)){
+   sample.rotation=pictureRotation(m)
    const steps=m==='visual'?q.options.length:m==='pixel'||m==='zoom'?8:1
    sample.frames=Array.from({length:steps},(_,i)=>pictureFrame(q,m,steps===1?7:i,false,lang,bank).src)
   }

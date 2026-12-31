@@ -1,9 +1,9 @@
 import {defaultDeduction,activeModes,inCategory,categories,pictureSets,pictureMode,modes,multiplayerOnly,standardRound,optionInterval,gameTiming,type GameConfig} from '../shared'
 import {inWindow,videoFile,type Spot} from '../sponsors'
 import {digest} from './config'
-import {pictureFrame} from './pictures'
+import {pictureFrame,pictureRotation} from './pictures'
 import {minQuestions,minSeconds,reelOrder,optionIndex,pictureStep,revealText,countdownPrize,picturePrize} from '../shared'
-import {matches,type Rotation} from './content'
+import {matches,mixGroups,type Rotation} from './content'
 import {debugCount,pictureModes,reel,social,defaultPoints,answerPoints,validRoundOrder,type Regular} from '../shared'
 import {randomInt, randomUUID } from "node:crypto"
 import { defaults, type Cmd, type Contestant, type HostState, type Lang, type Mode, type Phase, type PhoneState, type Player, type Settings } from "../shared"
@@ -80,7 +80,7 @@ export interface Room {
   ballot?:{options:CategoryOption[]; chooser?:string; votes:Record<string,number>}
   selected?:{id:string;name:string;draw?:'tie'|'timeout'}
   lastCorrectColor?:number
-  current:(ReturnType<typeof prepare>&{images?:string[];order?:number[]})|null
+  current:(ReturnType<typeof prepare>&{images?:string[];order?:number[];rotation?:number})|null
   log:EventRecord[]
 }
 
@@ -95,6 +95,7 @@ function soloCategories(bank:Bank,count:number) {
   for(const q of bank.values()){
     for(const id of new Set([q.category,...q.alsoIn??[]])) counts.set(id,(counts.get(id)??0)+1)
   }
+  counts.set('general',bank.size)
   return Object.fromEntries(Object.entries({...categories,...bank.customCategories})
     .filter(([id])=>id!=="all" && (counts.get(id)??0)>=soloCount*count))
 }
@@ -329,7 +330,7 @@ function offerCategories(r:Room,bank:Bank){
   if(id==='all')continue
   const name=labels[id][r.settings.lang==='en'?0:1]
   if(!round){
-   if(r.deck.some(key=>inCategory(bank.get(key)!,id)))
+   if(id==='general'?r.deck.length:r.deck.some(key=>inCategory(bank.get(key)!,id)))
     options.push({id,name,count:1})
   }else{
    const result=categoryPlan(r,bank,id,round.count)
@@ -359,7 +360,9 @@ function decideCategory(r:Room,bank:Bank){
  const draw=!best?'timeout':leader!==totals.lastIndexOf(best)?'tie':undefined
  const selected=options[draw?randomInt(options.length):leader]
  r.selected={id:selected.id,name:selected.name,draw}
- if(mode(r)==='final'){
+ if(mode(r)==='final'&&selected.id==='general'){
+  r.deck=mixGroups(r.deck,id=>bank.get(id)!.category,r.rotation)
+ }else if(mode(r)==='final'){
   // Time Bank has no fixed length. Use the other categories only after this one runs out.
   const preferred=(id:string)=>Number(inCategory(bank.get(id)!,selected.id))
   r.deck.sort((a,b)=>preferred(b)-preferred(a))
@@ -470,6 +473,7 @@ function preview(r:Room,bank:Bank,extra=false){
   return
  }
  r.current=prepareQuestion(bank,id,m,r.settings.lang)
+ if(pictureMode(m))r.current.rotation=pictureRotation(m)
  if(!reel(m)&&!social(m)){
   const q=r.current
   if(q.correct===r.lastCorrectColor){
@@ -954,7 +958,7 @@ function applyCommand(r:Room,playerId:string|null,cmd:Cmd,bank:Bank,now:number) 
       if (r.phase!=="lobby") stale(r)
       if(r.singleDevice&&!r.debug){
         const options=soloCategories(bank,r.settings.rounds.length)
-        const id=cmd.category??shuffle(Object.keys(options))[0]
+        const id=cmd.category??'general'
         if(!Object.hasOwn(options,id)) reject(lang,"Choose an available category.","Escolhe uma categoria disponível.")
         r.selected={id,name:options[id][lang==="en"?0:1]}
         for(const round of r.settings.rounds)round.category=id

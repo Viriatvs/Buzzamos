@@ -1,4 +1,4 @@
-import {imagePool,pictureQuestion} from './pictures'
+import {imagePool,pictureQuestion,pictures} from './pictures'
 import {inCategory,pictureMode,social,type CategoryLabels,type Mode} from '../shared'
 import {ballot,ballotCategories,socialIds} from './ballots'
 import { readFileSync } from "node:fs"
@@ -43,66 +43,71 @@ export function readBank(path="data/questions/questions.json"):Bank {
 }
 
 export function matches(q:Question, round:Round) {
-  return (round.category === "all" || (round.category==="custom" && q.id.startsWith("user-")) || inCategory(q,round.category))
+  return (round.category === "all" || round.category==="general" || (round.category==="custom" && q.id.startsWith("user-")) || inCategory(q,round.category))
       && (!round.topic || q.tags.includes(round.topic))
       && (round.difficulty === "all" || q.difficulty === round.difficulty)
 }
 
-// Draw from each available topic once before returning to a topic. Keep every
-// eligible ID in the list so a more specific round can still reclaim a slot.
-function mixTopics(questions: Question[],category:string) {
+// Draw once per group before repeating. Preserve the order within each group
+// and keep every ID available for more constrained rounds.
+export function mixGroups(ids:string[],groupFor:(id:string)=>string,rotation?:Rotation) {
   const groups = new Map<string,string[]>()
-  for (const q of questions) {
-    const topic = topicsFor(category).find(tag=>q.tags.includes(tag)) ?? "other"
-    if (!groups.has(topic)) groups.set(topic,[])
-    groups.get(topic)!.push(q.id)
+  for (const id of ids) {
+    const key=groupFor(id)
+    if (!groups.has(key)) groups.set(key,[])
+    groups.get(key)!.push(id)
   }
+  for(const group of groups.values())group.reverse()
   const result:string[]=[]
-  while (result.length<questions.length) {
+  while (result.length<ids.length) {
     for (const group of shuffle([...groups.values()])) {
       if (group.length) result.push(group.pop()!)
     }
   }
-  return result
+  return prioritize(result,rotation)
 }
 
 export type Rotation=Record<string,[recent:number,count:number,last:number]>
 
+// Stable sorting preserves the category mix among equally ranked questions.
+function prioritize(ids:string[],rotation?:Rotation){
+  if(!rotation)return ids
+  const rank=(id:string)=>Object.hasOwn(rotation,id)?rotation[id]:[0,0,0]
+  return ids.sort((a,b)=>{
+    const x=rank(a),y=rank(b)
+    return x[0]-y[0]||x[1]-y[1]||x[2]-y[2]
+  })
+}
+
 // Each constrained slot needs a different ID. Augmenting paths let a more
 // constrained round reclaim a question that an earlier mixed round can spare.
 export function plan(bank:Bank, settings:Settings, used:string[], randomize=false, finalReserve=1, rotation?:Rotation) {
-  // Stable sorting preserves shuffled topic order for equally ranked questions.
-  const prioritize=(ids:string[])=>{
-    if(!randomize||!rotation)return ids
-    const rank=(id:string)=>Object.hasOwn(rotation,id)?rotation[id]:[0,0,0]
-    return ids.sort((a,b)=>{
-      const x=rank(a),y=rank(b)
-      return x[0]-y[0]||x[1]-y[1]||x[2]-y[2]
-    })
-  }
   const excluded = new Set(used)
   const remaining = Array.from(bank.values()).filter(q=>!excluded.has(q.id))
   const polls=socialIds.filter(id=>!excluded.has(id)&&!bank.deleted?.has(id))
   const mixed = new Map<string,string[]>()
   const pools = settings.rounds.map(round => {
+    const general=round.category==='general'
+    const draw=(ids:string[])=>randomize?prioritize(shuffle(ids),rotation):ids
     if(pictureMode(round.mode)){
       const ids=imagePool(round,excluded,bank)
-      return randomize?prioritize(shuffle(ids)):ids
+      return draw(ids)
     }
     if(social(round.mode)){
-      const ids=round.category==='all'?polls:polls.filter(id=>ballotCategories(id).includes(round.category))
-      return randomize?prioritize(shuffle(ids)):ids
+      const ids=general||round.category==='all'?polls:polls.filter(id=>ballotCategories(id).includes(round.category))
+      return draw(ids)
     }
     const matchesRound = remaining.filter(q=>matches(q,round))
     if (randomize && topicsFor(round.category).length && !round.topic) {
       const key=round.category+":"+round.difficulty
-      if (!mixed.has(key)) mixed.set(key,prioritize(mixTopics(shuffle(matchesRound),round.category)))
+      if (!mixed.has(key)) mixed.set(key,mixGroups(shuffle(matchesRound.map(q=>q.id)),
+        id=>topicsFor(round.category).find(tag=>bank.get(id)!.tags.includes(tag))??'other',rotation))
       return mixed.get(key)!
     }
     const ids = matchesRound.map(q=>q.id)
-    return randomize ? prioritize(shuffle(ids)) : ids
+    return draw(ids)
   })
-  const slots = settings.rounds.flatMap((r,i)=>Array.from({length:r.count},()=>pools[i]))
+  const slots:string[][]=[]
   const allocation = new Map<string,number>()
   const reserve = (slot:number, visited:Set<string>):boolean => {
     for (const id of slots[slot]) {
@@ -123,12 +128,27 @@ export function plan(bank:Bank, settings:Settings, used:string[], randomize=fals
     return false
   }
   const regularCount = settings.rounds.reduce((n,r)=>n+(social(r.mode)||pictureMode(r.mode)?0:r.count),0)
-  const enough = regularCount + finalReserve <= remaining.length && slots.every((_,i)=>reserve(i,new Set()))
+  const enough = regularCount + finalReserve <= remaining.length && settings.rounds.every((round,i)=>{
+    // Mix each round after earlier rounds have taken their questions.
+    let pool=pools[i]
+    if(randomize&&round.category==='general'){
+      const groupFor=(id:string)=>pictureMode(round.mode)?pictures(bank).cards.get(id)!.category:
+        social(round.mode)?ballotCategories(id)[0]:bank.get(id)!.category
+      const available=pool.filter(id=>!allocation.has(id))
+      const reserved=pool.filter(id=>allocation.has(id))
+      pool=mixGroups(available,groupFor,rotation).concat(reserved)
+    }
+    for(let n=0;n<round.count;n++){
+      slots.push(pool)
+      if(!reserve(slots.length-1,new Set()))return false
+    }
+    return true
+  })
   const ordered = [...allocation].sort((a,b)=>a[1]-b[1]).map(([id])=>id)
   const finalPool = finalReserve || settings.rounds.some(r=>r.mode==='bomb') ? remaining.filter(q=>!allocation.has(q.id)).map(q=>q.id) : []
   return {
     enough, available:pools.map(p=>p.length), remaining:remaining.length,
-    deck: enough ? ordered.concat(randomize ? prioritize(shuffle(finalPool)) : finalPool) : []
+    deck: enough ? ordered.concat(randomize ? prioritize(shuffle(finalPool),rotation) : finalPool) : []
   }
 }
 

@@ -252,6 +252,7 @@ export function answerPoints(mode:Mode,points:number,elapsed:number,duration:num
 export interface SampleQuestion {
  text:string; options:string[]; correct:number; explanation:string
  frames?:string[]
+ rotation?:number
 }
 export type Target={id:string;name:string;avatar:string}
 export type Phase = "category"|"bet"|"target"|"vote"|"lobby" | "intro" | "preview" | "answer" | "reveal" | "sponsor" | "standings" | "podium" | "exhausted" | "ended"
@@ -315,7 +316,7 @@ export interface HostState extends Common {
  previewRounds?:Round[]
  bombHolder?:string
  explosion?:{name:string;loss:number}
- picture?:{src:string;step:number;total?:number;alt:string};actor?:string; note?:string; tile?:number; prize?:number; votes?:number[]; winners?:number[]; players:Contestant[]; results?:Contestant[]; joinUrl:string; question?:{text:string;options:string[];correct?:number;explanation?:string}; canStart:boolean; reason:string; canSkip:boolean; available:number[]; remaining:number
+ picture?:{src:string;step:number;total?:number;alt:string;rotation?:number};actor?:string; note?:string; tile?:number; prize?:number; votes?:number[]; winners?:number[]; players:Contestant[]; results?:Contestant[]; joinUrl:string; question?:{text:string;options:string[];correct?:number;explanation?:string}; canStart:boolean; reason:string; canSkip:boolean; available:number[]; remaining:number
 } // reason localized start blocker, canSkip = host may continue intro without disconnected. available per round
 export interface HistoryItem { date:string; code:string; players:{name:string;score:number;rank:number;team:number}[] }
 export type Cmd =

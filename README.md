@@ -4,7 +4,7 @@ A quiz for one browser or a shared screen with phone controllers. Includes [20 r
 
 ## Play solo
 
-Open the game address on your phone or computer and choose **Play solo**. Pick a category or leave **Random** selected to let the game choose one for the whole run. Press **Start game**. Each of the five games has five questions. Tap or click one of the four answers at the bottom, or use A–D or 1–4 on a keyboard. Choose **Continue** between games and **Play again** on the results screen.
+Open the game address on your phone or computer and choose **Play solo**. Leave **General** selected to mix categories within each game, or pick a specific category for the whole run. Press **Start game**. Each of the five games has five questions. Tap or click one of the four answers at the bottom, or use A–D or 1–4 on a keyboard. Choose **Continue** between games and **Play again** on the results screen.
 
 ## Play with a shared screen
 
@@ -157,7 +157,7 @@ The text bank includes 58 Logic questions, 94 Physics questions and 281 Science 
 - **Movies** includes Harry Potter, The Lord of the Rings, Star Wars, Dune (2021), Interstellar, 300, The Terminator, Jurassic Park, The Goonies, Predator, Jaws, Gladiator and a Disney movie mix.
 - **TV series** includes Supernatural, Friends, How I Met Your Mother, The Big Bang Theory, ALF, DuckTales (1987), He-Man (1983), ThunderCats (1985) and Anime.
 
-The draw prioritizes categories with enough unused questions for the round. If fewer than three qualify, a **+ mix** choice starts with that category and fills remaining slots from the same mode. If fewer than three categories have any usable questions, only those available appear. Time Bank starts with the chosen category and continues with other unused questions if needed. Social prompts use their own pool.
+Choosing **General** mixes categories within the round, including in picture games, social games and Time Bank. The draw prioritizes categories with enough unused questions for the round. If fewer than three qualify, a **+ mix** choice starts with that category and fills remaining slots from the same mode. If fewer than three categories have any usable questions, only those available appear. Time Bank starts with the chosen category and continues with other unused questions if needed. Social prompts use their own pool.
 
 ## Troubleshooting
 

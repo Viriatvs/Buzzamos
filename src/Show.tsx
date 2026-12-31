@@ -212,7 +212,7 @@ function Playfield({s,pt,send}:GameProps){
   <section className="photoStage" key={s.round+'-'+s.number}>
     <div className="panel viewer">
      <div className="screenGlass">
-      {image?<img className="pictureClue" key={snap?image.step:0} src={image.src} alt={image.alt} />:<span className="unknown">?</span>}
+      {image?<img className="pictureClue" key={snap?image.step:0} src={image.src} alt={image.alt} style={{rotate:(image.rotation??0)+'deg'}} />:<span className="unknown">?</span>}
       <i/><i/><i/><i/>
      </div>
      {!snap&&<div className="filmMeter">{Array.from({length:8},(_,i)=><span key={i} className={image&&image.step>=i?'lit':''}/>)}</div>}
