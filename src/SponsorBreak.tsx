@@ -3,7 +3,7 @@ import {validWebURL} from '../shared'
 import {ArrowRight,ExternalLink} from 'lucide-react'
 import {mediaUrl,videoFile,type Spot} from '../sponsors'
 import {Presenter,PresenterSprite} from './Presenters'
-import {sponsorVoice} from './sponsorAudio'
+import {useSponsorVoice} from './sponsorAudio'
 import './sponsor.css'
 
 export function useSponsorPreload(file?:string){
@@ -23,14 +23,13 @@ type Props={
 export default function SponsorBreak({ad,pt,voice,volume,paused,elapsed,returning,skip,ended,failed}:Props){
  const host=useContext(Presenter)
  const person=ad.speaker??host??{name:'Gabriel',avatar:'gabriel'}
- const [talk,setTalk]=useState(false)
+ const talk=useSponsorVoice(ad,person.name,pt?'pt-PT':'en',!!returning,voice?volume:0,paused,elapsed,ended)
  const [time,setTime]=useState(elapsed)
  const image=useRef<HTMLImageElement>(null)
  const video=useRef<HTMLVideoElement>(null)
  const failure=useRef(failed)
  failure.current=failed
  const src=ad.media?mediaUrl(ad.media):'/sky.png'
- const line=returning??'intro'
  useEffect(()=>{
   setTime(elapsed)
   if(paused)return
@@ -38,10 +37,6 @@ export default function SponsorBreak({ad,pt,voice,volume,paused,elapsed,returnin
   const clock=setInterval(()=>setTime(elapsed+performance.now()-start),100)
   return ()=>clearInterval(clock)
  },[elapsed,paused])
- useEffect(()=>{
-  if(paused||!voice||!volume||!ad.presenter||!(returning?ad.outro:ad.intro)||elapsed>800)return
-  return sponsorVoice(ad,person.name,pt?'pt-PT':'en',line,volume,setTalk)
- },[paused,voice,!!volume,person.name,pt,line])
  useEffect(()=>{
   const el=video.current
   if(!el)return

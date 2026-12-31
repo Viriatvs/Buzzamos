@@ -41,6 +41,7 @@ export default function SponsorManager({pt}:{pt:boolean}){
  const [run,replay]=useState(0)
  const [returning,back]=useState<'return'|'skip'>()
  const [lang,language]=useState<Take['lang']>(pt?'pt-PT':'en')
+ const [playing,setPlaying]=useState<string>()
  const [campaign,select]=useState('')
  useEffect(()=>{
   fetch(url,{headers}).then(r=>r.json()).then(r=>{set(r.config);reports(r.stats)}).catch(()=>status(t('Cannot load sponsors','Erro ao carregar patrocinadores')))
@@ -49,10 +50,10 @@ export default function SponsorManager({pt}:{pt:boolean}){
   if(!preview)return
   const escape=(event:KeyboardEvent)=>{if(event.key==='Escape')show(undefined)}
   window.addEventListener('keydown',escape)
-  const timer=setTimeout(()=>{
-   if(returning||!data?.presenter||!data.outro)show(undefined)
+  const timer=returning?undefined:setTimeout(()=>{
+   if(!data?.presenter||!data.outro)show(undefined)
    else back('return')
-  },returning?1600:preview.seconds*1000)
+  },preview.seconds*1000)
   return ()=>{clearTimeout(timer);window.removeEventListener('keydown',escape)}
  },[preview,returning,run])
  if(!data)return <div className="connecting">{message||'…'}</div>
@@ -88,28 +89,33 @@ export default function SponsorManager({pt}:{pt:boolean}){
   const speaker=avatar?{name,avatar}:undefined
   change(selected?{campaigns:c.campaigns.map(a=>a===selected?{...a,speaker}:a)}:{speaker})
  }
- const addTake=(line:Take['line'],f:File)=>upload(f,file=>change({takes:[...c.takes,{file,lang,line,presenter:person.name,campaign:campaign||undefined}]}))
+ const addTake=(line:'intro'|'return',f:File)=>upload(f,file=>change({
+  takes:[...c.takes.filter(x=>!matches(x)||x.line!==line),{file,lang,line,presenter:person.name,campaign:campaign||undefined}]
+ }))
  const phrases={
   intro:t('Introduction','Introdução'),
-  return:t('Back after the ad','Regresso após o anúncio'),
-  skip:t('Back after skipping','Regresso após saltar')
+  return:t('Back to the game','De volta ao jogo')
  }
+ const phraseName=(x:Take)=>x.line==='skip'?t('Old skip recording (unused)','Gravação antiga ao saltar (sem uso)'):phrases[x.line]
  const all=t('All sponsors','Todos os patrocinadores')
  const scope=(id?:string)=>id?c.campaigns.find(a=>a.id===id)?.name||t('Untitled sponsor','Sem nome'):all
  function recording(x:Take,i:number){
-  const label=[x.presenter,scope(x.campaign),x.lang,phrases[x.line],t('Take ','Gravação ')+(i+1)].join(' · ')
+  const label=[x.presenter,scope(x.campaign),x.lang,phraseName(x),t('Take ','Gravação ')+(i+1)].join(' · ')
   return <div className="spotTake" key={x.file}>
    <small>{t('Take ','Gravação ')}{i+1}</small>
-   <audio controls aria-label={label} src={mediaUrl(x.file)}/>
+   <audio controls preload="metadata" aria-label={label}
+    onPlaying={()=>setPlaying(x.file)} onPause={()=>setPlaying(current=>current===x.file?undefined:current)}
+    onWaiting={()=>setPlaying(undefined)} src={mediaUrl(x.file)}/>
    <button type="button" aria-label={t('Delete ','Eliminar ')+label} onClick={()=>{
     if(confirm(t('Delete this recording?','Eliminar esta gravação?')+'\n'+label))change({takes:c.takes.filter(y=>y!==x)})
    }}><Trash2 size={16}/>{t('Delete','Eliminar')}</button>
   </div>
  }
  const matches=(x:Take)=>x.presenter===person.name&&x.lang===lang&&(x.campaign??'')===campaign
- const others=c.takes.filter(x=>!matches(x))
+ const others=c.takes.filter(x=>x.line==='skip'||!matches(x))
  function startPreview(a=selected??c.campaigns.find(item=>item.media)??c.campaigns[0]){
   back(undefined)
+  setPlaying(undefined)
   show(a??{id:'sample',name:'',media:'',lang:'both',seconds:c.imageSeconds,skip:5,sound:false,active:false,start:'',end:'',weight:1})
  }
  if(preview){
@@ -124,7 +130,7 @@ export default function SponsorManager({pt}:{pt:boolean}){
     <button className="icon configure" onClick={close}><X/>{t('Close preview','Fechar pré-visualização')}</button>
    </div>
    <SponsorBreak key={run+'-'+(returning||'ad')} ad={ad} pt={spoken==='pt-PT'} voice volume={.5} paused={false} elapsed={0}
-    returning={returning} ended={()=>c.presenter&&c.outro?back('return'):close()} skip={()=>c.presenter&&c.outro?back('skip'):close()} failed={()=>{status(t('Cannot play media','Erro de reprodução'));close()}}/>
+    returning={returning} ended={()=>!returning&&c.presenter&&c.outro?back('return'):close()} skip={()=>c.presenter&&c.outro?back('skip'):close()} failed={()=>{status(t('Cannot play media','Erro de reprodução'));close()}}/>
   </div></Presenter.Provider>
  }
  return <form className="spotAdmin" onSubmit={e=>{e.preventDefault();void save()}}>
@@ -145,7 +151,7 @@ export default function SponsorManager({pt}:{pt:boolean}){
     {number(t('Maximum breaks','Máximo de intervalos'),c.limit,limit=>change({limit}))}
     {number(t('Minimum rounds','Mínimo de rondas'),c.minimum,minimum=>change({minimum}),3)}
     {number(t('Default image (s)','Imagem padrão (s)'),c.imageSeconds,imageSeconds=>change({imageSeconds}),5,30)}</div>
-    <div>{toggle('presenter',t('Presenter','Apresentador'))}{toggle('intro',t('Introduction','Introdução'))}{toggle('outro',t('Return','Regresso'))}</div>
+    <div>{toggle('presenter',t('Presenter','Apresentador'))}{toggle('intro',t('Introduction','Introdução'))}{toggle('outro',t('Back to the game','De volta ao jogo'))}</div>
     <p>{t('Each campaign runs at most once per game. Dates use UTC. Changes apply to new games.','Cada campanha aparece no máximo uma vez por jogo. Datas em UTC. Alterações válidas para novos jogos.')}</p>
    </section>
    <section><h2>{t('Campaigns','Campanhas')}</h2>
@@ -197,7 +203,7 @@ export default function SponsorManager({pt}:{pt:boolean}){
    </section>
    <section><h2>{t('Sponsor audio','Áudio de patrocínio')}</h2>
     <div className="spotSelectors">
-     <PresenterSprite avatar={person.avatar} name={person.name} pose="present"/>
+     <PresenterSprite avatar={person.avatar} name={person.name} pose={c.takes.some(x=>x.file===playing&&matches(x))?'talk':'present'}/>
      <label>{t('Campaign','Campanha')}<select value={campaign} onChange={e=>{
       const id=e.target.value
       select(id)
@@ -215,14 +221,16 @@ export default function SponsorManager({pt}:{pt:boolean}){
      t('Presenter for ','Apresentador de ')+scope(campaign)+' · '+person.name}</p>
     <p>{t('Save to apply changes to new games. Campaign recordings take priority over shared recordings.','Guarda para aplicar alterações a novos jogos. As gravações da campanha têm prioridade sobre as partilhadas.')}</p>
     <div className="spotPhrases">
-     {(Object.keys(phrases) as Take['line'][]).map((line,i)=>{
+     {(Object.keys(phrases) as (keyof typeof phrases)[]).map((line,i)=>{
       const takes=c.takes.filter(x=>matches(x)&&x.line===line)
-      const limit=line==='intro'?selected?.seconds??30:1.6
+      const limit=line==='intro'?selected?.seconds??30:60
       const title=phrases[line]
       const shared=campaign&&!takes.length&&c.takes.some(x=>!x.campaign&&x.presenter===person.name&&x.lang===lang&&x.line===line)
       return <section key={line} aria-label={title}>
        <h3>{i+1}. {title}</h3>
        <small>{person.name} · {lang==='en'?'EN':'PT'} · {limit} s</small>
+       {line==='return'&&<p>{t('Plays in full after the ad ends or is skipped.','Toca até ao fim após o anúncio, mesmo se for saltado.')}</p>}
+       {!!takes.length&&<p>{t('Recording or uploading replaces this audio.','Gravar ou enviar substitui este áudio.')}</p>}
        {!(line==='intro'?c.intro:c.outro)&&<p>{t('Playback disabled','Reprodução desativada')}</p>}
        <div>
         <SponsorRecorder pt={pt} add={f=>addTake(line,f)} limit={limit}
@@ -240,7 +248,7 @@ export default function SponsorManager({pt}:{pt:boolean}){
      })}
     </div>
     {!!others.length&&<details><summary>{t('Other recordings','Outras gravações')} ({others.length})</summary>
-     {others.map((x,i)=><div key={x.file}><strong>{[x.presenter,scope(x.campaign),x.lang,phrases[x.line]].join(' · ')}</strong>{recording(x,i)}</div>)}
+     {others.map((x,i)=><div key={x.file}><strong>{[x.presenter,scope(x.campaign),x.lang,phraseName(x)].join(' · ')}</strong>{recording(x,i)}</div>)}
     </details>}
    </section>
   </fieldset>

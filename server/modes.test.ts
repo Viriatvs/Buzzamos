@@ -63,7 +63,7 @@ test('Each mode uses its own configured award without changing winner or transfe
   }
   for(let i=0;i<4&&r.phase==='answer';i++)press(r,i,q.order||mode==='majority'?0:q.correct)
   if(mode==='steal')choose(r,0,2)
-  if(r.phase==='answer')advance(r,r.timer!,bank)
+  assert.notEqual(r.phase,'answer',mode)
   assert.equal(r.players[0].delta,mode==='countdown'?315:mode==='photoCountdown'?280:points,mode)
   if(mode==='steal')assert.equal(r.players[2].delta,-points)
   if(mode==='photoPoint')assert.equal(r.players[1].delta,0)
@@ -187,7 +187,7 @@ test('custom reel intervals control scoring and do not replace picture or prize 
  press(r,0,0)
  advance(r,r.at+625,bank)
  for(let i=1;i<4;i++)press(r,i,0)
- advance(r,r.timer!,bank)
+ assert.equal(r.phase,'reveal')
  assert.deepEqual(r.players.map(p=>p.delta),[1000,600,600,600])
  const pic=setup('pixel',1,{pixel:{...defaultGame('pixel'),intervalMs:1000}})
  step(pic);step(pic)
@@ -273,6 +273,21 @@ test('Point Stealer closes without a transfer when everyone misses',()=>{
  assert.equal(r.phase,'reveal')
  assert.ok(r.players.every(p=>p.delta===0))
 })
+for(const mode of ['snap','visual'] as const)test(mode+' reveals immediately when the last player buzzes or is removed',()=>{
+ for(const last of ['buzz','leave']){
+  const r=setup(mode)
+  step(r)
+  const deadline=r.timer!
+  for(let i=0;i<3;i++)press(r,i,0)
+  assert.equal(r.phase,'answer')
+  assert.equal(r.timer,deadline)
+  assert.ok(tv(r).players.every(p=>!p.locked&&p.choice===null))
+  if(last==='buzz')press(r,3,0)
+  else kick(r,r.players[3].id)
+  assert.equal(r.phase,'reveal')
+  assert.ok(r.at<deadline)
+ }
+})
 test('Snap locks the first answer privately until the next question',()=>{
  const r=setup('snap',2)
  step(r)
@@ -319,8 +334,7 @@ test('buzzer timing, single lock and steal cap',()=>{
    assert.equal(r.players[3].score,2000)
   }else{
    for(const i of [2,3])press(r,i,0)
-   assert.equal(r.phase,'answer')
-   advance(r,r.timer!,bank)
+   assert.equal(r.phase,'reveal')
    assert.equal(r.players[0].score,1750)
    assert.equal(r.players[3].score,3000)
   }

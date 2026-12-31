@@ -8,7 +8,7 @@
 .avatarGallery{grid-column:1/-1;display:grid;grid-template-columns:30% 1fr;gap:24px;padding-bottom:20px;border-bottom:1px solid var(--line)}
 .avatarStage{display:grid;place-items:end center;border-radius:14px;background:linear-gradient(#2c136444,#24063a44),url('/sky.png') center bottom/cover;box-shadow:inset 0 0 0 2px #9777e26b;padding:18px 4px 10px}
 .avatarStage .gabriel{width:min(100%,230px);filter:drop-shadow(0 4px 2px #12062f)}
-.avatarStage .gabriel.talk>div{animation:previewTalk 1.15s steps(1) infinite}
+:is(.avatarStage,.spotHost,.spotSelectors) .gabriel.talk>div{animation:previewTalk 1.15s steps(1) infinite}
 @keyframes previewTalk{0%,34%,62%,90%{background-position:0 .3%}15%,43%,70%{background-position:var(--talk-x,100%) .3%}}
 .avatarControls{align-self:center;display:grid;gap:10px}
 .avatarChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}

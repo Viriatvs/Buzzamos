@@ -236,7 +236,9 @@ test('17 modes in one room with three phones',async({browser,page,baseURL},info)
   })
   for(const m of sequence){
    await expect(page.locator('.instructions h1')).toHaveText(modes[m][0],{timeout:15000})
-   if(m==='steal')await Promise.all(phones.map(p=>p.evaluate(()=>document.body.setAttribute('data-wait-for-buzz',''))))
+   // Keep one buzzer available while checking the first phone's locked state.
+   const waiting=m==='steal'?phones:m==='snap'||m==='visual'?phones.slice(-1):[]
+   await Promise.all(waiting.map(p=>p.evaluate(()=>document.body.setAttribute('data-wait-for-buzz',''))))
    await Promise.all(phones.map(p=>p.locator('.ph-ok').click()))
    if(m==='hit'){
     await expect(page.locator('.playerName .shields svg')).toHaveCount(6)
@@ -259,7 +261,7 @@ test('17 modes in one room with three phones',async({browser,page,baseURL},info)
     expect(await red.evaluate(button=>button instanceof HTMLButtonElement &&
       button.offsetWidth===button.parentElement!.clientWidth &&
       button.offsetHeight===button.parentElement!.clientHeight)).toBe(true)
-    if(m==='steal')await Promise.all(phones.map(p=>p.evaluate(()=>document.body.removeAttribute('data-wait-for-buzz'))))
+    await Promise.all(waiting.map(p=>p.evaluate(()=>document.body.removeAttribute('data-wait-for-buzz'))))
    }
   }
   await expect(page.locator('.instructions h1,.results h1')).not.toHaveText(modes[sequence.at(-1)!][0])

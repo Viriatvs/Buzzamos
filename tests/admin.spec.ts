@@ -6,6 +6,15 @@ import {defaultGame,modes,standardRound,type HostState} from '../shared'
 import {io} from 'socket.io-client'
 import sharp from 'sharp'
 
+function sponsorWav(seconds:number){
+  const size=8000*seconds
+  const wav=Buffer.alloc(44+size)
+  wav.write('RIFF');wav.writeUInt32LE(36+size,4);wav.write('WAVEfmt ',8);wav.writeUInt32LE(16,16)
+  wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);wav.writeUInt32LE(8000,24);wav.writeUInt32LE(8000,28)
+  wav.writeUInt16LE(1,32);wav.writeUInt16LE(8,34);wav.write('data',36);wav.writeUInt32LE(size,40);wav.fill(128,44)
+  return {name:'take.wav',mimeType:'audio/wav',buffer:wav}
+}
+
 test('sponsor break preview works before upload, replays and preserves the draft',async({page},info)=>{
  const editor=await start(info.outputPath('sample.db'))
  try{
@@ -57,6 +66,7 @@ test('sponsor recorder reviews, retries and saves a take alongside GIF media',as
   })
   await expect(page.locator('.spotDetails')).toContainText('GIF · 1 × 1 px · 1 KB')
   await page.getByRole('combobox',{name:'Campaign',exact:true}).selectOption({label:'GIF test'})
+  await expect(page.locator('.spotPhrases section')).toHaveCount(2)
   const speaker=page.getByRole('combobox',{name:'Presenter'})
   await speaker.selectOption('Nad')
   await page.getByRole('region',{name:'Introduction'}).getByRole('button',{name:'Record',exact:true}).click()
@@ -68,7 +78,9 @@ test('sponsor recorder reviews, retries and saves a take alongside GIF media',as
   await dialog.getByText('Record again').click()
   await dialog.getByText('Cancel').click()
   await expect(page.locator('audio')).toHaveCount(0)
-  await page.getByRole('region',{name:'Back after the ad'}).getByRole('button',{name:'Record',exact:true}).click()
+  await page.getByRole('region',{name:'Back to the game'}).getByRole('button',{name:'Record',exact:true}).click()
+  await expect(dialog.getByText(/Stop · 0\.[3-9]/)).toBeVisible()
+  await dialog.getByRole('button',{name:/Stop/}).click()
   await dialog.getByRole('button',{name:'Use recording'}).click()
   await expect(dialog).not.toBeVisible()
   await page.getByRole('button',{name:'Save',exact:true}).click()
@@ -118,6 +130,8 @@ test('sponsor editor, preview and solo break share a skippable presenter page',a
   const preview=page.getByRole('button',{name:'Preview',exact:true})
   await expect(preview).toBeVisible()
   await page.getByLabel('Skip after (s)').fill('2')
+  await page.getByLabel('Upload Back to the game').setInputFiles(sponsorWav(3))
+  await expect(page.locator('audio')).toHaveCount(1)
   await page.getByRole('button',{name:'Save',exact:true}).click()
   await expect(page.getByRole('status')).toContainText('Saved')
   await preview.click()
@@ -136,6 +150,10 @@ test('sponsor editor, preview and solo break share a skippable presenter page',a
   await page.screenshot({path:info.outputPath('sponsor.png')})
   await page.getByRole('button',{name:'Skip & continue'}).click()
   await expect(page.locator('.spotTitle h1')).toHaveText('Back to the game!')
+  const mouth=page.locator('.spotHost .gabriel.talk>div')
+  await expect(mouth).toHaveCSS('animation-name','previewTalk')
+  await page.waitForTimeout(1850)
+  await expect(mouth).toBeVisible()
   await expect(page.getByRole('button',{name:'Continue',exact:true})).toBeVisible()
   await page.goto(editor.origin+'/sponsors')
   await expect(page.locator('article')).toContainText('Skipped 1')
@@ -165,12 +183,10 @@ test('sponsor preview plays a short video with dedicated audio and exits on vide
   await page.getByLabel('Media',{exact:true}).setInputFiles({name:'spot.webm',mimeType:'video/webm',buffer:Buffer.from(bytes)})
   const preview=page.getByRole('button',{name:'Preview',exact:true})
   await expect(preview).toBeEnabled()
-  const wav=Buffer.alloc(8044)
-  wav.write('RIFF');wav.writeUInt32LE(8036,4);wav.write('WAVEfmt ',8);wav.writeUInt32LE(16,16)
-  wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);wav.writeUInt32LE(8000,24);wav.writeUInt32LE(8000,28)
-  wav.writeUInt16LE(1,32);wav.writeUInt16LE(8,34);wav.write('data',36);wav.writeUInt32LE(8000,40);wav.fill(128,44)
-  await page.getByLabel('Upload Introduction',{exact:true}).setInputFiles({name:'take.wav',mimeType:'audio/wav',buffer:wav})
+  await page.getByLabel('Upload Introduction',{exact:true}).setInputFiles(sponsorWav(1))
   await expect(page.locator('audio')).toHaveCount(1)
+  await page.getByLabel('Upload Back to the game').setInputFiles(sponsorWav(3))
+  await expect(page.locator('audio')).toHaveCount(2)
   await page.evaluate(()=>{
    const play=HTMLMediaElement.prototype.play
    HTMLMediaElement.prototype.play=function(){
@@ -182,6 +198,9 @@ test('sponsor preview plays a short video with dedicated audio and exits on vide
   await expect(page.locator('.spotScreen video')).toHaveJSProperty('paused',false)
   await expect(page.locator('html')).toHaveAttribute('data-take',/sponsor-media.*wav$/)
   await expect(page.locator('.spotTitle h1')).toHaveText('Back to the game!')
+  await expect(page.locator('.spotHost .talk')).toBeVisible()
+  await page.waitForTimeout(1850)
+  await expect(page.locator('.spotHost .talk')).toBeVisible()
   await expect(preview).toBeVisible()
  }finally{await editor.close()}
 })

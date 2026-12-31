@@ -422,13 +422,17 @@ function tile(r:Room){
 function prize(r:Room){
  return mode(r)==='countdown'?countdownPrize(r.at-r.began,modePoints(r)):picturePrize(r.at-r.began,duration(r),modePoints(r))
 }
+function isAnswerer(r:Room,p:Member){
+ const m=mode(r)
+ if(m==='friend'||m==='bomb')return p.id===r.special.actor
+ return !r.teamFinal||r.teamFinal[p.team].actor===p.id
+}
 function mask(r:Room,p:Member){
  if(p.out||p.locked||r.paused)return []
  const m=mode(r)
  if(r.phase==='category')return !r.ballot!.chooser||r.ballot!.chooser===p.id?r.ballot!.options.map((_,i)=>i):[]
  if(r.phase==='bet')return m==='double'?[0,1]:[0,1,2,3]
- if(r.phase!=='answer'||((m==='bomb'||m==='friend')&&p.id!==r.special.actor))return []
- if(r.teamFinal&&r.teamFinal[p.team].actor!==p.id)return []
+ if(r.phase!=='answer'||!isAnswerer(r,p))return []
  if(reel(m))return [0]
  if(m==='leap')return [0,1,2,3]
  return [0,1,2,3].slice(0,tile(r)+1)
@@ -627,7 +631,6 @@ function resolve(r:Room){
 }
 function checkAnswered(r:Room){
  const m=mode(r)
- if(m==='snap'||m==='visual')return
  if(m==='steal'&&alive(r).some(p=>p.pick?.choice===r.current!.correct)){
   resolve(r)
   return
@@ -653,7 +656,8 @@ function leaveSpot(r:Room,bank:Bank,line:'return'|'skip'|'failed'){
  const ad=r.spots![r.round]
  if(!r.returning&&line!=='failed'&&ad.presenter&&ad.outro){
   r.returning=line
-  enter(r,'sponsor',1600)
+  // The host signals completion when its return clip finishes. Silent breaks still advance on their own.
+  enter(r,'sponsor',ad.takes.some(t=>t.line==='return')?undefined:1600)
  }else nextRound(r,bank)
 }
 function transition(r:Room,bank:Bank){
@@ -839,8 +843,8 @@ function removePlayer(r:Room,id:string,bank:Bank,offlineOnly=false){
   if(alive(r).every(p=>p.locked))transition(r,bank)
  }else if(r.phase==='answer'){
   // The host can remove a player while paused. Check locks, not the disabled phone inputs.
-  const waiting=alive(r).some(p=>!p.locked&&(!(m==='friend'||m==='bomb')||p.id===sp.actor))
-  if((!waiting&&m!=='snap'&&m!=='visual')||(m==='hit'&&alive(r).length<=1))resolve(r)
+  const waiting=alive(r).some(p=>!p.locked&&isAnswerer(r,p))
+  if(!waiting||(m==='hit'&&alive(r).length<=1))resolve(r)
  }
 }
 function playComputers(r:Room,bank:Bank){
@@ -941,7 +945,9 @@ function applyCommand(r:Room,playerId:string|null,cmd:Cmd,bank:Bank,now:number) 
       enter(r,"ended")
       return
     case 'sponsorEnded':
-      if(r.phase!=='sponsor'||r.returning||!videoFile(r.spots![r.round].media))stale(r)
+      if(r.phase!=='sponsor')stale(r)
+      if(r.returning){nextRound(r,bank);return}
+      if(!videoFile(r.spots![r.round].media))stale(r)
       leaveSpot(r,bank,'return')
       return
     case 'skipSponsor':

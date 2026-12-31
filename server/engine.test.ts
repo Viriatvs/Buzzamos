@@ -76,6 +76,25 @@ test('only the host can skip after five seconds, pause freezes the remaining tim
  assert.equal(r.round,3)
  assert.deepEqual(r.players.map(p=>p.score),scores)
 })
+test('normal and skipped ads wait for host audio completion before the next round',()=>{
+ for(const skip of [false,true]){
+  const r=commercial()
+  r.spots![r.round].takes.push({line:'return',lang:'en',presenter:'Gabriel',file:'back.wav'})
+  assert.throws(()=>act(r,{type:'sponsorEnded',phaseId:r.phaseId}))
+  if(skip){
+   advance(r,r.at+5000,bank)
+   act(r,{type:'skipSponsor',phaseId:r.phaseId})
+  }else wake(r)
+  advance(r,r.at+65000,bank)
+  assert.equal(host(r).returning,skip?'skip':'return')
+  const done={type:'sponsorEnded',phaseId:r.phaseId} as const
+  assert.throws(()=>act(r,done,0))
+  act(r,done)
+  assert.equal(r.phase,'category')
+  assert.equal(r.round,3)
+  assert.throws(()=>act(r,done))
+ }
+})
 test('sponsor times out automatically or advances immediately on failed media',()=>{
  for(const failed of [false,true]){
   const r=commercial()
