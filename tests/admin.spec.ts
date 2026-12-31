@@ -10,6 +10,7 @@ test('sponsor break preview works before upload, replays and preserves the draft
  const editor=await start(info.outputPath('sample.db'))
  try{
   await page.goto(editor.origin+'/sponsors')
+  await page.evaluate(()=>{speechSynthesis.speak=()=>{document.body.dataset.spoken='yes'}})
   await page.getByRole('button',{name:'Preview sponsor break'}).click()
   await expect(page.locator('.spotPreview .scene')).toBeVisible()
   await expect(page.locator('.spotSample')).toContainText('Your ad here')
@@ -27,6 +28,7 @@ test('sponsor break preview works before upload, replays and preserves the draft
   await expect(page.locator('.spotSample')).toBeVisible()
   await page.getByRole('button',{name:'Close preview'}).click()
   await expect(name).toHaveValue('Draft sponsor')
+  expect(await page.locator('body').getAttribute('data-spoken')).toBeNull()
  }finally{await editor.close()}
 })
 

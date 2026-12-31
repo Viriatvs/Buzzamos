@@ -6,31 +6,18 @@ export function sponsorVoice(ad:Spot,presenter:string,lang:Lang,line:Take['line'
  const matches=ad.takes.filter(t=>t.presenter===presenter&&t.lang===lang&&t.line===line)
  const custom=matches.filter(t=>t.campaign===ad.id)
  const pool=custom.length?custom:matches.filter(t=>!t.campaign)
+ if(!pool.length)return
  const take=pool[Math.floor(Math.random()*pool.length)]
- let stopped=false,utterance:SpeechSynthesisUtterance|undefined
+ const audio=new Audio(mediaUrl(take.file))
+ audio.volume=volume
+ let stopped=false
  const done=()=>{if(!stopped)talk(false)}
- function fallback(){
-  if(stopped||utterance||!window.speechSynthesis)return done()
-  const pt=lang==='pt-PT'
-  utterance=new SpeechSynthesisUtterance(line==='intro'?
-   pt?'Uma palavra dos nossos patrocinadores!':'A word from our sponsors!':
-   pt?'Vamos jogar!':'Back to the game!')
-  utterance.lang=pt?lang:'en-US'
-  utterance.volume=volume
-  utterance.onend=utterance.onerror=done
-  window.speechSynthesis.speak(utterance)
- }
- talk(true)
- const audio=take?new Audio(mediaUrl(take.file)):undefined
- if(audio){
-  audio.volume=volume
-  audio.onended=done
-  audio.play().catch(fallback)
- }else fallback()
+ audio.onplaying=()=>{if(!stopped)talk(true)}
+ audio.onended=audio.onerror=done
+ audio.play().catch(done)
  return ()=>{
   stopped=true
-  audio?.pause()
-  if(utterance)window.speechSynthesis.cancel()
+  audio.pause()
   talk(false)
  }
 }

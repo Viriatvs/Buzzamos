@@ -171,7 +171,7 @@ export default function SponsorManager({pt}:{pt:boolean}){
     })}
    </section>
    <section><h2>{t('Sponsor audio','Áudio de patrocínio')}</h2>
-    <p>{t('Choose the presenter, language, campaign and line. Record or upload a take, then save. Without a matching clip the browser reads the line.','Escolhe o apresentador, idioma, campanha e frase. Grava ou envia uma versão e guarda. Sem gravação, o navegador lê a frase.')}</p>
+    <p>{t('Choose the presenter, language, campaign and line. Record or upload a take, then save. The presenter stays silent if no recording matches.','Escolhe o apresentador, idioma, campanha e frase. Grava ou envia uma versão e guarda. Sem uma gravação correspondente, o apresentador fica em silêncio.')}</p>
     <div>
      <button type="button" onClick={()=>people.cycle(1)}>{person.name} →</button>
      <select aria-label="Language" value={lang} onChange={e=>language(e.target.value as Take['lang'])}><option value="en">EN</option><option value="pt-PT">PT</option></select>
