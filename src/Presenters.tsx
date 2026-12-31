@@ -68,7 +68,7 @@ export function usePresenters(persist=true){
   }
   setId(next.id)
  }
- return {current,cycle,empty:list.length<2}
+ return {current,cycle,empty:list.length<2,list}
 }
 function Flag({lang}:{lang:Lang}){
  const pt=lang==='pt-PT'

@@ -2,8 +2,7 @@ import {useContext,useEffect,useRef,useState} from 'react'
 import {validWebURL} from '../shared'
 import {ArrowRight,ExternalLink} from 'lucide-react'
 import {mediaUrl,videoFile,type Spot} from '../sponsors'
-import {Presenter} from './Presenters'
-import {Gabriel} from './Art'
+import {Presenter,PresenterSprite} from './Presenters'
 import {sponsorVoice} from './sponsorAudio'
 import './sponsor.css'
 
@@ -22,7 +21,8 @@ type Props={
  returning?:'return'|'skip',skip:()=>void,ended:()=>void,failed:()=>void
 }
 export default function SponsorBreak({ad,pt,voice,volume,paused,elapsed,returning,skip,ended,failed}:Props){
- const person=useContext(Presenter)
+ const host=useContext(Presenter)
+ const person=ad.speaker??host??{name:'Gabriel',avatar:'gabriel'}
  const [talk,setTalk]=useState(false)
  const [time,setTime]=useState(elapsed)
  const image=useRef<HTMLImageElement>(null)
@@ -40,8 +40,8 @@ export default function SponsorBreak({ad,pt,voice,volume,paused,elapsed,returnin
  },[elapsed,paused])
  useEffect(()=>{
   if(paused||!voice||!volume||!ad.presenter||!(returning?ad.outro:ad.intro)||elapsed>800)return
-  return sponsorVoice(ad,person?.name??'Gabriel',pt?'pt-PT':'en',line,volume,setTalk)
- },[paused,voice,!!volume,person?.name,pt,line])
+  return sponsorVoice(ad,person.name,pt?'pt-PT':'en',line,volume,setTalk)
+ },[paused,voice,!!volume,person.name,pt,line])
  useEffect(()=>{
   const el=video.current
   if(!el)return
@@ -83,7 +83,7 @@ export default function SponsorBreak({ad,pt,voice,volume,paused,elapsed,returnin
     </a>}
     {!ad.media&&<strong>{pt?'O teu anúncio aqui':'Your ad here'}</strong>}
    </div>}
-   {ad.presenter&&<div className="spotHost"><Gabriel pose={talk?'talk':returning?'win':'present'}/></div>}
+   {ad.presenter&&<div className="spotHost"><PresenterSprite name={person.name} avatar={person.avatar} pose={talk?'talk':returning?'win':'present'}/></div>}
   </div>
   {!returning&&<footer>
    <progress max={ad.seconds*1000} value={time}/>

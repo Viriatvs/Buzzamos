@@ -5,6 +5,7 @@ import {writeFile} from 'node:fs/promises'
 import {join,resolve} from 'node:path'
 import {z} from 'zod'
 import {validWebURL} from '../shared'
+import {avatars,type Avatar} from '../hostSettings'
 import type {Room} from './engine'
 import {inWindow,makeSpot,sponsorDefaults,type Report,type SponsorConfig,type Spot} from '../sponsors'
 
@@ -12,11 +13,14 @@ const flag=z.boolean(),name=z.string().trim().min(1).max(100)
 const int=(min:number,max=100)=>z.number().int().min(min).max(max)
 const date=z.union([z.literal(''),z.string().date()])
 const file=z.string().regex(/^[a-f0-9-]{36}\.(png|jpg|gif|webp|mp4|webm|mp3|wav|ogg|m4a)$/)
+const speaker=z.object({name,avatar:z.custom<Avatar>(v=>typeof v==='string'&&Object.hasOwn(avatars,v))}).optional()
 const config=z.object({
+ speaker,
  enabled:flag,party:flag,solo:flag,debug:flag,presenter:flag,intro:flag,outro:flag,
  frequency:z.enum(['once','every','custom']),interval:int(2),limit:int(1),minimum:int(3),
  rounds:z.array(int(1)).max(100),imageSeconds:int(5,30),
  campaigns:z.array(z.object({
+  speaker,
   id:z.string().uuid(),name,media:file.regex(/\.(png|jpg|gif|webp|mp4|webm)$/),
   url:z.string().trim().refine(url=>!url||validWebURL(url)).optional(),
   seconds:int(5,30),skip:int(0,10),sound:flag,active:flag,weight:int(1),

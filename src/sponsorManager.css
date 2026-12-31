@@ -27,3 +27,20 @@
 .spotRecorder::backdrop{background:#0b0427cb}
 .spotRecorder audio{width:100%}
 .spotRecorder>div{display:flex;flex-wrap:wrap;gap:.6em;margin-top:1em}
+.spotSelectors .gabriel{width:76px;flex:none}
+.spotAdmin .spotSelectors label{display:grid;gap:.35em;flex:1 1 175px;min-width:0}
+.spotSelectors select{min-width:0;width:100%}
+.spotAdmin section>.spotPhrases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));align-items:start;gap:.8em}
+.spotPhrases section{background:#190d38;min-width:0;padding:1em;margin:0;overflow-wrap:anywhere}
+.spotPhrases h3{margin:0 0 .4em;font-size:1.08em}
+.spotPhrases small{color:#d2c3ff}
+.spotAdmin .spotPhrases section>div{gap:.55em}
+.spotAdmin .spotUpload,.spotTake button{display:inline-flex;align-items:center;gap:.4em;cursor:pointer}
+.spotAdmin .spotUpload{position:relative;background:#51348f;border:1px solid #8164be;border-radius:.5em;padding:.6em 1em;font-weight:700}
+.spotUpload input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.spotUpload:focus-within{outline:2px solid #8df7ec}
+.spotTake{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;border-top:1px solid #554188;padding-top:.7em;gap:.5em}
+.spotTake audio{width:100%;min-width:0;order:1}
+.spotAdmin .spotTake button{background:transparent;color:#ffadc4;border:0;padding:.4em;font-size:.9em}
+.spotAdmin summary{cursor:pointer;color:#8df7ec;font-weight:bold}
+.spotAdmin details>div{margin-top:1em;overflow-wrap:anywhere}

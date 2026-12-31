@@ -1,9 +1,9 @@
 import {useEffect,useState} from 'react'
-import {Play,RotateCcw,X} from 'lucide-react'
+import {Play,RotateCcw,Trash2,Upload,X} from 'lucide-react'
 import {validWebURL} from '../shared'
 import {Scene} from './Art'
 import {makeSpot,mediaUrl,videoFile,type Campaign,type Report,type SponsorConfig,type Take} from '../sponsors'
-import {Presenter,usePresenters} from './Presenters'
+import {Presenter,PresenterSprite,usePresenters} from './Presenters'
 import SponsorBreak from './SponsorBreak'
 import SponsorRecorder from './SponsorRecorder'
 import './sponsorManager.css'
@@ -41,7 +41,6 @@ export default function SponsorManager({pt}:{pt:boolean}){
  const [run,replay]=useState(0)
  const [returning,back]=useState<'return'|'skip'>()
  const [lang,language]=useState<Take['lang']>(pt?'pt-PT':'en')
- const [line,selectLine]=useState<Take['line']>('intro')
  const [campaign,select]=useState('')
  useEffect(()=>{
   fetch(url,{headers}).then(r=>r.json()).then(r=>{set(r.config);reports(r.stats)}).catch(()=>status(t('Cannot load sponsors','Erro ao carregar patrocinadores')))
@@ -80,9 +79,35 @@ export default function SponsorManager({pt}:{pt:boolean}){
   <label><input type="checkbox" checked={c[key]} onChange={()=>change({[key]:!c[key]})}/>{name}</label>
  const number=(label:string,value:number,onChange:(n:number)=>void,min=1,max=100)=>
   <label>{label}<input type="number" required min={min} max={max} value={value} onChange={e=>onChange(+e.target.value)}/></label>
- const person=people.current
- const addTake=(f:File)=>upload(f,file=>change({takes:[...c.takes,{file,lang,line,presenter:person.name,campaign:campaign||undefined}]}))
  const selected=c.campaigns.find(a=>a.id===campaign)
+ const person=selected?.speaker??c.speaker??people.current
+ const speakers=new Map(people.list.map(p=>[p.name,p.avatar]))
+ if(!speakers.has(person.name))speakers.set(person.name,person.avatar)
+ function chooseSpeaker(name:string){
+  const avatar=speakers.get(name)
+  const speaker=avatar?{name,avatar}:undefined
+  change(selected?{campaigns:c.campaigns.map(a=>a===selected?{...a,speaker}:a)}:{speaker})
+ }
+ const addTake=(line:Take['line'],f:File)=>upload(f,file=>change({takes:[...c.takes,{file,lang,line,presenter:person.name,campaign:campaign||undefined}]}))
+ const phrases={
+  intro:t('Introduction','Introdução'),
+  return:t('Back after the ad','Regresso após o anúncio'),
+  skip:t('Back after skipping','Regresso após saltar')
+ }
+ const all=t('All sponsors','Todos os patrocinadores')
+ const scope=(id?:string)=>id?c.campaigns.find(a=>a.id===id)?.name||t('Untitled sponsor','Sem nome'):all
+ function recording(x:Take,i:number){
+  const label=[x.presenter,scope(x.campaign),x.lang,phrases[x.line],t('Take ','Gravação ')+(i+1)].join(' · ')
+  return <div className="spotTake" key={x.file}>
+   <small>{t('Take ','Gravação ')}{i+1}</small>
+   <audio controls aria-label={label} src={mediaUrl(x.file)}/>
+   <button type="button" aria-label={t('Delete ','Eliminar ')+label} onClick={()=>{
+    if(confirm(t('Delete this recording?','Eliminar esta gravação?')+'\n'+label))change({takes:c.takes.filter(y=>y!==x)})
+   }}><Trash2 size={16}/>{t('Delete','Eliminar')}</button>
+  </div>
+ }
+ const matches=(x:Take)=>x.presenter===person.name&&x.lang===lang&&(x.campaign??'')===campaign
+ const others=c.takes.filter(x=>!matches(x))
  function startPreview(a=selected??c.campaigns.find(item=>item.media)??c.campaigns[0]){
   back(undefined)
   show(a??{id:'sample',name:'',media:'',lang:'both',seconds:c.imageSeconds,skip:5,sound:false,active:false,start:'',end:'',weight:1})
@@ -92,7 +117,7 @@ export default function SponsorManager({pt}:{pt:boolean}){
   const spoken=preview.lang==='both'?lang:preview.lang
   const ad=makeSpot(preview,c,spoken)
   if(!ad.name.trim())ad.name=spoken==='pt-PT'?'Exemplo':'Sample sponsor'
-  return <Presenter.Provider value={person}><div className="display sponsor spotPreview">
+  return <Presenter.Provider value={people.current}><div className="display sponsor spotPreview">
    <Scene/>
    <div className="bar flex items-center justify-between">
     <button className="icon configure" onClick={()=>{back(undefined);replay(n=>n+1)}}><RotateCcw/>{t('Replay','Repetir')}</button>
@@ -171,26 +196,52 @@ export default function SponsorManager({pt}:{pt:boolean}){
     })}
    </section>
    <section><h2>{t('Sponsor audio','Áudio de patrocínio')}</h2>
-    <p>{t('Choose the presenter, language, campaign and line. Record or upload a take, then save. The presenter stays silent if no recording matches.','Escolhe o apresentador, idioma, campanha e frase. Grava ou envia uma versão e guarda. Sem uma gravação correspondente, o apresentador fica em silêncio.')}</p>
-    <div>
-     <button type="button" onClick={()=>people.cycle(1)}>{person.name} →</button>
-     <select aria-label="Language" value={lang} onChange={e=>language(e.target.value as Take['lang'])}><option value="en">EN</option><option value="pt-PT">PT</option></select>
-     <select aria-label="Campaign" value={campaign} onChange={e=>select(e.target.value)}><option value="">{t('All sponsors','Todos')}</option>{c.campaigns.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select>
-     <select aria-label="Line" value={line} onChange={e=>selectLine(e.target.value as Take['line'])}>
-      <option value="intro">{t('Intro','Introdução')}</option><option value="return">{t('Return','Regresso')} (1.6s)</option><option value="skip">{t('Skip','Saltar')} (1.6s)</option>
-     </select>
+    <div className="spotSelectors">
+     <PresenterSprite avatar={person.avatar} name={person.name} pose="present"/>
+     <label>{t('Campaign','Campanha')}<select value={campaign} onChange={e=>{
+      const id=e.target.value
+      select(id)
+      const audience=c.campaigns.find(a=>a.id===id)?.lang
+      if(audience&&audience!=='both')language(audience)
+     }}><option value="">{all}</option>{c.campaigns.map(a=><option key={a.id} value={a.id}>{scope(a.id)}</option>)}</select></label>
+     <label>{t('Presenter','Apresentador')}<select value={(selected??c).speaker?.name??''} onChange={e=>chooseSpeaker(e.target.value)}>
+      <option value="">{selected&&c.speaker?t('Default','Predefinido')+' · '+c.speaker.name:t('Game presenter','Apresentador do jogo')}</option>
+      {[...speakers.keys()].map(name=><option key={name}>{name}</option>)}
+     </select></label>
+     <label>{t('Language','Idioma')}<select value={lang} onChange={e=>language(e.target.value as Take['lang'])}><option value="en">English</option><option value="pt-PT">Português</option></select></label>
     </div>
-    <div>
-     <SponsorRecorder pt={pt} add={addTake} limit={line==='intro'?selected?.seconds??30:1.6}
-      label={[person.name,lang,selected?.name||t('All sponsors','Todos'),line==='intro'?t('Intro','Introdução'):line==='return'?t('Return','Regresso'):t('Skip','Saltar')].join(' · ')}/>
-     <input aria-label="Audio" type="file" accept=".wav,.mp3,.ogg,.m4a,.webm" onChange={e=>{
-      const f=e.target.files?.[0]
-      if(f)void addTake(f)
-      e.target.value=''
-     }}/>
+    <p>{!c.presenter?t('Enable Presenter above to show the speaker.','Ativa Apresentador acima para mostrar quem fala.'):
+     !selected?.speaker&&!c.speaker?t('The game presenter varies. Choose a name to always show that presenter.','O apresentador varia com o jogo. Escolhe um nome para fixar o apresentador.'):
+     t('Presenter for ','Apresentador de ')+scope(campaign)+' · '+person.name}</p>
+    <p>{t('Save to apply changes to new games. Campaign recordings take priority over shared recordings.','Guarda para aplicar alterações a novos jogos. As gravações da campanha têm prioridade sobre as partilhadas.')}</p>
+    <div className="spotPhrases">
+     {(Object.keys(phrases) as Take['line'][]).map((line,i)=>{
+      const takes=c.takes.filter(x=>matches(x)&&x.line===line)
+      const limit=line==='intro'?selected?.seconds??30:1.6
+      const title=phrases[line]
+      const shared=campaign&&!takes.length&&c.takes.some(x=>!x.campaign&&x.presenter===person.name&&x.lang===lang&&x.line===line)
+      return <section key={line} aria-label={title}>
+       <h3>{i+1}. {title}</h3>
+       <small>{person.name} · {lang==='en'?'EN':'PT'} · {limit} s</small>
+       {!(line==='intro'?c.intro:c.outro)&&<p>{t('Playback disabled','Reprodução desativada')}</p>}
+       <div>
+        <SponsorRecorder pt={pt} add={f=>addTake(line,f)} limit={limit}
+         label={[person.name,lang,scope(campaign),title].join(' · ')}/>
+        <label className="spotUpload"><Upload size={16}/>{t('Upload','Enviar')}
+         <input type="file" aria-label={t('Upload ','Enviar ')+title} accept=".wav,.mp3,.ogg,.m4a,.webm" onChange={e=>{
+          const f=e.target.files?.[0]
+          if(f)void addTake(line,f)
+          e.target.value=''
+         }}/>
+        </label>
+       </div>
+       {takes.length?takes.map(recording):<p>{shared?t('Using shared audio','A usar áudio partilhado'):t('No recordings','Sem gravações')}</p>}
+      </section>
+     })}
     </div>
-    {c.takes.filter(x=>x.presenter===person.name&&x.lang===lang&&x.line===line&&(x.campaign??'')===campaign).map(x=>
-     <div key={x.file}><audio controls src={mediaUrl(x.file)}/><button type="button" onClick={()=>change({takes:c.takes.filter(y=>x!==y)})}>{t('Remove','Remover')}</button></div>)}
+    {!!others.length&&<details><summary>{t('Other recordings','Outras gravações')} ({others.length})</summary>
+     {others.map((x,i)=><div key={x.file}><strong>{[x.presenter,scope(x.campaign),x.lang,phrases[x.line]].join(' · ')}</strong>{recording(x,i)}</div>)}
+    </details>}
    </section>
   </fieldset>
  </form>
