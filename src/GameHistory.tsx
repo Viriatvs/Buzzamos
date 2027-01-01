@@ -7,6 +7,7 @@ function PlayerScores({game,lang}:{game:GameRecord;lang:Lang}){
  const id=useId()
  const button=useRef<HTMLButtonElement>(null)
  const panel=useRef<HTMLDivElement>(null)
+ const soloName=game.players===1?game.scores?.[0]?.name:undefined
  const pt=lang==='pt-PT'
  useLayoutEffect(()=>{
   const anchor=button.current,box=panel.current
@@ -38,9 +39,9 @@ function PlayerScores({game,lang}:{game:GameRecord;lang:Lang}){
  return <div className="historyPlayers" onMouseLeave={()=>show(false)}
   onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))show(false)}}>
   <button ref={button} aria-expanded={open} aria-controls={open?id:undefined}
-   aria-label={(pt?'Jogadores':'Players')+' · '+game.players+' · '+game.code}
+   aria-label={(pt?'Jogadores':'Players')+' · '+game.players+' · '+game.code+(soloName?' · '+soloName:'')}
    onMouseEnter={()=>show(true)} onFocus={()=>show(true)} onClick={()=>show(true)}>
-   <Users size={16}/>{game.players}
+   <Users size={16}/>{game.players}{soloName&&' · '+soloName}
   </button>
   {open&&<div className="historyScores" ref={panel} id={id} role="region" aria-label={pt?'Pontuações':'Player scores'} tabIndex={0}>
    <strong>{game.code} · {pt?'Pontuações':'Player scores'}</strong>

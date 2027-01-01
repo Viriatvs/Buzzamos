@@ -186,8 +186,10 @@ test("Single device plays five different games in one category, then goes straig
   assert.ok(options.geography)
   assert.ok(!options.all)
   assert.throws(()=>act(r,{type:"settings",settings:defaults("en")}),RuleError)
-  assert.throws(()=>act(r,{type:"start",phaseId:r.phaseId,category:"unknown"}),RuleError)
-  act(r,{type:"start",phaseId:r.phaseId,category:"geography"})
+  assert.throws(()=>act(r,{type:"start",phaseId:r.phaseId,name:"Ana",category:"unknown"}),RuleError)
+  assert.throws(()=>act(r,{type:"start",phaseId:r.phaseId}),RuleError)
+  act(r,{type:"start",phaseId:r.phaseId,name:"Ana",category:"geography"})
+  assert.equal(host(r).players[0].name,"Ana")
   assert.equal(host(r).categoryName,"Geography")
   const played=new Set<string>()
   let previousColor:number|undefined
@@ -231,7 +233,8 @@ test("Single device plays five different games in one category, then goes straig
   assert.equal(host(r).phase,"lobby")
   assert.equal(host(r).solo!.correct,0)
   assert.equal(r.players[0].score,0)
-  act(r,{type:"start",phaseId:r.phaseId})
+  act(r,{type:"start",phaseId:r.phaseId,name:"Sam"})
+  assert.equal(host(r).players[0].name,"Sam")
   assert.ok(options[r.settings.rounds[0].category])
   assert.equal(new Set(r.settings.rounds.map(round=>round.category)).size,1)
 })
@@ -239,7 +242,7 @@ test("Single device plays five different games in one category, then goes straig
 test("General mixes categories inside every solo game, including the default start",()=>{
   for(const category of [undefined,'general']){
     const r=createRoom("X234YZ","host","en",10_000,true)
-    act(r,{type:"start",phaseId:r.phaseId,category})
+    act(r,{type:"start",phaseId:r.phaseId,name:"Ana",category})
     assert.equal(host(r).categoryName,"General")
     const ids=[r.current!.id,...r.deck]
     assert.equal(new Set(ids).size,25)
@@ -273,9 +276,9 @@ test("Single device accepts exactly 25 distinct questions including shared categ
   const [id,q]=[...mini][0]
   mini.delete(id)
   assert.equal(lobby().canStart,false)
-  assert.throws(()=>command(r,null,{type:"start",phaseId:r.phaseId},mini,r.at),RuleError)
+  assert.throws(()=>command(r,null,{type:"start",phaseId:r.phaseId,name:"Ana"},mini,r.at),RuleError)
   mini.set(id,q)
-  command(r,null,{type:"start",category:"cat-a",phaseId:r.phaseId},mini,r.at)
+  command(r,null,{type:"start",category:"cat-a",name:"Ana",phaseId:r.phaseId},mini,r.at)
   assert.equal(lobby().categoryName,"Personalizada")
   assert.equal(lobby().remaining,24)
 })

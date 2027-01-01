@@ -125,7 +125,7 @@ test('sponsor editor, preview and solo break share a skippable presenter page',a
   await link.fill('javascript:alert(1)')
   await expect(link).toHaveJSProperty('willValidate',true)
   expect(await link.evaluate((el:HTMLInputElement)=>el.checkValidity())).toBe(false)
-  await link.fill('https://example.com/offer')
+  await link.fill(editor.origin+'/health')
   await page.getByLabel('Media',{exact:true}).setInputFiles('public/sky.png')
   const preview=page.getByRole('button',{name:'Preview',exact:true})
   await expect(preview).toBeVisible()
@@ -134,12 +134,22 @@ test('sponsor editor, preview and solo break share a skippable presenter page',a
   await expect(page.locator('audio')).toHaveCount(1)
   await page.getByRole('button',{name:'Save',exact:true}).click()
   await expect(page.getByRole('status')).toContainText('Saved')
+  await expect(page.locator('article')).toContainText('Link clicks 0')
+  const visit=async()=>{
+   const tab=page.waitForEvent('popup')
+   await page.locator('.spotDestination').click()
+   const target=await tab
+   await expect(target).toHaveURL(editor.origin+'/health')
+   await target.close()
+  }
   await preview.click()
   await expect(page.locator('.spotHost .gabriel')).toBeVisible()
   await expect(page.locator('.spotScreen img')).toHaveJSProperty('complete',true)
-  await expect(page.locator('.spotDestination')).toHaveAttribute('href','https://example.com/offer')
+  await expect(page.locator('.spotDestination')).toHaveAttribute('href',editor.origin+'/health')
+  await visit()
   await page.goto(editor.origin+'/')
   await page.getByRole('button',{name:'Play solo'}).click()
+  await page.getByLabel('Player name').fill('Alex')
   await page.getByRole('button',{name:'Start game'}).click()
   for(let n=1;n<=5;n++){
    await expect(page.locator('.display.answer .soloMeta span')).toHaveText('Question '+n+'/5')
@@ -148,6 +158,8 @@ test('sponsor editor, preview and solo break share a skippable presenter page',a
   await expect(page.locator('.spotStage button')).toBeDisabled()
   await expect(page.locator('.spotHost .gabriel')).toHaveAttribute('data-avatar','amadeu')
   await page.screenshot({path:info.outputPath('sponsor.png')})
+  await visit()
+  await visit()
   await page.getByRole('button',{name:'Skip & continue'}).click()
   await expect(page.locator('.spotTitle h1')).toHaveText('Back to the game!')
   const mouth=page.locator('.spotHost .gabriel.talk>div')
@@ -157,7 +169,8 @@ test('sponsor editor, preview and solo break share a skippable presenter page',a
   await expect(page.getByRole('button',{name:'Continue',exact:true})).toBeVisible()
   await page.goto(editor.origin+'/sponsors')
   await expect(page.locator('article')).toContainText('Skipped 1')
-  await expect(link).toHaveValue('https://example.com/offer')
+  await expect(page.locator('article')).toContainText('Link clicks 2')
+  await expect(link).toHaveValue(editor.origin+'/health')
  }finally{await editor.close()}
 })
 
@@ -258,6 +271,9 @@ test('sponsor phone link opens separately and skip dismisses only this phone',as
   await expect(popup).toBeHidden()
   await expect(page.getByText('Commercial break')).toBeVisible()
   expect(state!.phase).toBe('sponsor')
+  await send(host,{type:'sponsorClick',phaseId:crypto.randomUUID()})
+  await page.goto(site.origin+'/sponsors')
+  await expect(page.locator('article')).toContainText('Link clicks 1')
  }finally{host.disconnect();player.disconnect();await site.close()}
 })
 
@@ -347,6 +363,7 @@ test('Game config persists bilingual settings per mode and applies them to new r
   await expect(page.getByLabel('Seconds').first()).toHaveValue('15')
   await page.goto(server.origin)
   await page.getByRole('button',{name:'Play solo'}).click()
+  await page.getByLabel('Player name').fill('Alex')
   await page.getByRole('button',{name:'Start game'}).click()
   await expect(page.locator('.soloQuestion p')).toHaveText(en)
   await expect(page.locator('.soloButtons button').first()).toBeEnabled()

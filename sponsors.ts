@@ -20,7 +20,7 @@ export const sponsorDefaults:SponsorConfig={
 }
 export type Spot=Pick<Campaign,'id'|'name'|'media'|'url'|'seconds'|'skip'|'sound'|'start'|'end'|'speaker'> &
  Pick<SponsorConfig,'presenter'|'intro'|'outro'|'takes'>
-export type Report={views:number,audience:number,completed:number,skipped:number,failed:number,ms:number}
+export type Report={clicks?:number,views:number,audience:number,completed:number,skipped:number,failed:number,ms:number}
 export const videoFile=(file:string)=>/\.(mp4|webm)$/.test(file)
 export const mediaUrl=(file:string)=>'/api/sponsor-media/'+file
 export function makeSpot(c:Campaign,config:SponsorConfig,lang:Lang):Spot{

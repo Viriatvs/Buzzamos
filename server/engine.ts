@@ -963,9 +963,11 @@ function applyCommand(r:Room,playerId:string|null,cmd:Cmd,bank:Bank,now:number) 
     case "start": {
       if (r.phase!=="lobby") stale(r)
       if(r.singleDevice&&!r.debug){
+        if(!cmd.name?.trim())reject(lang,'Enter your name.','Introduz o teu nome.')
         const options=soloCategories(bank,r.settings.rounds.length)
         const id=cmd.category??'general'
         if(!Object.hasOwn(options,id)) reject(lang,"Choose an available category.","Escolhe uma categoria disponível.")
+        r.players[0].name=cmd.name.trim()
         r.selected={id,name:options[id][lang==="en"?0:1]}
         for(const round of r.settings.rounds)round.category=id
       }

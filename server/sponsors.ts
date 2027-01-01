@@ -64,6 +64,9 @@ export function mountSponsors(web:express.Express,root:string|null){
  }
  let current=config.safeParse(load('config.json',sponsorDefaults)).data??sponsorDefaults
  const stats=load<Record<string,Report>>('reports.json',{})
+ function saveStats(){
+  try{save('reports.json',stats)}catch{console.warn('Could not save sponsor statistics')}
+ }
  web.get('/api/sponsor-media/:file',(req,res)=>{
   if(!dir||!file.safeParse(req.params.file).success){res.sendStatus(404);return}
   res.set({'X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; sandbox"})
@@ -94,6 +97,15 @@ export function mountSponsors(web:express.Express,root:string|null){
  })
  return {
   schedule:(r:Room)=>schedule(current,r),
+  click(r:Room,phaseId:string,now:number){
+   if(r.debug||r.paused||r.phase!=='sponsor'||r.phaseId!==phaseId||r.returning||!r.timer||now>=r.timer)return
+   const ad=r.spots?.[r.round]
+   if(!ad?.url)return
+   const row=stats[ad.id]
+   if(!row)return
+   row.clicks=(row.clicks??0)+1
+   saveStats()
+  },
   record(before:Room,r:Room){
    if(r.debug||before.phaseId===r.phaseId)return
    const entering=r.phase==='sponsor'&&!r.returning
@@ -112,7 +124,7 @@ export function mountSponsors(web:express.Express,root:string|null){
     else if(r.spotOutcome==='skip')row.skipped++
     else if(r.spotOutcome==='failed')row.failed++
    }
-   try{save('reports.json',stats)}catch{console.warn('Could not save sponsor statistics')}
+   saveStats()
   }
  }
 }

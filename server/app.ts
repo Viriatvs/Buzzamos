@@ -357,6 +357,11 @@ export async function makeApp(port=3000, file?:string, admission={create:60,look
       return new Promise<Reply>((resolve,reject)=>enqueue(cell,{s,cmd,now,resolve,reject}))
     return serial(cell,async()=>{
       if (cell.room.phase==="ended") throw missing()
+      if(cmd.type==='sponsorClick'){
+        requireSession(cell,s)
+        sponsors.click(cell.room,cmd.phaseId,now)
+        return {ok:true}
+      }
       const r=draft(cell.room)
       advance(r,now,bank)
       const lang=r.settings.lang

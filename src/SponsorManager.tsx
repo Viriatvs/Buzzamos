@@ -193,6 +193,7 @@ export default function SponsorManager({pt}:{pt:boolean}){
        <label>{t('Start','Início')}<input type="date" value={a.start} onChange={e=>edit({start:e.target.value})}/></label>
        <label>{t('End','Fim')}<input type="date" min={a.start} value={a.end} onChange={e=>edit({end:e.target.value})}/></label>
       </div>
+      {(a.url||row?.clicks)?<p><strong>{t('Link clicks','Cliques no link')} {row?.clicks??0}</strong></p>:null}
       {row&&<p>{t('Breaks','Intervalos')} {row.views} · {t('Players','Jogadores')} ≈ {row.audience} · {t('Completed','Concluídos')} {row.completed} · {t('Skipped','Saltados')} {row.skipped} · {t('Errors','Erros')} {row.failed} · {t('Average','Média')} {(row.ms/row.views/1000).toFixed(1)} s</p>}
       <button type="button" onClick={()=>{if(confirm(t('Remove campaign and its takes?','Remover campanha e gravações?'))){
        if(campaign===a.id)select('')

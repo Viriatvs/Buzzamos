@@ -129,7 +129,7 @@ test('solo uses per-mode defaults, a zero preview and a full review after timeou
  const point={...defaultGame('point'),seconds:6,previewMs:0,revealMs:8100}
  const r=createRoom('ABCDEF','h','en',1000,true,{point})
  assert.deepEqual(r.settings.rounds.map(s=>s.seconds),[6,12,12,12,12])
- command(r,null,{type:'start',phaseId:r.phaseId},bank,r.at)
+ command(r,null,{type:'start',name:'Ana',phaseId:r.phaseId},bank,r.at)
  assert.equal(r.phase,'answer')
  assert.equal(nextWake(r)-r.at,6000)
  step(r)

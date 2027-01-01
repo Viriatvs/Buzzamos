@@ -245,6 +245,7 @@ export default function Display({host:s,lang,setLang,send,connected,home}:Props)
   {!s?<Home pt={pt} busy={busy} create={create} people={people}/>:s.spot?
    <SponsorBreak key={s.phaseId} ad={s.spot} pt={s.settings.lang==='pt-PT'} voice={voice} volume={volume}
     paused={s.paused||!connected} returning={s.returning} elapsed={s.spotElapsed??0}
+    onLinkClick={()=>void send({type:'sponsorClick',phaseId:s.phaseId})}
     skip={()=>void send({type:'skipSponsor',phaseId:s.phaseId})}
     ended={()=>void send({type:'sponsorEnded',phaseId:s.phaseId})}
     failed={()=>void send({type:'sponsorFailed',phaseId:s.phaseId})}/>:soloView?

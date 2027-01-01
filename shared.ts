@@ -329,8 +329,8 @@ export type Cmd =
  | {type:"ready";ready:boolean}
  | {type:"select";id:string;phaseId:string}
  | {type:"answer"; choice:number;phaseId:string}
- | {type:"start";phaseId:string;category?:string}
- | {type:"ok"|"skipSponsor"|"sponsorEnded"|"sponsorFailed"|"skip"|"pause"|"resume"|"end"|"replay";phaseId:string}
+ | {type:"start";phaseId:string;category?:string;name?:string}
+ | {type:"ok"|"sponsorClick"|"skipSponsor"|"sponsorEnded"|"sponsorFailed"|"skip"|"pause"|"resume"|"end"|"replay";phaseId:string}
  | {type:"kick";id:string;offlineOnly?:boolean}
  | {type:"settings";settings:Settings}
  | {type:"history";hostToken:string}

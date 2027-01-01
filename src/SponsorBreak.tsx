@@ -18,9 +18,9 @@ export function useSponsorPreload(file?:string){
 
 type Props={
  ad:Spot,pt:boolean,voice:boolean,volume:number,paused:boolean,elapsed:number,
- returning?:'return'|'skip',skip:()=>void,ended:()=>void,failed:()=>void
+ onLinkClick?:()=>void,returning?:'return'|'skip',skip:()=>void,ended:()=>void,failed:()=>void
 }
-export default function SponsorBreak({ad,pt,voice,volume,paused,elapsed,returning,skip,ended,failed}:Props){
+export default function SponsorBreak({ad,pt,voice,volume,paused,elapsed,returning,skip,ended,failed,onLinkClick}:Props){
  const host=useContext(Presenter)
  const person=ad.speaker??host??{name:'Gabriel',avatar:'gabriel'}
  const talk=useSponsorVoice(ad,person.name,pt?'pt-PT':'en',!!returning,voice?volume:0,paused,elapsed,ended)
@@ -73,7 +73,8 @@ export default function SponsorBreak({ad,pt,voice,volume,paused,elapsed,returnin
    {!returning&&<div className={'spotScreen'+(ad.media?'':' spotSample')}>
     {videoFile(ad.media)?<video ref={video} onEnded={ended} playsInline src={src} onError={failed} aria-label={ad.name}/>:
      <img ref={image} src={src} alt={ad.name} onError={failed}/>}
-    {ad.url&&validWebURL(ad.url)&&<a className="spotDestination" href={ad.url} target="_blank" rel="noopener noreferrer">
+    {ad.url&&validWebURL(ad.url)&&<a className="spotDestination" href={ad.url}
+     onClick={onLinkClick} onAuxClick={e=>{if(e.button===1)onLinkClick?.()}} target="_blank" rel="noopener noreferrer">
      <span>{new URL(ad.url).host} <ExternalLink size={16}/></span>
     </a>}
     {!ad.media&&<strong>{pt?'O teu anúncio aqui':'Your ad here'}</strong>}

@@ -125,6 +125,7 @@ function Question({s,pt,send,pick,reducedMotion,connected}:Props){
 
 export function Solo(props:Props){
  const {s,pt,send,connected,quit}=props
+ const [name,setName]=useState(()=>s.phase==='lobby'?'':s.players[0].name)
  const [category,setCategory]=useState('general')
  const [busy,setBusy]=useState(false)
  const rounds=s.settings.rounds
@@ -133,16 +134,16 @@ export function Solo(props:Props){
  const setup=s.phase==='lobby',done=s.phase==='podium',intro=s.phase==='intro'
  const count=rounds.reduce((n,r)=>n+r.count,0)
  async function proceed(){
-  if(busy)return
+  if(busy||(setup&&!s.debug&&!name.trim()))return
   setBusy(true)
   const phaseId=s.phaseId
-  await send(setup?{type:'start',category:selection||undefined,phaseId}:{type:intro?'ok':'replay',phaseId})
+  await send(setup?{type:'start',name:s.debug?undefined:name.trim(),category:selection||undefined,phaseId}:{type:intro?'ok':'replay',phaseId})
   setBusy(false)
  }
  if(s.question)return <Question key={s.round+'-'+s.number} {...props}/>
  return <main className="soloStage" key={s.phaseId}>
   <Gabriel pose={done?'win':intro?'talk':'present'}/>
-  <section className="panel soloCard">
+  <form className="panel soloCard" onSubmit={e=>{e.preventDefault();void proceed()}}>
    <div className="eye">{s.debug?'★ DEBUG ★':intro?(pt?'JOGO ':'GAME ')+s.round+'/'+rounds.length:done?(pt?'RESULTADO FINAL':'FINAL SCORE'):'★ SOLO ★'}</div>
    {s.debug?<><h1>{pt?'Tu contra o computador':'You vs. Computer'}</h1>
     <p>{rounds.length+(s.games?.final?.active===false?0:1)} {pt?'modos':'modes'} · {debugCount} {pt?'perguntas por modo':'questions each'}</p>
@@ -150,6 +151,10 @@ export function Solo(props:Props){
     {s.reason&&<p role="alert">{s.reason}</p>}
    </>:setup?<><h1><label htmlFor="soloCategory">{pt?'Escolhe uma categoria':'Choose a category'}</label></h1>
     <p>{rounds.length} {pt?'jogos':'games'} · {rounds[0].count} {pt?'perguntas por jogo':'questions each'}</p>
+    <label className="soloName">{pt?'Nome do jogador':'Player name'}
+     <input required maxLength={16} autoComplete="off" spellCheck={false} value={name}
+      placeholder={pt?'Introduz o teu nome':'Enter your name'} onChange={event=>setName(event.target.value)}/>
+    </label>
     <div className="soloSelect">
      {selection==='general'?<Shuffle/>:<Star/>}
      <select id="soloCategory" value={selection} onChange={event=>setCategory(event.target.value)}>
@@ -163,11 +168,11 @@ export function Solo(props:Props){
    </>:done?<><h1>{s.players[0].score.toLocaleString(s.settings.lang)} pts</h1>
     <p>{s.categoryName} · {s.solo!.correct}/{count} {pt?'certas':'correct'}</p>
    </>:<h1>{pt?'Jogo terminado':'Game over'}</h1>}
-   <button className="arc gold" disabled={!connected||busy||(setup&&!s.canStart)} onClick={proceed}>
+   <button className="arc gold" type="submit" disabled={!connected||busy||(setup&&(!s.canStart||(!s.debug&&!name.trim())))}>
     {intro||setup?<Play fill="currentColor"/>:<RotateCcw/>}
     {intro?(pt?'Continuar':'Continue'):setup?(pt?'Começar':'Start game'):(pt?'Jogar outra vez':'Play again')}
    </button>
-   {done&&<button className="arc" onClick={quit}><Home/>{pt?'Início':'Home'}</button>}
-  </section>
+   {done&&<button type="button" className="arc" onClick={quit}><Home/>{pt?'Início':'Home'}</button>}
+  </form>
  </main>
 }

@@ -324,8 +324,8 @@ function Keypad({ state, connected, pt, send }: {
   </div>
 }
 
-function SponsorPopup({link,serverNow,pt,dismiss}:{
- link:NonNullable<PhoneState['sponsorLink']>;serverNow:number;pt:boolean;dismiss:()=>void
+function SponsorPopup({link,serverNow,pt,dismiss,onLinkClick}:{
+ link:NonNullable<PhoneState['sponsorLink']>;onLinkClick:()=>void;serverNow:number;pt:boolean;dismiss:()=>void
 }){
  const remaining=link.skipAt-serverNow
  const [wait,setWait]=useState(Math.max(0,Math.ceil(remaining/1000)))
@@ -343,7 +343,7 @@ function SponsorPopup({link,serverNow,pt,dismiss}:{
  return <div className="ph-card ph-sponsor" role="dialog" aria-labelledby="ph-sponsor-title">
   <small>{pt?'PATROCÍNIO':'SPONSORED'}</small>
   <h2 id="ph-sponsor-title">{link.name}</h2>
-  <a href={link.url} target="_blank" rel="noopener noreferrer">
+  <a href={link.url} onClick={onLinkClick} onAuxClick={e=>{if(e.button===1)onLinkClick()}} target="_blank" rel="noopener noreferrer">
    <span>{new URL(link.url).host}</span><ExternalLink size={19}/>
   </a>
   <button type="button" disabled={wait>0} onClick={dismiss}>
@@ -387,7 +387,7 @@ function Connected({ state, connected, send, home }: Props & { state: PhoneState
     (phase==="vote"||phase==="target")&&!paused&&!me.out?<Picker key={phaseId} {...{state,disabled,pt,action,error}}/>:
     remote ? <Keypad key={phaseId} state={state} connected={connected} send={send} pt={pt} /> :
     phase==='sponsor'&&connected&&!paused&&dismissed!==phaseId&&sponsorLink&&validWebURL(sponsorLink.url)?
-    <SponsorPopup key={phaseId} link={sponsorLink} serverNow={state.serverNow} pt={pt} dismiss={()=>dismiss(phaseId)}/>:
+    <SponsorPopup key={phaseId} link={sponsorLink} onLinkClick={()=>void send({type:'sponsorClick',phaseId})} serverNow={state.serverNow} pt={pt} dismiss={()=>dismiss(phaseId)}/>:
     <div className="ph-card ph-message" role="status">
       {ended ? <>
         <Tv />

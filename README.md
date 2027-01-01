@@ -4,7 +4,7 @@ A quiz for one browser or a shared screen with phone controllers. Includes [20 r
 
 ## Play solo
 
-Open the game address on your phone or computer and choose **Play solo**. Leave **General** selected to mix categories within each game, or pick a specific category for the whole run. Press **Start game**. Each of the five games has five questions. Tap or click one of the four answers at the bottom, or use A–D or 1–4 on a keyboard. Choose **Continue** between games and **Play again** on the results screen.
+Open the game address on your phone or computer and choose **Play solo**. Enter a player name (up to 16 characters). Completed matches show this name and score in **Admin → Game history**. Leave **General** selected to mix categories within each game, or pick a specific category for the whole run. Press **Start game**. Each of the five games has five questions. Tap or click one of the four answers at the bottom, or use A–D or 1–4 on a keyboard. Choose **Continue** between games and **Play again** on the results screen.
 
 ## Play with a shared screen
 
@@ -31,7 +31,7 @@ Open **Admin → Sponsors**, add a campaign, upload an image (JPG/JPEG, PNG, GIF
 
 In **Sponsor audio**, choose the presenter, game language, campaign and line. On HTTPS or localhost, select **Record**, allow microphone access and press **Stop** when finished. Listen to the take, then choose **Record again** or **Use recording**. The latter uploads the clip. Select **Save** to apply it to new games. You can also upload MP3, WAV, OGG, M4A or WebM clips. Each presenter, language and campaign has two slots. A new recording replaces the previous clip in its slot. **Introduction** plays at the start. **Back to the game** plays in full after the ad ends or is skipped, before the next round starts. You can record up to 60 seconds for the return. Campaign recordings take priority over generic sponsor recordings. If neither exists, the presenter stays silent. Sponsor files stay separate from the voice packs.
 
-Campaigns are selected at game start. Dates are inclusive in UTC. Each campaign can appear once per game. Higher weights increase selection probability. Reports count server-side breaks and estimated connected players, not verified video views. Debug games and previews are excluded.
+Campaigns are selected at game start. Dates are inclusive in UTC. Each campaign can appear once per game. Higher weights increase selection probability. Reports count server-side breaks and estimated connected players, not verified video views. The **Link clicks** counter totals clicks on the display and phones for each campaign, including repeat clicks. Refresh the Sponsors page to see updated totals. Debug games and previews are excluded.
 
 The server stores configuration, uploads and reports under `sponsors/` in `BUZZ_CONTENT_DIR` (locally `data/sponsors/`). Back up this directory separately. Git and Docker builds exclude it. Upload files intended for public playback only. Removing a campaign leaves files available for games already in progress.
 
